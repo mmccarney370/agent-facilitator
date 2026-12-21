@@ -32,5 +32,7 @@ bar and the whole has not been used on a real project.
 
 **Evidence**
 
+- The approved examples test: the verifier caught 31 of 39 wrong pieces and passed all 49 correct ones, but called 4
+  wrong pieces "done". That is above the limit of 1 in 20, so it still may not act.
 - Experiments with their predictions, including the ones that failed.
 - Incident reports, discoveries, a decisions log and the [design](docs/design.md).

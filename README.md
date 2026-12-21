@@ -148,12 +148,14 @@ model provider.
 | [Check writers](experiments/2026-12-21-check-writers/README.md) | Does a stronger model, or a vote, make the checks good enough? | Not yet. A 30B model wrote far better checks. The best setup caught 21 of 25 wrong pieces of work and passed 24 of 35 correct ones, but rejected 5 correct ones, which is above our limit |
 | [Second look](experiments/2026-12-21-check-writers/README.md#a-fair-retry-of-the-second-look) | Should a model go over its own checks before they count? | It depends on the model. It helped Qwen 3.5 9B, which rejected 13 of 20 wrong checks and 2 of 41 fair ones. It is ruled out for Nemotron 30B only, on a narrow miss: 3 of 20 fair checks rejected, against a limit of 2 |
 | [Detector trial](lessons/README.md#trial-of-the-detectors) | Do plain-code detectors find real mistakes? | One of four does often enough. All 10 of its findings that we read were useful, but all came from one project, the one it was written for |
-| [Approved examples](experiments/2026-12-21-examples/README.md) | Does one approved example for each requirement make the checks good enough? | **Pending.** The test is running. Its prediction and bar are already committed |
-| [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **Pending.** Next in line, with its prediction committed |
+| [Approved examples](experiments/2026-12-21-examples/README.md) | Does one approved example for each requirement make the checks good enough? | **No, by one count.** It caught 31 of 39 wrong pieces and passed all 49 correct ones, but called 4 wrong pieces "done", against a limit of about 2. All four were faults that no check looked for |
+| [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **Running.** Its prediction is committed |
 
 **Failed runs that claimed success: 38 of 39**, out of 77 recorded runs. This is the number the project
 is about, and we record it for every run. It comes from one small model on fifteen small tasks that we wrote
-ourselves, so it says nothing yet about larger models or real projects.
+ourselves, so it says nothing yet about larger models or real projects. On eight more tasks, in the [approved
+examples](experiments/2026-12-21-examples/README.md) experiment, the same model got 15 of 32 runs wrong and claimed
+success in 14 of them.
 
 We wrote all of the tasks behind these results. They are small, and the runs mostly show that the parts work together.
 They do not measure how good a model is. We write down our prediction before each experiment and keep the results that
@@ -227,12 +229,13 @@ and the later milestones wait.
 
 | To pass, one setup must | Limit | Best so far |
 |---|---|---|
-| Call little wrong work "done" | at most 1 in 20 | 4 of 25 |
-| Catch wrong work | at least 1 in 2 | 21 of 25 |
-| Reject little correct work | at most 1 in 10 | 5 of 35 |
-| Pass correct work | at least 1 in 2 | 24 of 35 |
+| Call little wrong work "done" | at most 1 in 20 | 4 of 39 |
+| Catch wrong work | at least 1 in 2 | 31 of 39 |
+| Reject little correct work | at most 1 in 10 | 0 of 49 |
+| Pass correct work | at least 1 in 2 | 49 of 49 |
 
-*"Best so far" is one setup from the [check writers](experiments/2026-12-21-check-writers/README.md) experiment.*
+*"Best so far" is the setup tested in the [approved examples](experiments/2026-12-21-examples/README.md) experiment,
+on eight small tasks that we wrote. It fails on the first line only.*
 
 | Milestone | What it adds | State |
 |---|---|---|

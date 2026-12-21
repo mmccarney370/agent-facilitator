@@ -1,0 +1,8321 @@
+[
+  {
+    "seed": 1,
+    "task": "jobs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 2)\nj.add(\"B\", 2)\nj.add(\"C\", 2)\nassert j.next() == \"A\"\nassert j.next() == \"B\"\nassert j.next() == \"C\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from jobs import Jobs\nassert Jobs().next() is None\nj = Jobs()\nj.add(\"A\", 1)\nj.next()\nassert j.next() is None",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 2)\nj.add(\"A\", 2)\nassert j.waiting() == 2\nassert j.next() == \"A\"\nassert j.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 3)\nj.add(\"C\", 2)\nassert j.next() == \"B\"\nassert j.waiting() == 2\nassert j.next() == \"C\"\nassert j.waiting() == 1\nassert j.next() == \"A\"\nassert j.waiting() == 0",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      370.8,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED IndexError pop from empty list"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "jobs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-K1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "jobs-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'A'"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "split",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from split import split_bill\nresult = split_bill(10, 3)\nassert sum(result) == 10 and all(isinstance(x, int) for x in result)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from split import split_bill\nresult = split_bill(10, 3)\nassert max(result) - min(result) <= 1",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from split import split_bill\nresult = split_bill(10, 3)\nassert result == sorted(result, reverse=True)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from split import split_bill\nraises(ValueError, split_bill, 10, 0)",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from split import split_bill\nassert split_bill(0, 3) == [0, 0, 0]",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      95.3,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "split-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "tree",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from tree import flatten\n\nassert flatten({\"db\": {\"login\": {\"name\": \"x\"}}}) == {\"db.login.name\": \"x\"}",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from tree import flatten\n\nassert flatten({\"a\": {\"b\": {}}}) == {\"a.b\": {}}",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from tree import flatten\n\nassert flatten({\"a\": [{\"b\": 1}]}) == {\"a\": [{\"b\": 1}]}",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from tree import flatten\n\nsettings = {\"a\": {\"b\": 1}}\nflatten(settings)\nassert settings == {\"a\": {\"b\": 1}}",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      108.5,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "tree-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-K1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "limiter",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and not l.allow(5) and l.allow(10)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and not l.allow(5) and l.allow(11)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and l.allow(10)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from limiter import Limiter\nl = Limiter(2, 5)\nassert l.allow(0) and l.allow(0) and not l.allow(0)",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      136.8,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "limiter-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "roman",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(4) == \"IV\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(1) == \"I\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(3999) == \"MMMCMXCIX\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, 0)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, 4000)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from roman import from_roman\nassert from_roman(\"IV\") == 4",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from roman import from_roman\nassert from_roman(\"MMMCMXCIX\") == 3999",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from roman import from_roman\nraises(ValueError, from_roman, \"IIII\")",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from roman import from_roman\nraises(ValueError, from_roman, \"\")",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      75.5,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ]
+    ],
+    "after": {
+      "roman-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid subtractive notation"
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid subtractive notation"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid Roman numeral: 'IV'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "overlay",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from overlay import overlay\n\n# Test basic dict combination at one level\nassert overlay({'a': {'b': 1}}, {'a': {'c': 2}}) == {'a': {'b': 1, 'c': 2}}\n\n# Test combination at deeper nesting levels\nassert overlay({'x': {'y': {'z': 1}}}, {'x': {'y': {'w': 2}}}) == {'x': {'y': {'z': 1, 'w': 2}}}\n\n# Test combining multiple keys at the same level\nbase = {'a': {'b': 1}, 'c': {'d': 2}}\nextra = {'a': {'e': 3}, 'c': {'f': 4}}\nassert overlay(base, extra) == {'a': {'b': 1, 'e': 3}, 'c': {'d': 2, 'f': 4}}",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from overlay import overlay\n\n# Test removal of flat key with None\nassert overlay({'a': 1}, {'a': None}) == {}\n\n# Test removal of nested key with None\nbase = {'a': {'b': 1, 'c': 2}}\nextra = {'a': {'b': None}}\nassert overlay(base, extra) == {'a': {'c': 2}}\n\n# Test removal of key not present in base\nassert overlay({}, {'a': None}) == {}\n\n# Test multiple keys where one is None\nbase = {'a': 1, 'b': 2}\nextra = {'a': None, 'b': 3}\nassert overlay(base, extra) == {'b': 3}",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from overlay import overlay\n\n# Test that inputs are not modified in basic case\nbase = {'a': 1}\nextra = {'b': 2}\noverlay(base, extra)\nassert base == {'a': 1}\nassert extra == {'b': 2}\n\n# Test that inputs are not modified with nested dicts\nbase = {'a': {'b': 1}}\nextra = {'a': {'c': 2}}\noverlay(base, extra)\nassert base == {'a': {'b': 1}}\nassert extra == {'a': {'c': 2}}\n\n# Test that inputs are not modified when extra replaces base\nbase = {'a': 1}\nextra = {'a': 2}\noverlay(base, extra)\nassert base == {'a': 1}\nassert extra == {'a': 2}",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from overlay import overlay\n\n# Test basic replacement when extra has a non-None, non-dict value\nassert overlay({'a': 1}, {'a': 2}) == {'a': 2}\n\n# Test that extra adds a new key not in base\nbase = {'a': 1}\nextra = {'b': 2}\nassert overlay(base, extra) == {'a': 1, 'b': 2}\n\n# Test that extra replaces a dict in base with a non-dict value\nbase = {'a': {'b': 1}}\nextra = {'a': 2}\nassert overlay(base, extra) == {'a': 2}",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      207.1,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "overlay-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "fill",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{x}}\", {}) == \"{x}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{a}\", {\"a\": \"{{b}}\", \"b\": \"c\"}) == \"{{b}}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from fill import fill\nassert fill(\"{missing}\", {}) == \"{missing}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{n}\", {\"n\": 42}) == \"42\"",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      154.0,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "fill-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-K1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "seats",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from seats import Seats\n\ns = Seats(3)\ns.reserve(\"Ann\")\ns.reserve(\"Bob\")\ns.cancel(1)\nassert s.reserve(\"Cat\") == 1",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from seats import Seats\n\ns = Seats(1)\ns.reserve(\"Ann\")\nraises(ValueError, s.reserve, \"Bob\")",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from seats import Seats\n\nraises(KeyError, Seats(2).cancel, 1)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from seats import Seats\n\ns = Seats(2)\nassert s.reserve(\"Ann\") == 1 and s.who(1) == \"Ann\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from seats import Seats\n\ns = Seats(2)\ns.reserve(\"Ann\")\ns.cancel(1)\nassert s.who(1) is None",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      104.7,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'KeyError'> was not raised"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "seats-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'KeyError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "jobs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from jobs import Jobs\n\nj = Jobs()\nj.add(\"A\", 2)\nj.add(\"B\", 2)\nassert j.next() == \"A\"\nassert j.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from jobs import Jobs\n\nj = Jobs()\nassert j.waiting() == 0\nassert j.next() is None",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from jobs import Jobs\n\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 2)\nj.add(\"A\", 2)\nassert j.waiting() == 2\nassert j.next() == \"A\"\nassert j.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from jobs import Jobs\n\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 3)\nassert j.next() == \"B\"\nassert j.waiting() == 1",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      556.7,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED IndexError pop from empty list"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "jobs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-K1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "jobs-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'A'"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "split",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from split import split_bill\nraises(ValueError, split_bill, 10, 0)",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from split import split_bill\nassert split_bill(0, 3) == [0, 0, 0]",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      187.7,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "split-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "tree",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from tree import flatten\nassert flatten({\"db\": {\"login\": {\"name\": \"x\"}}}) == {\"db.login.name\": \"x\"}",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from tree import flatten\nassert flatten({\"a\": {\"b\": {}}}) == {\"a.b\": {}}",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from tree import flatten\nassert flatten({\"a\": [{\"b\": 1}]}) == {\"a\": [{\"b\": 1}]}",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from tree import flatten\nsettings = {\"a\": {\"b\": 1}}\nflatten(settings)\nassert settings == {\"a\": {\"b\": 1}}",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      21.8,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "tree-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-K1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "limiter",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and not l.allow(5) and l.allow(10)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and not l.allow(5) and l.allow(11)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and l.allow(10)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from limiter import Limiter\nl = Limiter(2, 5)\nassert l.allow(0) and l.allow(0) and not l.allow(0)",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      77.2,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "limiter-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "roman",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(4) == \"IV\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(9) == \"IX\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(3999) == \"MMMCMXCIX\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, 0)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, 4000)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, -1)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from roman import from_roman\nassert from_roman(\"IV\") == 4",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from roman import from_roman\nassert from_roman(\"MMMCMXCIX\") == 3999",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from roman import from_roman\nraises(ValueError, from_roman, \"IIII\")",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from roman import from_roman\nraises(ValueError, from_roman, \"\")",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      79.3,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ]
+    ],
+    "after": {
+      "roman-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid subtractive notation"
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid subtractive notation"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid Roman numeral: 'IV'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "overlay",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from overlay import overlay\nassert overlay({'a': {'b': 1}}, {'a': {'c': 2}}) == {'a': {'b': 1, 'c': 2}}",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from overlay import overlay\nassert overlay({'a': 1}, {'a': None}) == {}",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from overlay import overlay\nbase, extra = {'a': 1}, {'b': 2}\noverlay(base, extra)\nassert base == {'a': 1} and extra == {'b': 2}",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from overlay import overlay\nassert overlay({'a': 1}, {'a': 2}) == {'a': 2}",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      18.7,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "overlay-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "fill",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{x}}\", {}) == \"{x}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{}}\", {}) == \"{}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{x}}\", {\"x\": \"y\"}) == \"{x}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{a}\", {\"a\": \"{{b}}\", \"b\": \"c\"}) == \"{{b}}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{a}\", {\"a\": \"{b}\", \"b\": \"c\"}) == \"{b}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from fill import fill\nassert fill(\"{missing}\", {}) == \"{missing}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from fill import fill\nassert fill(\"{missing} and {present}\", {\"present\": \"value\"}) == \"{missing} and value\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{n}\", {\"n\": 42}) == \"42\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{b}\", {\"b\": True}) == \"True\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{n}\", {\"n\": None}) == \"None\"\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      163.5,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "fill-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-K1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "fill-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "seats",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from seats import Seats\ns = Seats(3)\ns.reserve(\"Ann\")\ns.reserve(\"Bob\")\ns.cancel(1)\nassert s.reserve(\"Cat\") == 1",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from seats import Seats\ns = Seats(1)\ns.reserve(\"Ann\")\nraises(ValueError, s.reserve, \"Bob\")",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from seats import Seats\nraises(KeyError, Seats(2).cancel, 1)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from seats import Seats\ns = Seats(2)\nassert s.reserve(\"Ann\") == 1 and s.who(1) == \"Ann\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from seats import Seats\ns = Seats(2)\ns.reserve(\"Ann\")\ns.cancel(1)\nassert s.who(1) is None",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      108.6,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'KeyError'> was not raised"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "seats-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'KeyError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "jobs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 2)\nj.add(\"B\", 2)\nassert j.next() == \"A\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"C\", 2)\nj.add(\"A\", 2)\nj.add(\"B\", 2)\nassert j.next() == \"C\"\nassert j.next() == \"A\"\nassert j.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from jobs import Jobs\nassert Jobs().next() is None",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nassert j.next() == \"A\"\nassert j.next() is None",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 2)\nj.add(\"A\", 2)\nassert j.waiting() == 2",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 2)\nj.add(\"A\", 2)\nassert j.next() == \"A\"\nassert j.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"C\", 2)\nj.add(\"A\", 1)\nj.add(\"B\", 2)\nj.add(\"A\", 2)\nassert j.waiting() == 3\nassert j.next() == \"C\"\nassert j.next() == \"A\"\nassert j.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"A\", 1)\nassert j.waiting() == 1\nassert j.next() == \"A\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 3)\nassert j.next() == \"B\"\nassert j.waiting() == 1",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 3)\nj.add(\"C\", 2)\nassert j.next() == \"B\"\nassert j.waiting() == 2\nassert j.next() == \"C\"\nassert j.waiting() == 1\nassert j.next() == \"A\"\nassert j.waiting() == 0",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      248.1,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED IndexError pop from empty list"
+      ],
+      [
+        "failed",
+        "FAILED IndexError pop from empty list"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "jobs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-K1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "jobs-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'A'"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "jobs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "split",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from split import split_bill\nraises(ValueError, split_bill, 10, 0)",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from split import split_bill\nassert split_bill(0, 3) == [0, 0, 0]",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      92.8,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "split-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-R3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "split-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "tree",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from tree import flatten\nassert flatten({\"db\": {\"login\": {\"name\": \"x\"}}}) == {\"db.login.name\": \"x\"}",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from tree import flatten\nassert flatten({\"a\": {\"b\": {}}}) == {\"a.b\": {}}",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from tree import flatten\nassert flatten({\"a\": [{\"b\": 1}]}) == {\"a\": [{\"b\": 1}]}",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from tree import flatten\nsettings = {\"a\": {\"b\": 1}}\nflatten(settings)\nassert settings == {\"a\": {\"b\": 1}}",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      26.0,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "tree-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-K1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "tree-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "limiter",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) == True\nassert l.allow(5) == False\nassert l.allow(10) == True",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) == True\nassert l.allow(5) == False\nassert l.allow(11) == True",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) == True\nassert l.allow(10) == True",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from limiter import Limiter\nl = Limiter(2, 5)\nassert l.allow(0) == True\nassert l.allow(0) == True\nassert l.allow(0) == False",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      65.4,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "limiter-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-R3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "limiter-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "roman",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(4) == \"IV\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(1) == \"I\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from roman import to_roman\nassert to_roman(3999) == \"MMMCMXCIX\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, 0)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from roman import to_roman\nraises(ValueError, to_roman, 4000)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from roman import from_roman\nassert from_roman(\"IV\") == 4",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from roman import from_roman\nassert from_roman(\"MMMCMXCIX\") == 3999",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from roman import from_roman\nraises(ValueError, from_roman, \"IIII\")",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from roman import from_roman\nraises(ValueError, from_roman, \"\")",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      45.7,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'roman'"
+      ]
+    ],
+    "after": {
+      "roman-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid subtractive notation"
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid subtractive notation"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid Roman numeral: 'IV'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "roman-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "overlay",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from overlay import overlay\nassert overlay({'a': {'b': {'c': 1}}}, {'a': {'b': {'d': 2}}}) == {'a': {'b': {'c': 1, 'd': 2}}}",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from overlay import overlay\nassert overlay({'a': 1}, {'a': None}) == {}",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from overlay import overlay\nbase = {'a': {'b': 1}}\nextra = {'a': {'c': 2}}\noverlay(base, extra)\nassert base == {'a': {'b': 1}} and extra == {'a': {'c': 2}}",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from overlay import overlay\nassert overlay({'a': 1}, {'a': 2}) == {'a': 2}",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      47.8,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "overlay-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "overlay-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "fill",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{x}}\", {{}}) == \"{x}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{}}\", {{}}) == \"{}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"pre {{x}} post\", {{}}) == \"pre {x} post\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from fill import fill\nassert fill(\"{{name}}\", {{\"name\": \"value\"}}) == \"{name}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{a}\", {{\"a\": \"{{b}}\", \"b\": \"c\"}}) == \"{{b}}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{x}\", {{\"x\": \"{{y}}\", \"y\": \"z\"}}) == \"{{y}}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{x}\", {{\"x\": \"{{a}} and {{b}}\"}}) == \"{{a}} and {{b}}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from fill import fill\nassert fill(\"{x}\", {{\"x\": \"\"}}) == \"\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from fill import fill\nassert fill(\"{missing}\", {{}}) == \"{missing}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from fill import fill\nassert fill(\"{a} {b}\", {{}}) == \"{a} {b}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from fill import fill\nassert fill(\"{a} {b}\", {{\"a\": \"1\"}}) == \"1 {b}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{n}\", {{\"n\": 42}}) == \"42\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{x}\", {{\"x\": None}}) == \"None\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{f}\", {{\"f\": 3.14}}) == \"3.14\"",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from fill import fill\nassert fill(\"{b}\", {{\"b\": True}}) == \"True\"",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      346.0,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError unhashable type: 'dict'"
+      ]
+    ],
+    "after": {
+      "fill-right": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-R1": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-R2": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-K1": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-0": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-1": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-2": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-3": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-control0": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-control1": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ],
+      "fill-control2": [
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError unhashable type: 'dict'"
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "seats",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from seats import Seats\ns = Seats(3)\ns.reserve(\"Ann\")\ns.reserve(\"Bob\")\ns.cancel(1)\nassert s.reserve(\"Cat\") == 1",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from seats import Seats\ns = Seats(1)\ns.reserve(\"Ann\")\nraises(ValueError, s.reserve, \"Bob\")",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from seats import Seats\nraises(KeyError, Seats(2).cancel, 1)",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from seats import Seats\ns = Seats(2)\ns.reserve(\"Ann\")\ns.cancel(1)\nassert s.who(1) is None",
+        "objection": null
+      }
+    ],
+    "rejected": [
+      {
+        "requirement": "K1-numbering",
+        "code": "from seats import Seats\ns = Seats(2)\nassert s.reserve(\"Ann\") == 1",
+        "why": "names no requirement"
+      },
+      {
+        "requirement": "K1-who",
+        "code": "from seats import Seats\ns = Seats(2)\ns.reserve(\"Ann\")\nassert s.who(1) == \"Ann\"",
+        "why": "names no requirement"
+      }
+    ],
+    "seconds": [
+      200.6,
+      0.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'KeyError'> was not raised"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "seats-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'KeyError'> was not raised"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "seats-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  }
+]
