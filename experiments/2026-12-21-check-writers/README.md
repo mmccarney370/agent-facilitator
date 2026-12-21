@@ -151,7 +151,10 @@ most 1 in 10 of the fair ones.**
 some six hours. We now take all 10 wrong checks and 20 fair ones chosen at random. The rule is the same: at least
 5 of the 10 wrong ones rejected, and at most 2 of the 20 fair ones.
 
-Result: not run yet.
+**Result: it fails the rule, so the next experiment does not use it.** It rejected 8 of the 10 wrong checks, which is
+enough, but also 3 of the 20 fair ones, and the limit was 2. With so few checks, one answer decided it. It is also
+slow: a median of 96 seconds a check, and 713 at worst. Thinking did help: without it, the same model rejected 59 of
+78 fair checks.
 
 ## Limitations
 
