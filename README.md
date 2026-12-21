@@ -260,6 +260,10 @@ and the later milestones wait.
 *"Best so far" is the setup tested in the [approved examples](experiments/2026-12-21-examples/README.md) experiment,
 on eight small tasks that we wrote. It fails on the first line only.*
 
+Verifying is one of five reasoning jobs, and the only one measured so far. The [research plan](docs/research-plan.md)
+sets a question, a prediction and a bar for each. To leave shadow mode, a setup must also show on a sealed set, with 95%
+confidence, that it calls fewer than 1 in 20 wrong pieces "done".
+
 | Milestone | What it adds | State |
 |---|---|---|
 | **Verifier gate** | A setup that meets the four limits, confirmed on tasks it has never seen | **In progress. No setup has passed** |

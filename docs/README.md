@@ -1,6 +1,7 @@
 # Documentation
 
 - [Design](design.md): the full plan. Most of it is not built yet.
+- [Research plan](research-plan.md): the five reasoning jobs, what is measured, and the bar for each.
 - [Decisions](decisions.md): choices made so far, and why.
 - [The long session](two-shapes.md): how the facilitator and the coding session work together, and why.
 - [Incident reports](incidents/README.md): what went wrong, why, and how it is prevented.
