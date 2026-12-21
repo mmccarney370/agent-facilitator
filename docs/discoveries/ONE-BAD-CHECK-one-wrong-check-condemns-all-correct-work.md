@@ -58,7 +58,8 @@ tasks:
 tasks](../../experiments/2026-12-21-unseen-tasks/README.md). One wrong check still condemned all correct work
 for its task. Ideas 1 and 3 stopped the misses, but [left almost everything
 unproven](UNPROVEN-MEANS-UNTESTED-most-requirements-never-got-a-fair-check.md). Idea 4 was wrong: the second
-look rejected 13 of 20 wrong checks and only 2 of 41 fair ones, so it stays.
+look rejected 13 of 20 wrong checks and only 2 of 41 fair ones, so it stayed for that model. A larger model later
+[missed its limit narrowly](../../experiments/2026-12-21-check-writers/README.md), and is used without it.
 
 ## Limits
 

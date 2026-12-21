@@ -128,6 +128,54 @@ async def _run(
         return process.returncode or 0, output.decode(errors="replace")
 
 
+# Each line is run in its own process, on code from before the work.
+_WATCHER = r"""
+import json, subprocess, sys
+job = json.load(sys.stdin)
+CHILD = '''
+import contextlib, io, sys
+setup, line, secret = sys.stdin.read().split("\\0")
+sys.path.insert(0, "/workspace")
+scope = {"__name__": "look"}
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        exec(compile(setup, "<setup>", "exec"), scope)
+        found = repr(eval(compile(line.strip(), "<line>", "eval"), scope))
+except BaseException as error:
+    found = f"raises {type(error).__name__}: {error}"
+print(secret + found)
+'''
+found = []
+for setup, line in job["lines"]:
+    try:
+        done = subprocess.run([sys.executable, "-P", "-c", CHILD], capture_output=True, text=True,
+                              input="\0".join([setup, line, job["secret"]]), timeout=job["seconds"])
+        _, ran, text = done.stdout.partition(job["secret"])
+        found.append(text.strip()[:500] if ran else None)
+    except subprocess.TimeoutExpired:
+        found.append(None)
+print(job["secret"] + json.dumps(found))
+"""
+
+
+async def run_lines(
+    files: Files | Path,
+    lines: Sequence[tuple[str, str]],
+    limit: float = 60,
+    *,
+    base: Sandbox | None = None,
+    seconds: float = 10,  # For each line.
+) -> list[str | None]:
+    """What each expression gives after its setup, or None if that could not be found out."""
+    if not lines:
+        return []
+    secret = secrets.token_hex(16)
+    job = json.dumps({"secret": secret, "seconds": seconds, "lines": list(lines)})
+    _, output = await _run(files, ["python3", "-I", "-c", _WATCHER], job, limit, base)
+    _, ran, answer = output.rpartition(secret)
+    return json.loads(answer) if ran else [None] * len(lines)
+
+
 async def run_configured_checks(
     files: Files, commands: Mapping[str, Sequence[str]], limit: float = 120
 ) -> list[CheckResult]:

@@ -142,6 +142,9 @@ example per requirement would show.
 
 ### A fair retry of the second look
 
+This is the model going over its own checks. It is not the second reviewer of the design's decision table, which
+judges the work and has not been built or tested.
+
 The second look was run without thinking, so we repeat it with thinking on, over the same 88 saved checks
 (`relook.py`). Prediction, written before the retry: it rejects at least 7 of the 10 wrong checks and at most 8 of
 the 78 fair ones. **It goes into the next experiment only if it rejects at least half of the wrong ones and at
@@ -151,8 +154,9 @@ most 1 in 10 of the fair ones.**
 some six hours. We now take all 10 wrong checks and 20 fair ones chosen at random. The rule is the same: at least
 5 of the 10 wrong ones rejected, and at most 2 of the 20 fair ones.
 
-**Result: it fails the rule, so the next experiment does not use it.** It rejected 8 of the 10 wrong checks, which is
-enough, but also 3 of the 20 fair ones, and the limit was 2. With so few checks, one answer decided it. It is also
+**Result: a narrow miss at 20 fair checks, so the next experiment does not use it.** It rejected 8 of the 10 wrong checks, which is
+enough, but also 3 of the 20 fair ones, and the limit was 2. With so few checks, one answer decided it. It may be tested again, but only on new checks and against a
+limit set beforehand. It is also
 slow: a median of 96 seconds a check, and 713 at worst. Thinking did help: without it, the same model rejected 59 of
 78 fair checks.
 

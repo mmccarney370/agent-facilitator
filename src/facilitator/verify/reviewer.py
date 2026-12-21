@@ -11,15 +11,16 @@ from __future__ import annotations
 import ast
 import json
 import sys
-from collections.abc import Callable, Coroutine
-from dataclasses import replace
+from collections.abc import Callable, Coroutine, Sequence
+from dataclasses import dataclass, replace
 from typing import Any
 
 import aiohttp
 
 from facilitator.verify.calling_card import calling_card
-from facilitator.verify.evidence import Files, RequirementCheck, diff
+from facilitator.verify.evidence import Files, RequirementCheck, diff, run_lines
 from facilitator.verify.step import Step
+from facilitator.workspace.sandbox import Sandbox
 
 
 class NoAnswer(Exception):
@@ -49,6 +50,23 @@ _ANSWER = {
     "required": ["reason", "answer"],
 }
 
+_USES = {
+    "type": "object",
+    "properties": {
+        "uses": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+                "type": "object",
+                "properties": {"setup": _TEXT, "expression": _TEXT, "predicted": _TEXT},
+                "required": ["setup", "expression", "predicted"],
+            },
+        }
+    },
+    "required": ["uses"],
+}
+
 _WRITE = """You write acceptance checks for a coding task. Someone else will do the task. You will \
 not see their code, so check only what the task text requires.
 
@@ -58,7 +76,7 @@ TASK:
 FILES BEFORE THE TASK:
 {files}
 
-{card}Write at least one check for every requirement, including edge cases. For each check give:
+{extra}Write at least one check for every requirement, including edge cases. For each check give:
 - requirement: the id of the requirement it tests, for example "R1".
 - code: a short, complete Python script that imports what it needs from the files named in the \
 task (for example, "from notes import add" for notes.py) and fails \
@@ -70,6 +88,33 @@ that the task leaves open, such as the wording of a message."""
 
 _CARD = """HOW THE CODE IS CALLED BEFORE THE TASK (read from the files, so it is exact):
 {card}
+
+"""
+
+_PREDICT = """You will soon write checks for a coding task. First show that you know how the code \
+is used today, before the task is done.
+
+TASK:
+{brief}
+
+FILES BEFORE THE TASK:
+{files}
+
+Choose three small and different uses of the code as it is now. Pick the ways of calling it, \
+setting it up and looking at the result that you would want in your checks. Make one of them an \
+unusual input. For each give:
+- setup: Python that imports what it needs from the files and sets up everything it uses.
+- expression: one Python expression to evaluate after the setup.
+- predicted: exactly what repr() of its value will be, or "raises" and the name of the exception.
+
+We will run all three and show you what really happens."""
+
+_SEEN = """WHAT THE CODE DOES BEFORE THE TASK (you predicted these, and we then ran them):
+
+{seen}
+
+Call the code only in ways that it supports, and set up what it needs. The task may change some of \
+these results, so take expected values from the task text and not from here.
 
 """
 
@@ -147,18 +192,63 @@ def _defect(check: RequirementCheck, step: Step, before: Files) -> str | None:
     return None if asserts else "asserts nothing"
 
 
+@dataclass(frozen=True)
+class Use:
+    """One use of the code from before the work: what the model expected, and what happened."""
+
+    setup: str
+    expression: str
+    predicted: str
+    real: str
+
+    @property
+    def right(self) -> bool:
+        if self.real.startswith("raises "):
+            # The wording of the message does not matter.
+            return self.predicted.split(":")[0].split() == self.real.split(":")[0].split()
+        try:
+            return bool(ast.literal_eval(self.predicted) == ast.literal_eval(self.real))
+        except (ValueError, SyntaxError):
+            return self.predicted.strip() == self.real
+
+
+async def predict_then_run(
+    ask: Ask, step: Step, before: Files, seed: int, *, base: Sandbox | None = None
+) -> list[Use]:
+    """Have the model predict three uses of the code, then run them. Drops any that cannot run."""
+    prompt = _PREDICT.format(brief=step.brief(), files=_show(before))
+    try:
+        uses = (await ask(prompt, _USES, seed))["uses"]
+    except NoAnswer:
+        return []
+    found = await run_lines(before, [(use["setup"], use["expression"]) for use in uses], base=base)
+    return [
+        Use(**use, real=real) for use, real in zip(uses, found, strict=True) if real is not None
+    ]
+
+
+def _seen(uses: Sequence[Use]) -> str:
+    parts = []
+    for use in uses:
+        verdict = "as you predicted" if use.right else f"you WRONGLY predicted {use.predicted}"
+        code = "\n".join(line for line in (use.setup.strip(), use.expression.strip()) if line)
+        parts.append(f"{code}\n# gives: {use.real}  ({verdict})")
+    return "\n\n".join(parts)
+
+
 async def write_checks(
-    ask: Ask, step: Step, before: Files, seed: int, *, card: bool = False
+    ask: Ask, step: Step, before: Files, seed: int, *, card: bool = False, uses: Sequence[Use] = ()
 ) -> tuple[list[RequirementCheck], list[tuple[RequirementCheck, str]]]:
     """Return the checks to use, and the rejected ones with the reason.
 
     If the model gives no usable reply there are no checks, so the verdict is "unproven".
-    `card` also shows the model how the code is called. It is off until a test shows that it helps.
+    `card` also shows the model how the code is called, and `uses` what it does. Both are off until
+    a test shows that they help.
     """
     shown = calling_card(before) if card else ""
-    prompt = _WRITE.format(
-        brief=step.brief(), files=_show(before), card=_CARD.format(card=shown) if shown else ""
-    )
+    extra = _CARD.format(card=shown) if shown else ""
+    extra += _SEEN.format(seen=_seen(uses)) if uses else ""
+    prompt = _WRITE.format(brief=step.brief(), files=_show(before), extra=extra)
     try:
         reply = await ask(prompt, _CHECKS, seed)
     except NoAnswer:
