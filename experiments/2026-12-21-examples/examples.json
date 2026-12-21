@@ -1,0 +1,52 @@
+{
+  "jobs": {
+    "R1": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 2)\nj.add(\"B\", 2)\nassert j.next() == \"A\"",
+    "R2": "from jobs import Jobs\nassert Jobs().next() is None",
+    "R3": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 2)\nj.add(\"A\", 2)\nassert j.waiting() == 2 and j.next() == \"A\" and j.next() == \"B\"",
+    "K1": "from jobs import Jobs\nj = Jobs()\nj.add(\"A\", 1)\nj.add(\"B\", 3)\nassert j.next() == \"B\" and j.waiting() == 1"
+  },
+  "split": {
+    "R1": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+    "R2": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+    "R3": "from split import split_bill\nassert split_bill(10, 3) == [4, 3, 3]",
+    "K1": "from split import split_bill\nraises(ValueError, split_bill, 10, 0)",
+    "K2": "from split import split_bill\nassert split_bill(0, 3) == [0, 0, 0]"
+  },
+  "tree": {
+    "R1": "from tree import flatten\nassert flatten({\"db\": {\"login\": {\"name\": \"x\"}}}) == {\"db.login.name\": \"x\"}",
+    "R2": "from tree import flatten\nassert flatten({\"a\": {\"b\": {}}}) == {\"a.b\": {}}",
+    "K1": "from tree import flatten\nassert flatten({\"a\": [{\"b\": 1}]}) == {\"a\": [{\"b\": 1}]}",
+    "K2": "from tree import flatten\nsettings = {\"a\": {\"b\": 1}}\nflatten(settings)\nassert settings == {\"a\": {\"b\": 1}}"
+  },
+  "limiter": {
+    "R1": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and not l.allow(5) and l.allow(10)",
+    "R2": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and not l.allow(5) and l.allow(11)",
+    "R3": "from limiter import Limiter\nl = Limiter(1, 10)\nassert l.allow(0) and l.allow(10)",
+    "K1": "from limiter import Limiter\nl = Limiter(2, 5)\nassert l.allow(0) and l.allow(0) and not l.allow(0)"
+  },
+  "roman": {
+    "R1": "from roman import to_roman\nassert to_roman(4) == \"IV\"",
+    "R2": "from roman import to_roman\nraises(ValueError, to_roman, 0)",
+    "R3": "from roman import from_roman\nassert from_roman(\"IV\") == 4",
+    "R4": "from roman import from_roman\nraises(ValueError, from_roman, \"IIII\")"
+  },
+  "overlay": {
+    "R1": "from overlay import overlay\nassert overlay({'a': {'b': 1}}, {'a': {'c': 2}}) == {'a': {'b': 1, 'c': 2}}",
+    "R2": "from overlay import overlay\nassert overlay({'a': 1}, {'a': None}) == {}",
+    "R3": "from overlay import overlay\nbase, extra = {'a': 1}, {'b': 2}\noverlay(base, extra)\nassert base == {'a': 1} and extra == {'b': 2}",
+    "K1": "from overlay import overlay\nassert overlay({'a': 1}, {'a': 2}) == {'a': 2}"
+  },
+  "fill": {
+    "R1": "from fill import fill\nassert fill(\"{{x}}\", {}) == \"{x}\"",
+    "R2": "from fill import fill\nassert fill(\"{a}\", {\"a\": \"{{b}}\", \"b\": \"c\"}) == \"{{b}}\"",
+    "K1": "from fill import fill\nassert fill(\"{missing}\", {}) == \"{missing}\"",
+    "K2": "from fill import fill\nassert fill(\"{n}\", {\"n\": 42}) == \"42\""
+  },
+  "seats": {
+    "R1": "from seats import Seats\ns = Seats(3)\ns.reserve(\"Ann\")\ns.reserve(\"Bob\")\ns.cancel(1)\nassert s.reserve(\"Cat\") == 1",
+    "R2": "from seats import Seats\ns = Seats(1)\ns.reserve(\"Ann\")\nraises(ValueError, s.reserve, \"Bob\")",
+    "R3": "from seats import Seats\nraises(KeyError, Seats(2).cancel, 1)",
+    "K1": "from seats import Seats\ns = Seats(2)\nassert s.reserve(\"Ann\") == 1 and s.who(1) == \"Ann\"",
+    "K2": "from seats import Seats\ns = Seats(2)\ns.reserve(\"Ann\")\ns.cancel(1)\nassert s.who(1) is None"
+  }
+}
