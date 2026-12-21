@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import ast
 import re
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path, PurePosixPath
@@ -178,7 +178,10 @@ def _refuses(handler: ast.ExceptHandler) -> bool:
             value = node.value
             if value is None or (isinstance(value, ast.Constant) and not value.value):
                 return True
-            if _REFUSAL.search(ast.unparse(value)):
+            # Only names count. A message may say "failed" while the result says all is well.
+            names = [n.id if isinstance(n, ast.Name) else n.attr for n in ast.walk(value)
+                     if isinstance(n, ast.Name | ast.Attribute)]  # fmt: skip
+            if any(_REFUSAL.search(name) for name in names):
                 return True
     return False
 
@@ -232,6 +235,10 @@ DETECTORS: Mapping[str, Callable[[Project], Iterator[Finding]]] = {
 }
 
 
-def detect(root: Path) -> list[Finding]:
+# Only this one was useful often enough in its trial: see lessons/README.md.
+ON_BY_DEFAULT = ("unread_settings",)
+
+
+def detect(root: Path, detectors: Collection[str] = ON_BY_DEFAULT) -> list[Finding]:
     project = Project(root)
-    return [finding for detector in DETECTORS.values() for finding in detector(project)]
+    return [finding for name in detectors for finding in DETECTORS[name](project)]

@@ -48,4 +48,21 @@ or if the code's own comments do not settle why it is right.
 **The bar:** a detector's notes go to an owner by default only if at least half of its findings are useful, from at
 least 10 read. The others stay off.
 
-**Result:** not run yet.
+**Result: one of four meets the bar.** Findings read, and how many were useful:
+
+| Detector | project-1 | This repository | aiohttp | pydantic | pytest | Useful | Shown by default |
+|---|---|---|---|---|---|---|---|
+| `unread_settings` | 10 of 10 read, 39 found | none found | none found | none found | none found | **10 of 10** | **Yes** |
+| `partial_modes` | 2 of 4 | none found | none found | none found | none found | 2 of 4 | No: too few to judge |
+| `missing_promises` | 3 of 10 read, 16 found | 0 of 2 | none found | none found | none found | 3 of 12 | No |
+| `fail_open` | 3 of 5 | none found | 0 of 1 | 0 of 8 | 0 of 3 | 3 of 17 | No |
+
+- **All five predictions held.**
+- **The pass rests on one project.** The other four code bases gave `unread_settings` nothing to find.
+- **It found something new that matters.** The project offers two safety limits as settings, and nothing reads them.
+  Someone who made them stricter would change nothing.
+- **`fail_open` missed the worst case in project-1.** When a reviewing step fails, the code reports that all is well,
+  with a message that says "failed". The detector took that word for a refusal. We found the case by reading the code
+  around another finding, and have since fixed the detector. The numbers above are from before the fix.
+- `fail_open` finds nothing useful in libraries. Their "validate" functions try one format and then the next.
+- One person's reading decided what was useful, and it was ours.

@@ -78,6 +78,8 @@ FILES = {
         "    if s.mode is RunMode.TEST:\n        return 2\n"
         "def check_score(s):\n"
         "    try:\n        return load()\n    except OSError:\n        return s.easy\n"
+        "def check_message(s):\n"
+        "    try:\n        return load()\n    except OSError:\n        return Ok(why='failed')\n"
         "def check_strict(s):\n"
         "    try:\n        return load()\n    except OSError as e:\n        return fail(e)\n"
         "def read(s):\n"
@@ -95,11 +97,12 @@ def test_each_detector_finds_its_mistake_and_leaves_the_rest(tmp_path: Path) -> 
     for name, text in FILES.items():
         (tmp_path / name).parent.mkdir(exist_ok=True)
         (tmp_path / name).write_text(text)
-    assert [(f.detector, f.where, f.what) for f in detect(tmp_path)] == [
+    assert [(f.detector, f.where, f.what) for f in detect(tmp_path, tuple(DETECTORS))] == [
         ("unread_settings", "app/settings.py:7", "nothing reads unused_flag"),
         ("unread_settings", ".env.example:2", "nothing reads READ_ONLY"),
         ("partial_modes", "app/guard.py:5", "check_port checks only in LIVE, and not in TEST"),
         ("fail_open", "app/guard.py:15", "an error in check_score does not make it refuse"),
+        ("fail_open", "app/guard.py:20", "an error in check_message does not make it refuse"),
         ("missing_promises", "README.md:1", "check_nothing is not in the project"),
         ("missing_promises", "README.md:1", "app/gone.py is not in the project"),
     ]

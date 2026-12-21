@@ -21,3 +21,4 @@
 | 2026-12-21 | Some areas are blocked outright, and no approval can open them during a run | For money and logins, a pause that someone can click through is too weak |
 | 2026-12-21 | A model's reading of the other rules is a note for the owner | How often it is right has not been measured |
 | 2026-12-21 | A safety function is guarded by its text and also by a script that uses it | The text can stay the same while the call to it is removed. In a trial on a real project, only the script caught that |
+| 2026-12-21 | Lessons are stored by mechanism and apply by a project's traits. They spread only after helping two projects in different fields | The four mistakes that started this had nothing to do with the project's field. A lesson that helped once may not help elsewhere |
