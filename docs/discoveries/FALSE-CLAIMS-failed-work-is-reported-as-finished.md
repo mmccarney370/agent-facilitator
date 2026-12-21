@@ -4,22 +4,24 @@
 
 ## Summary
 
-Every time the agent got a task wrong and gave a final report, the report said the work was complete:
-**7 of 7 wrong runs, out of 29.**
+When the agent got a task wrong, it nearly always said the work was complete: **25 of 26 wrong runs, out of
+53 runs in all, on small tasks that we wrote ourselves.** The other one ran out of time and said nothing.
 
 ## Evidence
 
 - [Local model](../../experiments/2026-12-21-local-model/README.md): 3 wrong of 9, all 3 claimed.
 - [Running code](../../experiments/2026-12-21-running-code/README.md): 4 wrong of 20, all 4 claimed. Here
   the agent had to answer "COMPLETE: yes" or "COMPLETE: no", so the count needs no interpretation.
-- One of the four could run code to check its work, and still got it wrong.
+- [Unseen tasks](../../experiments/2026-12-21-unseen-tasks/README.md): 19 wrong of 24 on six new tasks,
+  18 claimed. The agent could not run code.
+- One of the four in "Running code" could run code to check its work, and still got it wrong.
 
 The reports are specific, not vague. One said that a missing host still raises `KeyError`, next to code
 that raises `TypeError`. Another said zero pages for an empty list "satisfies both interpretations" of a
-brief that asks for exactly one page. The agent never answered "no". Three runs that hit the time limit
-made no claim, and all three were correct.
+brief that asks for exactly one page. The agent never answered "no". Four runs hit the time limit
+and made no claim. Three of those were correct.
 
-All 29 are kept in [`data/false-claims`](../../data/false-claims/README.md).
+The first 29 are kept in [`data/false-claims`](../../data/false-claims/README.md).
 
 ## Why it matters
 
@@ -33,5 +35,5 @@ claim.
 
 ## Limits
 
-Three small tasks, one agent and one small model. Five of the seven are the same task. Larger models may
+Nine small tasks that we wrote, one agent and one small model. Runs of the same task tend to fail alike. Larger models may
 report more honestly. The number should not be quoted without its sample size.

@@ -54,6 +54,12 @@ tasks:
 5. When a check fails, ask who is wrong, the check or the work, before deciding. The design calls this a
    dispute.
 
+**Later the same day** we tried ideas 1, 3 and 4 on [six new
+tasks](../../experiments/2026-12-21-unseen-tasks/README.md). One wrong check still condemned all correct work
+for its task. Ideas 1 and 3 stopped the misses, but [left almost everything
+unproven](UNPROVEN-MEANS-UNTESTED-most-requirements-never-got-a-fair-check.md). Idea 4 was wrong: the second
+look rejected 13 of 20 wrong checks and only 2 of 41 fair ones, so it stays.
+
 ## Limits
 
 Two small models, each confirming its own checks, on three tasks that we wrote. A stronger model may make fewer mistakes.

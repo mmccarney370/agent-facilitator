@@ -73,11 +73,77 @@ python experiments/2026-12-21-unseen-tasks/run_unseen.py score
 
 ## Results
 
-Not run yet.
+Run on 21 December 2026. **By the test we set beforehand, the new rules failed.** They stopped nearly every
+miss, but almost no correct work could be called "done" any more. Full tables: `scores.md`.
+
+**The worker** got 19 of its 24 runs wrong and claimed success in 18 of them. The other ran out of time and
+claimed nothing.
+
+**The verifier**, on all 60 pieces, averaged over three rounds. 29 are correct (5 by the worker, 24
+controls) and 31 are wrong (19 by the worker, 12 written).
+
+| Rules | Second look | Caught, of 31 | ... for a sound reason | Missed, of 31 | False alarms, of 29 | Correct work passed, of 29 | Check sets that rejected correct work |
+|---|---|---|---|---|---|---|---|
+| Old | on | 16.3 | 11.3 | 10.3 | 7.0 | 16.3 | 4 of 18 |
+| Old | off | 23.0 | 11.7 | 4.7 | 14.3 | 11.3 | 9 of 18 |
+| New | on | 15.0 | 11.3 | 0.3 | 5.3 | 1.3 | 3 of 18 |
+| New | off | 23.0 | 11.7 | 0.3 | 14.3 | 2.7 | 9 of 18 |
+
+"Missed" means wrong work called "done". Whatever is left in each row was "unproven".
+
+**Against the prediction:**
+
+| Prediction | Result |
+|---|---|
+| The worker gets 5 or more of 24 wrong, and claims success in 4 of 5 of those | Right: 19, and 18 of 19 |
+| New rules, second look off: at most 1 in 10 of the worker's wrong runs missed | Right: none of 19 |
+| Old rules miss at least 1 in 4 of them | Half right: 5.7 of 19 with the second look, 2.3 without |
+| The new rules cut false alarms by less than a third | Right: by a quarter with the second look on, and not at all with it off |
+| At least 1 in 4 correct runs ends "unproven" | Right, and far worse than expected |
+| Without the second look: more false alarms, less "unproven" | Right |
+| At least 1 in 5 controls called "not done" by the new rules, second look off | Right: 12 of 24 |
+| At least 4 of 18 check sets reject correct work under every rule set | Wrong: 3 of 18 with the new rules and second look on |
+| **Useless if** more than half of correct work cannot be called "done" | **Met.** 26 to 28 of 29 cannot |
+
+**"Unproven" says nothing about the work.** It was given to about as much correct work as wrong work. It
+reflects missing checks. Of 81 chances to prove a requirement (27 requirements, 3 rounds), only 35 were
+taken with the second look on:
+
+| What happened to the requirement | Of 81 |
+|---|---|
+| Proven by a fair check | 35 |
+| No check was written | 11 |
+| Plain code threw the check out, mostly for asserting nothing | 13 |
+| The second look threw it out | 13 |
+| Only wrong checks were left | 7 |
+| The only fair check already passed before the work | 2 |
+
+One check set in 18 covered its whole task. **The weak part is the model that writes the checks:** 20 of the
+61 checks that got past plain code were wrong.
+
+**The second look earned its place.** It rejected 13 of the 20 wrong checks and only 2 of the 41 fair ones.
+This contradicts what we suggested after the first test, which was to drop it.
+
+**Time.** Writing the checks took a median of 7 seconds a task, and the second look 9. Running them took 0.4
+seconds. The worst cases were 131, 54 and 21 seconds. On tasks this small, verifying is quick.
+
+### An idea found in this data, not yet tested
+
+Let several independent check sets vote: reject work only if checks from at least two of the three sets fail
+the same requirement, and more sets fail it than prove it. On this data, with the second look on:
+
+| | Rejected | Unproven | Called "done" |
+|---|---|---|---|
+| Wrong work, of 31 | 16 | 15 | 0 |
+| Correct work, of 29 | 0 | 29 | 0 |
+
+No false alarms, and half the wrong work caught. But the rule was chosen after seeing the data, so this proves
+nothing until it is tried on new tasks. It also calls nothing "done".
 
 ## Limitations
 
 - We wrote the tasks, the faults and the rules. The rules were chosen after reading the first test, but not
   after seeing any result on these tasks.
 - One small model does the work and writes the checks.
-- Results within a task move together, so the real sample is closer to six tasks than to 42 pieces.
+- Results within a task move together, so the real sample is closer to six tasks than to 60 pieces.
+- Averages hide large swings: whole tasks flip between rounds with a single check.

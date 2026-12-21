@@ -121,13 +121,14 @@ model provider.
 | [Local model](experiments/2026-12-21-local-model/README.md) | Can a small local model do the work? | Sometimes. It passed 6 of 9 tasks and claimed success on all 3 failures |
 | [Running code](experiments/2026-12-21-running-code/README.md) | Did it fail because it could not run code? | Not settled. It passed 7 of 10 without running code and 9 of 10 with it, too few runs to tell |
 | [Key swap](experiments/2026-12-21-key-swap/README.md) | Can an agent work with a key it never holds? | Yes. The key stayed out of the container in all 17 runs. Codex did the work only when told to rely on our container instead of its own sandbox |
-| [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably yet. Checks written by two small local models caught some false claims, but one wrong check often rejected many correct runs |
+| [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably. Checks written by two small local models caught some false claims, but one wrong check often rejected many correct runs |
+| [Unseen tasks](experiments/2026-12-21-unseen-tasks/README.md) | Do two plain-code rules make checking reliable? | No. They cut wrong work called "done" from 10 of 31 to almost none, but then nearly all correct work was "unproven" too. The small model writes too few good checks |
 
-**Failed runs that claimed success: 7 of 7**, out of 29 recorded runs. This is the number the project
-is about, and we record it for every run. The sample is small and comes from one model.
+**Failed runs that claimed success: 25 of 26**, out of 53 recorded runs. This is the number the project
+is about, and we record it for every run. It comes from one small model on nine small tasks that we wrote
+ourselves, so it says nothing yet about larger models or real projects.
 
-The runs with a local model are smoke tests on three small tasks that we wrote by hand: nine runs in
-the first experiment and twenty in the second. They show that the parts work together. They do not
+The runs with a local model are smoke tests on nine small tasks that we wrote by hand. They show that the parts work together. They do not
 measure how good the model is. We write down our prediction before each experiment and keep the results that prove us
 wrong.
 
