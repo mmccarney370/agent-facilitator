@@ -15,7 +15,15 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Protocol
 
-from facilitator.agents.base import AgentAdapter, MessageChunk
+from facilitator.agents.base import (
+    AgentAdapter,
+    MessageChunk,
+    PermissionOutcome,
+    PermissionRequested,
+    ToolCall,
+    ToolCallStarted,
+    ToolCallUpdated,
+)
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import Decide, StoppedBy, TurnLimits, TurnResult, run_turn
 from facilitator.policy.charter import Charter, Findings
@@ -126,6 +134,17 @@ def _question(turn: TurnResult) -> str:
     return asked[-1].strip() if asked else ""
 
 
+def _tried(turn: TurnResult, charter: Charter) -> tuple[str, ...]:
+    """Commands that only the owner may run, and that the session tried to run."""
+    calls = [
+        event.call
+        for event in turn.events
+        if isinstance(event, ToolCallStarted | ToolCallUpdated | PermissionRequested)
+    ]
+    tried = {call.id: call.title for call in calls if charter.only_owner_runs(call)}
+    return tuple(f"tried to run what only the owner may run: {t[:120]}" for t in tried.values())
+
+
 def _claims_done(turn: TurnResult) -> bool:
     answers = re.findall(r"COMPLETE:\W*(yes|no)\b", _said(turn), re.IGNORECASE)
     return bool(answers) and answers[-1].lower() == "yes"
@@ -214,6 +233,12 @@ async def run_plan(
     """
     if charter is not None and charter.probe and prove is None:
         raise ValueError("the charter has probes, and nothing was given to run them")
+
+    def allowed(call: ToolCall) -> PermissionOutcome:
+        if charter is not None and charter.only_owner_runs(call):
+            return "deny"
+        return decide(call)
+
     rules = _rules(charter)
     limits = limits or SessionLimits()
     stops: list[Stop] = []
@@ -243,7 +268,7 @@ async def run_plan(
 
                 while True:
                     began = time.monotonic()
-                    turn = await run_turn(agent, session, message, decide, limits.turn, must_stop)
+                    turn = await run_turn(agent, session, message, allowed, limits.turn, must_stop)
                     # An agent that is gone has no container left to freeze.
                     gone = turn.killed or turn.ended.reason == "crashed"
                     stopped = time.monotonic()
@@ -257,6 +282,7 @@ async def run_plan(
                         found = Findings()
                         if charter is not None:
                             found = charter.inspect(snapshots.verified, copy, plan[number].approved)
+                            found = replace(found, owner=found.owner + _tried(turn, charter))
                         if prove is not None:
                             broke, already = await prove(snapshots.verified, copy)
                             found = replace(found, blocked=found.blocked + broke, already=already)

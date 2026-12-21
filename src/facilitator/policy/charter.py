@@ -7,6 +7,8 @@ has a say only in the last part:
   allow it.
 - `owner`: the owner decides first. The run ends with the change uncommitted, unless the owner
   approved that area for the step.
+- `owner_runs`: commands that only the owner may run. No step can allow one. An agent that asks to
+  run one is refused, and the run ends for the owner to look at.
 - `separate` and `forbidden`: rules that a lint can check. A breach is a finding about the work.
   Only new breaches count, so the agent is not blamed for what was there before.
 - `detect`: detectors to run on the whole project. Off unless named here, because each has only
@@ -36,6 +38,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
+from facilitator.agents.base import ToolCall
 from facilitator.verify.detectors import DETECTORS, detect
 from facilitator.workspace.snapshots import MAX_READ, SKIP, added_lines, changed_files, same_file
 
@@ -120,12 +123,19 @@ class Findings:
 class Charter(_Part):
     blocked: tuple[Area, ...] = ()
     owner: tuple[Area, ...] = ()
+    owner_runs: tuple[Pattern, ...] = ()
     guarded: tuple[Guarded, ...] = ()
     probe: tuple[Probe, ...] = ()
     separate: tuple[Separate, ...] = ()
     forbidden: tuple[Forbidden, ...] = ()
     detect: tuple[Annotated[str, AfterValidator(_exists)], ...] = ()
     judged: tuple[str, ...] = ()
+
+    def only_owner_runs(self, call: ToolCall) -> bool:
+        """Whether the agent tries to run a command that is the owner's alone."""
+        said = " ".join([call.title, *_strings(call.raw_input)])
+        runs = call.kind in ("execute", "other")
+        return runs and any(re.search(pattern, said) for pattern in self.owner_runs)
 
     def off_limits(
         self, before: Path, after: Path, approved: Collection[str] = ()
@@ -197,6 +207,7 @@ class Charter(_Part):
         lines += [f"- Never change this function: {r.function} in {r.file}" for r in self.guarded]
         lines += [f"- Must stay true: {probe.name}" for probe in self.probe]
         lines += [f"- Only with the owner's approval: {area.name}" for area in self.owner]
+        lines += [f"- Never run this, only the owner does: {p}" for p in self.owner_runs]
         lines += [f"- {rule.name}" for rule in self.separate]
         lines += [f"- {rule.name}" for rule in self.forbidden]
         lines += [f"- Add nothing that this check finds: {name}" for name in self.detect]
@@ -210,6 +221,15 @@ def load(path: Path) -> Charter:
         if not (area.paths or area.text or area.new_folders_in):
             raise ValueError(f"nothing is covered by the area {area.name!r}")
     return charter
+
+
+def _strings(value: object) -> Iterator[str]:
+    """All text in the input of a tool. A command may be one string or a list of words."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict | list | tuple):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from _strings(item)
 
 
 def _covers(patterns: Collection[str], name: Path) -> bool:

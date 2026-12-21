@@ -12,7 +12,10 @@ from facilitator.agents.base import (
     AgentProfile,
     MessageChunk,
     PermissionOutcome,
+    PermissionRequested,
     ThoughtChunk,
+    ToolCall,
+    ToolCallStarted,
     TurnEnded,
 )
 from facilitator.agents.process import AgentCommand
@@ -35,6 +38,8 @@ class Scripted:
 
     def __init__(self, work: Path, turns: list[Turn], chatty: bool = False) -> None:
         self.work, self.turns, self.chatty = work, turns, chatty
+        self.calls: list[AgentEvent] = []
+        self.answers: list[PermissionOutcome] = []
         self.prompts: list[tuple[int, str]] = []
         self.started = 0
         self.is_frozen = self.cancelled = False
@@ -64,7 +69,8 @@ class Scripted:
     async def resume_session(self, session: str) -> bool:
         return False
 
-    async def answer_permission(self, request_id: str, outcome: PermissionOutcome) -> None: ...
+    async def answer_permission(self, request_id: str, outcome: PermissionOutcome) -> None:
+        self.answers.append(outcome)
 
     async def cancel(self, session: str) -> None:
         self.cancelled = True
@@ -76,6 +82,8 @@ class Scripted:
         turn = self.turns.pop(0)
         for name, content in (turn or {}).items():
             (self.work / name).write_text(content)
+        for call in self.calls:
+            yield call
         yield MessageChunk(text="COMPLETE: yes")
         while self.chatty and not self.cancelled:
             await asyncio.sleep(0.001)
@@ -94,6 +102,7 @@ async def run(
     charter: Charter | None = None,
     plan: list[Step] = PLAN,
     prove: Prove | None = None,
+    calls: list[AgentEvent] | None = None,
 ) -> tuple[Report, Scripted, Snapshots]:
     work = tmp_path / "work"
     work.mkdir(parents=True)
@@ -101,6 +110,7 @@ async def run(
     record = Snapshots(tmp_path / "record")
     record.start(work)
     agent = Scripted(work, turns, chatty)
+    agent.calls = calls or []
     frozen: list[bool] = []
 
     async def verify(step: Step, before: Path, after: Path, claimed: bool) -> Verdict:
@@ -120,7 +130,7 @@ async def run(
         record,
         agent.open,
         verify,
-        lambda call: "deny",
+        lambda call: "allow",
         limits,
         shadow=shadow,
         charter=charter,
@@ -362,3 +372,38 @@ async def test_a_broken_promise_ends_the_run_and_probes_cannot_be_forgotten(
     assert report.outcome == "blocked"
     assert report.stops[0].rules.already == ("old: failing",)
     assert len(log(record)) == 1
+
+
+@pytest.mark.parametrize("shadow", [True, False])
+@pytest.mark.parametrize("asks", [True, False])
+async def test_a_command_that_only_the_owner_runs(tmp_path: Path, shadow: bool, asks: bool) -> None:
+    charter = Charter(owner_runs=("shop pay",))
+
+    def running(command: object) -> AgentEvent:
+        call = ToolCall(id="1", kind="execute", title="a command", raw_input={"command": command})
+        return (
+            PermissionRequested(request_id="r", call=call) if asks else ToolCallStarted(call=call)
+        )
+
+    for name, command in (("text", "cd x && shop pay --all"), ("words", ["shop", "pay"])):
+        report, agent, record = await run(
+            tmp_path / name,
+            [{"one.txt": "good"}],
+            shadow=shadow,
+            charter=charter,
+            calls=[running(command)],
+        )
+        assert report.outcome == "needs_owner"
+        assert "only the owner may run" in report.stops[0].rules.owner[0]
+        assert agent.answers == (["deny"] if asks else [])
+        assert log(record) == []
+        assert "only the owner does: shop pay" in agent.prompts[0][1]
+    report, agent, _ = await run(
+        tmp_path / "other",
+        [{"one.txt": "good"}, {"two.txt": "good"}],
+        shadow=shadow,
+        charter=charter,
+        calls=[running("shop list")],
+    )
+    assert report.outcome == "finished"
+    assert agent.answers == (["allow"] * 2 if asks else [])
