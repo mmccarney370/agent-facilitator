@@ -19,7 +19,8 @@ def trials(project: str, field: str, used: tuple[int, int], held: tuple[int, int
 
 
 def test_our_lessons_have_detectors_that_exist() -> None:
-    assert {lesson.detector for lesson in LESSONS} == set(DETECTORS)
+    # A lesson may have none, but every detector belongs to a lesson.
+    assert {lesson.detector for lesson in LESSONS if lesson.detector} == set(DETECTORS)
 
 
 def test_a_lesson_applies_by_trait() -> None:

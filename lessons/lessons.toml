@@ -36,3 +36,10 @@ traits = ["documents"]
 cwe = ["CWE-1068: Inconsistency Between Implementation and Documented Design"]
 detector = "missing_promises"
 home = "project-1"
+
+[[lessons]]
+id = "COMMAND-NOT-CHECKED"
+mechanism = "A person is handed a command that was never checked against the machine it will run on, so it fails on something a quick look would have shown."
+rule = "Before handing over commands, look where they will run, without changing anything: the right interpreter, installed tools, free ports, running services. Say what is missing first, and join steps so that a failure stops the rest."
+traits = ["commands for people"]
+home = "this tool"

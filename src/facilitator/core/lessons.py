@@ -26,7 +26,13 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 Trait = Literal[
-    "operating modes", "external services", "money", "personal data", "settings", "documents"
+    "operating modes",
+    "external services",
+    "money",
+    "personal data",
+    "settings",
+    "documents",
+    "commands for people",
 ]
 Status = Literal["on trial", "global", "retired"]
 

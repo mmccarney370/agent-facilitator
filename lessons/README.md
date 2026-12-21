@@ -10,7 +10,7 @@ stored by its **mechanism**, and not by the kind of project it came from.
 | Rule | What to do about it | Any project with the same traits |
 
 A lesson [applies by traits](../src/facilitator/core/lessons.py): operating modes, external services, money,
-personal data, settings or documents. Where a name from the [CWE catalogue](https://cwe.mitre.org/) fits, the lesson
+personal data, settings, documents, or commands for people to run. Where a name from the [CWE catalogue](https://cwe.mitre.org/) fits, the lesson
 carries it. We matched those by name and have not compared the full definitions.
 
 ## How a lesson earns its place
@@ -26,12 +26,14 @@ carries it. We matched those by name and have not compared the full definitions.
 in 2 to 1 in 10 passes on one project about 47% of the time, and it needs two projects, so about 22% overall. We
 chose too few global lessons over lucky ones. With many lessons on trial, some will still pass by luck.
 
-An owner has agreed to 10 and 1 in 20. The 40 is our own choice. No lesson has been through this yet. All four in
-[lessons.toml](lessons.toml) come from one project and are on trial.
+An owner has agreed to 10 and 1 in 20. The 40 is our own choice. No lesson has been through this yet. All five in
+[lessons.toml](lessons.toml) are on trial. Four come from one project. The fifth, `COMMAND-NOT-CHECKED`, comes from this
+tool: it handed its owner commands that needed another interpreter and a tool that was not installed. It has no
+detector, and nothing in the tool checks commands yet.
 
 ## Detectors
 
-Each of the four has a [detector](../src/facilitator/verify/detectors.py) that needs no model. A detector gives places
+Each of the first four has a [detector](../src/facilitator/verify/detectors.py) that needs no model. A detector gives places
 to look at. It decides nothing.
 
 **What they cannot see.** They were written after we knew the four mistakes, so finding those again proves nothing.
