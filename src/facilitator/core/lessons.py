@@ -8,6 +8,9 @@ A lesson applies where a project has the same traits, whatever its field. On eac
 applies, a coin decides whether it is used or held back, so that its effect can be measured. It
 becomes global after it has measurably helped two projects in different fields, and is retired if
 it has had a fair chance and shown nothing.
+
+Each project is judged once, on its first steps of each kind. Looking again whenever a step is
+added would give luck a new chance each time.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ Trait = Literal[
 ]
 Status = Literal["on trial", "global", "retired"]
 
-# Steps needed with the lesson and without it, before one project says anything.
+# Steps with the lesson and without it that decide for one project. Later ones do not count.
 MIN_EACH = 10
 # How likely the difference may be by chance alone.
 MAX_CHANCE = 0.05
@@ -88,6 +91,12 @@ def chance(trials: Sequence[Trial]) -> float:
     return ways / comb(total, len(used))
 
 
+def _first(trials: Sequence[Trial]) -> list[Trial]:
+    """The steps that count for one project, in the order they were recorded."""
+    used = [trial for trial in trials if trial.used][:MIN_EACH]
+    return used + [trial for trial in trials if not trial.used][:MIN_EACH]
+
+
 def _sides(trials: Sequence[Trial]) -> int:
     used = sum(trial.used for trial in trials)
     return min(used, len(trials) - used)
@@ -97,7 +106,7 @@ def status(lesson: Lesson, trials: Sequence[Trial]) -> Status:
     mine = [trial for trial in trials if trial.lesson == lesson.id]
     helped = []
     for project in sorted({trial.project for trial in mine}):
-        here = [trial for trial in mine if trial.project == project]
+        here = _first([trial for trial in mine if trial.project == project])
         if _sides(here) >= MIN_EACH and chance(here) <= MAX_CHANCE:
             helped.append(here[0].field)
     if len(set(helped)) >= 2:

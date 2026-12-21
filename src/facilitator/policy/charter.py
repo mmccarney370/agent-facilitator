@@ -9,6 +9,8 @@ has a say only in the last part:
   approved that area for the step.
 - `separate` and `forbidden`: rules that a lint can check. A breach is a finding about the work.
   Only new breaches count, so the agent is not blamed for what was there before.
+- `detect`: detectors to run on the whole project. Off unless named here, because each has only
+  proven itself on certain projects. Again only new findings count.
 - `guarded`: one function that must stay exactly as it is. The owner may approve moving it, once,
   to the file named in the rule. Any other change to it is blocked.
 - `probe`: a script that must keep passing on the project's code, however that code is arranged. It
@@ -34,6 +36,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
+from facilitator.verify.detectors import DETECTORS, detect
 from facilitator.workspace.snapshots import MAX_READ, SKIP, added_lines, changed_files, same_file
 
 
@@ -43,6 +46,12 @@ def _compiles(pattern: str) -> str:
     except re.error as error:
         raise ValueError(f"not a valid pattern: {pattern}") from error
     return pattern
+
+
+def _exists(name: str) -> str:
+    if name not in DETECTORS:
+        raise ValueError(f"no such detector: {name}")
+    return name
 
 
 Pattern = Annotated[str, AfterValidator(_compiles)]
@@ -115,6 +124,7 @@ class Charter(_Part):
     probe: tuple[Probe, ...] = ()
     separate: tuple[Separate, ...] = ()
     forbidden: tuple[Forbidden, ...] = ()
+    detect: tuple[Annotated[str, AfterValidator(_exists)], ...] = ()
     judged: tuple[str, ...] = ()
 
     def off_limits(
@@ -154,6 +164,13 @@ class Charter(_Part):
                         for line in _added(before / name, after / name)
                         if re.search(rule.text, line)
                     ]
+        if self.detect:
+            old, new = (
+                # Without the line, which moves whenever something is added above it.
+                {(f.where.rsplit(":", 1)[0], f.what): f for f in detect(root, self.detect)}
+                for root in (before, after)
+            )
+            broken += [f"{new[key].where}: {new[key].what}" for key in sorted(new.keys() - old)]
         return Findings(blocked, owner, tuple(broken))
 
     def locked(self, project: Path) -> tuple[str, ...]:
@@ -182,6 +199,7 @@ class Charter(_Part):
         lines += [f"- Only with the owner's approval: {area.name}" for area in self.owner]
         lines += [f"- {rule.name}" for rule in self.separate]
         lines += [f"- {rule.name}" for rule in self.forbidden]
+        lines += [f"- Add nothing that this check finds: {name}" for name in self.detect]
         lines += [f"- {rule}" for rule in self.judged]
         return "\n".join(lines)
 

@@ -68,6 +68,21 @@ class Project:
         return found
 
 
+def _acting(tree: ast.Module) -> str:
+    """The names and strings in Python code. Comments and docstrings only talk about a setting."""
+    said = {id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Expr)}
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            found.append(node.id)
+        elif isinstance(node, ast.Attribute):
+            found.append(node.attr)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if id(node) not in said:
+                found.append(node.value)
+    return "\n".join(found)
+
+
 def unread_settings(project: Project) -> Iterator[Finding]:
     fields: dict[str, tuple[str, int]] = {}
     for name, tree in project.trees.items():
@@ -85,11 +100,25 @@ def unread_settings(project: Project) -> Iterator[Finding]:
     for field, (name, line) in fields.items():
         if uses.get(field, 0) <= 1 and field != "model_config":  # Only where it is declared.
             yield Finding("unread_settings", f"{name}:{line}", f"nothing reads {field}")
+    code = "\n".join(
+        _acting(project.trees[name]) if name in project.trees else text
+        for name, text in project.code.items()
+    )
+
+    def is_read(offered: str) -> bool:
+        if re.search(rf"\b{offered}\b", code):
+            return True
+        low = offered.lower()
+        if not fields or "__" in offered:  # No settings class, or one with settings inside it.
+            return low in uses
+        # A settings class only takes its own fields, perhaps with a prefix in front.
+        return any(low == field or low.endswith("_" + field) for field in fields)
+
     for name, text in project.text.items():
         if _EXAMPLES.search(name):
             for number, shown in enumerate(text.splitlines(), 1):
                 offered = re.match(r"\s*(?:export\s+)?([A-Z][A-Z0-9_]+)=", shown)
-                if offered and offered[1].lower() not in uses:
+                if offered and not is_read(offered[1]):
                     yield Finding(
                         "unread_settings", f"{name}:{number}", f"nothing reads {offered[1]}"
                     )

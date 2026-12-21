@@ -17,11 +17,17 @@ carries it. We matched those by name and have not compared the full definitions.
 
 1. It starts **on trial**. On each step where it applies, a coin decides whether it is used or held back.
 2. It becomes **global** after it has measurably helped **two projects in different fields**. For one project that
-   means at least 10 steps with it and 10 without, and less than a 1 in 20 chance that the difference is luck.
+   means less than a 1 in 20 chance that the difference is luck, over its **first** 10 steps with it and first 10
+   without. Each project is judged once, on those steps. Testing again after every step would give luck a new chance
+   each time.
 3. It is **retired** if it has had 40 steps each way over all projects and has not helped any of them.
 
-The numbers 10, 1 in 20 and 40 are our first choice and not yet agreed with a project's owner. No lesson has been
-through this yet. All four in [lessons.toml](lessons.toml) come from one project and are on trial.
+**This will rarely pass, and that is known.** Ten and ten is a small sample. A lesson that cuts mistakes from 1 step
+in 2 to 1 in 10 passes on one project about 47% of the time, and it needs two projects, so about 22% overall. We
+chose too few global lessons over lucky ones. With many lessons on trial, some will still pass by luck.
+
+An owner has agreed to 10 and 1 in 20. The 40 is our own choice. No lesson has been through this yet. All four in
+[lessons.toml](lessons.toml) come from one project and are on trial.
 
 ## Detectors
 
@@ -65,4 +71,9 @@ least 10 read. The others stay off.
   with a message that says "failed". The detector took that word for a refusal. We found the case by reading the code
   around another finding, and have since fixed the detector. The numbers above are from before the fix.
 - `fail_open` finds nothing useful in libraries. Their "validate" functions try one format and then the next.
+- **It also missed three settings of the same kind**, because other code uses the
+  same names or mentions them in a comment. We found that later and
+  fixed it. Nothing above was counted again.
+- `unread_settings` now runs at every stop on project-1. Any other project has to ask for it, because it is unproven
+  there.
 - One person's reading decided what was useful, and it was ours.

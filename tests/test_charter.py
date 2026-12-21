@@ -152,6 +152,16 @@ def test_forbidden_text_and_unreadable_code(charter: Charter, before: Path) -> N
     assert "cannot be read" in charter.inspect(before, after).broken[0]
 
 
+def test_a_new_setting_that_nothing_reads_is_found_and_old_ones_are_not(before: Path) -> None:
+    rules = Charter(detect=("unread_settings",))
+    (before / ".env.example").write_text("OLD=1\n")
+    after = changed(before, ".env.example", "# Shop\nMAX_LOSS=1\nOLD=1\n")
+    assert rules.inspect(before, after).broken == (".env.example:2: nothing reads MAX_LOSS",)
+    assert "unread_settings" in rules.brief()
+    with pytest.raises(ValueError, match="no such detector"):
+        Charter(detect=("unread",))
+
+
 def test_a_misspelt_or_empty_rule_is_refused(tmp_path: Path) -> None:
     path = tmp_path / "charter.toml"
     for text in (

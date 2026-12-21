@@ -53,6 +53,8 @@ GOOD, NONE = ((0, 10), (6, 10)), ((3, 10), (3, 10))
         (trials("a", "games", *GOOD) + trials("b", "games", *GOOD), "on trial"),
         (trials("a", "games", *GOOD) + trials("b", "finance", *GOOD), "global"),
         (trials("a", "games", *GOOD) + trials("b", "finance", (0, 5), (5, 5)), "on trial"),
+        # The steps after the first ten of each kind cannot rescue a lesson.
+        (trials("a", "games", *NONE) + trials("a", "games", *GOOD) * 2, "on trial"),
         (trials("a", "games", *NONE) * 4, "retired"),
         (trials("a", "games", *GOOD) + trials("b", "finance", *NONE) * 4, "on trial"),
     ],
@@ -62,7 +64,8 @@ def test_a_lesson_spreads_only_after_helping_two_fields(record: list[Trial], exp
 
 
 FILES = {
-    ".env.example": "PORT=1\nREAD_ONLY=false\nexport OTHER=\n",
+    "app/limits.py": "class Limits:\n    'MAX_LOSS stops trading.'\n    max_loss = 0.2\n",
+    ".env.example": "PORT=1\nREAD_ONLY=false\nexport OTHER=\nMAX_LOSS=0.1\n",
     "app/settings.py": (
         "from enum import StrEnum\n"
         "class RunMode(StrEnum):\n    LIVE = 'live'\n    TEST = 'test'\n"
@@ -100,6 +103,8 @@ def test_each_detector_finds_its_mistake_and_leaves_the_rest(tmp_path: Path) -> 
     assert [(f.detector, f.where, f.what) for f in detect(tmp_path, tuple(DETECTORS))] == [
         ("unread_settings", "app/settings.py:7", "nothing reads unused_flag"),
         ("unread_settings", ".env.example:2", "nothing reads READ_ONLY"),
+        # Something else has this name, but the settings class drops it.
+        ("unread_settings", ".env.example:4", "nothing reads MAX_LOSS"),
         ("partial_modes", "app/guard.py:5", "check_port checks only in LIVE, and not in TEST"),
         ("fail_open", "app/guard.py:15", "an error in check_score does not make it refuse"),
         ("fail_open", "app/guard.py:20", "an error in check_message does not make it refuse"),

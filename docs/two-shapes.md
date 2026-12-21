@@ -69,9 +69,10 @@ every stop:
 | Promise, run as a script | The project's own code, in a container | Breaking one is treated like touching something blocked, even in an approved change. One that failed before the work is reported to the owner instead |
 | Owner decides | Plain code | The run ends with the change uncommitted, unless the owner approved that area for the step |
 | Can be linted | Plain code | A finding, sent back like a failed check. Only new breaches count |
+| Found by a [detector](../lessons/README.md) | Plain code | A finding, sent back like a failed check. Off unless the charter names it. Only new ones count |
 | Needs reading | A model's notes | Shown to the owner. They decide nothing, because we have not measured how often they are right |
 
-All but the last two also apply in shadow mode. Apart from the scripts, they are looked for while the session
+All but the last three also apply in shadow mode. Apart from the scripts, they are looked for while the session
 works, not only when it stops. The session can also end its turn with "NEEDS OWNER:" and a question.
 
 **What this does not do.** The checks read paths and text, so code can be written to get past them. A real
