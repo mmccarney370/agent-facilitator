@@ -8,6 +8,9 @@ In the [approved examples](../2026-12-21-examples/README.md) test, the verifier 
 The Roman numeral answer, for one, was wrong only for numbers that use "CD", such as 400. Better-written checks
 will not find such inputs. Something has to go looking for them.
 
+> **Read the [amendment](#amendment-21-december-2026-before-any-code-or-run) first.** It replaces the voting rule,
+> the rule for a step forward, the number of tasks and the predictions. The first version is kept below as it was.
+
 ## The method
 
 1. **A second solution.** A model that sees the brief and the approved examples, **but not the work**, writes its
@@ -71,3 +74,77 @@ The rows without it are reported, and the same checks with it and without it are
 
 **The method fails if** it flags fewer than half of the wrong pieces the checks miss, or makes more than a third of
 the correct work "unproven".
+
+## Amendment, 21 December 2026, before any code or run
+
+A review of the plan found that it contradicted itself. It predicted that 1 in 5 to 1 in 2 second solutions are
+wrong, and it let any one of three make work "unproven". If their mistakes are independent, that hits 49% to 88% of
+the correct work. We had predicted 10% to 33%, and called more than a third a failure. The voting rule could have
+sunk the idea on its own. What follows replaces the parts it names.
+
+**1. The main rule: two must agree.** Every trial runs on the work and on all of the second solutions. The work is
+flagged only if, on some seed, at least two second solutions give the same result and the work gives another. With
+independent mistakes, at least two of three are wrong 10% to 50% of the time. That is a ceiling on the cost, because
+two wrong solutions must also be wrong in the same way.
+
+**2. "Any one differs" is reported as a second row. It cannot win.**
+
+**3. No second opinion.** A second solution that fails an approved example is not used. If fewer than two are left,
+or no seed gives a result on which two agree, the work gets "no second opinion". The verdict of the checks then
+stands, but this is never counted as agreement. We report how often it happens, and any miss among those pieces.
+
+**4. Our own random numbers.** `rng` often returns the ends of the range it is asked for. It also often returns a
+number written in the brief or in a second solution, or that number plus or minus one. It never uses numbers from the
+work. Every version gets the same ones. We report how many branches of the work the trials reached. This counts both
+ways out of each `if`, `while` and `for`, but not conditions inside an expression.
+
+**5. What counts as a result.**
+
+- The trial imports the code as the checks do, so it is `trial(rng)`.
+- An exception from the code under test is a result, named by its nearest built-in type, so that a subclass of
+  `ValueError` agrees with `ValueError`. A trial that breaks on its own says nothing.
+- A run that times out says nothing.
+- Everything runs twice, with different hash seeds. A result that changes between the two says nothing.
+- The case shown to the owner is the one with the shortest list of calls, and not the shortest output.
+
+**6. Where the brief is silent.** A difference on a point that the brief leaves open is not a fault in anything. Here
+we can tell the two apart: **if our own four right answers do not all agree on a flagged case, the brief is silent on
+it.** Each flagged piece goes in one of these groups, by its flagged cases:
+
+| Work | Our right answers on the case | Counted as |
+|---|---|---|
+| Wrong | agree with each other, and the work differs from them | A real fault found |
+| Wrong | agree with each other and with the work | Flagged for a wrong reason |
+| Correct | agree with each other | The second solutions share a mistake |
+| Either | do not agree | The brief is silent |
+
+A piece with cases in more than one group goes in the highest that applies. All correct work that becomes "unproven"
+counts against the bar, whatever the group. On a real project, a case that the owner settles becomes an approved
+example.
+
+**7. Sixteen new tasks instead of eight.** That gives 48 planted faults, plus whatever Qwen gets wrong. With about 40
+wrong pieces, a single miss could decide the bar.
+
+**8. When the result is inconclusive.** The rule for a step forward needs at least 2 fewer misses. **If the checks
+alone miss fewer than 2 wrong pieces on the new tasks, the step forward is "inconclusive"**, neither passed nor
+failed. The bar is still scored.
+
+### Predictions, replacing the first set
+
+A second solution counts as wrong if, on any seed where our four right answers agree, it gives something else.
+
+1. **Smoke test:** at least 3 of the 4 known misses are flagged.
+2. **Of the second solutions left after the approved examples, 1 in 5 to 1 in 2 are wrong.** Counted before that
+   filter, more are. We report both.
+3. **Two that agree cost less:** between 1 in 20 and 1 in 5 correct pieces go from "done" to "unproven". Under "any
+   one differs" it is between 1 in 3 and 4 in 5.
+4. **Of the wrong pieces that the checks call "done", at least half are flagged** for a real fault. In most of the
+   others, the trials never reached the fault. Two solutions sharing it is the rarer reason.
+5. **No second opinion** for at most 2 of the 16 tasks.
+6. **The trials reach at least 9 in 10 of the branches** in the middle piece of work.
+7. **At least 1 in 4 flagged correct pieces are flagged only where the brief is silent.**
+8. **Wrong work called "done" at least halves.** Reaching 1 in 20 is close to even.
+
+**The method fails if** it flags fewer than half of the wrong pieces that the checks call "done", or makes more than
+a third of the correct work "unproven". Both are judged by the main rule. The first cannot be judged if the checks
+miss fewer than 2.
