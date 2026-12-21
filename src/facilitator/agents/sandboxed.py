@@ -61,8 +61,8 @@ async def sandboxed_claude(
 ) -> AsyncIterator[Started]:
     """Yields a started Claude. `model` is needed when the upstream is not Anthropic's.
 
-    `cloud` is the owner's permission to send the project's code to a model elsewhere. `base` holds the
-    image and tools that the project needs.
+    `cloud` is the owner's permission to send the project's code to a model elsewhere. `base`
+    holds the image and tools that the project needs.
     """
     proxy = CredentialProxy(upstream, api_key)
     env = {
