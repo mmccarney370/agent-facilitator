@@ -21,7 +21,8 @@ of 50. It was caught by reading the run times, not by any check.
 
 - The experiment asks the server for its context size before it starts, and stops if it is too small.
 - A run that contains an API error stops the experiment.
-- The 24 runs were thrown away and redone.
+- The 24 runs were thrown away and redone. The scores that included them are kept in a log in which every
+  line is marked invalid.
 
 ## Verification
 

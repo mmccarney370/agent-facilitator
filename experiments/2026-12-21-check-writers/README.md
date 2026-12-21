@@ -49,7 +49,14 @@ examples in the plan, and not another small model.
 [failed before they began](../../docs/incidents/EMPTY-RUNS-failed-starts-were-counted-as-wrong-work.md). We
 threw those runs away. We also redid Qwen's checks, which were written with less context than in the earlier
 experiment. Nobody had read or scored them; they are kept in `discarded-qwen-checks.json`. Nemotron's checks
-were not affected, because it sets its own context.
+were not affected, because it sets its own context. They are reused exactly as written, and only run again on
+the new work. `fingerprint.py checks-nemotron.json` printed this before the redo, and must print the same after:
+
+```text
+18 sets fa418dc2607af547b82507f6afe394f2d98488b20c66ccf99fb6c6e202c8b554
+```
+
+The scores of the first attempt are in `INVALID-first-attempt.log`. They are kept only for the record.
 
 ## Run it
 
