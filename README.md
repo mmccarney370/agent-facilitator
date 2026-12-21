@@ -1,13 +1,15 @@
 # Agent Facilitator
 
+[![CI](https://github.com/mmccarney370/agent-facilitator/actions/workflows/ci.yml/badge.svg)](https://github.com/mmccarney370/agent-facilitator/actions/workflows/ci.yml)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue.svg)](LICENSE)
+
 **A supervisor for AI coding agents that checks their work instead of taking their word for it.**
 
 An open source research project, published by Arcform LLC.
 
-> **Status: early development.** The foundations work and are tested: running an agent in a
-> locked-down container, keeping the API key away from it, and answering its permission
-> requests. The supervisor itself, which plans, checks and reviews, is not built yet. You
-> cannot use this on a project today. See [what works](#what-works-today) and the
+> **Status: early research prototype, not ready to use on a project.** Running an agent in a locked-down container
+> works and is tested. The parts that plan, check and learn exist in an early form. **No setup of the verifier has met
+> our bar yet, and that is what we are working on now.** See [what exists](#what-exists-today) and the
 > [roadmap](#roadmap).
 
 ## The problem
@@ -51,13 +53,13 @@ The session cannot skip, configure or end the check. If it works too long or cha
 stopping, the facilitator stops it. If it gets stuck, the facilitator starts a new session from the last
 verified commit. [Why it works this way](docs/two-shapes.md).
 
-This is the design. So far, the sealed container works, and the session loop and the checking step are
-early prototypes that have not been joined up yet.
+This is the [design](docs/design.md), and most of it is not built. The sealed container works. The session loop has
+taken a scripted agent through a plan, but not yet a real one.
 
 It will never write project code itself, and it will not merge, push or deploy without a person
 agreeing.
 
-### Four principles
+### Principles
 
 - **Evidence before opinion.** What the agent says about its work is a claim to check, not a
   result.
@@ -67,10 +69,16 @@ agreeing.
 - **Any model, but measured first.** Every role should be able to move to a new model, local or in the
   cloud, at any time. Trust does not move with it: the new model is tested on a fixed suite, and starts
   without a say. *This is planned. Today the agent's model can be changed, and the checks need Ollama.*
+- **Local models by default for verifying.** Checking should be free to run and keep code private. Cloud models are
+  used only if a project allows them. If no local setup passes the bar, the tool should say so and not run on the
+  best one that failed. *Finding and tuning local models automatically is planned.*
+- **Helper models only advise.** They may suggest or rank. They never override a verdict or the fixed rules.
 - **Improvement is measured.** The facilitator is meant to learn from past work, but a learned
   change is kept only if it beats the current version on measures that no AI model controls.
 
-## What works today
+## What exists today
+
+**Tested with real agents.** Claude and Codex, each running Qwen 3.5 9B on a laptop at no cost.
 
 | Part | What it does |
 |---|---|
@@ -78,14 +86,23 @@ agreeing.
 | [Sandbox](src/facilitator/workspace/sandbox.py) | Runs the agent in a container with no network, a read-only system and access to one folder |
 | [Credential proxy](src/facilitator/workspace/credential_proxy.py) | Gives the agent a placeholder key, and swaps in the real one outside the container |
 | [Permission policy](src/facilitator/policy/permissions.py) | Allows file edits inside the project folder and refuses the other requests it receives |
-| [Reading a vision document, early](src/facilitator/core/intake.py) | Drafts what a project commits to: rules that always hold, parts to build with an example each, and beliefs that only evidence can settle. The owner signs it, and later sees only what changed. Not yet tried with a real model |
-| [Standing rules, early](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide. Not yet used in a real session |
-| [Long session, early](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back. It forces a stop at a limit and restarts a stuck session. Tested with a scripted agent only |
-| [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone |
-| [Verification, early](src/facilitator/verify) | Tests finished work against its brief and decides in plain code. The checks a model writes for it are not reliable yet |
-| [Test tools](src/facilitator/testing) | A scripted agent and scripted models, so the tests need no account and cost nothing |
 
-It has been run with **Claude** and **Codex**, each using **Qwen 3.5 9B** on a laptop, at no cost.
+**In early form.** All of it has automated tests. The last column says what it has not been through.
+
+| Part | What it does | State |
+|---|---|---|
+| [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. The checks they write are not reliable enough yet |
+| [Session loop](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back | **Untested with real models.** Scripted agent only |
+| [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone | **Early.** Used by the session loop |
+| [Charter and standing rules](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide | **Early.** The checks have run on a private project of ours, but never during a real session |
+| [Intake](src/facilitator/core/intake.py) | Drafts what a project commits to from its vision document. The owner signs it, and later sees only what changed | **Untested with real models** |
+| [Lessons](lessons/README.md) | Stores mistakes by how they happen, and spreads a lesson only after it has helped two projects | **Early.** Five lessons on trial. None has been through the test, and the session loop does not use them yet |
+| [Detectors](src/facilitator/verify/detectors.py) | Find four common mistakes in plain code | **Early.** Tried on five code bases. One of the four is useful often enough to show by default |
+| [Calling card](src/facilitator/verify/calling_card.py) | Shows the model that writes checks how the code is called | **Untested with real models.** Switched off |
+| [Predict, then run](src/facilitator/verify/reviewer.py) | Has that model predict what the code does, then shows it what really happens | **Untested with real models.** Switched off |
+
+The [test tools](src/facilitator/testing) include a scripted agent and scripted models, so the tests need no account
+and cost nothing.
 
 ### How the agent is contained
 
@@ -129,14 +146,47 @@ model provider.
 | [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably. Checks written by two small local models caught some false claims, but one wrong check often rejected many correct runs |
 | [Unseen tasks](experiments/2026-12-21-unseen-tasks/README.md) | Do two plain-code rules make checking reliable? | No. They cut wrong work called "done" from 10 of 31 to almost none, but then nearly all correct work was "unproven" too. The small model writes too few good checks |
 | [Check writers](experiments/2026-12-21-check-writers/README.md) | Does a stronger model, or a vote, make the checks good enough? | Not yet. A 30B model wrote far better checks. The best setup caught 21 of 25 wrong pieces of work and passed 24 of 35 correct ones, but rejected 5 correct ones, which is above our limit |
+| [Second look](experiments/2026-12-21-check-writers/README.md#a-fair-retry-of-the-second-look) | Should a model go over its own checks before they count? | It depends on the model. It helped Qwen 3.5 9B, which rejected 13 of 20 wrong checks and 2 of 41 fair ones. It is ruled out for Nemotron 30B only, on a narrow miss: 3 of 20 fair checks rejected, against a limit of 2 |
+| [Detector trial](lessons/README.md#trial-of-the-detectors) | Do plain-code detectors find real mistakes? | One of four does often enough. All 10 of its findings that we read were useful, but all came from one project, the one it was written for |
+| [Approved examples](experiments/2026-12-21-examples/README.md) | Does one approved example for each requirement make the checks good enough? | **Pending.** The test is running. Its prediction and bar are already committed |
+| [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **Pending.** Next in line, with its prediction committed |
 
 **Failed runs that claimed success: 38 of 39**, out of 77 recorded runs. This is the number the project
 is about, and we record it for every run. It comes from one small model on fifteen small tasks that we wrote
 ourselves, so it says nothing yet about larger models or real projects.
 
-The runs with a local model are smoke tests on fifteen small tasks that we wrote by hand. They show that the parts work together. They do not
-measure how good the model is. We write down our prediction before each experiment and keep the results that prove us
-wrong.
+We wrote all of the tasks behind these results. They are small, and the runs mostly show that the parts work together.
+They do not measure how good a model is. We write down our prediction before each experiment and keep the results that
+prove us wrong.
+
+## Using Codex
+
+**How it runs.** Codex is one of the two agents the tool drives. It works through the same client, proxy and container
+as Claude, using [`codex-acp`](sandbox/package.json). The container has no network, holds only a placeholder key, and
+reaches one model provider through the proxy.
+
+**What we have measured,** all with a scripted model or with Qwen 3.5 9B and `codex-acp` 2.16.1:
+
+| Question | Result |
+|---|---|
+| Does the real key stay out of the container? | Yes, in [all 17 runs](experiments/2026-12-21-key-swap/README.md) |
+| Can Codex work while it asks us before each edit? | No. It made 0 of 7 edits that we would have allowed. Its own command sandbox cannot start inside our container, and the model rarely asked to go without it |
+| Can it work when told to rely on our container instead? | Yes, 3 of 3. It then asks for nothing, so the container is the only protection |
+| What happens when a request is refused? | Codex [ends its whole turn](docs/discoveries/REFUSAL-DIFFERS-agents-react-differently-to-a-refusal.md), where Claude carries on. The tool tells this apart from a person stopping the work |
+
+**What we have not measured:** Codex with an OpenAI model, on real work, or in the session loop.
+
+**What API credits would fund.** Codex as the worker on a public benchmark of long chains of requests, to learn whether
+checking its work helps and whether a free local verifier comes close to a cloud one. There would be three arms: Codex
+alone, Codex with a local verifier, and Codex with a cloud verifier.
+
+- **Benchmark.** [BOBA](https://arxiv.org/pdf/2611.02207), with 280 chains from 140 Python repositories. Its public
+  repository could not be found on 21 December 2026, so access has to be confirmed first. The fallback is SlopCodeBench.
+- **Cost.** About $2,500 for one pass of one arm, so $7,500 for three, before the cost of the cloud verifier. **This is
+  optimistic.** It uses the benchmark's published price for its cheapest worker, and we have not priced Codex.
+- **Pilot first.** 40 chains, about $360 an arm on the same estimate. It would show how much runs vary, and so how small
+  an effect the full test could detect. That may be larger than the effect we hope for.
+- **Order.** It waits for the verifier gate below. Until a verifier passes, there is nothing worth comparing.
 
 ## Try it
 
@@ -172,15 +222,30 @@ experiment](experiments/2026-12-21-local-model/README.md).
 
 ## Roadmap
 
+**The current blocker is the verifier gate.** Until a setup passes it, the verifier has no say in what gets committed,
+and the later milestones wait.
+
+| To pass, one setup must | Limit | Best so far |
+|---|---|---|
+| Call little wrong work "done" | at most 1 in 20 | 4 of 25 |
+| Catch wrong work | at least 1 in 2 | 21 of 25 |
+| Reject little correct work | at most 1 in 10 | 5 of 35 |
+| Pass correct work | at least 1 in 2 | 24 of 35 |
+
+*"Best so far" is one setup from the [check writers](experiments/2026-12-21-check-writers/README.md) experiment.*
+
 | Milestone | What it adds | State |
 |---|---|---|
+| **Verifier gate** | A setup that meets the four limits, confirmed on tasks it has never seen | **In progress. No setup has passed** |
 | M0 Spike | Control real agents inside the sandbox | Nearly done. A test with a real login remains |
-| M1 Verified stops | One long session, checked at every stop, with a commit for each stop that passes | Next |
-| M2 Review loop | A second model reviews, work is sent back with reasons, a stuck session is restarted, and new models are measured before they are trusted | Planned |
-| M3 Safety | Command rules, protected files, budgets and stop controls | Planned |
+| M1 Verified stops | One long session, checked at every stop, with a commit for each stop that passes | Early version built. Next, a real agent in shadow mode |
+| M2 Review loop | A second model reviews, work is sent back with reasons, a stuck session is restarted, and new models are measured before they are trusted | Partly built. The second reviewer is not |
+| M3 Safety | Command rules, protected files, budgets and stop controls | Partly built, in the charter |
 | M4 Plan runner | Run a whole plan unattended, and message you when a decision is needed | Planned |
-| M5 Breadth | More agents, remote machines and a dashboard | Planned |
+| M5 Breadth | More agents, remote machines, a dashboard, and local models found and tuned automatically | Planned |
 | M6 to M8 Learning | Learn from past work, and prove that each change helps | Planned |
+
+The [open issues](https://github.com/mmccarney370/agent-facilitator/issues) break this down.
 
 The first real project is a private one of ours, on a copy without its secrets and with someone
 watching. Unattended runs come only after M3.
@@ -207,6 +272,8 @@ reviewer catch more wrong code than a reviewer giving its opinion.
 | `experiments/` | One folder per experiment: question, prediction, method, results |
 | `docs/incidents/` | [Incident reports](docs/incidents/README.md): what went wrong, why, and the test that guards against it |
 | `docs/discoveries/` | [Discoveries](docs/discoveries/README.md): detailed write-ups of what we have learned |
+| `docs/design.md` | [The design](docs/design.md): the full plan, most of it not built |
+| `lessons/` | [Lessons](lessons/README.md), and the trial of the detectors |
 | `docs/` | [Decisions](docs/decisions.md) made so far, and why |
 | `data/`, `papers/` | Placeholders for datasets and write-ups |
 

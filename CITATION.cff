@@ -4,4 +4,19 @@ title: "Agent Facilitator"
 type: software
 authors:
   - name: "Arcform LLC"
+version: 0.1.0
+date-released: "2026-12-21"
+repository-code: "https://github.com/mmccarney370/agent-facilitator"
 license: Apache-2.0
+abstract: >-
+  An early research prototype of a supervisor for AI coding agents. It runs an agent in a container with
+  no network and no real API key, freezes and checks the work at every stop, and decides in plain code
+  whether the work is done, not done or unproven. It includes experiments, with predictions written
+  beforehand, on how reliably local models can write the checks. No setup has met our bar yet.
+keywords:
+  - coding agents
+  - software verification
+  - large language models
+  - test generation
+  - agent supervision
+  - Agent Client Protocol

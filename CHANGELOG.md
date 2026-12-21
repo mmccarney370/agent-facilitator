@@ -2,17 +2,35 @@
 
 Notable changes to this project are listed here.
 
-## Unreleased
+## 0.1.0 (21 December 2026, not tagged yet)
 
-- Set up the repository.
-- Add an ACP client that drives an agent under time limits and a permission policy.
-- Add a credential proxy that keeps the API key away from the agent.
-- Add a sandbox image and its container command.
-- Run the M0 spike on the host and in the sandbox, with the real Claude adapter and a
-  scripted model.
-- Support Codex as a second agent.
-- Run the Claude agent on a local model, and grade its work with hidden tests.
-- Record whether each run claimed success, and save its transcript.
-- Add a first verification core, and test it on 29 labelled runs.
-- Add incident reports and discoveries.
-- Show that an agent can work with a key it never holds, using only local models.
+The first version. It is a research prototype: the parts below are tested, but the verifier has not met its
+bar and the whole has not been used on a real project.
+
+**Running an agent**
+
+- An ACP client that drives Claude and Codex under time limits and a permission policy.
+- A container with no network, a read-only system and access to one folder.
+- A credential proxy, so the agent works with a key it never holds.
+- One long session, stopped and checked at every step, with a commit for each verified stop, forced stops, and a
+  restart when it is stuck. Tested with a scripted agent only.
+- A copy of a project without its history, ignored files or secrets.
+
+**Checking the work**
+
+- A verifier that runs checks on the code before and after the work and decides in plain code: done, not done or
+  unproven.
+- Shadow mode by default, blind labels, and a rule for when the verifier may act.
+- One approved example for each requirement, drafted by a model.
+- Two additions that are switched off until a test shows that they help: the calling card, and "predict, then run".
+
+**A project's own rules**
+
+- A charter of blocked areas, guarded functions, promises run as scripts, and commands only the owner may run.
+- Intake, which drafts obligations from a vision document for the owner to sign.
+- Lessons stored by mechanism, with four detectors. One of the four is shown by default.
+
+**Evidence**
+
+- Experiments with their predictions, including the ones that failed.
+- Incident reports, discoveries, a decisions log and the [design](docs/design.md).
