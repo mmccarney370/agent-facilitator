@@ -12,6 +12,7 @@ import ast
 import json
 import sys
 from collections.abc import Callable, Coroutine
+from dataclasses import replace
 from typing import Any
 
 import aiohttp
@@ -163,17 +164,28 @@ async def write_checks(
     return kept, rejected
 
 
-async def draft_examples(ask: Ask, step: Step, before: Files, seed: int) -> dict[str, str]:
-    """Draft one example for each requirement, for the owner to approve. Some may be missing."""
-    try:
-        reply = await ask(_DRAFT.format(brief=step.brief(), files=_show(before)), _CHECKS, seed)
-    except NoAnswer:
-        return {}
+async def draft_examples(
+    ask: Ask, step: Step, before: Files, seed: int, rounds: int = 3
+) -> dict[str, str]:
+    """Draft one example for each requirement, for the owner to approve.
+
+    Asks again, for the missing ones only, up to `rounds` times. Some may still be missing.
+    """
     drafts: dict[str, str] = {}
-    for item in reply["checks"]:
-        check = RequirementCheck(item["requirement"].strip().rstrip("."), item["code"].strip())
-        if _defect(check, step, before) is None:
-            drafts.setdefault(check.requirement, check.code)
+    for turn in range(rounds):
+        missing = tuple(item for item in step.requirements if item.id not in drafts)
+        if not missing:
+            break
+        rest = replace(step, requirements=missing)
+        prompt = _DRAFT.format(brief=rest.brief(), files=_show(before))
+        try:
+            reply = await ask(prompt, _CHECKS, seed + turn)
+        except NoAnswer:
+            continue
+        for item in reply["checks"]:
+            check = RequirementCheck(item["requirement"].strip().rstrip("."), item["code"].strip())
+            if _defect(check, rest, before) is None:
+                drafts.setdefault(check.requirement, check.code)
     return drafts
 
 

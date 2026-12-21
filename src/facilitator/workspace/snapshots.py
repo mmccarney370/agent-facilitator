@@ -16,7 +16,18 @@ from pathlib import Path
 
 # Made by tools and not part of the work. Named here, because the agent can edit .gitignore.
 SKIP = frozenset(
-    {".git", "__pycache__", ".venv", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+    {
+        ".git",
+        "__pycache__",
+        ".venv",
+        "node_modules",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".hypothesis",
+        ".coverage",
+        "htmlcov",
+    }
 )
 
 MAX_READ = 10_000_000

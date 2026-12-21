@@ -187,3 +187,25 @@ async def test_unusable_example_drafts_are_dropped() -> None:
 
     drafts = await draft_examples(ask, step, {"m.py": ""}, 1)
     assert drafts == {"R1": "from m import add\nassert add(1, 2) == 3"}
+
+
+async def test_missing_drafts_are_asked_for_again() -> None:
+    step = Step("Fix m.py", (Requirement("R1", "one"), Requirement("R2", "two")))
+    good = {"requirement": "R1", "code": "import m\nassert m.one"}
+    replies: list[Any] = [
+        None,
+        [good],
+        [{**good, "requirement": "R2"}, {**good, "code": "assert 1"}],
+    ]
+    prompts = []
+
+    async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
+        prompts.append(prompt)
+        reply = replies.pop(0)
+        if reply is None:
+            raise NoAnswer
+        return {"checks": reply}
+
+    drafts = await draft_examples(ask, step, {"m.py": ""}, 1)
+    assert drafts == {"R1": good["code"], "R2": good["code"]}
+    assert "R1. one" not in prompts[2]  # Only what is missing.
