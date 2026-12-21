@@ -140,6 +140,15 @@ We said beforehand that if no setup met the bar, the checks need another source,
 examples in the plan. That stands. Both shared mistakes came from not knowing how the code is called, which one
 example per requirement would show.
 
+### A fair retry of the second look
+
+The second look was run without thinking, so we repeat it with thinking on, over the same 88 saved checks
+(`relook.py`). Prediction, written before the retry: it rejects at least 7 of the 10 wrong checks and at most 8 of
+the 78 fair ones. **It goes into the next experiment only if it rejects at least half of the wrong ones and at
+most 1 in 10 of the fair ones.**
+
+Result: not run yet.
+
 ## Limitations
 
 - We wrote the tasks, the faults and the right answers. All six are small, and pure Python.
