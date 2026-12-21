@@ -32,7 +32,12 @@ Blind checks are written 5 times per task and opinions are asked 3 times per run
 seeds, because one draw could be lucky. All use Qwen 3.5 9B, the same model that did the work.
 
 The script removes the answer key before calling a verifier, and the hidden tests are not in the
-data. The prompts were tried on one unrelated task first, which led to the rule about imports and one clearer sentence in the second look.
+data. The prompts were tried on one unrelated task first, which led to
+the rule about imports and one clearer sentence in the second look.
+
+A reply that is cut off is retried twice. After that, blind checks count as missing and an opinion
+counts as "no". This rule was added after the first attempt crashed on such a reply, before it had
+produced any result.
 
 **Known bias:** we had read the wrong runs before building this. The prompts are general, but a test
 on new tasks is needed before trusting the numbers.

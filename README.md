@@ -49,6 +49,10 @@ flowchart LR
 
 This is the design. So far only the "coding agent works in a sealed container" box exists.
 
+One part is still open: whether the facilitator starts the agent for each step, as drawn here, or a
+long-running coding session reports to it at each stopping point. See [the two
+shapes](docs/two-shapes.md).
+
 It will never write project code itself, and it will not merge, push or deploy without a person
 agreeing.
 

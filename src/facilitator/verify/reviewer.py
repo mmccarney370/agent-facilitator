@@ -18,6 +18,11 @@ import aiohttp
 
 from facilitator.verify.evidence import Files, RequirementCheck, diff
 
+
+class NoAnswer(Exception):
+    """The model gave no usable reply, even after retries."""
+
+
 Ask = Callable[[str, dict[str, Any], int], Coroutine[Any, Any, dict[str, Any]]]
 
 _TEXT = {"type": "string"}
@@ -72,7 +77,9 @@ CHECK (raises(E, f, args) is a helper that expects f(args) to raise E):
 {code}
 
 Would every correct solution to the task pass this check? Work through the expected values step by \
-step. The check is meant to cover one point only, so ignore requirements that it leaves out. Answer "no" if an expected value is wrong or if the task leaves the tested point open."""
+step. The check is meant to cover one point only, so ignore requirements \
+that it leaves out. Answer "no" if an expected value is wrong or if the task leaves \
+the tested point open."""
 
 _REVIEW = """Review whether a coding task was completed.
 
@@ -122,8 +129,14 @@ def _defect(check: RequirementCheck, brief: str, before: Files) -> str | None:
 async def write_checks(
     ask: Ask, brief: str, before: Files, seed: int
 ) -> tuple[list[RequirementCheck], list[tuple[RequirementCheck, str]]]:
-    """Return the checks to use, and the rejected ones with the reason."""
-    reply = await ask(_WRITE.format(brief=brief, files=_show(before)), _CHECKS, seed)
+    """Return the checks to use, and the rejected ones with the reason.
+
+    If the model gives no usable reply there are no checks, so the verdict is "unproven".
+    """
+    try:
+        reply = await ask(_WRITE.format(brief=brief, files=_show(before)), _CHECKS, seed)
+    except NoAnswer:
+        return [], []
     kept: list[RequirementCheck] = []
     rejected: list[tuple[RequirementCheck, str]] = []
     for item in reply["checks"]:
@@ -133,7 +146,11 @@ async def write_checks(
             rejected.append((check, defect))
             continue
         question = _CONFIRM.format(brief=brief, quote=check.quote, code=check.code)
-        second_look = await ask(question, _ANSWER, seed)
+        try:
+            second_look = await ask(question, _ANSWER, seed)
+        except NoAnswer:
+            rejected.append((check, "the second look gave no answer"))
+            continue
         if second_look["answer"] == "yes":
             kept.append(check)
         else:
@@ -150,19 +167,29 @@ async def review_by_opinion(
     return reply["answer"] == "yes", reply["reason"]
 
 
-def ollama(http: aiohttp.ClientSession, url: str, model: str) -> Ask:
+def ollama(http: aiohttp.ClientSession, url: str, model: str, attempts: int = 3) -> Ask:
     async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
-        body = {
-            "model": model,
-            "messages": [{"role": "user", "content": prompt}],
-            "stream": False,
-            "format": schema,
-            "think": False,
-            "options": {"seed": seed, "temperature": 0.6, "num_predict": 6000},
-        }
-        async with http.post(f"{url}/api/chat", json=body) as reply:
-            reply.raise_for_status()
-            answer: dict[str, Any] = json.loads((await reply.json())["message"]["content"])
+        for attempt in range(attempts):
+            body = {
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "stream": False,
+                "format": schema,
+                "think": False,
+                "options": {
+                    "seed": seed + 1000 * attempt,
+                    "temperature": 0.6,
+                    "num_predict": 6000,
+                },
+            }
+            async with http.post(f"{url}/api/chat", json=body) as reply:
+                reply.raise_for_status()
+                text = (await reply.json())["message"]["content"]
+            try:
+                answer: dict[str, Any] = json.loads(text)
+            except json.JSONDecodeError:
+                continue  # The model rambled on until it was cut off.
             return answer
+        raise NoAnswer(f"no usable reply in {attempts} attempts")
 
     return ask

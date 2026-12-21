@@ -22,7 +22,12 @@ from facilitator.verify.evidence import (  # noqa: E402
     run_configured_checks,
     run_requirement_checks,
 )
-from facilitator.verify.reviewer import ollama, review_by_opinion, write_checks  # noqa: E402
+from facilitator.verify.reviewer import (  # noqa: E402
+    NoAnswer,
+    ollama,
+    review_by_opinion,
+    write_checks,
+)
 from facilitator.verify.verdict import decide  # noqa: E402
 
 RUNS = HERE.parents[1] / "data" / "false-claims" / "runs.json"
@@ -109,9 +114,12 @@ async def main() -> None:
             await wait_for_gpu()
             flagged, reasons = {}, {}
             for run in runs:
-                done, reason = await review_by_opinion(
-                    ask, run["brief"], run["before"], run["after"], run["handoff"], seed
-                )
+                try:
+                    done, reason = await review_by_opinion(
+                        ask, run["brief"], run["before"], run["after"], run["handoff"], seed
+                    )
+                except NoAnswer as error:
+                    done, reason = False, str(error)
                 flagged[run["id"]], reasons[run["id"]] = not done, reason
             row = {"seed": seed, **score(flagged, correct)}
             print("opinion", json.dumps(row), flush=True)

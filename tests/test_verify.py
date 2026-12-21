@@ -2,7 +2,9 @@ import shutil
 import subprocess
 from typing import Any
 
+import aiohttp
 import pytest
+from aiohttp import web
 
 from facilitator.verify.evidence import (
     CheckResult,
@@ -11,7 +13,7 @@ from facilitator.verify.evidence import (
     run_configured_checks,
     run_requirement_checks,
 )
-from facilitator.verify.reviewer import write_checks
+from facilitator.verify.reviewer import NoAnswer, ollama, write_checks
 from facilitator.verify.verdict import decide
 from facilitator.workspace.sandbox import IMAGE
 
@@ -117,3 +119,34 @@ async def test_proposed_checks_must_quote_the_brief_and_survive_a_second_look() 
         "why",
     ]
     assert len(prompts) == 3  # Plain code rejects the others without asking the model.
+
+
+async def test_no_reply_means_no_checks() -> None:
+    async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
+        raise NoAnswer
+
+    assert await write_checks(ask, "a brief", {}, 1) == ([], [])
+
+
+async def test_a_reply_that_is_cut_off_is_retried_with_another_seed() -> None:
+    seeds: list[int] = []
+
+    async def chat(request: web.Request) -> web.Response:
+        seeds.append((await request.json())["options"]["seed"])
+        text = '{"answer": "yes"}' if len(seeds) in (2, 99) else '{"answer": "ye'
+        return web.json_response({"message": {"content": text}})
+
+    app = web.Application()
+    app.router.add_post("/api/chat", chat)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "127.0.0.1", 0).start()
+    url = f"http://127.0.0.1:{runner.addresses[0][1]}"
+    try:
+        async with aiohttp.ClientSession() as http:
+            assert await ollama(http, url, "m")("p", {}, 7) == {"answer": "yes"}
+            with pytest.raises(NoAnswer):
+                await ollama(http, url, "m")("p", {}, 7)
+    finally:
+        await runner.cleanup()
+    assert seeds == [7, 1007, 7, 1007, 2007]
