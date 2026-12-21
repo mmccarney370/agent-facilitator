@@ -29,7 +29,9 @@ chose too few global lessons over lucky ones. With many lessons on trial, some w
 An owner has agreed to 10 and 1 in 20. The 40 is our own choice. No lesson has been through this yet. All five in
 [lessons.toml](lessons.toml) are on trial. Four come from one project. The fifth, `COMMAND-NOT-CHECKED`, comes from this
 tool: it handed its owner commands that needed another interpreter and a tool that was not installed. It has no
-detector, and nothing in the tool checks commands yet.
+detector, because it is about what the tool hands out and not about a project's code. Instead,
+[`core/commands.py`](../src/facilitator/core/commands.py) looks at a command before it is handed over: the programs,
+modules, scripts and folders that it needs. It does not check ports or services yet, and nothing in the tool calls it yet.
 
 ## Detectors
 
