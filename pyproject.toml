@@ -29,7 +29,7 @@ packages = ["src/facilitator"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-ra --strict-markers -n 8"
+addopts = "-ra --strict-markers -n 4"
 testpaths = ["tests"]
 markers = [
   "real_agent: runs the real Claude adapter against a scripted model (needs Node 22 and `npm ci` in sandbox/)",

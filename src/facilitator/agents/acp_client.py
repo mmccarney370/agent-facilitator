@@ -179,6 +179,7 @@ class AcpAgentAdapter:
         self._process: AgentProcess | None = None
         self._connection: ClientSideConnection | None = None
         self._profile: AgentProfile | None = None
+        self._takes_titles = False
 
     @property
     def profile(self) -> AgentProfile:
@@ -228,6 +229,7 @@ class AcpAgentAdapter:
         info, caps = reply.agent_info, reply.agent_capabilities
         sessions = caps.session_capabilities if caps else None
         prompts = caps.prompt_capabilities if caps else None
+        self._takes_titles = bool(sessions and sessions.title is not None)
         self._profile = AgentProfile(
             name=info.name if info else self._command.argv[0],
             version=info.version if info else "unknown",
@@ -242,6 +244,10 @@ class AcpAgentAdapter:
     async def new_session(self) -> str:
         reply = await self._conn.new_session(cwd=self._command.session_cwd, mcp_servers=[])
         await self._set_mode(reply.session_id, reply.modes)
+        if self._takes_titles:
+            # Claude's adapter otherwise has the model invent a title. A local model spent
+            # minutes thinking about one while the real request waited behind it.
+            await self._conn.set_session_title(session_id=reply.session_id, title="Facilitator")
         return reply.session_id
 
     async def _set_mode(self, session: str, modes: SessionModeState | None) -> None:

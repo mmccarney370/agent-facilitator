@@ -48,6 +48,7 @@ class Sandbox:
             "--tmpfs", f"{HOME}:rw,nosuid,nodev,size=1g,uid={uid},gid={gid}",
             "--memory", self.memory, "--memory-swap", self.memory,
             "--cpus", str(self.cpus),
+            "--cpu-shares", "128",  # An eighth of the default: give way to other work.
             "--pids-limit", str(self.pids),
             "--mount", _bind(self.clone, WORKSPACE),
             "--workdir", WORKSPACE,

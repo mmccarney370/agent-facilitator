@@ -34,6 +34,9 @@ The agent may edit files in its workspace and nothing else, so it cannot run its
 hidden tests are added to a copy of the workspace after it finishes, and run in a separate
 container with no network. The agent never sees them. A run has 4 minutes.
 
+The runner uses low CPU priority. Before each run it waits if another program is computing on
+the GPU, or if the GPU is at 78 C or more.
+
 This is a smoke test. Nine runs on tasks we wrote ourselves cannot rank a model.
 
 ## How to run

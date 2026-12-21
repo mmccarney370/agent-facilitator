@@ -19,6 +19,7 @@ class SeenRequest:
     path: str
     query: str
     headers: dict[str, str]
+    tools: int = 0
 
 
 @dataclass
@@ -69,6 +70,7 @@ class FakeModel:
     async def _messages(self, request: web.Request) -> web.StreamResponse:
         self._see(request)
         body = await request.json()
+        self.seen[-1].tools = len(body.get("tools", []))
         block = self._reply(body)
         stop = "tool_use" if block["type"] == "tool_use" else "end_turn"
         message = {

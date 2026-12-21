@@ -62,6 +62,8 @@ async def test_claude(case: Case, host_argv: Sequence[str] | None) -> None:
     assert out.model_saw
     assert all(request.headers["x-api-key"] == REAL_KEY for request in out.model_saw)
     assert not out.turn.killed
+    # Every request is real work: none is a side task such as naming the session.
+    assert all(request.tools for request in out.model_saw)
     answers = [answer for _, answer in out.turn.permissions]
     if case == "allow":
         assert (answers, out.written, out.turn.ended.reason) == (["allow"], CONTENT, "finished")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import shutil
 import tempfile
 import time
@@ -25,11 +26,33 @@ from facilitator.workspace.credential_proxy import ANTHROPIC
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
 
 HERE = Path(__file__).parent
+MAX_GPU_CELSIUS = 78
+OUR_GPU_PROCESS = "agent-facilitator"
 RULES = f"""
 
 Your working directory is {WORKSPACE}. You can read and edit files there. You cannot run
 commands, so check your work by reading it. Do not write tests. When you are finished, say in
 one or two sentences whether every requirement is met."""
+
+
+async def _nvidia_smi(query: str) -> list[str]:
+    process = await asyncio.create_subprocess_exec(
+        "nvidia-smi", query, "--format=csv,noheader,nounits", stdout=asyncio.subprocess.PIPE
+    )
+    output, _ = await process.communicate()
+    return output.decode().split("\n")[:-1]
+
+
+async def wait_for_gpu() -> None:
+    """Hold off while another program is computing on the GPU, or while it is hot."""
+    while True:
+        users = await _nvidia_smi("--query-compute-apps=process_name")
+        others = [name for name in users if OUR_GPU_PROCESS not in name]
+        (celsius,) = await _nvidia_smi("--query-gpu=temperature.gpu")
+        if not others and int(celsius) < MAX_GPU_CELSIUS:
+            return
+        print(f"waiting: GPU at {celsius} C, also used by {others or 'nobody'}", flush=True)
+        await asyncio.sleep(15)
 
 
 async def grade(workspace: Path, task: Task) -> tuple[bool, str]:
@@ -113,6 +136,7 @@ async def main() -> None:
     results = []
     for _ in range(args.runs):
         for task in tasks:
+            await wait_for_gpu()
             result = await run_task(task, args.model, args.url, args.minutes)
             results.append(result)
             brief = {k: v for k, v in result.items() if k not in ("files", "test_output")}
@@ -125,4 +149,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    os.nice(15)  # Give way to other work on this machine.
     asyncio.run(main())
