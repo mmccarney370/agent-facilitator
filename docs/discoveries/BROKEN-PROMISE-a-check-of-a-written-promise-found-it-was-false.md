@@ -1,6 +1,6 @@
 # BROKEN-PROMISE: a check of a written promise found that the promise was false
 
-**Seen:** 21 December 2026, on a private trading project of ours
+**Seen:** 21 December 2026, on a private project of ours
 
 ## Summary
 

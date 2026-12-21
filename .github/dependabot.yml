@@ -9,3 +9,7 @@ updates:
   - package-ecosystem: docker
     directory: /sandbox
     schedule: { interval: weekly }
+    ignore:
+      # Node majors are moved by hand, and only to a long-term support release.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
