@@ -12,7 +12,13 @@ from facilitator.verify.evidence import (
     run_configured_checks,
     run_requirement_checks,
 )
-from facilitator.verify.reviewer import NoAnswer, ollama, second_look, write_checks
+from facilitator.verify.reviewer import (
+    NoAnswer,
+    draft_examples,
+    ollama,
+    second_look,
+    write_checks,
+)
 from facilitator.verify.step import Requirement, Step
 from facilitator.verify.verdict import decide
 
@@ -165,3 +171,19 @@ async def test_a_reply_that_is_cut_off_is_retried_with_another_seed() -> None:
     finally:
         await runner.cleanup()
     assert seeds == [7, 1007, 7, 1007, 2007]
+
+
+def test_the_brief_shows_an_approved_example() -> None:
+    step = Step("Fix add.", (Requirement("R1", "It adds.", example="assert add(1, 2) == 3"),))
+    assert "R1. It adds.\n   Example:\n       assert add(1, 2) == 3" in step.brief()
+
+
+async def test_unusable_example_drafts_are_dropped() -> None:
+    step = Step("Fix add in m.py.", (Requirement("R1", "It adds."), Requirement("K1", "Fast.")))
+
+    async def ask(prompt: str, schema: object, seed: int) -> dict[str, Any]:
+        good = {"requirement": "R1.", "code": "from m import add\nassert add(1, 2) == 3\n"}
+        return {"checks": [{"requirement": "K1", "code": "add(1, 2)"}, good]}
+
+    drafts = await draft_examples(ask, step, {"m.py": ""}, 1)
+    assert drafts == {"R1": "from m import add\nassert add(1, 2) == 3"}

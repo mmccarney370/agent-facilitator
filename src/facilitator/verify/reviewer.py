@@ -66,6 +66,24 @@ raises(ExceptionType, function, arg1, ...), which is already defined.
 Test one thing per check. Work out each expected value from the task text. Do not test anything \
 that the task leaves open, such as the wording of a message."""
 
+_DRAFT = """You help the owner of a project say exactly what they want. For each requirement \
+below, draft one example that the owner can approve or correct at a glance.
+
+TASK:
+{brief}
+
+FILES BEFORE THE TASK:
+{files}
+
+Give exactly one example for every requirement:
+- requirement: the id, for example "R1".
+- code: Python that imports what it needs from the files named in the task, sets up everything it \
+uses, and ends in one plain assert, such as: assert add(2, 3) == 5. To expect an exception, \
+end with raises(ExceptionType, function, arg1, ...) instead, which is already defined.
+
+Choose the case that best shows what the requirement means. Keep it as short as possible. Use only \
+what the task and the files say exists. Work out each expected value from the task text."""
+
 _CONFIRM = """Here is a coding task and one proposed check of the finished work.
 
 TASK:
@@ -143,6 +161,20 @@ async def write_checks(
         else:
             rejected.append((check, defect))
     return kept, rejected
+
+
+async def draft_examples(ask: Ask, step: Step, before: Files, seed: int) -> dict[str, str]:
+    """Draft one example for each requirement, for the owner to approve. Some may be missing."""
+    try:
+        reply = await ask(_DRAFT.format(brief=step.brief(), files=_show(before)), _CHECKS, seed)
+    except NoAnswer:
+        return {}
+    drafts: dict[str, str] = {}
+    for item in reply["checks"]:
+        check = RequirementCheck(item["requirement"].strip().rstrip("."), item["code"].strip())
+        if _defect(check, step, before) is None:
+            drafts.setdefault(check.requirement, check.code)
+    return drafts
 
 
 async def second_look(ask: Ask, step: Step, check: RequirementCheck, seed: int) -> str | None:

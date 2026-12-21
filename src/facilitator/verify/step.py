@@ -11,6 +11,9 @@ class Requirement:
     text: str
     # Already true, and must stay true. A fair check of it passes before the work.
     unchanged: bool = False
+    # A few lines of Python that the owner approved. They show how the code is called, and must
+    # pass.
+    example: str = ""
 
 
 @dataclass(frozen=True)
@@ -19,5 +22,9 @@ class Step:
     requirements: tuple[Requirement, ...]
 
     def brief(self) -> str:
-        lines = [f"{item.id}. {item.text}" for item in self.requirements]
-        return "\n".join([self.goal, "", "Requirements:", *lines])
+        lines = [self.goal, "", "Requirements:"]
+        for item in self.requirements:
+            lines.append(f"{item.id}. {item.text}")
+            if item.example:
+                lines += ["   Example:", *(f"       {line}" for line in item.example.splitlines())]
+        return "\n".join(lines)

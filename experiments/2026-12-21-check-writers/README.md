@@ -147,6 +147,10 @@ The second look was run without thinking, so we repeat it with thinking on, over
 the 78 fair ones. **It goes into the next experiment only if it rejects at least half of the wrong ones and at
 most 1 in 10 of the fair ones.**
 
+**Changed after the first look, before reading any answer:** one look took about four minutes, so all 88 would take
+some six hours. We now take all 10 wrong checks and 20 fair ones chosen at random. The rule is the same: at least
+5 of the 10 wrong ones rejected, and at most 2 of the 20 fair ones.
+
 Result: not run yet.
 
 ## Limitations

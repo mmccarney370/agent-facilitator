@@ -8,14 +8,18 @@ import pytest
 
 EXPERIMENTS = Path(__file__).parents[1] / "experiments"
 sys.path[:0] = [
-    str(EXPERIMENTS / f"2026-12-21-{name}") for name in ("unseen-tasks", "check-writers")
+    str(EXPERIMENTS / f"2026-12-21-{name}")
+    for name in ("unseen-tasks", "check-writers", "examples")
 ]
+import fresh_tasks  # noqa: E402
 import more_tasks  # noqa: E402
 from controls import CONTROLS  # noqa: E402
 from unseen import TASKS, Unseen  # noqa: E402
 
 
-@pytest.mark.parametrize("task", TASKS + more_tasks.TASKS, ids=lambda task: task.name)
+@pytest.mark.parametrize(
+    "task", TASKS + more_tasks.TASKS + fresh_tasks.TASKS, ids=lambda task: task.name
+)
 def test_hidden_tests_accept_only_right_answers(task: Unseen, tmp_path: Path) -> None:
     def passes(files: dict[str, str]) -> bool:
         for name, content in {**files, "test_hidden.py": task.hidden_test}.items():
@@ -25,7 +29,7 @@ def test_hidden_tests_accept_only_right_answers(task: Unseen, tmp_path: Path) ->
 
     assert not passes(task.files)
     assert passes({**task.files, **task.right})
-    controls = (CONTROLS | more_tasks.CONTROLS)[task.name]
+    controls = (CONTROLS | more_tasks.CONTROLS | fresh_tasks.CONTROLS)[task.name]
     assert len({str(files) for files in (task.right, *controls)}) == 4
     for files in controls:
         assert passes({**task.files, **files})
