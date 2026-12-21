@@ -35,3 +35,12 @@ def test_rejects_paths_that_would_inject_mount_options(tmp_path: Path) -> None:
     clone.mkdir()
     with pytest.raises(ValueError, match="comma"):
         Sandbox(clone).run_args("n", ["agent"], {})
+
+
+def test_project_tools_are_read_only(tmp_path: Path) -> None:
+    packages = tmp_path / "packages"
+    packages.mkdir()
+    sandbox = Sandbox(tmp_path, tools={"/packages": packages}, settings={"PYTHONPATH": "/packages"})
+    args = sandbox.run_args("n", ["agent"], {})
+    assert f"type=bind,source={packages},target=/packages,readonly" in args
+    assert "PYTHONPATH=/packages" in args

@@ -1,0 +1,13 @@
+# The same sandbox on Ubuntu 24.04, for projects that need Python 3.12.
+FROM agent-facilitator-sandbox:dev AS agents
+
+FROM ubuntu:24.04
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates git make python3 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=agents /usr/local/bin/node /usr/local/bin/node
+COPY --from=agents /opt/facilitator /opt/facilitator
+WORKDIR /opt/facilitator
+ENV PATH=/opt/facilitator/node_modules/.bin:$PATH
+USER 1000
+ENTRYPOINT ["node", "/opt/facilitator/entrypoint.mjs"]

@@ -11,7 +11,7 @@ import os
 import secrets
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from facilitator.agents.process import AgentCommand
@@ -33,6 +33,10 @@ class Sandbox:
     memory: str = "4g"
     cpus: float = 2
     pids: int = 512
+    # What a project needs to run: folders to mount read-only, by their path inside, and settings.
+    # The agent can read all of it.
+    tools: Mapping[str, Path] = field(default_factory=dict)
+    settings: Mapping[str, str] = field(default_factory=dict)
 
     def run_args(self, name: str, argv: Sequence[str], env: Mapping[str, str]) -> list[str]:
         uid, gid = os.getuid(), os.getgid()
@@ -57,7 +61,9 @@ class Sandbox:
         ]  # fmt: skip
         if self.proxy_dir is not None:
             args += ["--mount", _bind(self.proxy_dir, PROXY_DIR) + ",readonly"]
-        for key, value in env.items():
+        for target, source in self.tools.items():
+            args += ["--mount", _bind(source, target) + ",readonly"]
+        for key, value in {**self.settings, **env}.items():
             args += ["--env", f"{key}={value}"]
         return [*args, self.image, *argv]
 
