@@ -486,6 +486,7 @@ async def judge(
     long: float = LONG,
     most: int = 3,
     cover: bool = False,
+    work: Runs | None = None,  # If it already ran on these very cases.
     base: Sandbox | None = None,
 ) -> tuple[Opinion, Runs]:
     """Run the trials on the work and compare. `solutions` must have run the same ones.
@@ -493,17 +494,18 @@ async def judge(
     A case that ran out of time is run again alone with a long limit, if two second solutions agree
     on it. That stops once `most` are stuck, or after ten. While any are left, it cannot agree.
     """
-    work = await run_trials(
-        files,
-        trials,
-        numbers,
-        seeds=seeds,
-        seconds=seconds,
-        budget=budget,
-        cover=cover,
-        calls=False,
-        base=base,
-    )
+    if work is None:
+        work = await run_trials(
+            files,
+            trials,
+            numbers,
+            seeds=seeds,
+            seconds=seconds,
+            budget=budget,
+            cover=cover,
+            calls=False,
+            base=base,
+        )
     cells = [list(row) for row in work.cells]
     stuck = tried = 0
     for t, row in enumerate(cells):

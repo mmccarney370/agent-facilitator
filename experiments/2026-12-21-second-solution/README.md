@@ -250,4 +250,6 @@ python run_second.py compare
 python run_second.py score
 ```
 
+The added arm comes after that: `python run_mixed.py write`, then `compare`, then `score`.
+
 The smoke test is `second`, `compare` and `score` with `--smoke`. It uses the work of the approved examples experiment.
