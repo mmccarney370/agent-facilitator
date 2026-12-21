@@ -164,7 +164,9 @@ async def review_by_opinion(
     return reply["answer"] == "yes", reply["reason"]
 
 
-def ollama(http: aiohttp.ClientSession, url: str, model: str, attempts: int = 3) -> Ask:
+def ollama(
+    http: aiohttp.ClientSession, url: str, model: str, attempts: int = 3, *, think: bool = False
+) -> Ask:
     async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
         for attempt in range(attempts):
             body = {
@@ -172,11 +174,13 @@ def ollama(http: aiohttp.ClientSession, url: str, model: str, attempts: int = 3)
                 "messages": [{"role": "user", "content": prompt}],
                 "stream": False,
                 "format": schema,
-                "think": False,
+                "think": think,
                 "options": {
                     "seed": seed + 1000 * attempt,
                     "temperature": 0.6,
-                    "num_predict": 6000,
+                    # Thinking counts towards the limit.
+                    "num_predict": 20000 if think else 6000,
+                    **({"num_ctx": 32768} if think else {}),
                 },
             }
             async with http.post(f"{url}/api/chat", json=body) as reply:
