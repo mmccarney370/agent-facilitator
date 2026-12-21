@@ -5,6 +5,18 @@ import pytest
 from facilitator.workspace.sandbox import PROXY_DIR, WORKSPACE, Sandbox
 
 
+@pytest.fixture(autouse=True)
+def ordinary_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The sandbox refuses to run as root, but these tests start nothing and may run as root."""
+    monkeypatch.setattr("os.getuid", lambda: 1000)
+
+
+def test_root_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("os.getuid", lambda: 0)
+    with pytest.raises(RuntimeError, match="root"):
+        Sandbox(tmp_path).run_args("n", ["agent"], {})
+
+
 def test_container_is_locked_down(tmp_path: Path) -> None:
     clone, sockets = tmp_path / "clone", tmp_path / "sockets"
     clone.mkdir()
