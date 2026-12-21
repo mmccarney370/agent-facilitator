@@ -1,7 +1,7 @@
 # The same sandbox on Ubuntu 24.04, for projects that need Python 3.12.
 FROM agent-facilitator-sandbox:dev AS agents
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates git make python3 \
  && rm -rf /var/lib/apt/lists/*
