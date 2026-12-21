@@ -159,7 +159,7 @@ def count_second(found: list[Unsupported]) -> bool:
         f"not finished: {len(found)} cases, {len(projects)} projects, at most {most:.0%} from one"
     )
     print("not finished:", ", ".join(f"{kind} {number}" for kind, number in kinds.items()))
-    return len(found) >= 59 and len(projects) >= 10 and min(kinds.values()) >= 5
+    return len(found) >= 59 and len(projects) >= 10 and min(kinds.values()) >= 5 and most <= 0.1
 
 
 def score_second(found: list[Unsupported], histories: Mapping[str, str]) -> None:

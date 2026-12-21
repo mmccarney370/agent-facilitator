@@ -133,13 +133,8 @@ class Project:
                 self.signed = True
             else:
                 self.said[about] = what
-        said = Decision.model_validate(
-            {
-                "about": about,
-                "digest": self.accepted[about] if what == "accept" else digest(subject),
-                "says": SAYS[what],
-            }
-        )
+        seen = self.accepted[about] if what == "accept" else digest(subject)
+        said = Decision.model_validate({"about": about, "digest": seen, "says": SAYS[what]})
         self.now = replace(now, decisions=[*now.decisions, said])
 
     def _commit(self, what: str, about: str) -> None:

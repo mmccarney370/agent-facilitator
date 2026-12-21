@@ -49,7 +49,7 @@ def unsupported(histories: Mapping[str, str]) -> Iterator[Unsupported]:
     for name, history in histories.items():
         end = list(stops({name: history}))[-1]
         live = [s["id"] for s in end.record["steps"] if s["status"] in ("done", "unproven")]
-        for id in live:
+        for id in live[:2]:  # So that no project gives more than a tenth of the cases.
             again = f"text {id}, yes {id}, done {id}"
             others = [other for other in live if other != id]
             added = {

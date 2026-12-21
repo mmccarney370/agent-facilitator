@@ -12,8 +12,10 @@ Notable changes to this project are listed here.
 - `verify/trials.py` and `verify/second.py`: second solutions, which look for inputs that no check
   tried. Built and tested without a model, and not used until its experiment shows that it helps.
 - Work that may be stuck, or that could not be compared with a second solution, is held back as "unproven".
-- `core/record.py` works the project's record out again from its sources and compares the two. Built, and neither
-  scored nor used by a session yet.
+- `core/record.py` works the project's record out again from its sources and compares the two. A project is only
+  "finished" after one full pass on the last commit. Built, and neither scored nor used by a session yet.
+- `core/history.py` keeps every decision and every answer of a model in a chain, so that a missing or changed entry
+  shows. `run_plan` now needs one, and records what it chose at every stop, also in shadow mode.
 - `core/bars.py` says whether a score proves a bar or could be luck.
 - `scripts/pre-push` runs every check before a push.
 - `core/commands.py` checks a command before a person is asked to run it.

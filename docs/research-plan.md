@@ -99,7 +99,7 @@ What could be wrong while every check still passes? Each of these is a group of 
 | A step was withdrawn after its code went in | Ask the owner whether to keep or remove the code, and record the answer |
 | The same, after its text was changed | The same. The old code is still there |
 | An undo commit holds other files than the undo gives, or was never checked | A problem. We work out the files that the undo should give and compare |
-| A step is still unproven at the end | Ask the owner whether to accept it, for exactly these files |
+| A step is still unproven at the end | Ask the owner whether to accept it, for exactly this full pass |
 
 Until evidence can be followed by function, any later commit makes the full pass necessary again.
 
@@ -185,7 +185,7 @@ checks that an instruction names every requirement and charter rule that applies
 model that had taught it, on planning puzzles, and stayed behind a stronger one. It had help from fixed rules, and
 trained on eight large GPUs. Nothing was shown for coding. So training is a later option, and not a plan.
 
-**What we do now:** record every decision in full. That means the state as shown, the options, the choice and who or
+**What we do now** (the history itself was built on 21 December 2026): record every decision in full. That means the state as shown, the options, the choice and who or
 what made it, the raw answer, the settings, the checks before and after, how it ended and who confirmed that, and the
 cost. Failed runs are kept and marked. This has to be in place before the
 first shadow run on a real project, because that history cannot be made again. Before any training we check that the terms of the model that made the decisions

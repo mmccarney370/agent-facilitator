@@ -1,41 +1,61 @@
-# Does plain code find errors in the project's record?
+# Does the project's record tell the truth?
 
-**Built on 21 December 2026. Not scored yet.** The question, prediction and bar are in the
+**Built on 21 December 2026. Not scored yet.** The question, prediction and bars are in the
 [research plan](../../docs/research-plan.md). We score one study at a time, and this one waits for the second solutions.
 
-**Amended on 21 December 2026, before any score.** A record can match its sources while the project is not finished. The
-study now also asks whether the sources support the claim, with six groups of cases. The numbers below are from before
-that. See the research plan.
+The study has two parts, each with its own result:
+
+1. **The record matches its sources.** An error in the record is found before the next action uses it.
+2. **The sources support the claim.** The project is never called finished when it is not.
+
+The second was added on 21 December, before any score, after a review found four cases that the first cannot see.
 
 ## How it works
 
 The code under test is `facilitator.core.record`. It works the project's record out again from the charter, the plan, the
-owner's decisions, the commits and the check results. Then it compares that with the stored record and with the next
-action.
+owner's decisions, the commits, the check results and the full passes. Then it compares that with the stored record and
+with the next action.
 
-- **Twelve projects** with different histories, 92 stops in all (`projects.py`). Their true record is kept event by
-  event by other code, so the check is not compared with itself.
-- **Planned errors:** 20 kinds, 1,117 cases (`planned.py`). Two kinds are pairs that hide each other or agree.
+**Twelve projects** with different histories have 116 stops in all, and all of them end finished (`projects.py`). Their
+true record is kept event by event by other code, so the check is not compared with itself.
+
+Part 1:
+
+- **Planned errors:** 22 kinds, about 1,500 cases (`planned.py`). Two kinds are pairs that hide each other or agree.
 - **Random errors:** 600 cases, made by code that knows nothing about the record or the check (`mutate.py`).
-- **Clean stops:** 92 cases, which must raise no alarm.
-- **Random changes to the sources:** 600 cases. These are reported but not judged. They show which sources can be
-  changed without anyone noticing.
+- **Clean stops:** all 116, which must raise no alarm.
+- **Random changes to the sources:** 600 cases, reported and not judged.
 
-Many of these cases are alike, so the bar of 59 is easily passed in number. What counts is that no kind of error is
-missed. A miss, a crash or a false alarm is listed with its project and stop.
+Part 2 (`unsupported.py`): 12 kinds of cases in which the record is up to date and somebody says "finished". The right next
+action was written by hand for each. All twelve finished projects must also be allowed to say so.
 
-## What we know before the score
+`python run_record.py count` gives the exact numbers. Many cases are alike, so the bar of 59 is easily passed in number.
+What counts is that no kind is missed. Every miss, crash and false alarm is listed.
 
-One more project, `practice`, is for finding faults in this code and is never scored. While building we found:
+## What we found before the score
 
-- If the owner changed a finished step and approved the new text, the old result still counted. A result now names the
-  text it was checked against, so the step has to be done again.
-- Some changes to the sources leave no trace, such as a removed decision that a later one had replaced. The record is
-  still right then, but the history is not. Recording every decision has to protect against that.
+One more project, `practice`, is for finding faults in this code and is never scored. All of these are fixed:
 
-**Limits:** the projects are made up and small. The check shows that the record fits its sources. It cannot show that
-the sources are true, or that the work is right. A record that is compared field by field should catch every change to
-it, so a perfect score would prove that the code does what it should, and no more.
+| Found by | The record said "finished" or "done", and | Now |
+|---|---|---|
+| Building it | the owner had approved a new text for a finished step | A result names the text it was checked against |
+| The review | later work had changed the files that an earlier step was checked on | One full pass on the last commit |
+| The review | the owner had signed a new charter | Results name the charter, and finished steps are checked again |
+| The review | a withdrawn step still had its code in | The owner decides whether to keep or remove it |
+| The review | an undo held other files than the undo gives | We work out the files and compare, and an undo needs a check result |
+| Rereading it | a withdrawn step still had its code in, and had been reworded | Code is followed on every version of the text |
+| Rereading it | a step was unproven and nobody had accepted it | The owner accepts it, for one full pass |
+| The practice project | a withdrawn step had been rewritten since | A withdrawal counts for one text, like an approval |
+| Writing the cases | the owner had accepted a step unproven under the older charter | Accepting names the full pass that the owner saw |
+
+**Limits**
+
+- The projects are made up and small, and we wrote both the cases and the code. The holes above were found by asking what
+  could be wrong, and none by the planned errors. So a perfect score would not mean that there are no more.
+- A full pass is only as good as its checks. Nothing runs one yet: this code reads its result.
+- No session uses the record yet.
+- A change to a source leaves no trace if nothing rests on it. The owner's decisions and every choice can now be kept in
+  a chain (`facilitator.core.history`), where a missing or changed entry shows.
 
 ## How to run
 
