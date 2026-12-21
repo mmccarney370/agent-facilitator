@@ -204,7 +204,8 @@ async def run_plan(
                         if shadow:
                             # Only the agent's own stop ends a step here, whatever the verdict.
                             if turn.stopped_by == "agent" and not gone:
-                                message = f"[shadow: {verdict.state}] {plan[number].goal}"
+                                # No verdict here: the owner may read this before judging the work.
+                                message = f"[shadow] {plan[number].goal}"
                                 commit = snapshots.accept(copy, message)
                         elif verdict.state == "done":
                             commit = snapshots.accept(copy, plan[number].goal)

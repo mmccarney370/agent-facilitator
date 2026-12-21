@@ -28,9 +28,27 @@ session would then be judging its own work.
 
 The verifier's known weakness is rejecting correct work. On a new project it therefore starts in shadow
 mode: it judges and records every stop, but the session is told nothing and the verdict changes nothing.
-Someone decides whether each piece of work was right *before* seeing the verdict, and the two are compared.
-The verifier may send work back on that project only once its false alarms there are within a limit agreed
-with the owner. Shadow mode is the default in the code, so acting has to be switched on.
+The default in the code is shadow mode, so acting has to be switched on.
+
+**The rule for acting, agreed with the owner before any real stop was judged** (`core/trust.py`):
+
+- At least 20 correct stops judged, with no more than 1 in 20 rejected.
+- At least 10 wrong stops judged, with at least half of them caught. "Unproven" is not a catch.
+- Afterwards it keeps counting. If it rejects more than 3 of the last 30 correct stops, it goes back to
+  shadow mode and has to earn its place again from zero.
+- Changing the verifier starts the count again.
+
+**Who decides what was right** (`core/labels.py`):
+
+- The project's own older tests settle a stop as wrong if they break. Passing them settles nothing, because
+  they do not cover the new step.
+- Tests that the owner approved for the step, and that neither the session nor the verifier saw, settle it
+  either way.
+- The owner judges the rest from a short summary. The verdict is shown only after the answer is saved.
+- Tests written by the session are never used.
+
+A stop that broke the older tests does not count towards the 10 wrong ones. The verifier runs those tests
+itself, so it would catch every one of them and prove nothing about the checks it writes.
 
 ## Private projects
 

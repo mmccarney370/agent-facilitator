@@ -192,7 +192,7 @@ async def test_shadow_mode_records_verdicts_and_tells_the_session_nothing(tmp_pa
     report, agent, record = await run(tmp_path, turns, shadow=True)
     assert report.outcome == "finished"
     assert [stop.verdict.state for stop in report.stops] == ["not_done", "done"]
-    assert log(record) == ["[shadow: not_done] one", "[shadow: done] two"]
+    assert log(record) == ["[shadow] one", "[shadow] two"]
     assert not any("failed" in prompt or "accepted" in prompt for _, prompt in agent.prompts)
 
 
