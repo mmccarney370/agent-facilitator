@@ -29,6 +29,7 @@ _TEXT = {
     "API key": rb"\bsk-[A-Za-z0-9_-]{20,}",
     "Google key": rb"\bAIza[0-9A-Za-z_-]{35}",
     "Slack token": rb"\bxox[abprs]-[0-9A-Za-z-]{10,}",
+    "Slack webhook": rb"\bhooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{10,}",
     "signed token": rb"\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{10,}",
     # A login on this machine is a throwaway one for development.
     "password in a URL": rb"://[^/\s:@{}$<]+:[^/\s@{}$<]{3,}@(?!localhost\b|127\.0\.0\.1\b)",

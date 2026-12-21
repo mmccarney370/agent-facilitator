@@ -55,6 +55,8 @@ def test_refuses_a_copy_with_a_secret_and_does_not_repeat_it(repo: Path, tmp_pat
         ("server.pem", "", True),
         ("a.yml", "url: postgres://admin:hunter22@db.example.com/x", True),
         ("a.py", 'api_key = "Zx81mPq02LrT55vNw7Yb"', True),
+        ("a.md", "https://hooks.slack.com/" + "services/T0AB/B0CD/" + "x1" * 12, True),
+        ("a.md", "https://hooks.slack.com/services/T.../B.../...", False),
         ("a.py", "secret = config.client_secret_value_here", False),
         ("a.py", 'token = "a_long_name_without_digits"', False),
     ],
