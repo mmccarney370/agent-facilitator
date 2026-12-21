@@ -1,6 +1,8 @@
+import random
+
 import pytest
 
-from facilitator.core.bars import needed, surely_above, surely_below
+from facilitator.core.bars import needed, surely_above, surely_below, watched
 
 
 @pytest.mark.parametrize(("missed", "enough"), [(0, 59), (1, 93), (2, 124), (3, 153)])
@@ -23,3 +25,27 @@ def test_what_looks_like_the_bar_may_be_luck() -> None:
     assert not surely_above(7, 10, 0.7)
     assert needed(5, 0.7) is None  # Even 5 of 5 proves nothing.
     assert not surely_above(0, 0, 0.7)
+
+
+@pytest.mark.parametrize(("missed", "enough"), [(0, 74), (1, 123), (2, 167), (3, 207)])
+def test_watching_a_score_takes_more_cases_than_one_look(missed: int, enough: int) -> None:
+    # The misses come first, but their place does not matter.
+    assert watched([1] * missed + [0] * (enough - missed), 1 / 20)
+    assert not watched([1] * missed + [0] * (enough - missed - 1), 1 / 20)
+
+
+def test_looking_after_every_case_does_not_make_a_lucky_pass_likely() -> None:
+    rng = random.Random(1)
+    runs = [[float(rng.random() < 0.05) for _ in range(300)] for _ in range(1000)]
+    assert sum(watched(run, 1 / 20) for run in runs) <= 50
+
+    def looked(run: list[float]) -> bool:
+        return any(surely_below(int(sum(run[:n])), n, 1 / 20) for n in range(59, 301, 5))
+
+    assert sum(looked(run) for run in runs[:300]) > 15  # The usual test does.
+
+
+def test_cases_from_one_project_count_as_one() -> None:
+    assert not watched([0] * 73, 1 / 20)
+    with pytest.raises(ValueError, match="share"):
+        watched([3], 1 / 20)

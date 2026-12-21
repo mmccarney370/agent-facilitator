@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Protocol
 
+from pydantic import BaseModel
+
 from facilitator.agents.base import (
     AgentAdapter,
     MessageChunk,
@@ -27,9 +29,12 @@ from facilitator.agents.base import (
 )
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import Decide, StoppedBy, TurnLimits, TurnResult, run_turn
-from facilitator.core.history import Choice, History, anchored
+from facilitator.core.history import Choice
+from facilitator.core.message import Lines, write
+from facilitator.core.record import Result
+from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Charter, Findings
-from facilitator.verify.step import Step
+from facilitator.verify.step import Step, digest, named
 from facilitator.verify.verdict import State, Verdict
 from facilitator.workspace.snapshots import Snapshots, changed_lines, replace_contents
 
@@ -51,7 +56,7 @@ Review = Callable[[Path, Path], Awaitable[tuple[str, ...]]]
 Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]]]
 # "blocked": the session changed something that is never its to change, and that was thrown away.
 # "needs_owner": the owner must decide. The change is left in the work folder, uncommitted.
-Outcome = Literal["finished", "stuck", "blocked", "needs_owner"]
+Outcome = Literal["steps_done", "stuck", "blocked", "needs_owner"]
 
 
 @dataclass(frozen=True)
@@ -210,6 +215,10 @@ def _stuck(stops: Sequence[Stop], limits: SessionLimits) -> bool:
     return idle or failed[0] == failed[1]
 
 
+def _plain(value: object) -> object:
+    return value.model_dump() if isinstance(value, BaseModel) else str(value)
+
+
 OPTIONS = (
     "go on",
     "go on, marked unproven",
@@ -249,7 +258,7 @@ async def run_plan(
     start_agent: StartAgent,
     verify: Verify,
     decide: Decide,
-    history: History,
+    store: Store,
     limits: SessionLimits | None = None,
     *,
     shadow: bool = True,
@@ -263,8 +272,10 @@ async def run_plan(
     session never hears of it. That is the default: a verifier may act on a project only after its
     false alarms there have been measured and the owner has agreed.
 
-    Every choice goes into `history`, also in shadow mode, where it says what would have been done.
-    A run whose choices cannot be recorded fails, because they cannot be made again later.
+    Every choice goes into the history of `store`, also in shadow mode, where it says what would
+    have been done. A run whose choices cannot be recorded fails, because they cannot be made again
+    later. The commits carry the evidence for them. The outcome is "steps_done" and not "finished",
+    because only a full pass over the last commit can show that.
 
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
@@ -276,6 +287,24 @@ async def run_plan(
         if charter is not None and charter.only_owner_runs(call):
             return "deny"
         return decide(call)
+
+    plan = tuple(named(plan).values())
+
+    def accept(files: Path, step: Step, message: str, stopped: Verdict, kept: bool) -> str:
+        """Commit the work together with the evidence for it."""
+
+        def signed(tree: str) -> str:
+            result = Result(
+                step=step.id,
+                text=digest(step.text()),
+                charter=digest(charter_text(charter)),
+                rules_kept=kept,
+                tree=tree,
+                ran=store.keep_checks(stopped.checks),
+            )
+            return write(message, Lines(step.id, store.keep(result), store.history.head()))
+
+        return snapshots.accept(files, signed)
 
     rules = _rules(charter)
     limits = limits or SessionLimits()
@@ -342,15 +371,19 @@ async def run_plan(
                             if turn.stopped_by == "agent" and not gone:
                                 # No verdict here: the owner may read this before judging the work.
                                 message = f"[shadow] {plan[number].goal}"
-                                commit = snapshots.accept(copy, anchored(message, history))
+                                commit = accept(
+                                    copy, plan[number], message, verdict, not found.broken
+                                )
                         elif state == "done":
-                            commit = snapshots.accept(copy, anchored(plan[number].goal, history))
+                            commit = accept(
+                                copy, plan[number], plan[number].goal, verdict, not found.broken
+                            )
                         elif state == "unproven" and (asked or gone):
                             # Asked once already. Go on, but leave a mark that the owner can find.
                             message = (
                                 f"[unproven] {plan[number].goal}\n\n{_findings(verdict.reasons)}"
                             )
-                            commit = snapshots.accept(copy, anchored(message, history))
+                            commit = accept(copy, plan[number], message, verdict, not found.broken)
                     replace_contents(copy, previous)
                     stop = Stop(
                         number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
@@ -360,10 +393,10 @@ async def run_plan(
                     stops.append(stop)
                     recent.append(stop)
                     chose = _choose(stop, ending, asked, gone, recent, limits, restarts)
-                    history.add(
+                    store.history.add(
                         Choice(
                             state={"brief": plan[number].brief(), "told": told}
-                            | json.loads(json.dumps(asdict(stop), default=str)),
+                            | json.loads(json.dumps(asdict(stop), default=_plain)),
                             options=OPTIONS,
                             chose=chose,
                             by="rules",
@@ -377,7 +410,7 @@ async def run_plan(
                     if commit is not None:
                         number, restarts, recent, asked = number + 1, 0, [], False
                         if number == len(plan):
-                            return Report("finished", tuple(stops))
+                            return Report("steps_done", tuple(stops))
                         message = f"Next step:\n{plan[number].brief()}{rules}"
                     elif shadow:
                         if len(recent) >= limits.stops_per_step:

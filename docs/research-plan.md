@@ -15,6 +15,52 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Verify the work | **Yes** | **Missed.** 4 of 39 wrong pieces called "done" | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
 
+## The main study: does supervision help?
+
+Added on 21 December 2026. Five passed scorecards would not show that a project turns out better with the tool. This
+study asks that, and its result is published either way.
+
+**Question:** with the same coding agent, the same projects and the same time and tokens, does the tool give better
+projects than the agent alone?
+
+| Arm | What the agent gets |
+|---|---|
+| A. Alone | The brief, and one go |
+| B. Alone with the same extras | As much more time and as many more tokens as C used, and a plain "check your work" |
+| C. Supervised | The tool |
+
+**B is the arm that counts.** Without it, any gain could come from the extra time alone.
+
+**Measured on every project:** the share of requirements met at the end, by hidden tests; requirements that were met
+once and are broken at the end; the owner's minutes and questions; tokens and hours. The tool never sees the hidden
+tests, and nothing it writes comes from them. Each project is run at least twice in each arm, because single runs
+differ a lot.
+
+**Prediction:** C meets 5 to 15 more in 100 requirements than A, and 0 to 10 more than B. It breaks fewer earlier ones
+than both. It costs the owner time that A and B do not.
+
+**Rule:** supervision helps if C beats B by at least 5 in 100 requirements, and the 95% interval over projects stays
+above zero, and C does not break more earlier requirements. If the interval includes zero, the answer is "not shown".
+If B is as good as C, we say that extra time does the same.
+
+**Pilot first:** 8 projects, twice in each arm. It only gives the spread, so that we can work out how many projects the
+study needs, and its projects are not used again. It starts once the verifier meets its bar.
+
+**Tasks:** the first choice was [FeatureLoop](https://arxiv.org/abs/2610.35488), with 61 tasks whose requirements come in
+stages. **We found no released tests, code or licence for it**, so we cannot use it now. We will look at EvoCodeBench,
+SlopCodeBench and FeatureBench, and still have to check the licence of their data. Public tasks may be known to the
+model, so projects of our own that were never published are added and reported apart.
+
+**From the literature:** FeatureLoop supports checking old work again: of 642 requirements that had passed once and were
+checked later, 73 (11.4%) failed. Its correction step raised success by 12.4 points, but its messages came from the same
+tests that gave the score, and it used 47% more tokens. So that is not evidence for a tool like ours. Of 119 projects
+that it "rescued", 57 had never received a message, which shows how much single runs differ.
+
+**What could be wrong while every check still passes?** The hidden tests miss what the owner cares about, so the owner
+also judges a sample without knowing the arm. The simulated owner is more helpful than a real one. We tuned the tool on
+similar projects. The agent is too weak or too strong for any arm to matter, so the pilot also drops projects that every
+run passes or fails.
+
 ## Rules for all five
 
 - **Plain code coordinates.** It holds the project's state and makes the decisions. A model answers one narrow
@@ -31,6 +77,13 @@ confidence, each bar needs a number of projects, and the project record is also 
 - Bars for tests that are already committed do not change. The stricter bar is for the sealed sets, which are used once.
 - Models are tuned on one set of cases and judged on another. One model never writes the cases, plays the owner and
   judges the answers. Where a model has to judge, we label a sample by hand and publish how often the two agree.
+- **A live score needs another rule.** The numbers above hold for one look at a number of cases fixed ahead. If we look
+  after every case, a lucky pass becomes far more likely: at a true rate of 1 in 20 the usual test is passed at some point
+  in 12% of runs by case 200, and not in 5%. So shadow mode uses a [test by betting](https://arxiv.org/abs/2010.09686),
+  `watched` in `core/bars.py`, which holds however often one looks. For under 1 in 20 it takes 74 cases without a miss,
+  123 with one and 167 with two. It counts each project once, starts again for each version of a model, and only uses
+  cases whose truth is known. [This study](https://arxiv.org/abs/2611.40028) shows what goes wrong otherwise. The sealed
+  sets keep their fixed size and are looked at once.
 - One study at a time, and each part is kept only if it earns its place.
 - **Before a job is scored, its plan says what could be wrong while every check still passes.** Each answer becomes a
   group of cases, a number we report, or a stated limit. Added on 21 December 2026, before any score for the four new
@@ -60,6 +113,28 @@ sealed set has at least 124 wrong pieces from at least 30 tasks, which leaves ro
   limit of this test, and the sealed set needs a group of such cases.
 - No trial reaches the fault. We report the branches reached and the faults that no trial showed.
 - The work is right for its own step and breaks an earlier one. The project record has to cover that (job 2).
+
+**Next to it: second solutions from different models.** Added on 21 December 2026, before any score. The committed run
+stays as it is. The [plan and rule](../experiments/2026-12-21-second-solution/README.md) of this arm are in its README.
+
+**Does sending work back help?** Added on 21 December 2026, before any run.
+
+- **Question:** after a send-back, how often is the work fixed, unchanged, or worse?
+- **How:** the checks that ran before the send-back run again after it. "Fixed" is a failed check that now passes.
+  "Worse" is a check or hidden test that passed and now fails, even if something else was fixed.
+- **The best version is always kept.** New work replaces it only if it fixes a check that failed and breaks none that
+  passed. Plain code decides that.
+- **Prediction:** half or more of the first send-backs fix the work, fewer than 1 in 5 of the third ones do, and 1 in 20
+  to 1 in 5 make something worse.
+- **Rule:** we keep sending work back for as many rounds as fix more than they make worse, in at least 59 send-backs from
+  at least 10 projects. After that round, the tool starts again or asks the owner.
+- **In shadow mode nothing is sent back.** There we record what would have been sent back, and what the agent did next by
+  itself. The effect itself can only be measured where the tool acts, first in the pilot of the main study.
+- **From the literature:** [one study](https://arxiv.org/abs/2607.17641) saw correct answers fall from 70% to 12% in five
+  forced rounds. But there the repairer was given a **deliberately corrupted problem**, every round was forced, and a
+  small model judged by vote. Without that, the same model rose from 74% to 88%. In FeatureLoop, 15% of failed stages
+  recovered within two rounds, and half of the replies changed nothing. So the harm is possible and not shown for real
+  failing checks. Keeping the best version was the safest rule in that study when the judge was poor.
 
 ## 2. Keep track of the project (next)
 
@@ -99,12 +174,17 @@ What could be wrong while every check still passes? Each of these is a group of 
 | A step was withdrawn after its code went in | Ask the owner whether to keep or remove the code, and record the answer |
 | The same, after its text was changed | The same. The old code is still there |
 | An undo commit holds other files than the undo gives, or was never checked | A problem. We work out the files that the undo should give and compare |
+| An undo or a removal breaks a step that stays | The steps that stay are checked again with it |
+| A step is called done, and its own checks failed or are missing | The state is worked out from the checks, and every requirement needs its approved example |
+| A full pass ran fewer or other checks than the step had | A problem |
+| A removal changed no files | A problem |
+| A removal left some of the step's lines | Show them to the owner and ask |
 | A step is still unproven at the end | Ask the owner whether to accept it, for exactly this full pass |
 
 Until evidence can be followed by function, any later commit makes the full pass necessary again.
 
 **Still not covered:** a full pass whose checks are too weak, which is job 1; a source that was changed together with
-everything that rests on it; and a working folder that differs from the last commit.
+everything that rests on it; what a removed step had deleted or somebody else has rewritten since; and a working folder that differs from the last commit.
 
 **From the literature:** in [one study](https://arxiv.org/abs/2612.11030), an agent took a planted wrong record into
 its next action in 23 of 30 cases. That was office casework, one kind of error and one model that had been told to check
@@ -185,11 +265,11 @@ checks that an instruction names every requirement and charter rule that applies
 model that had taught it, on planning puzzles, and stayed behind a stronger one. It had help from fixed rules, and
 trained on eight large GPUs. Nothing was shown for coding. So training is a later option, and not a plan.
 
-**What we do now** (the history itself was built on 21 December 2026): record every decision in full. That means the state as shown, the options, the choice and who or
-what made it, the raw answer, the settings, the checks before and after, how it ended and who confirmed that, and the
-cost. Failed runs are kept and marked. This has to be in place before the
-first shadow run on a real project, because that history cannot be made again. Before any training we check that the terms of the model that made the decisions
-allow it.
+**What we do now** (the history itself was built on 21 December 2026): record every decision in full. That means the state
+as shown, the options, the choice and who or what made it, the raw answer, the settings, the checks before and after, how
+it ended and who confirmed that, and the cost. Failed runs are kept and marked. This has to be in place before the first
+shadow run on a real project, because that history cannot be made again. Before any training we check that the terms of
+the model that made the decisions allow it.
 
 **Prediction:** plain rules make most decisions right. The mistakes are in telling "send it back" from "ask the owner".
 
@@ -236,5 +316,6 @@ than half of its reports on untouched projects are false.
 2. The project record, because it is mostly plain code.
 3. Understanding the brief.
 4. Planning and instructing, then finding gaps.
+5. The pilot of the main study, as soon as the verifier meets its bar.
 
 If a job misses its bar, we look for the cause, search for a method that addresses it, and test that next.

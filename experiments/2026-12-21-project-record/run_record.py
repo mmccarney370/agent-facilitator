@@ -12,7 +12,7 @@ import random
 import sys
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mutate import mutate
 from planned import PLANNED
 from projects import HISTORIES, PRACTICE, stops
+from pydantic import TypeAdapter
 from unsupported import Unsupported, unsupported
 
 from facilitator.core.bars import surely_below
@@ -34,7 +35,9 @@ from facilitator.core.record import (
     derive,
     next_action,
 )
+from facilitator.verify.step import Step
 
+STEP = TypeAdapter(Step)
 RANDOM_EACH = 50  # For each project.
 
 
@@ -52,7 +55,7 @@ class Case:
 def as_json(sources: Sources) -> dict[str, Any]:
     return {
         "charter": sources.charter,
-        "plan": dict(sources.plan),
+        "plan": {id: asdict(step) for id, step in sources.plan.items()},
         "decisions": [one.model_dump(mode="json") for one in sources.decisions],
         "commits": [vars(one) for one in sources.commits],
         "passes": {name: one.model_dump(mode="json") for name, one in sources.passes.items()},
@@ -61,13 +64,13 @@ def as_json(sources: Sources) -> dict[str, Any]:
 
 
 def from_json(data: dict[str, Any]) -> Sources:
-    texts = [data["charter"], *data["plan"].values()]
-    texts += [value for one in data["commits"] for value in one.values()]
+    texts = [data["charter"]]
+    texts += [value for one in data["commits"] for value in one.values() if value != ()]
     if not all(isinstance(text, str) for text in texts):
         raise TypeError("not a text")
     return Sources(
         data["charter"],
-        data["plan"],
+        {id: STEP.validate_python(step) for id, step in data["plan"].items()},
         [Decision.model_validate(one) for one in data["decisions"]],
         [Commit(**one) for one in data["commits"]],
         {name: Result.model_validate(one) for name, one in data["results"].items()},

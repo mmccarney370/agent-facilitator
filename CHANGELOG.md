@@ -14,6 +14,10 @@ Notable changes to this project are listed here.
 - Work that may be stuck, or that could not be compared with a second solution, is held back as "unproven".
 - `core/record.py` works the project's record out again from its sources and compares the two. A project is only
   "finished" after one full pass on the last commit. Built, and neither scored nor used by a session yet.
+- `core/store.py` keeps the evidence for each commit and runs a full pass: the very same checks of every step, and the
+  charter's rules, on the last commit. `run_plan` now ends with "steps_done", because only that pass can show "finished".
+- `core/message.py` is the only place that writes and reads the lines at the end of commit messages.
+- `watched` in `core/bars.py` judges a live score, however often one looks at it.
 - `core/history.py` keeps every decision and every answer of a model in a chain, so that a missing or changed entry
   shows. `run_plan` now needs one, and records what it chose at every stop, also in shadow mode.
 - `core/bars.py` says whether a score proves a bar or could be luck.

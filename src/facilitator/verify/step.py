@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import hashlib
+import json
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass, replace
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
@@ -22,6 +29,12 @@ class Step:
     requirements: tuple[Requirement, ...]
     # Areas of the project's charter that the owner lets this step change.
     approved: tuple[str, ...] = ()
+    # What the owner's decisions and the commits call it.
+    id: str = ""
+
+    def text(self) -> str:
+        """Everything the owner approves, with the requirements and their examples."""
+        return json.dumps(asdict(self), sort_keys=True)
 
     def brief(self) -> str:
         lines = [self.goal, "", "Requirements:"]
@@ -30,3 +43,12 @@ class Step:
             if item.example:
                 lines += ["   Example:", *(f"       {line}" for line in item.example.splitlines())]
         return "\n".join(lines)
+
+
+def named(plan: Sequence[Step]) -> dict[str, Step]:
+    """The steps by id. Those without one are numbered."""
+    steps = [replace(step, id=step.id or f"S{number}") for number, step in enumerate(plan, 1)]
+    found = {step.id: step for step in steps}
+    if len(found) != len(steps):
+        raise ValueError("two steps have the same id")
+    return found

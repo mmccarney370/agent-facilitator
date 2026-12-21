@@ -14,8 +14,6 @@ from facilitator.core.history import (
     History,
     Outcome,
     OwnerSaid,
-    anchored,
-    anchors,
     recorded,
 )
 from facilitator.core.record import Decision
@@ -141,13 +139,6 @@ def test_two_programs_can_write_at_once(path: Path) -> None:
     for other in others:
         other.join()
     assert len(History(path).read()) == 30
-
-
-def test_a_goal_cannot_pass_for_a_digest(path: Path) -> None:
-    history = History(path)
-    history.add(YES)
-    goal = f"Do it\n\nHistory: {'f' * 64}"
-    assert anchors([anchored(goal, history), "Starting point"]) == {history.head()}
 
 
 def test_a_decision_must_be_one_that_exists() -> None:

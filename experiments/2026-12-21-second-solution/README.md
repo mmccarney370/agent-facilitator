@@ -200,6 +200,42 @@ Still no model has seen a task or the method. This changes how "no second opinio
 4. **Branches are counted in a separate run** of the first 100 cases of each trial. Following every line makes code many
    times slower. In a trial run with stand-in solutions, that made correct but slow work run out of time.
 
+## Added arm: solutions from different models, 21 December 2026, before any run
+
+The run above stays as committed, and this arm cannot change its result.
+
+**Question:** do three solutions from three different local models share fewer mistakes than three from one model?
+
+**Setup:** the same 16 tasks, the same work and the same three trials, written by Nemotron. Only the solutions differ:
+
+| Trio | Solutions |
+|---|---|
+| Nemotron | The three of the main run |
+| Gemma | Three by Gemma 4 12B |
+| Qwen | Three by Qwen 3.5 9B |
+| Mixed | The first of each |
+
+Qwen also did the work that is being checked, so a Qwen solution may share the mistakes of that work. We only have these
+three models, so we report Qwen's own mistakes and our planted ones apart.
+
+**Compared for each trio:** tasks with a shared mistake, which means that two usable solutions give the same wrong result
+for the same input; wrong pieces found that the checks call "done"; correct pieces held back; tasks with fewer than two
+usable solutions; and how often each model is right alone.
+
+**Prediction:** the mixed trio shares mistakes in fewer tasks than the average trio of one model. It also has fewer usable
+solutions than Nemotron alone, because Gemma and Qwen are weaker. In all, it finds no more faults than Nemotron.
+
+**Rule:** the mixed trio replaces three by Nemotron only if it has at least two fewer tasks with a shared mistake and at
+most half as many, finds at least as many wrong pieces, and holds back no more correct ones. If Nemotron shares a mistake
+in fewer than two tasks, the result is inconclusive. A win has to be repeated on other tasks before it is used.
+
+**From the literature:** in [one study](https://arxiv.org/abs/2607.02808) of 224 contest problems, different models failed
+together less often than one model did, and were still far from independent. The same-model trios scored slightly higher,
+0.92 against 0.90, but the authors say that this is inflated, because strong models gave more of them. That is why we also
+report each model alone. [Another](https://arxiv.org/abs/2606.20158) saw 429 inputs where versions failed together, with
+115 expected by chance, on a single specification. Neither measured how often two agree on the *same* wrong result, which
+is what our rule depends on.
+
 ## How to run
 
 ```sh

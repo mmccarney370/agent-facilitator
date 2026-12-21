@@ -16,16 +16,10 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from facilitator.core.record import (
-    Commit,
-    Decision,
-    FullPass,
-    Recheck,
-    Result,
-    Sources,
-    commit_message,
-    digest,
-)
+from facilitator.core.message import Lines, write
+from facilitator.core.record import Commit, Decision, FullPass, Recheck, Result, Sources
+from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.verdict import Ran
 
 HISTORIES = {
     "plain": "yes A, done A, yes B, done B, text C, yes C, done C, no D, pass",
@@ -56,6 +50,7 @@ PRACTICE = {
 }
 WORDS = {"A": "Read the input", "B": "Work out the totals", "C": "Write the report", "D": "Log it"}
 SAYS = {"yes": "approve", "no": "withdraw", "keep": "keep", "drop": "remove", "accept": "accept"}
+EXAMPLE = "assert True"  # Every requirement has the same one.
 COMMITS = ("done", "unproven", "undo", "redo", "remove")
 
 
@@ -74,6 +69,25 @@ def _name(*parts: object) -> str:
     return hashlib.sha256(repr(parts).encode()).hexdigest()[:40]
 
 
+def a_step(id: str, goal: str) -> Step:
+    return Step(goal, (Requirement("R1", goal, example=EXAMPLE),), id=id)
+
+
+def ran(state: str) -> tuple[Ran, ...]:
+    """The owner's example and a model's check, ending as they do for this state."""
+    owner = "failed" if state == "not_done" else "passed"
+    model = "failed" if state == "unproven" else "passed"
+    base = {"requirement": "R1", "before": "failed"}
+    return (
+        Ran.model_validate(base | {"check": digest(EXAMPLE), "source": "owner", "after": owner}),
+        Ran.model_validate(base | {"check": "b" * 16, "source": "model", "after": model}),
+    )
+
+
+def message(goal: str, result: Result) -> str:
+    return write(goal, Lines(result.step, result.name(), "c" * 64))
+
+
 class Project:
     """Applies events to the sources, and keeps the true record beside them.
 
@@ -84,13 +98,14 @@ class Project:
         self.name = name
         self.number = 0
         charter = f"The charter of {name}."
-        plan = {id: f"{text} ({name})" for id, text in WORDS.items()}
+        plan = {id: a_step(id, f"{text} ({name})") for id, text in WORDS.items()}
         start = Commit(_name(name), _name(name, "files"), "Starting point")
         signed = Decision(about="charter", digest=digest(charter), says="approve")
         self.now = Sources(charter, plan, [signed], [start], {}, {})
         self.signed = True
         self.said = dict.fromkeys(plan, "nothing")
         self.code: dict[str, list[tuple[str, str, str]]] = {id: [] for id in plan}
+        self.removed: dict[str, tuple[str, str]] = {}
         self.taken: dict[str, tuple[str, str, str]] = {}  # What an undo took away.
         # For each step: what the last check said, under which charter, and at which commit.
         self.shown: dict[str, tuple[str, str, str]] = {}
@@ -102,11 +117,11 @@ class Project:
         self.number += 1
         what, _, about = event.partition(" ")
         if what == "charter":
-            text = f"{self.now.charter} Rule {self.number}: ask first."
-            self.now = replace(self.now, charter=text)
+            charter = f"{self.now.charter} Rule {self.number}: ask first."
+            self.now = replace(self.now, charter=charter)
             self.signed, self.rules_broken = False, False
         elif what == "text":
-            text = f"{self.now.plan[about]}, version {self.number}."
+            text = a_step(about, f"{self.now.plan[about].goal}, version {self.number}.")
             self.now = replace(self.now, plan=dict(self.now.plan) | {about: text})
             self.said[about] = "nothing"
         elif what in SAYS:
@@ -128,7 +143,7 @@ class Project:
             subject = self.code[about][-1][0]
             self.said[about] = what
         else:
-            subject = now.charter if about == "charter" else now.plan[about]
+            subject = now.charter if about == "charter" else now.plan[about].text()
             if about == "charter":
                 self.signed = True
             else:
@@ -147,43 +162,52 @@ class Project:
             undoes = self.code[about][-1][0]
         elif what == "redo":
             undoes = now.commits[-1].name
+        charter = digest(now.charter)
+        if what == "undo":
+            self.taken[about] = self.code[about].pop()
+        elif what == "redo":
+            self.code[about].append(self.taken[about])
+        elif what == "remove":
+            self.code[about].clear()
+        others = []
+        if kind != "work":  # What stays is checked again, and ends as it did before.
+            for id in self._live():
+                self.shown[id] = (self.shown[id][0], charter, name)
+                text = digest(now.plan[id].text())
+                others.append(Recheck(step=id, text=text, ran=ran(self.shown[id][0])))
         result = Result.model_validate(
             {
-                "kind": kind, "step": about, "text": digest(now.plan[about]), "tree": tree,
-                "charter": digest(now.charter), "state": state, "undoes": undoes,
-                "checks": [["R1", "passed"]],
+                "kind": kind, "step": about, "text": digest(now.plan[about].text()), "tree": tree,
+                "charter": charter, "rules_kept": True, "undoes": undoes, "others": others,
+                "ran": ran(state) if kind == "work" else (),
             }
         )  # fmt: skip
-        message = commit_message(f"{what} {about}", result)
-        commit = Commit(name, tree, message, tree if undoes else "")
+        commit = Commit(name, tree, message(f"{what} {about}", result), tree if undoes else "")
         results = dict(now.results) | {result.name(): result}
         self.now = replace(now, commits=[*now.commits, commit], results=results)
         self.covered, self.rules_broken = None, False
         if kind == "work":
             self.code[about].append((name, result.name(), result.text))
-            self.shown[about] = (state, digest(now.charter), name)
-        elif what == "undo":
-            self.taken[about] = self.code[about].pop()
-        elif what == "redo":
-            self.code[about].append(self.taken[about])
-        else:
-            self.code[about].clear()
+            self.shown[about] = (state, charter, name)
+            self.removed.pop(about, None)
+        elif what == "remove":
+            self.removed[about] = (name, result.name())
 
     def _live(self) -> list[str]:
         """The steps that a full pass has to check."""
         return [
             id
             for id, rows in self.code.items()
-            if rows and self.said[id] == "yes" and rows[-1][2] == digest(self.now.plan[id])
+            if rows and self.said[id] == "yes" and rows[-1][2] == digest(self.now.plan[id].text())
         ]
 
     def _pass(self, notes: list[str]) -> None:
         now, last, charter = self.now, self.now.commits[-1], digest(self.now.charter)
-        steps = []
+        steps: list[Recheck] = []
         for id in self._live():
             state = "not_done" if f"-{id}" in notes else "unproven" if f"?{id}" in notes else "done"
-            step = {"step": id, "text": digest(now.plan[id]), "checks": state, "examples": "passed"}
-            steps.append(Recheck.model_validate(step))
+            text = digest(now.plan[id].text())
+            steps.append(Recheck(step=id, text=text, ran=ran(state)))
             before = self.shown[id]
             if before[1:] == (charter, last.name) and before[0] != "done" and state == "done":
                 state = before[0]  # A better answer on the same files does not count.
@@ -216,18 +240,19 @@ class Project:
         return "failing" if state == "not_done" else state
 
     def record(self) -> dict[str, Any]:
-        steps, counted = [], set()
-        for id, text in self.now.plan.items():
+        steps: list[dict[str, Any]] = []
+        counted = set()
+        for id, step in self.now.plan.items():
             status = self._status(id)
             if status in ("done", "unproven"):
                 counted.add(id)
-            code = self.code[id][-1] if self.code[id] else None
+            code: Any = self.code[id][-1] if self.code[id] else self.removed.get(id)
             if code and not status.startswith("withdrawn") and id not in self._live():
                 code = None
             steps.append({
-                "id": id, "text": digest(text), "status": status,
+                "id": id, "text": digest(step.text()), "status": status,
                 "commit": code[0] if code else "", "result": code[1] if code else "",
-                "accepted": status == "unproven" and self._accepted(id),
+                "left": [], "accepted": status == "unproven" and self._accepted(id),
             })  # fmt: skip
         covered = self.covered
         fits = covered and covered[1] == digest(self.now.charter) and counted <= covered[2]

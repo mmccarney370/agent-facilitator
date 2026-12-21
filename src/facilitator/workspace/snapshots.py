@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import filecmp
 import os
+import re
 import shutil
 import subprocess
 import tarfile
 import tempfile
 from collections import Counter
-from collections.abc import Collection, Iterator
+from collections.abc import Callable, Collection, Iterator
 from pathlib import Path
 
 # Made by tools and not part of the work. Named here, because the agent can edit .gitignore.
@@ -147,9 +148,12 @@ class Snapshots:
     def head(self) -> str:
         return self._git("rev-parse", "HEAD")
 
-    def accept(self, work: Path, message: str) -> str:
-        """Commit a verified copy of the work."""
+    def accept(self, work: Path, message: str | Callable[[str], str]) -> str:
+        """Commit a verified copy of the work. The message may need git's name for the files."""
         replace_contents(work, self.verified, self._skip)
+        if not isinstance(message, str):
+            self._git("add", "--all", "--force", ".")
+            message = message(self._git("write-tree"))
         return self._commit(message)
 
     def undo_tree(self, commit: str, head: str = "HEAD") -> str | None:
@@ -172,6 +176,29 @@ class Snapshots:
             self._git("archive", "--format=tar", f"--output={packed}", tree)
             with tarfile.open(packed) as files:
                 files.extractall(folder, filter="tar")
+
+    def left_of(self, commits: Collection[str], at: str) -> list[str]:
+        """The lines that these commits wrote and that are still in the files at another commit.
+
+        Lines that were moved are followed. What the commits deleted, and lines that somebody else
+        changed since, are not found.
+        """
+        names = set[str]()
+        for commit in commits:
+            text = self._git("diff", "--name-only", "-z", "--no-renames", f"{commit}^", at)
+            names |= {name for name in text.split("\0") if name}
+        there = set(self._git("ls-tree", "-r", "-z", "--name-only", at).split("\0"))
+        found = []
+        for name in sorted(names & there):
+            text = self._git("blame", "-M", "-C", "--line-porcelain", at, "--", name)
+            writer, number = "", ""
+            for line in text.split("\n"):
+                if line.startswith("\t"):
+                    if writer in commits and line.strip():
+                        found.append(f"{name}:{number}: {line[1:].strip()[:200]}")
+                elif match := re.match(r"([0-9a-f]{40}) \d+ (\d+)", line):
+                    writer, number = match[1], match[2]
+        return found
 
     def roll_back(self, commit: str, message: str = "") -> str:
         """Undo one verified stop with a new commit, keeping the ones after it."""

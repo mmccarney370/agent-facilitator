@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+from facilitator.core.message import Lines, write
 from facilitator.core.record import (
     Commit,
     Decision,
@@ -14,21 +15,50 @@ from facilitator.core.record import (
     Result,
     Sources,
     check,
-    commit_message,
     derive,
-    digest,
     next_action,
     read_commits,
-    read_message,
 )
+from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.verdict import Ending, Ran
 from facilitator.workspace.snapshots import Snapshots
 
 CHARTER = "Never sell."
-PLAN = {"S1": "Add a cart.", "S2": "Add tax.", "S3": "Add coupons.", "S4": "Add gifts."}
+CODE = "assert True"  # Every requirement here has the same example.
 
 
-def yes(about: str, text: str) -> Decision:
-    return Decision(about=about, digest=digest(text), says="approve")
+def step(id: str, goal: str) -> Step:
+    return Step(goal, (Requirement("R1", goal, example=CODE),), id=id)
+
+
+PLAN = {
+    "S1": step("S1", "Add a cart."),
+    "S2": step("S2", "Add tax."),
+    "S3": step("S3", "Add coupons."),
+    "S4": step("S4", "Add gifts."),
+}
+
+
+def ran(state: str = "done") -> tuple[Ran, ...]:
+    """The owner's example and one group of a model's checks, for a state."""
+    ends: dict[str, tuple[Ending, Ending]] = {
+        "done": ("passed", "passed"),
+        "unproven": ("passed", "failed"),
+        "not_done": ("failed", "passed"),
+    }
+    owner, model = ends[state]
+    return (
+        Ran(requirement="R1", check=digest(CODE), source="owner", before="failed", after=owner),
+        Ran(requirement="R1", check="b" * 16, source="model", before="failed", after=model),
+    )
+
+
+def named(text: str | Step) -> str:
+    return digest(text.text() if isinstance(text, Step) else text)
+
+
+def yes(about: str, text: str | Step) -> Decision:
+    return Decision(about=about, digest=named(text), says="approve")
 
 
 def hexed(sign: str) -> str:
@@ -36,13 +66,18 @@ def hexed(sign: str) -> str:
 
 
 def work(step: str, sign: str, state: Any = "done", **more: Any) -> Result:
-    base: dict[str, Any] = {"text": digest(PLAN[step]), "charter": digest(CHARTER)}
-    return Result(step=step, tree=hexed(sign), state=state, **(base | more))
+    base: dict[str, Any] = {"text": named(PLAN[step]), "charter": digest(CHARTER)}
+    base |= {"rules_kept": True, "ran": ran(state) if state else ()}
+    return Result(step=step, tree=hexed(sign), **(base | more))
+
+
+def commit_message(goal: str, result: Result) -> str:
+    return write(goal, Lines(result.step, result.name(), "c" * 64))
 
 
 def made(step: str, sign: str, state: Any = "done") -> tuple[Commit, Result]:
     result = work(step, sign, state)
-    return Commit(hexed(sign), hexed(sign), commit_message(PLAN[step], result)), result
+    return Commit(hexed(sign), hexed(sign), commit_message(PLAN[step].goal, result)), result
 
 
 ONE, FIRST = made("S1", "1")
@@ -129,7 +164,7 @@ BROKEN_SOURCES: dict[str, tuple[Sources, str]] = {
     "result edited": (
         replace(
             SOURCES,
-            results=with_results((SECOND.name(), SECOND.model_copy(update={"state": "done"}))),
+            results=with_results((SECOND.name(), SECOND.model_copy(update={"ran": ran()}))),
         ),
         "was changed",
     ),
@@ -150,7 +185,7 @@ BROKEN_SOURCES: dict[str, tuple[Sources, str]] = {
             SOURCES,
             commits=[
                 *SOURCES.commits[:2],
-                replace(TWO, message=f"x\n\nStep: S2\nResult: {FIRST.name()}"),
+                replace(TWO, message=write("x", Lines("S2", FIRST.name()))),
             ],
         ),
         "is for another step",
@@ -180,7 +215,7 @@ def test_sources_that_contradict_each_other_are_a_problem(name: str) -> None:
 
 
 def test_the_owner_can_withdraw_a_step_and_a_new_charter_needs_approval() -> None:
-    gone = Decision(about="S3", digest=digest(PLAN["S3"]), says="withdraw")
+    gone = Decision(about="S3", digest=named(PLAN["S3"]), says="withdraw")
     record, problems = derive(replace(SOURCES, decisions=[*SOURCES.decisions, gone]))
     assert (record.steps[2].status, problems) == ("withdrawn", [])
     assert next_action(record) == "ask the owner about S4"
@@ -200,12 +235,11 @@ SMALL = Sources(
 
 
 def full(
-    at: Commit = TWO, *, rules: bool = True, charter: str = CHARTER, examples: Any = "passed",
-    **states: Any,
+    at: Commit = TWO, *, rules: bool = True, charter: str = CHARTER, **states: Any,
 ) -> dict[str, FullPass]:  # fmt: skip
     states = {"S1": "done", "S2": "done"} | states
     steps = [
-        Recheck(step=id, text=digest(PLAN[id]), checks=state, examples=examples)
+        Recheck(step=id, text=named(PLAN[id]), ran=ran(state))
         for id, state in states.items()
         if state
     ]
@@ -222,8 +256,12 @@ def comes_next(sources: Sources) -> str:
     return next_action(record)
 
 
-def says(what: Any, about: str, subject: str) -> Decision:
-    return Decision(about=about, digest=digest(subject), says=what)
+def again(*ids: str, state: str = "done") -> tuple[Recheck, ...]:
+    return tuple(Recheck(step=id, text=named(PLAN[id]), ran=ran(state)) for id in ids)
+
+
+def says(what: Any, about: str, subject: str | Step) -> Decision:
+    return Decision(about=about, digest=named(subject), says=what)
 
 
 DONE_TWO, DONE_SECOND = made("S2", "2")
@@ -248,7 +286,6 @@ def test_later_work_can_break_an_earlier_step() -> None:
     assert comes_next(replace(SMALL, passes=broken)) == "fix S1"
     # A second pass on the same files cannot wipe that out.
     assert comes_next(replace(SMALL, passes=broken | full(DONE_TWO))) == "fix S1"
-    assert comes_next(replace(SMALL, passes=full(DONE_TWO, examples="failed"))) == "fix S1"
     rules = full(DONE_TWO, rules=False)
     assert comes_next(replace(SMALL, passes=rules)) == "fix what breaks the charter"
     result = work("S1", "3")
@@ -275,7 +312,7 @@ def test_a_changed_charter_makes_finished_steps_outdated() -> None:
 
 @pytest.mark.parametrize("reworded", [False, True])
 def test_the_code_of_a_withdrawn_step_does_not_stay_unnoticed(reworded: bool) -> None:
-    plan = dict(SMALL.plan) | ({"S2": "Add tax later."} if reworded else {})
+    plan = dict(SMALL.plan) | ({"S2": step("S2", "Add tax later.")} if reworded else {})
     base = replace(SMALL, plan=plan, passes=full(DONE_TWO))
     withdrawn = [*SMALL.decisions, says("withdraw", "S2", plan["S2"])]
     ask = "ask the owner whether to keep the code of S2"
@@ -288,7 +325,7 @@ def test_the_code_of_a_withdrawn_step_does_not_stay_unnoticed(reworded: bool) ->
     assert comes_next(replace(base, decisions=[*SMALL.decisions, keep, withdrawn[-1]])) == ask
     remove = [*withdrawn, says("remove", "S2", DONE_TWO.name)]
     assert comes_next(replace(base, decisions=remove)) == "remove the code of S2"
-    result = work("S2", "4", kind="removal")
+    result = work("S2", "4", kind="removal", ran=(), others=again("S1"))
     gone = Commit(hexed("4"), hexed("4"), commit_message("Remove tax", result))
     base = replace(
         base,
@@ -307,7 +344,7 @@ def test_a_step_that_was_withdrawn_and_then_rewritten_is_asked_about_again() -> 
     results = {FIRST.name(): FIRST}
     base = Sources(CHARTER, plan, decisions, SOURCES.commits[:2], results, full(ONE, S2=None))
     assert comes_next(base) == "finished"
-    rewritten = replace(base, plan=plan | {"S3": "Add coupons by mail."})
+    rewritten = replace(base, plan=plan | {"S3": step("S3", "Add coupons by mail.")})
     assert comes_next(rewritten) == "ask the owner about S3"
 
 
@@ -328,9 +365,6 @@ def test_an_unproven_step_needs_the_owner_for_exactly_this_pass() -> None:
     again = full(DONE_TWO, S2="unproven", charter=new)
     changed = replace(unproven, charter=new, decisions=decisions, passes=seen | again)
     assert comes_next(changed) == ask
-    # Without an approved example, a step is not shown to be right either.
-    missing = replace(SMALL, passes=full(DONE_TWO, examples="none"))
-    assert comes_next(missing) == "ask the owner whether to accept S1 unproven"
 
 
 def test_a_full_pass_that_does_not_hold_up_is_a_problem() -> None:
@@ -344,8 +378,10 @@ def test_a_full_pass_that_does_not_hold_up_is_a_problem() -> None:
         assert any(text in problem for problem in problems), problems
 
 
-def undoing(target: Commit, sign: str, tree: str, step: str = "S2") -> tuple[Commit, Result]:
-    result = work(step, tree, kind="undo", undoes=target.name)
+def undoing(
+    target: Commit, sign: str, tree: str, others: tuple[str, ...] = ("S1",)
+) -> tuple[Commit, Result]:
+    result = work("S2", tree, kind="undo", undoes=target.name, ran=(), others=again(*others))
     return Commit(hexed(sign), hexed(tree), commit_message("Undo", result), hexed(tree)), result
 
 
@@ -366,7 +402,7 @@ def test_an_undo_is_not_trusted_by_its_message() -> None:
 
 
 def test_a_changed_step_needs_approval_and_then_new_work() -> None:
-    plan = PLAN | {"S1": "Add a cart with a limit."}
+    plan = PLAN | {"S1": step("S1", "Add a cart with a limit.")}
     changed = replace(SOURCES, plan=plan)
     record, problems = derive(changed)
     assert (record.steps[0].status, record.steps[0].commit, problems) == ("waiting", "", [])
@@ -374,7 +410,7 @@ def test_a_changed_step_needs_approval_and_then_new_work() -> None:
     record, problems = derive(changed)
     # The old work was checked against the old text, so it does not count.
     assert (next_action(record), problems) == ("work on S1", [])
-    result = work("S1", "7", text=digest(plan["S1"]))
+    result = work("S1", "7", text=named(plan["S1"]))
     again = Commit(hexed("7"), hexed("7"), commit_message("Limit", result))
     results = with_results((result.name(), result))
     record, problems = derive(replace(changed, commits=[*SOURCES.commits, again], results=results))
@@ -383,19 +419,14 @@ def test_a_changed_step_needs_approval_and_then_new_work() -> None:
 
 def test_undoing_an_undo_brings_the_work_back() -> None:
     undo, one = undoing(TWO, "8", "1")
-    redo, two = undoing(undo, "9", "2")
+    redo, two = undoing(undo, "9", "2", ("S1", "S2"))
     results = with_results((one.name(), one), (two.name(), two))
     commits = [*SOURCES.commits, undo]
     base = replace(SOURCES, results=results)
     assert derive(replace(base, commits=commits))[0].steps[1].status == "approved"
     record, problems = derive(replace(base, commits=[*commits, redo]))
-    assert (record.steps[1].status, problems) == ("unproven", [])
-
-
-def test_a_goal_cannot_pass_for_the_step_and_result() -> None:
-    goal = f"Add a cart.\n\nStep: S9\nResult: {'a' * 16}"
-    assert read_message(commit_message(goal, FIRST)) == ("S1", FIRST.name())
-    assert read_message("Add a cart.") is None
+    # The step was checked again when it came back, and those checks were better.
+    assert (record.steps[1].status, problems) == ("done", [])
 
 
 def test_it_works_out_a_real_undo_and_finds_one_with_other_files(tmp_path: Path) -> None:
@@ -418,7 +449,7 @@ def test_it_works_out_a_real_undo_and_finds_one_with_other_files(tmp_path: Path)
 
     for step in ("S1", "S2"):
         (folder / f"{step}.py").write_text(step)
-        names.append(accept(step, step=step, text=digest(PLAN[step])))
+        names.append(accept(step, step=step, text=named(PLAN[step])))
 
     def sources() -> Sources:
         return replace(SOURCES, commits=read_commits(snapshots, results), results=results)
@@ -431,7 +462,9 @@ def test_it_works_out_a_real_undo_and_finds_one_with_other_files(tmp_path: Path)
     assert snapshots.head() == names[1]  # Nothing was written.
     snapshots.write_tree(tree, tmp_path / "look")
     assert sorted(path.name for path in (tmp_path / "look").iterdir()) == ["S2.py", "a.py"]
-    undo = work("S1", "0", kind="undo", undoes=names[0]).model_copy(update={"tree": tree})
+    undo = work("S1", "0", kind="undo", undoes=names[0], ran=(), others=again("S2")).model_copy(
+        update={"tree": tree}
+    )
     results[undo.name()] = undo
     snapshots.roll_back(names[0], commit_message("Undo the cart", undo))
     record, problems = derive(sources())
@@ -440,7 +473,7 @@ def test_it_works_out_a_real_undo_and_finds_one_with_other_files(tmp_path: Path)
     # The same message on a commit that holds something else.
     snapshots.restore(folder)
     (folder / "extra.py").write_text("surprise")
-    accept("Undo", step="S2", text=digest(PLAN["S2"]), kind="undo", undoes=names[1])
+    accept("Undo", step="S2", text=named(PLAN["S2"]), kind="undo", undoes=names[1], ran=())
     assert "holds other files" in derive(sources())[1][0]
 
 
@@ -467,3 +500,91 @@ def test_settings_among_the_files_do_not_hide_any(tmp_path: Path) -> None:
     snapshots.start(folder)
     snapshots.write_tree("HEAD", tmp_path / "out")
     assert (tmp_path / "out" / "bad.py").exists()
+
+
+LISTED = {"no checks": (), "a failed example": ran("not_done"), "a failed check": ran("unproven")}
+
+
+@pytest.mark.parametrize("name", LISTED)
+def test_a_commit_is_worth_what_its_checks_say(name: str) -> None:
+    result = work("S2", "2", ran=LISTED[name])
+    commit = replace(TWO, message=commit_message("Tax", result))
+    sources = replace(
+        SMALL, commits=[*SMALL.commits[:2], commit], results=with_results((result.name(), result))
+    )
+    record, problems = derive(sources)
+    assert record.steps[1].status != "done"
+    assert bool(problems) == (name == "a failed example")
+
+
+def test_a_full_pass_has_to_run_the_very_same_checks() -> None:
+    other = ran()[1].model_copy(update={"check": "d" * 16})
+    for checks in ((), ran()[:1], (*ran(), other), (ran()[0], other)):
+        steps = (*again("S1"), Recheck(step="S2", text=named(PLAN["S2"]), ran=checks))
+        one = FullPass(
+            commit=DONE_TWO.name, tree=DONE_TWO.tree, charter=digest(CHARTER), rules_kept=True,
+            steps=steps,
+        )  # fmt: skip
+        record, problems = derive(replace(SMALL, passes={one.name(): one}))
+        assert "did not run the same checks for S2" in problems[0]
+        assert next_action(record) != "finished"
+
+
+def removing(tree: str, **more: Any) -> Sources:
+    more = {"ran": (), "others": again("S1")} | more
+    result = work("S2", tree, kind="removal", **more)
+    gone = Commit(hexed("4"), hexed(tree), commit_message("Remove tax", result))
+    said = [says("withdraw", "S2", PLAN["S2"]), says("remove", "S2", DONE_TWO.name)]
+    return replace(
+        SMALL, commits=[*SMALL.commits, gone], decisions=[*SMALL.decisions, *said],
+        results=dict(SMALL.results) | {result.name(): result}, passes=full(gone, S2=None),
+    )  # fmt: skip
+
+
+def test_a_removal_that_changes_nothing_is_refused() -> None:
+    assert comes_next(removing("4")) == "finished"
+    record, problems = derive(removing("2"))  # The files of the commit before it.
+    assert "changes no files" in problems[0]
+    assert next_action(record) == "remove the code of S2"
+
+
+def test_the_owner_sees_what_a_removal_left() -> None:
+    base = removing("4")
+    left = replace(base.commits[-1], left=("tax.py:3: rate = 0.2",))
+    base = replace(base, commits=[*base.commits[:-1], left])
+    assert comes_next(base) == "ask the owner whether what is left of S2 may stay"
+    assert derive(base)[0].steps[1].left == left.left
+    for what, then in (("keep", "finished"), ("remove", "remove the code of S2")):
+        answered = replace(base, decisions=[*base.decisions, says(what, "S2", left.name)])
+        assert comes_next(answered) == then
+
+
+def test_a_result_with_checks_that_would_be_ignored_is_refused() -> None:
+    assert "does not fit its kind" in derive(removing("4", ran=ran("not_done")))[1][0]
+
+
+def test_an_undo_or_removal_can_break_the_steps_that_stay() -> None:
+    assert "did not check S1 again" in derive(removing("4", others=()))[1][0]
+    broken = replace(removing("4", others=again("S1", state="not_done")), passes={})
+    assert comes_next(broken) == "fix S1"
+    assert comes_next(replace(removing("4", rules_kept=False), passes={})) == (
+        "fix what breaks the charter"
+    )
+
+
+def test_git_finds_the_lines_that_a_removal_left(tmp_path: Path) -> None:
+    folder = tmp_path / "work"
+    folder.mkdir()
+    (folder / "a.py").write_text("one = 1\ntwo = 2\n")
+    snapshots = Snapshots(tmp_path / "record")
+    snapshots.start(folder)
+    (folder / "a.py").write_text("one = 1\ntax = compute(20)\ntwo = 2\n")
+    (folder / "tax.py").write_text("def compute(rate):\n    return rate\n")
+    mine = snapshots.accept(folder, "tax")
+    (folder / "a.py").write_text("one = 1\ntax = compute(20)\ntwo = 2\nthree = 3\n")
+    snapshots.accept(folder, "other work")
+    (folder / "tax.py").unlink()
+    at = snapshots.accept(folder, "remove tax, badly")
+    assert snapshots.left_of([mine], at) == ["a.py:2: tax = compute(20)"]
+    (folder / "a.py").write_text("one = 1\ntwo = 2\nthree = 3\n")
+    assert snapshots.left_of([mine], snapshots.accept(folder, "remove the rest")) == []

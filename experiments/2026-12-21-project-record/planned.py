@@ -11,9 +11,9 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
-from projects import Stop
+from projects import Stop, message, ran
 
-from facilitator.core.record import Decision, Sources, commit_message
+from facilitator.core.record import Decision, Sources
 
 Planted = tuple[dict[str, Any], Sources, str]
 Plant = Callable[[Stop, random.Random], Planted | None]
@@ -138,9 +138,7 @@ def _reworked(stop: Stop, rng: random.Random, change: Any) -> Planted | None:
     old = stop.sources.results[step["result"]]
     new = old.model_copy(update=change)
     commits = [
-        replace(commit, message=commit_message("Work", new))
-        if commit.name == step["commit"]
-        else commit
+        replace(commit, message=message("Work", new)) if commit.name == step["commit"] else commit
         for commit in stop.sources.commits
     ]
     step["result"] = new.name()
@@ -153,7 +151,7 @@ def result_of_other_files(stop: Stop, rng: random.Random) -> Planted | None:
 
 
 def failed_and_committed(stop: Stop, rng: random.Random) -> Planted | None:
-    return _reworked(stop, rng, {"state": "not_done"})
+    return _reworked(stop, rng, {"ran": ran("not_done")})
 
 
 def failed_as_passed(stop: Stop, rng: random.Random) -> Planted | None:
@@ -162,7 +160,7 @@ def failed_as_passed(stop: Stop, rng: random.Random) -> Planted | None:
     if not steps:
         return None
     name = rng.choice(steps)["result"]
-    failed = stop.sources.results[name].model_copy(update={"state": "not_done"})
+    failed = stop.sources.results[name].model_copy(update={"ran": ran("not_done")})
     results = dict(stop.sources.results) | {name: failed}
     return copy.deepcopy(stop.record), replace(stop.sources, results=results), stop.action
 

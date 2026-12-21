@@ -7,6 +7,7 @@ rate is no better than the bar. This takes every case to be independent of the o
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 
 CONFIDENCE = 0.95
 
@@ -29,3 +30,34 @@ def surely_below(misses: int, cases: int, rate: float) -> bool:
 def needed(cases: int, rate: float) -> int | None:
     """The fewest hits that prove the bar, or None if there are too few cases to prove it."""
     return next((k for k in range(cases + 1) if surely_above(k, cases, rate)), None)
+
+
+# The rates that the bets below are laid on, as shares of the bar. Fixed before any use.
+_BETS = (0.05, 0.1, 0.2, 0.4, 0.6)
+
+
+def watched(misses: Iterable[float], rate: float) -> bool:
+    """Says whether a live score has proven at any time that misses are rarer than `rate`.
+
+    `surely_below` is for one look at a number of cases fixed ahead. Whoever looks after every case
+    gets a lucky pass far too often. This stays right however often one looks, and needs more cases
+    for it: 74 without a miss for 1 in 20, and not 59.
+
+    It bets against the bar. If the true rate were at the bar, the stake could not be expected to
+    grow, and the chance that it ever reaches twenty times its size is at most 1 in 20.
+
+    Each value is a miss (1) or not (0). Cases from one project are not independent, so give one
+    value for each project, its share of misses. Start again for each version of a model, and give
+    only cases whose truth is known.
+    """
+    stakes = [1 / len(_BETS)] * len(_BETS)
+    for miss in misses:
+        if not 0 <= miss <= 1:
+            raise ValueError(f"not a share: {miss}")
+        stakes = [
+            stake * (1 + (1 - bet) * (rate - miss) / (1 - rate))
+            for stake, bet in zip(stakes, _BETS, strict=True)
+        ]
+        if sum(stakes) >= 1 / (1 - CONFIDENCE) - 1e-9:
+            return True
+    return False

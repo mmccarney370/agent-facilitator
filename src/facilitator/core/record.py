@@ -20,25 +20,22 @@ model. Not used by a session yet.
 
 from __future__ import annotations
 
-import hashlib
 import json
-import re
 from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from facilitator.verify.verdict import State
+from facilitator.core.message import read
+from facilitator.verify.step import Step, digest
+from facilitator.verify.verdict import Ran, State, settle
 from facilitator.workspace.snapshots import Snapshots
 
 
 class _Part(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-def digest(text: str) -> str:
-    return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
 Says = Literal["approve", "withdraw", "keep", "remove", "accept"]
@@ -48,7 +45,8 @@ class Decision(_Part):
     """Something the owner decided. Only the owner's own command may add one.
 
     - "approve" and "withdraw" are about a text: the charter, or a step.
-    - "keep" and "remove" are about the code of a withdrawn step, and name its last commit.
+    - "keep" and "remove" are about the code of a withdrawn step, and name its last commit. That is
+      the removal itself, if git still finds some of the code after it.
     - "accept" is about a step that is still unproven at the end, and names the full pass that
       says so.
     """
@@ -58,35 +56,33 @@ class Decision(_Part):
     says: Says
 
 
+class Recheck(_Part):
+    """One finished step, checked again with the same checks as when it was committed."""
+
+    step: str
+    text: str
+    ran: tuple[Ran, ...]
+
+
 class Result(_Part):
-    """What the checks said before a commit was made, about exactly the files in it."""
+    """What was checked before a commit was made, about exactly the files in it.
+
+    There is no field for the state. It is worked out from the checks, so it cannot differ.
+    """
 
     kind: Literal["work", "undo", "removal"] = "work"
     step: str
     text: str  # The digest of the step's text that the checks were written for.
     charter: str  # The digest of the charter whose rules were checked.
+    rules_kept: bool
     tree: str  # Git's name for the files that were checked.
-    state: State
+    ran: tuple[Ran, ...] = ()
     undoes: str = ""  # The commit that an undo takes back.
-    checks: tuple[tuple[str, str], ...] = ()  # Each requirement or check, and its outcome.
+    # The steps that stay after an undo or a removal, because either can break them.
+    others: tuple[Recheck, ...] = ()
 
     def name(self) -> str:
         return digest(self.model_dump_json())
-
-
-class Recheck(_Part):
-    """One step in a full pass."""
-
-    step: str
-    text: str
-    checks: State
-    examples: Literal["passed", "failed", "none"]  # The ones that the owner approved.
-
-    @property
-    def state(self) -> State:
-        if self.checks == "not_done" or self.examples == "failed":
-            return "not_done"
-        return "done" if self.checks == "done" and self.examples == "passed" else "unproven"
 
 
 class FullPass(_Part):
@@ -109,12 +105,14 @@ class Commit:
     message: str
     # For an undo: the files that git gives for it, worked out apart from the commit.
     undo_tree: str = ""
+    # For a removal: the lines of the step that are still there, also worked out by git.
+    left: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Sources:
     charter: str
-    plan: Mapping[str, str]  # The text of each step by its id, in order.
+    plan: Mapping[str, Step]  # By id, in order.
     decisions: Sequence[Decision]  # In the order they were made.
     commits: Sequence[Commit]  # The oldest first.
     results: Mapping[str, Result]  # By the name each was stored under.
@@ -131,6 +129,7 @@ Status = Literal[
     "withdrawn",  # And none of its code is left, or the owner chose to keep it.
     "withdrawn, code undecided",
     "withdrawn, code to remove",
+    "withdrawn, some code left",  # It was removed, and git still finds lines of it.
 ]
 
 
@@ -140,6 +139,7 @@ class StepRecord(_Part):
     status: Status
     commit: str = ""
     result: str = ""
+    left: tuple[str, ...] = ()  # Its lines that are still there after it was removed.
     accepted: bool = False  # The owner accepted it unproven, having seen this very full pass.
 
 
@@ -153,26 +153,25 @@ class Record(_Part):
     full_pass: str  # The one that covers the last commit, or nothing.
 
 
-def commit_message(goal: str, result: Result) -> str:
-    """The message of a commit, which `read_message` can take apart again."""
-    return f"{goal}\n\nStep: {result.step}\nResult: {result.name()}"
-
-
-def read_message(message: str) -> tuple[str, str] | None:
-    """The step and the result that a commit names. Only the last lines count, not the goal."""
-    found = re.search(r"(?:^|\n)Step: (.+)\nResult: ([0-9a-f]{16})\s*\Z", message)
-    return (found[1], found[2]) if found else None
-
-
 def read_commits(snapshots: Snapshots, results: Mapping[str, Result]) -> list[Commit]:
+    """The commits, with what git says about each undo and removal."""
     found: list[Commit] = []
+    work: dict[str, list[str]] = {}
     for name, tree, message in snapshots.commits():
-        named = read_message(message)
-        result = results.get(named[1]) if named else None
-        undo = ""
-        if found and result and result.kind == "undo":
-            undo = snapshots.undo_tree(result.undoes, found[-1].name) or ""
-        found.append(Commit(name, tree, message, undo))
+        result = results.get(read(message).result)
+        undo, left = "", list[str]()
+        if found and result:
+            if result.kind == "undo":
+                target = next((one for one in found if one.name == result.undoes), None)
+                again = results.get(read(target.message).result) if target else None
+                if again and again.kind == "undo":  # This one writes the step's lines again.
+                    work.setdefault(result.step, []).append(name)
+                undo = snapshots.undo_tree(result.undoes, found[-1].name) or ""
+            elif result.kind == "removal":
+                left = snapshots.left_of(work.get(result.step, []), name)
+            else:
+                work.setdefault(result.step, []).append(name)
+        found.append(Commit(name, tree, message, undo, tuple(left)))
     return found
 
 
@@ -185,12 +184,14 @@ class _Row:
     result: Result
 
 
-def _wrong(commit: Commit, sources: Sources, before: Collection[str], allowed: Any) -> str:
-    """What is wrong with a commit and its result, taken alone."""
-    named = read_message(commit.message)
-    if named is None:
+def _wrong(
+    commit: Commit, last: Commit, sources: Sources, before: Collection[str], allowed: Any
+) -> str:
+    """What is wrong with a commit and its result, taken alone. `last` is the commit before it."""
+    lines = read(commit.message)
+    step, name = lines.step, lines.result
+    if not name:
         return "does not say which step and result it is for"
-    step, name = named
     result = sources.results.get(name)
     if step not in sources.plan:
         return f"is for step {step!r}, which is not in the plan"
@@ -202,12 +203,19 @@ def _wrong(commit: Commit, sources: Sources, before: Collection[str], allowed: A
         return f"is for {step}, but its check result is for another step"
     if result.tree != commit.tree:
         return "has a check result about other files"
-    if result.state == "not_done":
-        return "was made although the checks failed"
-    if (step, "approve", result.text) not in allowed:
+    if (step, "approve", result.text) not in allowed and result.kind == "work":
         return f"is for a version of {step} that was never approved"
     if ("charter", "approve", result.charter) not in allowed:
         return "was checked against a charter that was never approved"
+    if (result.kind != "work" and result.ran) or (result.kind != "undo" and result.undoes):
+        return f"has a check result that does not fit its kind, {result.kind!r}"
+    if result.kind == "work":
+        if not result.rules_kept:
+            return "was made although it breaks the charter"
+        # The checks of an older text cannot be read any more, and show nothing about this one.
+        now = sources.plan[step]
+        if result.text == digest(now.text()) and settle(now, result.ran) == "not_done":
+            return "was made although the checks failed"
     if result.kind == "undo":
         if result.undoes not in before:
             return f"undoes {result.undoes[:10]}, which does not come before it"
@@ -215,9 +223,48 @@ def _wrong(commit: Commit, sources: Sources, before: Collection[str], allowed: A
             return f"undoes {result.undoes[:10]}, and git cannot work out what that gives"
         if commit.undo_tree != commit.tree:
             return f"holds other files than undoing {result.undoes[:10]} gives"
-    if result.kind == "removal" and not any(a == step and b == "remove" for a, b, _ in allowed):
-        return f"removes {step}, which the owner did not decide"
+    if result.kind == "removal":
+        if not any(a == step and b == "remove" for a, b, _ in allowed):
+            return f"removes {step}, which the owner did not decide"
+        if commit.tree == last.tree:
+            return f"says that it removes {step}, and changes no files"
     return ""
+
+
+def _which(ran: Sequence[Ran]) -> list[Any]:
+    return sorted(one.which for one in ran)
+
+
+@dataclass(frozen=True)
+class _Seen:
+    """Steps that were checked again at a commit."""
+
+    at: int
+    name: str  # Of the full pass, or nothing for the checks of an undo or a removal.
+    charter: str
+    rules_kept: bool
+    steps: dict[str, Recheck]
+
+
+def _in_place(rows: Sequence[_Row], ids: Collection[str]) -> dict[str, list[_Row]]:
+    """The commits whose code is in the files after the last of `rows`, for each step.
+
+    A step whose code was removed has that removal as its only row.
+    """
+    # From the last back, because undoing an undo brings the work back.
+    undone: set[str] = set()
+    for row in reversed(rows):
+        if row.commit.name not in undone and row.result.kind == "undo":
+            undone.add(row.result.undoes)
+    code: dict[str, list[_Row]] = {id: [] for id in ids}
+    for row in rows:
+        if row.commit.name in undone or row.result.kind == "undo":
+            continue
+        mine = code[row.result.step]
+        if row.result.kind == "removal" or (mine and mine[-1].result.kind == "removal"):
+            mine.clear()
+        mine.append(row)
+    return code
 
 
 _WORST: tuple[State, ...] = ("done", "unproven", "not_done")
@@ -247,67 +294,95 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         decision = latest.get(about)
         return bool(decision and decision.says == "approve" and decision.digest == digest(text))
 
+    texts = {id: digest(step.text()) for id, step in sources.plan.items()}
+
     good: list[_Row] = []
     place: dict[str, int] = {}
     for at, commit in enumerate(sources.commits):
         if at:  # The first commit is the starting point.
-            if wrong := _wrong(commit, sources, place, allowed):
+            if wrong := _wrong(commit, sources.commits[at - 1], sources, place, allowed):
                 problems.append(f"commit {commit.name[:10]} {wrong}")
-            elif named := read_message(commit.message):
-                good.append(_Row(at, commit, sources.results[named[1]]))
+            else:
+                good.append(_Row(at, commit, sources.results[read(commit.message).result]))
         place[commit.name] = at
     last = sources.commits[-1].name if sources.commits else ""
     if not last:
         problems.append("there are no commits")
 
-    passes: list[tuple[int, FullPass]] = []
-    for name, one in sources.passes.items():
-        ids = [step.step for step in one.steps]
-        if one.name() != name:
-            problems.append(f"the full pass {name} was changed")
-        elif one.commit not in place or sources.commits[place[one.commit]].tree != one.tree:
-            problems.append(f"the full pass {name} is about files that were never committed")
-        elif len(ids) != len(set(ids)):
-            problems.append(f"the full pass {name} has a step twice")
+    def withdrawn(id: str) -> bool:
+        """A text that was changed after it was withdrawn is a new question for the owner."""
+        said = latest.get(id)
+        return bool(said and said.says == "withdraw" and said.digest == texts[id])
+
+    def current(at: int) -> dict[str, _Row]:
+        """The row of each step whose present text was built, as it stood after a commit."""
+        code = _in_place([row for row in good if row.at <= at], sources.plan)
+        return {
+            id: rows[-1]
+            for id, rows in code.items()
+            if rows and rows[-1].result.kind == "work" and rows[-1].result.text == texts[id]
+        }
+
+    seen: list[_Seen] = []
+
+    def look(at: int, what: str, name: str, one: FullPass | Result, steps: Any) -> None:
+        """Take in some rechecks, if they hold up."""
+        by_id = {step.step: step for step in steps}
+        now = current(at)
+        # A recheck about an older text has no meaning any more.
+        for id, step in by_id.items():
+            if (
+                id in now
+                and step.text == texts[id]
+                and _which(step.ran) != _which(now[id].result.ran)
+            ):
+                problems.append(f"{what} did not run the same checks for {id}")
+                return
+        if len(by_id) != len(steps):
+            problems.append(f"{what} has a step twice")
         elif ("charter", "approve", one.charter) not in allowed:
-            problems.append(f"the full pass {name} used a charter that was never approved")
+            problems.append(f"{what} used a charter that was never approved")
         else:
-            passes.append((place[one.commit], one))
+            seen.append(_Seen(at, name, one.charter, one.rules_kept, by_id))
 
-    # From the last back, because undoing an undo brings the work back.
-    undone: set[str] = set()
-    for row in reversed(good):
-        if row.commit.name not in undone and row.result.kind == "undo":
-            undone.add(row.result.undoes)
-    # Every commit whose code for a step is still in, on any version of its text.
-    code: dict[str, list[_Row]] = {id: [] for id in sources.plan}
     for row in good:
-        mine = code[row.result.step]
-        if row.commit.name in undone or row.result.kind == "undo":
-            continue
-        if row.result.kind == "removal":
-            mine.clear()
-            continue
-        old = next((one for one in reversed(mine) if one.result.text == row.result.text), None)
-        if old and not any(
-            old.at <= at < row.at
-            and (
-                not one.rules_kept
-                or any(s.step == row.result.step and s.state == "not_done" for s in one.steps)
-            )
-            for at, one in passes
-        ):
-            problems.append(f"{row.result.step} was committed twice without a failed check between")
-        mine.append(row)
+        if row.result.kind != "work":
+            what = f"commit {row.commit.name[:10]}"
+            look(row.at, what, "", row.result, row.result.others)
+            for id in current(row.at):
+                there = {one.step for one in row.result.others if one.text == texts[id]}
+                if id not in there and not withdrawn(id):
+                    problems.append(f"{what} did not check {id} again")
+    for name, one in sources.passes.items():
+        what = f"the full pass {name}"
+        if one.name() != name:
+            problems.append(f"{what} was changed")
+        elif one.commit not in place or sources.commits[place[one.commit]].tree != one.tree:
+            problems.append(f"{what} is about files that were never committed")
+        else:
+            look(place[one.commit], what, name, one, one.steps)
 
-    def standing(row: _Row) -> Status:
+    def failed(id: str, one: _Seen) -> bool:
+        step = one.steps.get(id)
+        return bool(
+            step and step.text == texts[id] and settle(sources.plan[id], step.ran) == "not_done"
+        )
+
+    code = _in_place(good, sources.plan)
+    for id, rows in code.items():
+        for old, new in pairwise(row for row in rows if row.result.text == texts[id]):
+            between = [one for one in seen if old.at <= one.at < new.at]
+            if not any(not one.rules_kept or failed(id, one) for one in between):
+                problems.append(f"{id} was committed twice without a failed check between")
+
+    def standing(id: str, row: _Row) -> Status:
         """What the newest evidence says. On the same files, the worst answer counts."""
-        found = [(row.at, row.result.charter, row.result.state)]
-        for at, one in passes:
-            for step in one.steps:
-                same = (step.step, step.text) == (row.result.step, row.result.text)
-                if at >= row.at and same:
-                    found.append((at, one.charter, step.state))
+        step = sources.plan[id]
+        found = [(row.at, row.result.charter, settle(step, row.result.ran))]
+        for one in seen:
+            again = one.steps.get(id)
+            if one.at >= row.at and again and again.text == texts[id]:
+                found.append((one.at, one.charter, settle(step, again.ran)))
         newest = max(at for at, _, _ in found)
         states = [state for at, by, state in found if at == newest and by == charter]
         if not states:
@@ -316,39 +391,42 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         return "failing" if state == "not_done" else state
 
     steps = []
-    for id, text in sources.plan.items():
-        said = latest.get(id)
-        rows = code[id]
-        # Work on an older text of the step shows nothing about the present one.
-        now = rows[-1] if rows and rows[-1].result.text == digest(text) else None
+    for id in sources.plan:
+        now = code[id][-1] if code[id] else None
         status: Status = "waiting"
-        # A text that was changed after it was withdrawn is a new question for the owner.
-        if said and said.says == "withdraw" and said.digest == digest(text):
-            status, now = "withdrawn", rows[-1] if rows else None
-            if now:
+        if withdrawn(id):
+            status = "withdrawn"
+            removed = now is not None and now.result.kind == "removal"
+            if now and (not removed or now.commit.left):
                 answer = code_answer.get(id)
                 if answer is None or answer.digest != digest(now.commit.name):
-                    status = "withdrawn, code undecided"
+                    status = "withdrawn, some code left" if removed else "withdrawn, code undecided"
                 elif answer.says == "remove":
                     status = "withdrawn, code to remove"
-        elif approved(id, text):
-            status = standing(now) if now else "approved"
+        else:
+            # Work on an older text of the step shows nothing about the present one.
+            if now and (now.result.kind == "removal" or now.result.text != texts[id]):
+                now = None
+            if approved(id, sources.plan[id].text()):
+                status = standing(id, now) if now else "approved"
         steps.append(
             StepRecord(
                 id=id,
-                text=digest(text),
+                text=texts[id],
                 status=status,
                 commit=now.commit.name if now else "",
                 result=now.result.name() if now else "",
+                left=now.commit.left if now else (),
             )
         )
 
-    final = [one for _, one in passes if one.commit == last and one.charter == charter]
+    final = [one for one in seen if one.at == len(sources.commits) - 1 and one.charter == charter]
     must = {(step.id, step.text) for step in steps if step.status in ("done", "unproven")}
     full = [
-        one.name()
+        one.name
         for one in final
-        if one.rules_kept and must <= {(step.step, step.text) for step in one.steps}
+        if one.name and one.rules_kept
+        if must <= {(id, step.text) for id, step in one.steps.items()}
     ]
     rules_broken = any(not one.rules_kept for one in final)
     full_pass = min(full) if full and not rules_broken else ""
@@ -382,6 +460,8 @@ def next_action(record: Record) -> str:
 
     if id := first("withdrawn, code undecided"):
         return f"ask the owner whether to keep the code of {id}"
+    if id := first("withdrawn, some code left"):
+        return f"ask the owner whether what is left of {id} may stay"
     if id := first("withdrawn, code to remove"):
         return f"remove the code of {id}"
     if first("outdated"):

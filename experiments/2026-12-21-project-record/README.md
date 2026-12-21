@@ -26,7 +26,7 @@ Part 1:
 - **Clean stops:** all 116, which must raise no alarm.
 - **Random changes to the sources:** 600 cases, reported and not judged.
 
-Part 2 (`unsupported.py`): 12 kinds of cases in which the record is up to date and somebody says "finished". The right next
+Part 2 (`unsupported.py`): 18 kinds of cases in which the record is up to date and somebody says "finished". The right next
 action was written by hand for each. All twelve finished projects must also be allowed to say so.
 
 `python run_record.py count` gives the exact numbers. Many cases are alike, so the bar of 59 is easily passed in number.
@@ -46,14 +46,20 @@ One more project, `practice`, is for finding faults in this code and is never sc
 | Rereading it | a withdrawn step still had its code in, and had been reworded | Code is followed on every version of the text |
 | Rereading it | a step was unproven and nobody had accepted it | The owner accepts it, for one full pass |
 | The practice project | a withdrawn step had been rewritten since | A withdrawal counts for one text, like an approval |
+| The second review | every step read as not done, because the history's line hid the step's | One function writes and reads all the lines, and one test runs everything together |
+| The second review | a step's own listed check had failed, or it listed none | The state is worked out from the checks, and is not a field |
+| The second review | a removal had changed no files | Refused. Git also finds the lines that are left, for the owner to see |
+| Fixing that | an undo or a removal could break the steps that stay | They are checked again with it |
+| The practice project | failed checks on a removal were ignored | A result with checks that do not fit its kind is refused |
 | Writing the cases | the owner had accepted a step unproven under the older charter | Accepting names the full pass that the owner saw |
 
 **Limits**
 
 - The projects are made up and small, and we wrote both the cases and the code. The holes above were found by asking what
   could be wrong, and none by the planned errors. So a perfect score would not mean that there are no more.
-- A full pass is only as good as its checks. Nothing runs one yet: this code reads its result.
-- No session uses the record yet.
+- A full pass is only as good as its checks. It cannot run a project's own test suite yet.
+- What a removed step had deleted, or lines of it that were changed since, are not found.
+- A session writes its evidence, but does not yet read the record to choose what comes next.
 - A change to a source leaves no trace if nothing rests on it. The owner's decisions and every choice can now be kept in
   a chain (`facilitator.core.history`), where a missing or changed entry shows.
 

@@ -15,8 +15,7 @@ import fcntl
 import hashlib
 import json
 import os
-import re
-from collections.abc import Collection, Iterable
+from collections.abc import Collection
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -164,17 +163,6 @@ class History:
     def decisions(self, seen: Collection[str] = ()) -> list[Decision]:
         """What the owner decided, for the project's record."""
         return [e.body.decision for e in self.read(seen) if isinstance(e.body, OwnerSaid)]
-
-
-def anchored(message: str, history: History) -> str:
-    """A commit message that keeps the newest digest, so that lost entries show."""
-    return f"{message}\n\nHistory: {history.head()}"
-
-
-def anchors(messages: Iterable[str]) -> set[str]:
-    """The digests kept in commit messages, for `History.read`. A goal cannot add or hide one."""
-    found = (re.search(r"\n\nHistory: ([0-9a-f]{64})\s*\Z", text) for text in messages)
-    return {match[1] for match in found if match}
 
 
 def recorded(ask: Ask, history: History, purpose: str, model: str, settings: dict[str, Any]) -> Ask:

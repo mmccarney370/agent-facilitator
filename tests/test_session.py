@@ -20,8 +20,10 @@ from facilitator.agents.base import (
 )
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import TurnLimits
-from facilitator.core.history import Choice, History, anchors
+from facilitator.core.history import Choice
+from facilitator.core.message import read
 from facilitator.core.session import Prove, Report, SessionLimits, run_plan
+from facilitator.core.store import Store
 from facilitator.policy.charter import Area, Charter, Forbidden, Probe
 from facilitator.testing.needs import image_exists
 from facilitator.verify.step import Requirement, Step
@@ -133,7 +135,7 @@ async def run(
         agent.open,
         verify,
         lambda call: "allow",
-        History(tmp_path / "history.jsonl"),
+        Store(tmp_path / "store"),
         limits,
         shadow=shadow,
         charter=charter,
@@ -152,7 +154,7 @@ def log(record: Snapshots) -> list[str]:
 async def test_one_session_goes_through_the_plan(tmp_path: Path) -> None:
     turns: list[Turn] = [{"one.txt": "bad"}, {"one.txt": "good"}, {"two.txt": "good"}]
     report, agent, record = await run(tmp_path, turns)
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
     assert agent.started == 1
     assert [stop.verdict.state for stop in report.stops] == ["not_done", "done", "done"]
     assert log(record) == ["one", "two"]  # One commit for each verified stop, and no others.
@@ -168,7 +170,7 @@ async def test_a_stuck_session_is_replaced_by_one_with_a_clean_summary(tmp_path:
         {"two.txt": "good"},
     ]
     report, agent, record = await run(tmp_path, turns)
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
     assert [session for session, _ in agent.prompts] == [1, 1, 1, 2]
     summary = agent.prompts[-1][1]
     assert "- one" in summary
@@ -193,7 +195,7 @@ async def test_unproven_work_is_sent_back_once_and_then_committed_with_a_flag(
 ) -> None:
     turns: list[Turn] = [{"one.txt": "unclear"}, {"test_one.txt": "x"}, {"two.txt": "good"}]
     report, agent, record = await run(tmp_path, turns)
-    assert (report.outcome, agent.started) == ("finished", 1)
+    assert (report.outcome, agent.started) == ("steps_done", 1)
     assert log(record) == ["[unproven] one", "two"]
     assert [stop.step for stop in report.unproven] == [0]
     assert "Add a test" in agent.prompts[1][1]
@@ -216,7 +218,7 @@ async def test_each_step_is_sent_back_for_tests_in_its_own_right(tmp_path: Path)
 async def test_shadow_mode_records_verdicts_and_tells_the_session_nothing(tmp_path: Path) -> None:
     turns: list[Turn] = [{"one.txt": "bad"}, {"two.txt": "good"}]
     report, agent, record = await run(tmp_path, turns, shadow=True)
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
     assert [stop.verdict.state for stop in report.stops] == ["not_done", "done"]
     assert log(record) == ["[shadow] one", "[shadow] two"]
     assert not any("failed" in prompt or "accepted" in prompt for _, prompt in agent.prompts)
@@ -240,7 +242,7 @@ async def test_every_stop_is_timed(tmp_path: Path) -> None:
 
 async def test_a_crashed_agent_is_verified_and_replaced(tmp_path: Path) -> None:
     report, agent, _ = await run(tmp_path, [None, {"one.txt": "good"}, {"two.txt": "good"}])
-    assert (report.outcome, agent.started) == ("finished", 2)
+    assert (report.outcome, agent.started) == ("steps_done", 2)
     assert report.stops[0].ended == "crashed"
 
 
@@ -259,7 +261,7 @@ async def test_a_stop_is_forced_and_verified(
     turns: list[Turn] = [{"one.txt": "good", "a": big}, {"two.txt": "good", "b": big}]
     report, _, record = await run(tmp_path, turns, limits, chatty=True)
     assert [stop.stopped_by for stop in report.stops] == [stopped_by] * 2
-    assert (report.outcome, log(record)) == ("finished", ["one", "two"])
+    assert (report.outcome, log(record)) == ("steps_done", ["one", "two"])
 
 
 @pytest.mark.docker
@@ -316,7 +318,7 @@ async def test_an_approved_step_may_change_the_owners_area(tmp_path: Path) -> No
     plan = [Step(step.goal, step.requirements, approved=("limits",)) for step in PLAN]
     turns: list[Turn] = [{"one.txt": "good", "limits.txt": "9"}, {"two.txt": "good"}]
     report, _, _ = await run(tmp_path, turns, charter=CHARTER, plan=plan)
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
 
 
 async def test_a_blocked_change_stops_a_session_that_keeps_going(tmp_path: Path) -> None:
@@ -335,7 +337,7 @@ async def test_a_broken_rule_is_sent_back_and_the_verdict_stays_the_verifiers(
         {"two.txt": "good"},
     ]
     report, agent, _ = await run(tmp_path, turns, charter=CHARTER)
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
     assert [stop.state for stop in report.stops] == ["not_done", "done", "done"]
     assert report.stops[0].verdict.state == "done"
     assert "No shouting: x.txt: LOUD" in agent.prompts[1][1]
@@ -344,7 +346,7 @@ async def test_a_broken_rule_is_sent_back_and_the_verdict_stays_the_verifiers(
 async def test_in_shadow_mode_a_broken_rule_is_only_recorded(tmp_path: Path) -> None:
     turns: list[Turn] = [{"one.txt": "good", "x.txt": "LOUD"}, {"two.txt": "good"}]
     report, agent, _ = await run(tmp_path, turns, shadow=True, charter=CHARTER)
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
     assert report.stops[0].rules.broken == ("No shouting: x.txt: LOUD",)
     assert "x.txt" not in agent.prompts[1][1]
 
@@ -408,12 +410,12 @@ async def test_a_command_that_only_the_owner_runs(tmp_path: Path, shadow: bool, 
         charter=charter,
         calls=[running("shop list")],
     )
-    assert report.outcome == "finished"
+    assert report.outcome == "steps_done"
     assert agent.answers == (["allow"] * 2 if asks else [])
 
 
 def choices(tmp_path: Path) -> list[Choice]:
-    entries = History(tmp_path / "history.jsonl").read()
+    entries = Store(tmp_path / "store").history.read()
     return [entry.body for entry in entries if isinstance(entry.body, Choice)]
 
 
@@ -434,9 +436,9 @@ async def test_every_choice_is_recorded_with_what_it_rested_on(
     assert [choice.state["told"] for choice in made] == [prompt for _, prompt in agent.prompts]
     assert [choice.state["commit"] for choice in made] == [stop.commit for stop in report.stops]
     # Each commit holds the newest digest at that time, so lost entries would show.
-    seen = anchors(message for _, _, message in record.commits())
+    seen = {read(message).history for _, _, message in record.commits()} - {""}
     assert len(seen) == 2
-    History(tmp_path / "history.jsonl").read(seen)
+    Store(tmp_path / "store").history.read(seen)
 
 
 @pytest.mark.parametrize(

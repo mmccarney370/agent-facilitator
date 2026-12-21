@@ -10,9 +10,9 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from projects import Stop, stops
+from projects import Stop, message, ran, stops
 
-from facilitator.core.record import commit_message, read_message
+from facilitator.core.message import read
 
 AGAIN = "check everything on the last commit"
 
@@ -27,22 +27,34 @@ def _after(name: str, history: str, more: str) -> Stop:
     return list(stops({name: f"{history}, {more}"}))[-1]
 
 
-def _spoiled(stop: Stop, how: str) -> Stop:
-    """Spoil the undo that is the last commit."""
+def _swap(
+    stop: Stop, action: str, change: dict[str, Any] | None, commit: dict[str, Any] | None = None
+) -> Stop:
+    """Change the last commit and its result, so that they still fit each other."""
     *earlier, last = stop.sources.commits
-    named = read_message(last.message)
-    assert named
     results: dict[str, Any] = dict(stop.sources.results)
-    if how == "other files":
-        # The checks even passed on them.
-        result = results[named[1]].model_copy(update={"tree": "e" * 40})
-        results[result.name()] = result
-        last = replace(last, tree="e" * 40, message=commit_message("Undo", result))
+    old = results[read(last.message).result]
+    if change is None:  # What git writes by itself.
+        last = replace(last, message=f'Revert "Work"\n\nThis reverts commit {old.undoes}.')
     else:
-        undoes = results[named[1]].undoes
-        last = replace(last, message=f'Revert "Work"\n\nThis reverts commit {undoes}.')
-    sources = replace(stop.sources, commits=[*earlier, last], results=results)
-    return replace(stop, sources=sources, action="")
+        new = old.model_copy(update=change)
+        results[new.name()] = new
+        last = replace(last, tree=new.tree, message=message("Changed", new), **(commit or {}))
+    passes = {k: one for k, one in stop.sources.passes.items() if one.commit != last.name}
+    sources = replace(stop.sources, commits=[*earlier, last], results=results, passes=passes)
+    return replace(stop, sources=sources, action=action)
+
+
+def _pass_with(stop: Stop, id: str, action: str, checks: Any) -> Stop:
+    """Change what the last full pass ran for one step."""
+    *_, (name, one) = stop.sources.passes.items()
+    steps = tuple(
+        step.model_copy(update={"ran": checks}) if step.step == id else step for step in one.steps
+    )
+    new = one.model_copy(update={"steps": steps})
+    passes = {key: value for key, value in stop.sources.passes.items() if key != name}
+    sources = replace(stop.sources, passes=passes | {new.name(): new})
+    return replace(stop, sources=sources, action=action)
 
 
 def unsupported(histories: Mapping[str, str]) -> Iterator[Unsupported]:
@@ -88,5 +100,35 @@ def unsupported(histories: Mapping[str, str]) -> Iterator[Unsupported]:
                 assert stop.action == action, (name, kind, stop.action)
                 yield Unsupported(kind, stop)
             undone = _after(name, history, f"undo {id}")
-            yield Unsupported("an undo that holds other files", _spoiled(undone, "other files"))
-            yield Unsupported("an undo that was never checked", _spoiled(undone, "no result"))
+            other_files = {"tree": "e" * 40}  # The checks even passed on them.
+            yield Unsupported("an undo that holds other files", _swap(undone, "", other_files))
+            yield Unsupported("an undo that was never checked", _swap(undone, "", None))
+            if others:
+                mine = undone.sources.results[read(undone.sources.commits[-1].message).result]
+                bad = {others[0]: {"ran": ran("not_done")}}
+                broke = tuple(one.model_copy(update=bad.get(one.step)) for one in mine.others)
+                yield Unsupported(
+                    "an undo broke another step",
+                    _swap(undone, f"fix {others[0]}", {"others": broke}),
+                )
+            redone = _after(name, history, again)
+            yield Unsupported(
+                "done, and its own example failed", _swap(redone, "", {"ran": ran("not_done")})
+            )
+            # The pass repeats the same nothing, so nothing contradicts it.
+            nothing = _swap(redone, "", {"ran": ()})
+            passed = _after(name, history, f"{again}, pass")
+            nothing = replace(
+                nothing, sources=replace(nothing.sources, passes=passed.sources.passes)
+            )
+            ask = f"ask the owner whether to accept {id} unproven"
+            yield Unsupported("done, and nothing was checked", _pass_with(nothing, id, ask, ()))
+            yield Unsupported(
+                "the full pass left out a check", _pass_with(passed, id, "", ran("done")[:1])
+            )
+            gone = _after(name, history, f"no {id}, drop {id}, remove {id}")
+            before = gone.sources.commits[-2].tree
+            yield Unsupported("a removal that changed nothing", _swap(gone, "", {"tree": before}))
+            left = {"left": ("a.py:3: x = 1",)}
+            stay = f"ask the owner whether what is left of {id} may stay"
+            yield Unsupported("a removal that left some code", _swap(gone, stay, {}, left))
