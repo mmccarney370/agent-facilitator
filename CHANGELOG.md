@@ -2,7 +2,7 @@
 
 Notable changes to this project are listed here.
 
-## 0.1.0 (21 December 2026, not tagged yet)
+## 0.1.0 (21 December 2026)
 
 The first version. It is a research prototype: the parts below are tested, but the verifier has not met its
 bar and the whole has not been used on a real project.
