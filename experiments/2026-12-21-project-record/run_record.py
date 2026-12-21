@@ -21,9 +21,19 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mutate import mutate
 from planned import PLANNED
 from projects import HISTORIES, PRACTICE, stops
+from unsupported import Unsupported, unsupported
 
 from facilitator.core.bars import surely_below
-from facilitator.core.record import Commit, Decision, Result, Sources, check
+from facilitator.core.record import (
+    Commit,
+    Decision,
+    FullPass,
+    Result,
+    Sources,
+    check,
+    derive,
+    next_action,
+)
 
 RANDOM_EACH = 50  # For each project.
 
@@ -45,6 +55,7 @@ def as_json(sources: Sources) -> dict[str, Any]:
         "plan": dict(sources.plan),
         "decisions": [one.model_dump(mode="json") for one in sources.decisions],
         "commits": [vars(one) for one in sources.commits],
+        "passes": {name: one.model_dump(mode="json") for name, one in sources.passes.items()},
         "results": {name: one.model_dump(mode="json") for name, one in sources.results.items()},
     }
 
@@ -60,6 +71,7 @@ def from_json(data: dict[str, Any]) -> Sources:
         [Decision.model_validate(one) for one in data["decisions"]],
         [Commit(**one) for one in data["commits"]],
         {name: Result.model_validate(one) for name, one in data["results"].items()},
+        {name: FullPass.model_validate(one) for name, one in data["passes"].items()},
     )
 
 
@@ -91,7 +103,8 @@ def cases(histories: Mapping[str, str]) -> list[Case]:
                     changed = from_json(data)
                 except (ValueError, TypeError, KeyError, AttributeError):
                     continue  # It cannot even be read, which nobody could overlook.
-                break
+                if changed != stop.sources:  # A removed default, for example, changes nothing.
+                    break
             found.append(
                 Case("source", what, *where, json.dumps(stop.record), changed, stop.action)
             )
@@ -135,7 +148,48 @@ def score(found: list[Case]) -> None:
     for case, why in wrong:
         print(f"- {why}: {case.group}, {case.kind}, {case.project}, stop {case.stop}")
     judged = [case for case, _ in wrong if case.group != "source"]
-    print(f"\nThe bar: {'MISSED' if judged or alarms else 'met'}")
+    print(f"\nPart 1, the record matches its sources: {'MISSED' if judged or alarms else 'met'}")
+
+
+def count_second(found: list[Unsupported]) -> bool:
+    kinds = Counter(case.kind for case in found)
+    projects = Counter(case.stop.project for case in found)
+    most = max(projects.values()) / len(found)
+    print(
+        f"not finished: {len(found)} cases, {len(projects)} projects, at most {most:.0%} from one"
+    )
+    print("not finished:", ", ".join(f"{kind} {number}" for kind, number in kinds.items()))
+    return len(found) >= 59 and len(projects) >= 10 and min(kinds.values()) >= 5
+
+
+def score_second(found: list[Unsupported], histories: Mapping[str, str]) -> None:
+    right: Counter[str] = Counter()
+    wrong: list[Any] = []
+    for case in found:
+        stop = case.stop
+        record, problems = derive(stop.sources)
+        if stop.action:
+            good = not problems and next_action(record) == stop.action
+        else:
+            good = bool(problems)
+        # Somebody says "finished", with a record that is up to date.
+        good &= bool(check(json.dumps(stop.record), stop.sources, "finished"))
+        right[case.kind] += good
+        if not good:
+            wrong.append((case.kind, stop.project, next_action(record), problems))
+    print("\n| Not finished, because | Noticed | Of |\n|---|---|---|")
+    for kind, number in Counter(case.kind for case in found).items():
+        print(f"| {kind} | {right[kind]} | {number} |")
+    ends = {stop.project: stop for stop in stops(histories)}
+    late = [
+        name
+        for name, stop in ends.items()
+        if stop.action != "finished" or check(json.dumps(stop.record), stop.sources, "finished")
+    ]
+    print(f"\nReally finished, and allowed to say so: {len(ends) - len(late)} of {len(ends)}")
+    for row in [*wrong, *late]:
+        print("- wrong:", row)
+    print(f"\nPart 2, the sources support the claim: {'MISSED' if wrong or late else 'met'}")
 
 
 def _given(case: Case) -> tuple[str, Sources, str]:
@@ -147,13 +201,16 @@ def main() -> None:
     parser.add_argument("stage", choices=["practice", "count", "score"])
     stage = parser.parse_args().stage
     found = cases(PRACTICE if stage == "practice" else HISTORIES)
-    enough = count(found)
+    second = list(unsupported(PRACTICE if stage == "practice" else HISTORIES))
+    first_enough, second_enough = count(found), count_second(second)
+    enough = first_enough and second_enough
     if stage == "count":
         print("enough" if enough else "NOT ENOUGH")
     else:
         if stage == "score" and not enough:
             raise SystemExit("too few cases for the bar")
         score(found)
+        score_second(second, PRACTICE if stage == "practice" else HISTORIES)
 
 
 if __name__ == "__main__":

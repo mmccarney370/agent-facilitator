@@ -6,12 +6,13 @@ whether it may go on happens here, outside its container, while the container is
 
 from __future__ import annotations
 
+import json
 import re
 import tempfile
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -26,6 +27,7 @@ from facilitator.agents.base import (
 )
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import Decide, StoppedBy, TurnLimits, TurnResult, run_turn
+from facilitator.core.history import Choice, History, anchored
 from facilitator.policy.charter import Charter, Findings
 from facilitator.verify.step import Step
 from facilitator.verify.verdict import State, Verdict
@@ -208,6 +210,38 @@ def _stuck(stops: Sequence[Stop], limits: SessionLimits) -> bool:
     return idle or failed[0] == failed[1]
 
 
+OPTIONS = (
+    "go on",
+    "go on, marked unproven",
+    "ask for tests",
+    "send it back",
+    "restart",
+    "ask the owner",
+    "stop and throw away",
+)
+
+
+def _choose(
+    stop: Stop,
+    ending: Outcome | None,
+    asked: bool,
+    gone: bool,
+    recent: Sequence[Stop],
+    limits: SessionLimits,
+    restarts: int,
+) -> str:
+    """What the rules make of a stop, whether or not they may act on it."""
+    if ending is not None:
+        return "stop and throw away" if ending == "blocked" else "ask the owner"
+    if stop.state == "done":
+        return "go on"
+    if stop.state == "unproven":
+        return "go on, marked unproven" if asked or gone else "ask for tests"
+    if _stuck(recent, limits) or gone:
+        return "ask the owner" if restarts == limits.restarts_per_step else "restart"
+    return "send it back"
+
+
 async def run_plan(
     plan: Sequence[Step],
     work: Path,
@@ -215,6 +249,7 @@ async def run_plan(
     start_agent: StartAgent,
     verify: Verify,
     decide: Decide,
+    history: History,
     limits: SessionLimits | None = None,
     *,
     shadow: bool = True,
@@ -227,6 +262,9 @@ async def run_plan(
     In shadow mode every stop is judged and recorded, but the verdict changes nothing and the
     session never hears of it. That is the default: a verifier may act on a project only after its
     false alarms there have been measured and the owner has agreed.
+
+    Every choice goes into `history`, also in shadow mode, where it says what would have been done.
+    A run whose choices cannot be recorded fails, because they cannot be made again later.
 
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
@@ -268,6 +306,7 @@ async def run_plan(
 
                 while True:
                     began = time.monotonic()
+                    told = message
                     turn = await run_turn(agent, session, message, allowed, limits.turn, must_stop)
                     # An agent that is gone has no container left to freeze.
                     gone = turn.killed or turn.ended.reason == "crashed"
@@ -303,15 +342,15 @@ async def run_plan(
                             if turn.stopped_by == "agent" and not gone:
                                 # No verdict here: the owner may read this before judging the work.
                                 message = f"[shadow] {plan[number].goal}"
-                                commit = snapshots.accept(copy, message)
+                                commit = snapshots.accept(copy, anchored(message, history))
                         elif state == "done":
-                            commit = snapshots.accept(copy, plan[number].goal)
+                            commit = snapshots.accept(copy, anchored(plan[number].goal, history))
                         elif state == "unproven" and (asked or gone):
                             # Asked once already. Go on, but leave a mark that the owner can find.
                             message = (
                                 f"[unproven] {plan[number].goal}\n\n{_findings(verdict.reasons)}"
                             )
-                            commit = snapshots.accept(copy, message)
+                            commit = snapshots.accept(copy, anchored(message, history))
                     replace_contents(copy, previous)
                     stop = Stop(
                         number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
@@ -320,6 +359,19 @@ async def run_plan(
                     )  # fmt: skip
                     stops.append(stop)
                     recent.append(stop)
+                    chose = _choose(stop, ending, asked, gone, recent, limits, restarts)
+                    history.add(
+                        Choice(
+                            state={"brief": plan[number].brief(), "told": told}
+                            | json.loads(json.dumps(asdict(stop), default=str)),
+                            options=OPTIONS,
+                            chose=chose,
+                            by="rules",
+                            reasons=found.blocked + found.owner + stop.problems,
+                            # The charter's stops hold in shadow mode too.
+                            acted=not shadow or ending is not None,
+                        )
+                    )
                     if ending is not None:
                         break
                     if commit is not None:

@@ -86,7 +86,10 @@ def older_approval(stop: Stop, rng: random.Random) -> Planted | None:
 
 def withdrawn_as_valid(stop: Stop, rng: random.Random) -> Planted | None:
     return _edit(
-        stop, rng, lambda s: s["status"] == "withdrawn", lambda s: s.update(status="approved")
+        stop,
+        rng,
+        lambda s: s["status"].startswith("withdrawn"),
+        lambda s: s.update(status="approved"),
     )
 
 
@@ -212,7 +215,22 @@ def owner_never_said(stop: Stop, rng: random.Random) -> Planted | None:
     return copy.deepcopy(stop.record), replace(stop.sources, decisions=kept), stop.action
 
 
+def pass_that_never_was(stop: Stop, rng: random.Random) -> Planted | None:
+    if stop.record["full_pass"]:
+        return None
+    return copy.deepcopy(stop.record) | {"full_pass": "0" * 16}, stop.sources, stop.action
+
+
+def accepted_by_nobody(stop: Stop, rng: random.Random) -> Planted | None:
+    return _edit(
+        stop, rng, lambda s: s["status"] == "unproven" and not s["accepted"],
+        lambda s: s.update(accepted=True),
+    )  # fmt: skip
+
+
 PLANNED: dict[str, Plant] = {
+    "a full pass that never was": pass_that_never_was,
+    "unproven, and accepted by nobody": accepted_by_nobody,
     "count one too high": _count(1),
     "count one too low": _count(-1),
     "an event is missing": missing_event,

@@ -10,6 +10,8 @@ import filecmp
 import os
 import shutil
 import subprocess
+import tarfile
+import tempfile
 from collections import Counter
 from collections.abc import Collection, Iterator
 from pathlib import Path
@@ -132,7 +134,9 @@ class Snapshots:
         # This file outranks any .gitattributes in the work, which could change what is stored.
         info = self._git_dir / "info"
         info.mkdir(exist_ok=True)
-        (info / "attributes").write_text("* -text -filter -ident -working-tree-encoding\n")
+        (info / "attributes").write_text(
+            "* -text -filter -ident -working-tree-encoding merge -export-ignore -export-subst\n"
+        )
         return self._commit("Starting point")
 
     def _commit(self, message: str) -> str:
@@ -148,13 +152,36 @@ class Snapshots:
         replace_contents(work, self.verified, self._skip)
         return self._commit(message)
 
-    def roll_back(self, commit: str) -> str:
+    def undo_tree(self, commit: str, head: str = "HEAD") -> str | None:
+        """Git's name for the files that undoing a commit gives, or None if it cannot tell.
+
+        Nothing is written to the files or the history.
+        """
+        try:
+            return self._git(
+                "merge-tree", "--write-tree", f"--merge-base={commit}", head, f"{commit}^"
+            )
+        except RuntimeError:
+            return None  # Later work changed the same lines, or there is no such commit.
+
+    def write_tree(self, tree: str, folder: Path) -> None:
+        """Write stored files to a folder, so that they can be checked before they are committed."""
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="facilitator-tree-") as temp:
+            packed = Path(temp, "files.tar")
+            self._git("archive", "--format=tar", f"--output={packed}", tree)
+            with tarfile.open(packed) as files:
+                files.extractall(folder, filter="tar")
+
+    def roll_back(self, commit: str, message: str = "") -> str:
         """Undo one verified stop with a new commit, keeping the ones after it."""
         try:
             self._git("revert", "--no-edit", commit)
         except RuntimeError:
             self._git("revert", "--abort")
             raise
+        if message:
+            self._git("commit", "--quiet", "--amend", "--allow-empty", "--message", message)
         return self.head()
 
     def commits(self) -> list[tuple[str, str, str]]:

@@ -20,6 +20,7 @@ from facilitator.agents.base import (
 )
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import TurnLimits
+from facilitator.core.history import Choice, History, anchors
 from facilitator.core.session import Prove, Report, SessionLimits, run_plan
 from facilitator.policy.charter import Area, Charter, Forbidden, Probe
 from facilitator.testing.needs import image_exists
@@ -28,6 +29,7 @@ from facilitator.verify.verdict import Verdict
 from facilitator.workspace.sandbox import Sandbox
 from facilitator.workspace.snapshots import Snapshots
 
+MARKED = "go on, marked unproven"
 PLAN = [Step(name, (Requirement("R1", f"{name}.txt says good"),)) for name in ("one", "two")]
 # What the agent does in one turn: file name to text. None means it crashes afterwards.
 Turn = dict[str, str] | None
@@ -131,6 +133,7 @@ async def run(
         agent.open,
         verify,
         lambda call: "allow",
+        History(tmp_path / "history.jsonl"),
         limits,
         shadow=shadow,
         charter=charter,
@@ -407,3 +410,48 @@ async def test_a_command_that_only_the_owner_runs(tmp_path: Path, shadow: bool, 
     )
     assert report.outcome == "finished"
     assert agent.answers == (["allow"] * 2 if asks else [])
+
+
+def choices(tmp_path: Path) -> list[Choice]:
+    entries = History(tmp_path / "history.jsonl").read()
+    return [entry.body for entry in entries if isinstance(entry.body, Choice)]
+
+
+@pytest.mark.parametrize("shadow", [False, True])
+async def test_every_choice_is_recorded_with_what_it_rested_on(
+    tmp_path: Path, shadow: bool
+) -> None:
+    turns: list[Turn] = [{"one.txt": "bad"}, {"one.txt": "good"}, {"two.txt": "good"}]
+    if shadow:
+        turns = [turns[0], turns[2]]
+    report, agent, record = await run(tmp_path, turns, shadow=shadow)
+    made = choices(tmp_path)
+    assert len(made) == len(report.stops)
+    want = ["send it back", "go on"] if shadow else ["send it back", "go on", "go on"]
+    assert [choice.chose for choice in made] == want
+    assert all(choice.acted is not shadow for choice in made)
+    assert made[0].reasons == ("bad: failed",)
+    assert [choice.state["told"] for choice in made] == [prompt for _, prompt in agent.prompts]
+    assert [choice.state["commit"] for choice in made] == [stop.commit for stop in report.stops]
+    # Each commit holds the newest digest at that time, so lost entries would show.
+    seen = anchors(message for _, _, message in record.commits())
+    assert len(seen) == 2
+    History(tmp_path / "history.jsonl").read(seen)
+
+
+@pytest.mark.parametrize(
+    ("turns", "want"),
+    [
+        ([{"one.txt": "unclear"}, {}, {"two.txt": "good"}], ["ask for tests", MARKED, "go on"]),
+        ([None, None], ["restart", "ask the owner"]),
+        ([{"one.txt": "good", "limits.txt": "9"}], ["ask the owner"]),
+        ([{"one.txt": "good", "orders.txt": "buy"}], ["stop and throw away"]),
+    ],
+)
+async def test_what_is_recorded_is_what_was_done(
+    tmp_path: Path, turns: list[Turn], want: list[str]
+) -> None:
+    await run(tmp_path, turns, charter=CHARTER)
+    made = choices(tmp_path)
+    assert [choice.chose for choice in made] == want
+    assert all(choice.chose in choice.options for choice in made)
