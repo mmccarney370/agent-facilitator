@@ -66,18 +66,34 @@ def summary(record: Record) -> str:
     return "\n".join(lines)
 
 
+def _judge(record: Record, ask: Callable[[str], str]) -> Literal["right", "wrong", "unsure"] | None:
+    """Go through the requirements one at a time. None means that the owner stopped.
+
+    A wrong stop that the verifier called done counts only if the owner notices it, so those stops
+    need the most care. Saying which they are would give the verdict away, so every stop gets it.
+    """
+    answers = []
+    for number, text in enumerate(record.requirements, 1):
+        answer = ""
+        while answer not in ("y", "n", "u", "q"):
+            question = f"  {number}. {text}\n     Met? [y]es, [n]o, [u]nsure, [q]uit: "
+            answer = ask(question).strip().lower()
+        if answer == "q":
+            return None
+        answers.append(answer)
+    return "wrong" if "n" in answers else "unsure" if "u" in answers else "right"
+
+
 def ask_owner(path: Path, ask: Callable[[str], str], show: Callable[[str], None]) -> None:
     records = load(path)
     waiting = [record for record in records if record.label is None]
     show(f"{len(waiting)} stops need your judgement.")
     for record in waiting:
         show("\n" + summary(record))
-        answer = ""
-        while answer not in ("r", "w", "u", "q"):
-            answer = ask("Is it right? [r]ight, [w]rong, [u]nsure, [q]uit: ").strip().lower()
-        if answer == "q":
+        label = _judge(record, ask)
+        if label is None:
             break
-        record.label = "right" if answer == "r" else "wrong" if answer == "w" else "unsure"
+        record.label = label
         record.source = "owner"
         save(path, records)  # Before the verdict is shown, so an answer cannot be changed after it.
         show(f"The verifier said: {record.verdict}. {' '.join(record.reasons)}")

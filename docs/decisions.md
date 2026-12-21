@@ -15,3 +15,5 @@
 | 2026-12-21 | A model is measured on a fixed suite before it takes a role, and a new verifier model starts again in shadow mode with its count at zero | Trust was earned by the old model and says nothing about the new one |
 | 2026-12-21 | Whether cloud models may be used becomes a setting of each project, with no default in the tool | Some projects must stay on the owner's machines and others need not. Until the setting exists, the code refuses cloud models unless told otherwise |
 | 2026-12-21 | Part of the suite stays out of this repository | A task that is public, or has been tuned on, no longer gives a fair score |
+| 2026-12-21 | The verifier may act only if it called at most 1 in 20 wrong stops done, over at least 20, and it loses that right if it slips | Calling wrong work done is the error this tool exists to catch, and the first rule had no limit on it |
+| 2026-12-21 | The owner is not told which stops need extra care | It would give away the verdict and spoil the blind labels |

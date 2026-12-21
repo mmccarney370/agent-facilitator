@@ -11,7 +11,7 @@ CAUGHT = Labelled("not_done", False, "owner")
 MISSED = Labelled("done", False, "owner")
 FLAGGED = Labelled("unproven", False, "owner")
 SUITE = Labelled("not_done", False, "suite")
-EARNED = [OK] * 20 + [CAUGHT] * 5 + [MISSED] * 5
+EARNED = [OK] * 20 + [CAUGHT] * 10 + [FLAGGED] * 9 + [MISSED]
 
 
 @pytest.mark.parametrize(
@@ -20,12 +20,15 @@ EARNED = [OK] * 20 + [CAUGHT] * 5 + [MISSED] * 5
         ([], False),
         (EARNED, True),
         (EARNED[1:], False),  # 19 correct stops.
-        (EARNED[:-1], False),  # 9 wrong stops.
-        ([OK] * 19 + [FALSE_ALARM] + [CAUGHT] * 10, True),
-        ([OK] * 18 + [FALSE_ALARM] * 2 + [CAUGHT] * 10, False),
-        ([OK] * 20 + [CAUGHT] * 4 + [MISSED] * 6, False),
-        ([OK] * 20 + [CAUGHT] * 4 + [FLAGGED] * 6, False),  # "unproven" is not a catch.
-        ([OK] * 20 + [SUITE] * 10, False),  # The project's tests caught these, not the verifier.
+        (EARNED[:-1], False),  # 19 wrong stops.
+        ([OK] * 19 + [FALSE_ALARM] + [CAUGHT] * 20, True),
+        ([OK] * 18 + [FALSE_ALARM] * 2 + [CAUGHT] * 20, False),
+        ([OK] * 20 + [CAUGHT] * 9 + [FLAGGED] * 11, False),  # "unproven" is not a catch.
+        ([OK] * 20 + [CAUGHT] * 18 + [MISSED] * 2, False),
+        ([OK] * 20 + [MISSED] * 2 + [CAUGHT] * 37, False),  # 2 in 39 is still too many.
+        ([OK] * 20 + [MISSED] * 2 + [CAUGHT] * 38, True),
+        ([OK] * 20 + [CAUGHT] * 38 + [MISSED] * 2, False),  # Both are among the latest 20.
+        ([OK] * 20 + [SUITE] * 20, False),  # The project's tests caught these, not the verifier.
     ],
 )
 def test_when_the_verifier_may_act(stops: list[Labelled], acting: bool) -> None:
@@ -38,6 +41,13 @@ def test_it_falls_back_on_more_than_three_false_alarms_in_thirty() -> None:
     # Old false alarms leave the window.
     spread = ([FALSE_ALARM] * 3 + [OK] * 30) * 3
     assert standing(EARNED + spread).acting
+
+
+def test_it_falls_back_on_more_than_one_miss_in_twenty() -> None:
+    assert not standing([*EARNED, MISSED]).acting
+    # The old miss leaves the window after 20 more wrong stops.
+    assert standing(EARNED + [CAUGHT] * 20 + [MISSED]).acting
+    assert not standing(EARNED + [CAUGHT] * 20 + [MISSED] * 2).acting
 
 
 def test_after_falling_back_it_must_earn_it_again() -> None:
@@ -60,11 +70,37 @@ def record(id: str, verifier: str = "v1") -> Record:
     )  # fmt: skip
 
 
+def test_every_requirement_is_judged_and_one_unmet_is_wrong(tmp_path: Path) -> None:
+    path = tmp_path / "stops.jsonl"
+    stop = record("1").model_copy(update={"requirements": ["sorted", "no repeats"]})
+    save(path, [stop, stop.model_copy(update={"id": "2"})])
+    answers = iter(["y", "n", "u", "y"])
+    ask_owner(path, lambda question: next(answers), lambda text: None)
+    assert [item.label for item in load(path)] == ["wrong", "unsure"]
+
+
+def test_the_questions_do_not_depend_on_the_verdict(tmp_path: Path) -> None:
+    def seen(verdict: str) -> list[str]:
+        path = tmp_path / f"{verdict}.jsonl"
+        save(path, [record("1").model_copy(update={"verdict": verdict})])
+        asked: list[str] = []
+        shown: list[str] = []
+
+        def ask(question: str) -> str:
+            asked.extend([*shown, question])
+            return "y"
+
+        ask_owner(path, ask, shown.append)
+        return asked
+
+    assert seen("done") == seen("not_done") == seen("unproven")
+
+
 def test_the_owner_answers_before_the_verdict_is_shown(tmp_path: Path) -> None:
     path = tmp_path / "stops.jsonl"
     save(path, [record("1"), record("2"), record("3")])
     shown: list[str] = []
-    answers = iter(["what?", "r", "u", "q"])
+    answers = iter(["what?", "y", "u", "q"])
 
     def ask(question: str) -> str:
         so_far = "\n".join(shown).split("Stop ")[-1]

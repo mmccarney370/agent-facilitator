@@ -33,9 +33,11 @@ The default in the code is shadow mode, so acting has to be switched on.
 **The rule for acting, agreed with the owner before any real stop was judged** (`core/trust.py`):
 
 - At least 20 correct stops judged, with no more than 1 in 20 rejected.
-- At least 10 wrong stops judged, with at least half of them caught. "Unproven" is not a catch.
-- Afterwards it keeps counting. If it rejects more than 3 of the last 30 correct stops, it goes back to
-  shadow mode and has to earn its place again from zero.
+- At least 20 wrong stops judged, with at least half of them caught and no more than 1 in 20 called done.
+  "Unproven" is neither a catch nor a miss.
+- Afterwards it keeps counting. If it rejects more than 3 of the last 30 correct stops, or calls more
+  than 1 of the last 20 wrong stops done, it goes back to shadow mode and has to earn its place again from
+  zero. Twenty stops are a minimum and not proof: one miss in 20 fits a true rate well above that.
 - Changing the verifier starts the count again.
 
 **Who decides what was right** (`core/labels.py`):
@@ -44,10 +46,13 @@ The default in the code is shadow mode, so acting has to be switched on.
   they do not cover the new step.
 - Tests that the owner approved for the step, and that neither the session nor the verifier saw, settle it
   either way.
-- The owner judges the rest from a short summary. The verdict is shown only after the answer is saved.
+- The owner judges the rest from a short summary, one requirement at a time. The verdict is shown only after
+  the answer is saved.
+- A miss counts only if the owner notices it, so stops that the verifier called done need the most care.
+  Pointing them out would give the verdict away, so every stop is judged with the same care.
 - Tests written by the session are never used.
 
-A stop that broke the older tests does not count towards the 10 wrong ones. The verifier runs those tests
+A stop that broke the older tests does not count towards the 20 wrong ones. The verifier runs those tests
 itself, so it would catch every one of them and prove nothing about the checks it writes.
 
 ## Private projects
