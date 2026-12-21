@@ -4,8 +4,7 @@ An open source research project by Arcform LLC.
 
 > **Status: early development (milestone M0).** The parts that start an agent, keep the
 > API key away from it and handle its permission requests exist and are tested. There is
-> no reviewer, plan runner or usable command yet, and the container sandbox has not been
-> run. Do not use it on anything that matters.
+> no reviewer, plan runner or usable command yet. Do not use it on anything that matters.
 
 ## Overview
 
@@ -42,10 +41,15 @@ The design rests on three ideas:
 |---|---|
 | [`agents/`](src/facilitator/agents) | Drives any ACP agent: sessions, events, permissions, time limits, cancel and kill |
 | [`credential_proxy.py`](src/facilitator/workspace/credential_proxy.py) | Swaps a placeholder token for the real API key, and forwards only listed paths |
-| [`sandbox.py`](src/facilitator/workspace/sandbox.py) | Builds the locked-down, no-network container command. Not yet run |
+| [`sandbox.py`](src/facilitator/workspace/sandbox.py) | Runs an agent in a locked-down container with no network |
 | [`testing/`](src/facilitator/testing) | A scripted agent and a scripted model, so tests need no account and cost nothing |
 
-Results so far: the [M0 spike](experiments/2026-12-21-m0-spike/README.md).
+Results so far:
+
+- [M0 spike](experiments/2026-12-21-m0-spike/README.md): the real Claude agent can be driven,
+  denied and cancelled inside the sandbox, without ever holding the API key.
+- [Local model](experiments/2026-12-21-local-model/README.md): Qwen 3.5 9B on a laptop finished
+  6 of 9 small tasks. It claimed success in all 3 failures.
 
 ## Development
 
