@@ -1,0 +1,219 @@
+import json
+import threading
+import tomllib
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+from facilitator import cli
+from facilitator.core import setup as s
+
+GIB = 2**30
+TAGS = {"models": [{"name": "small:9b", "size": 6 * GIB, "digest": "abc123def4567890"}]}
+OPENAI = {"data": [{"id": "served-model"}]}
+
+
+def serve(reply: object, path: str) -> Iterator[str]:
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            body = json.dumps(reply).encode() if self.path == path else b"{}"
+            self.send_response(200 if self.path == path else 404)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.fixture
+def ollama() -> Iterator[str]:
+    yield from serve(TAGS, "/api/tags")
+
+
+@pytest.fixture
+def openai() -> Iterator[str]:
+    yield from serve(OPENAI, "/v1/models")
+
+
+@pytest.fixture(autouse=True)
+def alone(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """No real server, process or setting of this machine takes part."""
+    monkeypatch.setattr(s, "SERVERS", ())
+    monkeypatch.setattr(s, "running", list)
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    monkeypatch.setenv("FACILITATOR_HOME", str(tmp_path / "home"))
+
+
+def test_a_server_is_contacted_only_when_named(ollama: str, openai: str) -> None:
+    assert s.servers() == ((), ())
+    answered, models = s.servers([ollama, openai, "127.0.0.1:1"])
+    assert answered == (ollama, openai)
+    assert [(m.name, m.key) for m in models] == [
+        ("small:9b", "small:9b@abc123def456"),
+        ("served-model", "served-model"),
+    ]
+
+
+def test_a_server_found_running_is_asked(monkeypatch: pytest.MonkeyPatch, ollama: str) -> None:
+    monkeypatch.setattr(s, "running", lambda: [("Ollama", ollama)])
+    assert [m.where for m in s.servers()[1]] == [f"Ollama at {ollama}"]
+
+
+@pytest.mark.parametrize(
+    ("host", "default", "address"),
+    [
+        ("", "11434", "127.0.0.1:11434"),
+        ("0.0.0.0:11435", "11434", "127.0.0.1:11435"),
+        ("http://localhost:8080/", "", "127.0.0.1:8080"),
+        ("box.lan", "11434", "box.lan:11434"),
+    ],
+)
+def test_addresses_are_written_one_way(host: str, default: str, address: str) -> None:
+    assert s._address(host, default) == address
+
+
+def test_cloud_models_need_the_project_and_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(s, "agents", tuple)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "set")
+    assert not s.find().models
+    assert all(m.cloud for m in s.find(cloud=True).models)
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert not s.find(cloud=True).models
+
+
+@pytest.mark.parametrize(
+    ("size", "fit"),
+    [(6, "fits in GPU memory free now"), (10, "fits in GPU memory once it is free"),
+     (20, "partly in RAM, slower"), (90, "too large for free memory")],
+)  # fmt: skip
+def test_the_fit_is_judged_from_memory(size: int, fit: str) -> None:
+    hardware = s.Hardware((("GPU", 12 * 1024, 8 * 1024),), 64 * 1024, 40 * 1024)
+    assert hardware.fit(s.Model("m", "x", size * GIB)) == fit
+
+
+def card(**counts: int) -> s.Scorecard:
+    full = {
+        "wrong": 20,
+        "caught": 10,
+        "missed": 1,
+        "correct": 20,
+        "rejected": 2,
+        "passed_correct": 10,
+    }
+    return s.Scorecard("small:9b@abc123def456", "reviewer", "suite-1", **(full | counts))
+
+
+@pytest.mark.parametrize(
+    ("counts", "passed"),
+    [
+        ({}, True),
+        ({"missed": 2}, False),
+        ({"caught": 9}, False),
+        ({"rejected": 3}, False),
+        ({"passed_correct": 9}, False),
+        ({"wrong": 19, "missed": 0}, False),  # Too few to tell.
+    ],
+)
+def test_a_scorecard_passes_only_the_whole_bar(counts: dict[str, int], passed: bool) -> None:
+    assert card(**counts).passed is passed
+
+
+def test_standing_follows_the_scorecards_on_this_machine(tmp_path: Path) -> None:
+    folder = tmp_path / "cards"
+    folder.mkdir()
+    (folder / "good.json").write_text(json.dumps(card().__dict__))
+    (folder / "broken.json").write_text("{")
+    cards = s.scorecards(folder)
+    model = s.Model("small:9b", "x", digest="abc123def4567890")
+    assert s.standing(model, "reviewer", cards) == "passed"
+    assert s.standing(model, "proofreader", cards) == "no scorecard"
+    # Another build of the same name is another model.
+    assert s.standing(s.Model("small:9b", "x", digest="ffff"), "reviewer", cards) == "no scorecard"
+    assert s.standing(model, "reviewer", [card(missed=5)]) == "scorecard, not passed"
+
+
+FOUND = s.Found(
+    (
+        s.Agent("claude", "Claude Code", "/bin/claude", "2.1"),
+        s.Agent("qwen", "Qwen Code", "/bin/qwen", "1"),
+    ),
+    (
+        s.Model("small:9b", "Ollama", 6 * GIB, "abc123def4567890"),
+        s.Model("big:30b", "Ollama", 20 * GIB),
+    ),
+    s.Hardware((("GPU", 12 * 1024, 12 * 1024),), 64 * 1024, 40 * 1024),
+)
+
+
+def answers(*given: str) -> cli.Ask:
+    left = list(given)
+    return lambda _prompt: left.pop(0)
+
+
+def test_simple_mode_gives_every_role_one_model_in_shadow_mode_until_it_passes() -> None:
+    chosen = cli.choose(FOUND, [card()], answers("2", "", "1", "1"), allow_cloud=False)
+    assert (chosen.agent, chosen.agent_model, chosen.mode) == ("qwen", "", "simple")
+    assert {role: (c.model, c.shadow) for role, c in chosen.roles.items()} == {
+        "check_writer": ("small:9b@abc123def456", True),
+        "reviewer": ("small:9b@abc123def456", False),
+        "proofreader": ("small:9b@abc123def456", True),
+    }
+
+
+def test_advanced_mode_sets_each_role_and_asks_again_after_a_bad_answer() -> None:
+    chosen = cli.choose(FOUND, [], answers("1", "3", "2", "9", "1", "2", "2"), allow_cloud=False)
+    assert chosen.agent_model == "big:30b"
+    assert {role: c.model for role, c in chosen.roles.items()} == {
+        "check_writer": "small:9b@abc123def456",
+        "reviewer": "big:30b",
+        "proofreader": "big:30b",
+    }
+    assert all(c.shadow for c in chosen.roles.values())
+
+
+def test_the_choice_is_saved_where_the_project_is_not_touched(tmp_path: Path) -> None:
+    chosen = cli.choose(FOUND, [], answers("1", "1", "1", "2"), allow_cloud=True)
+    project = tmp_path / "shop"
+    project.mkdir()
+    path = s.config_path(project)
+    s.save(chosen, path)
+    assert not any(project.iterdir())
+    saved = tomllib.loads(path.read_text())
+    assert saved["agent"] == {"program": "claude", "model": ""}
+    assert saved["models"] == {"mode": "simple", "allow_cloud": True}
+    assert saved["roles"]["proofreader"] == {"model": "big:30b", "where": "Ollama", "shadow": True}
+
+
+def test_the_list_shows_hardware_agents_and_models() -> None:
+    text = cli.report(FOUND, [])
+    for expected in (
+        "GPU: GPU, 12.0 GiB",
+        "Qwen Code (qwen): 1",
+        "big:30b  [Ollama]  partly in RAM",
+    ):
+        assert expected in text
+
+
+def test_setup_saves_the_project_choice_and_cloud_stays_allowed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(s, "find", lambda **kw: FOUND)
+    monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
+    assert cli.main(["setup", str(tmp_path), "--allow-cloud"]) == 0
+    assert "Shadow mode only for: check writer, proofreader, reviewer" in capsys.readouterr().out
+    seen: list[dict[str, object]] = []
+
+    def find(**kw: object) -> s.Found:
+        seen.append(kw)
+        return FOUND
+
+    monkeypatch.setattr(s, "find", find)
+    assert cli.main(["setup", str(tmp_path), "--list"]) == 0
+    assert seen == [{"named": [], "cloud": True}]

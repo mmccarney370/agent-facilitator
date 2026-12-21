@@ -2,6 +2,15 @@
 
 Notable changes to this project are listed here.
 
+## Not released yet
+
+- `facilitator setup` finds the coding agents, model servers, models and hardware on this machine,
+  and saves the owner's choice of agent and reviewing models for a project. A model without a passed
+  scorecard on this machine works in shadow mode only.
+- Charters have short forms for two common promises: `tighten`, for limits that may only get
+  stricter, and `fails_closed`, for safety steps that must refuse when what they rely on breaks.
+- `core/commands.py` checks a command before a person is asked to run it.
+
 ## 0.1.0 (21 December 2026)
 
 The first version. It is a research prototype: the parts below are tested, but the verifier has not met its

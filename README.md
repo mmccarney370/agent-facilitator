@@ -222,6 +222,23 @@ This overwrites the saved results file, so use `git restore experiments` afterwa
 To use a real local model instead, follow the [local model
 experiment](experiments/2026-12-21-local-model/README.md).
 
+**Choose an agent and models for a project.** `facilitator setup` lists the coding agents on your
+PATH, the model servers running on this machine (Ollama, llama.cpp, LM Studio, vLLM) with their
+models, and your GPU and memory. Then it asks you to pick the coding agent and its model, and the
+model for the reviewing roles: one for all three in simple mode, or one per role in advanced mode.
+
+```sh
+facilitator setup path/to/project            # add --list to only look
+facilitator setup . --host 192.168.1.20:11434   # also ask a server on another machine
+```
+
+It contacts another machine only if you name it with `--host`, and shows cloud models only for a
+project that allows them (`--allow-cloud`). Beside each model it shows whether this machine has a
+scorecard for it and whether the model passed. You may choose one that has not, but it then works
+in shadow mode only. Nothing has passed yet, so for now every choice is in shadow mode. The choices
+are saved in the tool's own folder for the project, never inside the project. Automatic tuning
+comes after the [verifier gate](#roadmap).
+
 ## Roadmap
 
 **The current blocker is the verifier gate.** Until a setup passes it, the verifier has no say in what gets committed,
