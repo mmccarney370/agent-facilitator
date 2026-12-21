@@ -14,6 +14,7 @@ import hashlib
 import importlib
 import itertools
 import json
+import math
 import os
 import pkgutil
 import shutil
@@ -268,8 +269,21 @@ def find(*, named: Iterable[str] = (), cloud: bool = False) -> Found:
         )
 
 
-# The bar a reviewing model must pass on this machine before it may act. The same as the verifier's.
+# The bar for a first pass, on tasks that may have been used before. The same as the verifier's.
 MIN_WRONG = MIN_CORRECT = 20
+# To leave shadow mode, the sealed set must also show with this confidence that fewer than 1 in 20
+# wrong pieces are called "done": no miss in 59, 1 in 93 or 2 in 124.
+CONFIDENCE = 0.95
+MAX_MISS_RATE = 1 / 20
+
+
+def surely_rare(missed: int, wrong: int) -> bool:
+    """Whether so few misses would be unlikely if the true rate were as high as the limit."""
+    chance = sum(
+        math.comb(wrong, k) * MAX_MISS_RATE**k * (1 - MAX_MISS_RATE) ** (wrong - k)
+        for k in range(missed + 1)
+    )
+    return wrong > 0 and chance <= 1 - CONFIDENCE
 
 
 def prompt_version() -> str:
@@ -327,7 +341,13 @@ class Scorecard:
     correct: int = 0
     rejected: int = 0
     passed_correct: int = 0
-    confirmed: bool = False  # Passed the sealed confirmation set too.
+    # On the sealed confirmation set: the wrong pieces, and those called "done".
+    sealed_wrong: int = 0
+    sealed_missed: int = 0
+
+    @property
+    def confirmed(self) -> bool:
+        return surely_rare(self.sealed_missed, self.sealed_wrong)
 
     @property
     def passed(self) -> bool:

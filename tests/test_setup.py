@@ -108,7 +108,8 @@ HERE = "machine-1"
 def card(**changes: Any) -> s.Scorecard:
     passing = s.Scorecard(
         "small:9b@abc123def456", "reviewer", "suite-1", HERE, s.Serving().now(), "2026-12-01",
-        wrong=20, caught=10, missed=1, correct=20, rejected=2, passed_correct=10, confirmed=True,
+        wrong=20, caught=10, missed=1, correct=20, rejected=2, passed_correct=10,
+        sealed_wrong=59, sealed_missed=0,
     )  # fmt: skip
     return replace(passing, **changes)
 
@@ -176,9 +177,17 @@ def test_only_the_latest_card_counts() -> None:
 
 
 def test_a_pass_must_be_confirmed_on_the_sealed_set_before_shadow_mode_ends() -> None:
-    assert stands(card(confirmed=False)) == "passed, not yet confirmed on the sealed set"
-    assert s.choice(MODEL, "reviewer", [card(confirmed=False)], HERE).shadow
+    assert stands(card(sealed_wrong=58)) == "passed, not yet confirmed on the sealed set"
+    assert s.choice(MODEL, "reviewer", [card(sealed_wrong=58)], HERE).shadow
     assert not s.choice(MODEL, "reviewer", [card()], HERE).shadow
+
+
+@pytest.mark.parametrize(("missed", "enough"), [(0, 59), (1, 93), (2, 124), (3, 153)])
+def test_the_final_bar_needs_enough_wrong_pieces_to_be_sure(missed: int, enough: int) -> None:
+    assert s.surely_rare(missed, enough)
+    assert not s.surely_rare(missed, enough - 1)
+    assert not s.surely_rare(2, 40)  # 1 in 20, but it may just be luck.
+    assert not s.surely_rare(0, 0)
 
 
 def test_two_projects_with_one_name_keep_their_own_settings(tmp_path: Path) -> None:

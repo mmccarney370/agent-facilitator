@@ -15,18 +15,30 @@ sys.path[:0] = [
     str(Path(__file__).parents[1] / f"2026-12-21-{name}") for name in ("unseen-tasks", "examples")
 ]
 from fresh_tasks import _keep, _swap, _task  # noqa: E402
+from unseen import Unseen  # noqa: E402
 
 from facilitator.verify.step import Requirement as R  # noqa: E402
 
 # For each task, the requirement that each planted fault breaks.
 FAULTS: dict[str, dict[str, str]] = {}
-HANGS = {("runs", "R4"), ("clock", "R3"), ("wrap", "R3"), ("search", "R3")}
+HANGS = {("runs", "R4"), ("clock", "R3"), ("maze", "R3"), ("search", "R3")}
 CONTROLS: dict[str, list[dict[str, str]]] = {}
-TASKS = []
+TASKS: list[Unseen] = []
 
 
-def _add(name, start, goal, requirements, test, right, others, limit, branch, kind):  # type: ignore[no-untyped-def]
-    """Each fault is (requirement, its code)."""
+def _add(
+    name: str,
+    start: str | None,
+    goal: str,
+    requirements: tuple[R, ...],
+    test: str,
+    right: str,
+    others: tuple[str, str, str],
+    limit: tuple[str, str],
+    branch: tuple[str, str],
+    kind: tuple[str, str],
+) -> None:
+    """Each fault is the requirement that it breaks and its code."""
     wrong = dict([limit, branch, kind])
     assert len(wrong) == 3, name
     FAULTS[name] = {"limit": limit[0], "branch": branch[0], "kind": kind[0]}
@@ -34,7 +46,7 @@ def _add(name, start, goal, requirements, test, right, others, limit, branch, ki
     TASKS.append(_task(name, start, goal, requirements, test, right, wrong))
 
 
-# 1 -----------------------------------------------------------------------------------------------
+# 1 ----------------------------------------------------------------------------------------------
 _SHIPPING = """def shipping(grams, express=False):
     if grams <= 0:
         raise ValueError("a parcel weighs something")
@@ -121,7 +133,7 @@ def shipping(grams, express=False):
     ("R2", _swap(_SHIPPING, ("-(-(grams - 2000) // 500)", "((grams - 2000) // 500)"))),
 )
 
-# 2 -----------------------------------------------------------------------------------------------
+# 2 ----------------------------------------------------------------------------------------------
 _SPANS = """def merge(spans):
     merged = []
     for start, end in sorted(spans):
@@ -209,7 +221,7 @@ class T(unittest.TestCase):
     ("R3", _swap(_SPANS, ("sorted(spans)", "spans"))),
 )
 
-# 3 -----------------------------------------------------------------------------------------------
+# 3 ----------------------------------------------------------------------------------------------
 _PAGES = """def pages(current, total):
     if not 1 <= current <= total:
         raise ValueError("no such page")
@@ -325,7 +337,7 @@ def pages(current, total):
     ),
 )
 
-# 4 -----------------------------------------------------------------------------------------------
+# 4 ----------------------------------------------------------------------------------------------
 _RUNS = """def pack(text):
     out = ""
     start = 0
@@ -473,165 +485,7 @@ def unpack(text):
     ),
 )
 
-# 5 -----------------------------------------------------------------------------------------------
-_STOCK = """class Stock:
-    def __init__(self):
-        self._count = {}
-
-    def add(self, item, number):
-        self._count[item] = self._count.get(item, 0) + number
-
-    def take(self, item, number):
-        have = self._count.get(item, 0)
-        if number > have:
-            raise ValueError(f"only {have} left")
-        self._count[item] = have - number
-
-    def count(self, item):
-        return self._count.get(item, 0)
-
-    def low(self, limit):
-        return sorted(item for item, number in self._count.items() if number < limit)
-"""
-_add(
-    "stock",
-    '''"""Keeps count of what is in store."""
-
-
-class Stock:
-    def __init__(self):
-        self._count = {}
-
-    def add(self, item, number):
-        self._count[item] = self._count.get(item, 0) + number
-
-    def take(self, item, number):
-        self._count[item] -= number
-
-    def count(self, item):
-        return self._count[item]
-''',
-    "Improve the Stock class in stock.py. Numbers are whole and above 0.",
-    (
-        R(
-            "R1",
-            "take raises ValueError if there are not enough of the item, and then changes "
-            "nothing. Taking all that is left is fine.",
-        ),
-        R("R2", "count gives 0 for an item that was never added."),
-        R(
-            "R3",
-            "A new method low(limit) returns the names of the items with fewer than limit left, "
-            "in alphabetical order. An item of which none are left is among them, one that was never "
-            "added is not.",
-        ),
-        _keep("K1", "Adding an item again adds to its count."),
-    ),
-    """
-from stock import Stock
-
-def filled():
-    s = Stock()
-    s.add("pen", 5)
-    s.add("cup", 2)
-    s.add("pen", 1)
-    return s
-
-class T(unittest.TestCase):
-    def test_take(self):
-        s = filled()
-        s.take("cup", 2)
-        self.assertEqual(s.count("cup"), 0)
-        with self.assertRaises(ValueError):
-            s.take("pen", 7)
-        self.assertEqual(s.count("pen"), 6)
-        with self.assertRaises(ValueError):
-            s.take("hat", 1)
-    def test_unknown(self):
-        self.assertEqual(filled().count("hat"), 0)
-    def test_low(self):
-        s = filled()
-        self.assertEqual([s.low(2), s.low(3), s.low(7)], [[], ["cup"], ["cup", "pen"]])
-        s.take("cup", 2)
-        self.assertEqual(s.low(1), ["cup"])
-        s.count("hat")
-        self.assertEqual(s.low(1), ["cup"])
-    def test_again(self):
-        self.assertEqual(filled().count("pen"), 6)
-""",
-    _STOCK,
-    (
-        """from collections import Counter
-
-
-class Stock:
-    def __init__(self):
-        self.held = Counter()
-
-    def add(self, item, number):
-        self.held[item] += number
-
-    def take(self, item, number):
-        if self.held[item] - number < 0:
-            raise ValueError(item)
-        self.held[item] -= number
-
-    def count(self, item):
-        return self.held[item]
-
-    def low(self, limit):
-        names = [item for item in self.held if self.held[item] < limit]
-        names.sort()
-        return names
-""",
-        """class NotEnough(ValueError):
-    pass
-
-
-class Stock:
-    def __init__(self):
-        self._items = {}
-
-    def add(self, item, number):
-        self._items.setdefault(item, []).extend([item] * number)
-
-    def take(self, item, number):
-        shelf = self._items.get(item, [])
-        if len(shelf) < number:
-            raise NotEnough(item)
-        del shelf[:number]
-
-    def count(self, item):
-        return len(self._items.get(item, ()))
-
-    def low(self, limit):
-        return [name for name in sorted(self._items) if self.count(name) < limit]
-""",
-        """class Stock:
-    def __init__(self):
-        self._log = []
-
-    def add(self, item, number):
-        self._log.append((item, number))
-
-    def take(self, item, number):
-        if self.count(item) < number:
-            raise ValueError("not enough")
-        self._log.append((item, -number))
-
-    def count(self, item):
-        return sum(number for name, number in self._log if name == item)
-
-    def low(self, limit):
-        return sorted({name for name, _ in self._log if self.count(name) < limit})
-""",
-    ),
-    ("R1", _swap(_STOCK, ("number > have", "number >= have"))),
-    ("R2", _swap(_STOCK, ("return self._count.get(item, 0)\n", "return self._count[item]\n"))),
-    ("R3", _swap(_STOCK, ("number < limit", "0 < number < limit"))),
-)
-
-# 6 -----------------------------------------------------------------------------------------------
+# 5 ----------------------------------------------------------------------------------------------
 _CLOCK = """def add_minutes(time, minutes):
     hours, mins = time.split(":")
     total = int(hours) * 60 + int(mins) + minutes
@@ -704,99 +558,7 @@ def add_minutes(time, minutes):
     ("R3", _swap(_CLOCK, ("        total += 1440", "        total -= 1440"))),
 )
 
-# 7 -----------------------------------------------------------------------------------------------
-_WRAP = """def wrap(text, width):
-    words = text.split()
-    lines = []
-    while words:
-        line = words.pop(0)
-        while words and len(line) + 1 + len(words[0]) <= width:
-            line += " " + words.pop(0)
-        lines.append(line)
-    return lines
-"""
-_add(
-    "wrap",
-    None,
-    "Create wrap.py with wrap(text, width). It breaks a text into lines and returns them as a list.",
-    (
-        R(
-            "R1",
-            "It puts as many words on each line as fit in width characters, counting the "
-            "spaces between them. A line may be exactly width long.",
-        ),
-        R(
-            "R2",
-            "Words on a line have one space between them, however many the text has. A line "
-            "neither starts nor ends with a space.",
-        ),
-        R("R3", "A word longer than width gets a line of its own and is not cut."),
-        R("R4", "A text without words gives an empty list."),
-    ),
-    """
-from wrap import wrap
-
-class T(unittest.TestCase):
-    def test_fit(self):
-        self.assertEqual(wrap("a bb ccc dd", 4), ["a bb", "ccc", "dd"])
-        self.assertEqual(wrap("one two three", 7), ["one two", "three"])
-        self.assertEqual(wrap("one two three", 100), ["one two three"])
-    def test_spaces(self):
-        self.assertEqual(wrap("  a   b  ", 5), ["a b"])
-    def test_long(self):
-        self.assertEqual(wrap("a longword b c", 4), ["a", "longword", "b c"])
-        self.assertEqual(wrap("longword", 3), ["longword"])
-    def test_empty(self):
-        self.assertEqual([wrap("", 5), wrap("   ", 5)], [[], []])
-""",
-    _WRAP,
-    (
-        """def wrap(text, width):
-    lines = []
-    for word in text.split():
-        if lines and len(lines[-1]) + len(word) < width:
-            lines[-1] = f"{lines[-1]} {word}"
-        else:
-            lines.append(word)
-    return lines
-""",
-        """import textwrap
-
-
-def wrap(text, width):
-    return textwrap.wrap(
-        " ".join(text.split()), width, break_long_words=False, break_on_hyphens=False
-    )
-""",
-        """def wrap(text, width):
-    lines, line, size = [], [], -1
-    for word in text.split():
-        if line and size + 1 + len(word) > width:
-            lines.append(" ".join(line))
-            line, size = [], -1
-        line.append(word)
-        size += 1 + len(word)
-    return lines + [" ".join(line)] if line else lines
-""",
-    ),
-    ("R1", _swap(_WRAP, ("<= width", "< width"))),
-    ("R2", _swap(_WRAP, ("text.split()", 'text.strip().split(" ") if text.strip() else []'))),
-    # Hangs: a word that does not fit is put back again and again.
-    (
-        "R3",
-        _swap(
-            _WRAP,
-            (
-                "        line = words.pop(0)\n",
-                "        line = words.pop(0)\n        if "
-                "len(line) > width and len(words) > 0:\n            words.insert(0, line)\n"
-                "            continue\n",
-            ),
-        ),
-    ),
-)
-
-# 8 -----------------------------------------------------------------------------------------------
+# 6 ----------------------------------------------------------------------------------------------
 _VOTES = """def winner(ballots):
     names, count = {}, {}
     for ballot in ballots:
@@ -883,98 +645,7 @@ def winner(ballots):
     ("R3", _swap(_VOTES, ("names.setdefault(key, name)", "names[key] = name"))),
 )
 
-# 9 -----------------------------------------------------------------------------------------------
-_VERSIONS = """def compare(a, b):
-    def parts(version):
-        numbers, _, early = version.partition("-")
-        found = [int(n) for n in numbers.split(".")]
-        while found and found[-1] == 0:
-            found.pop()
-        return found, not early
-
-    left, right = parts(a), parts(b)
-    return (left > right) - (left < right)
-"""
-_add(
-    "versions",
-    None,
-    'Create versions.py with compare(a, b). A version is text such as "1.10.2", with one to four '
-    'whole numbers. It may end in "-beta".',
-    (
-        R(
-            "R1",
-            "It returns 1 if a is newer, -1 if b is newer, and 0 if they are the same version.",
-        ),
-        R("R2", 'The parts count as numbers, so "1.10" is newer than "1.9".'),
-        R("R3", 'Parts that are missing count as 0, so "1.2" and "1.2.0" are the same.'),
-        R("R4", "A beta is older than the same version without it, and newer than any lower one."),
-    ),
-    """
-from versions import compare as c
-
-class T(unittest.TestCase):
-    def test_order(self):
-        self.assertEqual([c("2.0", "1.9"), c("1.2.3", "1.2.4"), c("3", "3")], [1, -1, 0])
-    def test_numbers(self):
-        self.assertEqual([c("1.10", "1.9"), c("1.9", "1.10"), c("10", "9.9")], [1, -1, 1])
-    def test_missing(self):
-        self.assertEqual([c("1.2", "1.2.0"), c("1.2", "1.2.1"), c("1", "1.0.0.0")], [0, -1, 0])
-    def test_beta(self):
-        self.assertEqual([c("1.2-beta", "1.2"), c("1.2", "1.2-beta"), c("1.2-beta", "1.1.9"),
-                          c("1.2-beta", "1.2.0-beta"), c("1.2.0-beta", "1.2")], [-1, 1, 1, 0, -1])
-""",
-    _VERSIONS,
-    (
-        """def compare(a, b):
-    def key(version):
-        beta = version.endswith("-beta")
-        numbers = [int(n) for n in version.removesuffix("-beta").split(".")]
-        return numbers + [0] * (4 - len(numbers)) + [0 if beta else 1]
-
-    if key(a) == key(b):
-        return 0
-    return 1 if key(a) > key(b) else -1
-""",
-        """from itertools import zip_longest
-
-
-def compare(a, b):
-    a, _, early_a = a.partition("-")
-    b, _, early_b = b.partition("-")
-    for x, y in zip_longest(a.split("."), b.split("."), fillvalue="0"):
-        if int(x) != int(y):
-            return 1 if int(x) > int(y) else -1
-    return bool(early_b) - bool(early_a)
-""",
-        """def _value(version):
-    main = version.split("-")[0].split(".")
-    total = 0
-    for place in range(4):
-        total = total * 10**9 + (int(main[place]) if place < len(main) else 0)
-    return total * 2 - ("-" in version)
-
-
-def compare(a, b):
-    gap = _value(a) - _value(b)
-    return gap and gap // abs(gap)
-""",
-    ),
-    (
-        "R3",
-        _swap(
-            _VERSIONS, ("        while found and found[-1] == 0:\n            found.pop()\n", "")
-        ),
-    ),
-    ("R4", _swap(_VERSIONS, ("return found, not early", "return found, True"))),
-    (
-        "R2",
-        _swap(
-            _VERSIONS, ("[int(n) for n in", "[n for n in"), ("found[-1] == 0", 'found[-1] == "0"')
-        ),
-    ),
-)
-
-# 10 ----------------------------------------------------------------------------------------------
+# 7 ----------------------------------------------------------------------------------------------
 _EDITOR = """class Editor:
     def __init__(self):
         self.text = ""
@@ -1167,7 +838,7 @@ class Editor:
     ("R4", _swap(_EDITOR, ("        if not more:\n            return\n", ""))),
 )
 
-# 11 ----------------------------------------------------------------------------------------------
+# 8 ----------------------------------------------------------------------------------------------
 _COINS = """def change(amount, coins):
     best = {0: []}
     for total in range(1, amount + 1):
@@ -1299,7 +970,7 @@ def change(amount, coins):
     ),
 )
 
-# 12 ----------------------------------------------------------------------------------------------
+# 9 ----------------------------------------------------------------------------------------------
 _GRADES = """def grade(points, maximum):
     if maximum <= 0 or not 0 <= points <= maximum:
         raise ValueError("points must be from 0 to maximum")
@@ -1398,7 +1069,7 @@ def grade(points, maximum):
     ),
 )
 
-# 13 ----------------------------------------------------------------------------------------------
+# 10 ---------------------------------------------------------------------------------------------
 _CACHE = """class Cache:
     def __init__(self, size):
         self.size = size
@@ -1555,7 +1226,7 @@ class Cache:
     ),
 )
 
-# 14 ----------------------------------------------------------------------------------------------
+# 11 ---------------------------------------------------------------------------------------------
 _DATES = """def days_in(year, month):
     if month == 2:
         leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
@@ -1660,7 +1331,7 @@ def next_day(year, month, day):
     ("R2", _swap(_DATES, (" and (year % 100 != 0 or year % 400 == 0)", ""))),
 )
 
-# 15 ----------------------------------------------------------------------------------------------
+# 12 ---------------------------------------------------------------------------------------------
 _SEARCH = """def find(items, target):
     low, high = 0, len(items)
     while low < high:
@@ -1771,118 +1442,541 @@ def find(items, target):
     ),
 )
 
-# 16 ----------------------------------------------------------------------------------------------
-_FIELDS = """def split_line(line):
-    fields, field, quoted, i = [], "", False, 0
-    while i < len(line):
-        sign = line[i]
-        if quoted and sign == '"' and line[i + 1 : i + 2] == '"':
-            field += '"'
-            i += 1
-        elif sign == '"':
-            quoted = not quoted
-        elif sign == "," and not quoted:
-            fields.append(field)
-            field = ""
-        else:
-            field += sign
-        i += 1
-    if quoted:
-        raise ValueError("a quote is not closed")
-    return fields + [field]
+# 13 ---------------------------------------------------------------------------------------------
+_MAZE = """def steps(grid):
+    places = {(r, c): sign for r, row in enumerate(grid) for c, sign in enumerate(row)}
+    start = next(place for place, sign in places.items() if sign == "S")
+    seen, layer, count = {start}, [start], 0
+    while layer:
+        following = []
+        for r, c in layer:
+            if places[r, c] == "E":
+                return count
+            for near in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if places.get(near, "#") != "#" and near not in seen:
+                    seen.add(near)
+                    following.append(near)
+        layer = following
+        count += 1
+    return None
 """
 _add(
-    "fields",
+    "maze",
     None,
-    "Create fields.py with split_line(line). It splits one line of comma-separated text into a list "
-    "of fields. A field is either plain, without any quote, or it starts and ends with a double "
-    "quote.",
+    "Create maze.py with steps(grid). grid is a list of rows, texts of the same length. In it S is "
+    'the start, E the end, "#" a wall and "." an open place. There is one S and one E.',
     (
         R(
             "R1",
-            "Commas separate the fields. A field may be empty, also the first and the last, so "
-            "an empty line gives one empty field. Spaces are kept.",
+            "It returns the smallest number of steps from S to E. A step goes one place up, "
+            "down, left or right.",
         ),
-        R(
-            "R2",
-            "In a field in double quotes, a comma is part of the field. The quotes around it "
-            "are left out of the result.",
-        ),
-        R("R3", "Two double quotes next to each other inside a quoted field stand for one."),
-        R("R4", "It raises ValueError if the closing quote of a field is missing."),
+        R("R2", "A step never enters a wall or leaves the grid."),
+        R("R3", "It returns None if E cannot be reached."),
     ),
     """
-from fields import split_line as s
+from maze import steps
 
 class T(unittest.TestCase):
-    def test_plain(self):
-        self.assertEqual([s("a,b"), s(""), s(","), s("a,"), s(" a ,b")],
-                         [["a", "b"], [""], ["", ""], ["a", ""], [" a ", "b"]])
-    def test_quoted(self):
-        self.assertEqual(s('a,"b,c",d'), ["a", "b,c", "d"])
-        self.assertEqual(s('""'), [""])
-    def test_double(self):
-        self.assertEqual(s('"say ""hi""\",x'), ['say "hi"', "x"])
-        self.assertEqual(s('\"\"\"\"'), ['"'])
-    def test_open(self):
-        for line in ('"a', 'a,"b,c', '"a""'):
-            with self.assertRaises(ValueError):
-                s(line)
+    def test_short(self):
+        self.assertEqual([steps(["SE"]), steps(["S..E"]), steps(["S.", ".E"])], [1, 3, 2])
+        self.assertEqual(steps(["S...", ".##.", "...E"]), 5)
+    def test_walls(self):
+        self.assertEqual(steps(["S#E", ".#.", "..."]), 6)
+        self.assertEqual(steps(["S.#E", "..#.", "....", "...."]), 7)
+        self.assertEqual(steps(["E.#S", "..#.", "...."]), 7)
+    def test_closed(self):
+        self.assertIsNone(steps(["S#E"]))
+        self.assertIsNone(steps(["S.#", "..#", "##E"]))
 """,
-    _FIELDS,
+    _MAZE,
     (
-        """import csv
+        """from collections import deque
 
 
-def split_line(line):
-    if line.count('"') % 2:
-        raise ValueError("unbalanced quotes")
-    return next(csv.reader([line])) if line else [""]
+def steps(grid):
+    high, wide = len(grid), len(grid[0])
+    flat = "".join(grid)
+    away = {flat.index("S"): 0}
+    todo = deque(away)
+    while todo:
+        here = todo.popleft()
+        r, c = divmod(here, wide)
+        for down, right in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            y, x = r + down, c + right
+            there = y * wide + x
+            if 0 <= y < high and 0 <= x < wide and flat[there] != "#" and there not in away:
+                away[there] = away[here] + 1
+                todo.append(there)
+    return away.get(flat.index("E"))
 """,
-        """import re
-
-_FIELD = re.compile(r'"((?:[^"]|"")*)"(?=,|$)|([^",]*)(?=,|$)')
-
-
-def split_line(line):
-    out, at = [], 0
-    while True:
-        found = _FIELD.match(line, at)
-        if not found:
-            raise ValueError(line)
-        out.append(found[2] if found[1] is None else found[1].replace('""', '"'))
-        at = found.end() + 1
-        if at > len(line):
-            return out
+        """def steps(grid):
+    open_ = {(r, c) for r, row in enumerate(grid) for c, sign in enumerate(row) if sign != "#"}
+    [(end)] = [(r, row.index("E")) for r, row in enumerate(grid) if "E" in row]
+    [(start)] = [(r, row.index("S")) for r, row in enumerate(grid) if "S" in row]
+    reached, count = {start}, 0
+    while end not in reached:
+        wider = reached | {
+            (r + a, c + b) for r, c in reached for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))
+        } & open_
+        if wider == reached:
+            return None
+        reached, count = wider, count + 1
+    return count
 """,
-        """def split_line(line):
-    fields = []
-    for piece in line.split(","):
-        if fields and fields[-1].count('"') % 2:
-            fields[-1] += "," + piece
-        else:
-            fields.append(piece)
-    if fields[-1].count('"') % 2:
-        raise ValueError("open quote")
-    return [f[1:-1].replace('""', '"') if f[:1] == '"' else f for f in fields]
+        """import heapq
+
+
+def steps(grid):
+    for r, row in enumerate(grid):
+        if "S" in row:
+            heap = [(0, r, row.index("S"))]
+    done = set()
+    while heap:
+        far, r, c = heapq.heappop(heap)
+        if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[r]):
+            continue
+        if grid[r][c] == "#" or (r, c) in done:
+            continue
+        if grid[r][c] == "E":
+            return far
+        done.add((r, c))
+        for y, x in ((r, c + 1), (r + 1, c), (r, c - 1), (r - 1, c)):
+            heapq.heappush(heap, (far + 1, y, x))
 """,
     ),
     (
-        "R1",
+        "R2",
         _swap(
-            _FIELDS,
+            _MAZE,
             (
-                "    return fields + [field]",
-                "    return fields + [field] if field or not fields else fields",
+                "    places = {(r, c): sign for r, row in enumerate(grid) for c, sign in enumerate(row)}\n",
+                "    places = {(r, c): sign for r, row in enumerate(grid) for c, sign in enumerate(row)}\n    places |= {(len(grid), c): '.' for c in range(len(grid[0]))}\n",
             ),
         ),
     ),
     (
-        "R4",
-        _swap(_FIELDS, ('    if quoted:\n        raise ValueError("a quote is not closed")\n', "")),
+        "R1",
+        _swap(
+            _MAZE,
+            (
+                "((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1))",
+                "((r + 1, c), (r, c + 1), (r, c - 1))",
+            ),
+        ),
     ),
+    # Hangs: it walks in circles for ever when there is no way out.
     (
         "R3",
-        _swap(_FIELDS, ("            field += '\"'\n            i += 1\n", "            i += 1\n")),
+        _swap(
+            _MAZE,
+            (
+                '                if places.get(near, "#") != "#" and near not in seen:\n                    seen.add(near)\n                    following.append(near)\n        layer = following\n',
+                '                if places.get(near, "#") != "#":\n                    following.append(near)\n        layer = sorted(set(following))\n',
+            ),
+            ("    seen, layer, count = {start}, [start], 0", "    layer, count = [start], 0"),
+        ),
+    ),
+)
+
+# 14 ---------------------------------------------------------------------------------------------
+_PLAYLIST = """class Playlist:
+    def __init__(self):
+        self.songs = []
+        self._place = 0
+
+    def add(self, song):
+        self.songs.append(song)
+
+    def next(self):
+        if not self.songs:
+            return None
+        song = self.songs[self._place % len(self.songs)]
+        self._place = self._place % len(self.songs) + 1
+        return song
+
+    def remove(self, song):
+        place = self.songs.index(song)
+        del self.songs[place]
+        if place < self._place:
+            self._place -= 1
+"""
+_add(
+    "playlist",
+    '''"""A list of songs that plays in order."""
+
+
+class Playlist:
+    def __init__(self):
+        self.songs = []
+        self._place = 0
+
+    def add(self, song):
+        self.songs.append(song)
+
+    def next(self):
+        song = self.songs[self._place]
+        self._place += 1
+        return song
+''',
+    "Improve the Playlist class in playlist.py. No song is added twice.",
+    (
+        R(
+            "R1",
+            "After the last song, next starts again with the first. A song that was added after "
+            "the last one played comes first, before starting again.",
+        ),
+        R("R2", "next returns None if the list is empty."),
+        R(
+            "R3",
+            "A new method remove(song) takes a song out, and raises ValueError if it is not "
+            "there. The songs that were still to come are then played as before, none skipped or "
+            "repeated.",
+        ),
+        _keep("K1", "next gives the songs in the order in which they were added."),
+    ),
+    """
+from playlist import Playlist
+
+def filled(songs):
+    p = Playlist()
+    for song in songs:
+        p.add(song)
+    return p
+
+def play(p, number):
+    return "".join(str(p.next()) for _ in range(number))
+
+class T(unittest.TestCase):
+    def test_again(self):
+        p = filled("abc")
+        self.assertEqual(play(p, 7), "abcabca")
+        p = filled("ab")
+        play(p, 2)
+        p.add("c")
+        self.assertEqual(play(p, 3), "cab")
+    def test_empty(self):
+        self.assertIsNone(Playlist().next())
+        p = filled("a")
+        p.next()
+        p.remove("a")
+        self.assertIsNone(p.next())
+    def test_remove(self):
+        p = filled("abcd")
+        play(p, 2)
+        p.remove("a")
+        self.assertEqual(play(p, 4), "cdbc")
+        p = filled("abcd")
+        play(p, 2)
+        p.remove("b")
+        self.assertEqual(play(p, 3), "cda")
+        p = filled("abcd")
+        play(p, 2)
+        p.remove("d")
+        self.assertEqual(play(p, 3), "cab")
+        with self.assertRaises(ValueError):
+            p.remove("x")
+    def test_order(self):
+        self.assertEqual(play(filled("cab"), 3), "cab")
+""",
+    _PLAYLIST,
+    (
+        """from collections import deque
+
+
+class Playlist:
+    def __init__(self):
+        self._ahead, self._behind = deque(), deque()
+
+    def add(self, song):
+        self._ahead.append(song)
+
+    def next(self):
+        if not self._ahead:
+            self._ahead, self._behind = self._behind, deque()
+        if not self._ahead:
+            return None
+        song = self._ahead.popleft()
+        self._behind.append(song)
+        return song
+
+    def remove(self, song):
+        (self._ahead if song in self._ahead else self._behind).remove(song)
+""",
+        """class Playlist:
+    def __init__(self):
+        self.songs = []
+        self.played = set()
+
+    def add(self, song):
+        self.songs.append(song)
+
+    def next(self):
+        if len(self.played) == len(self.songs):
+            self.played = set()
+        for song in self.songs:
+            if song not in self.played:
+                self.played.add(song)
+                return song
+        return None
+
+    def remove(self, song):
+        if song not in self.songs:
+            raise ValueError(song)
+        self.songs = [other for other in self.songs if other != song]
+        self.played.discard(song)
+""",
+        """class Playlist:
+    def __init__(self):
+        self._rows = []
+
+    def add(self, song):
+        self._rows.append([song, False])
+
+    def next(self):
+        waiting = [row for row in self._rows if not row[1]]
+        if not waiting:
+            for row in self._rows:
+                row[1] = False
+            waiting = self._rows
+        if waiting:
+            waiting[0][1] = True
+            return waiting[0][0]
+
+    def remove(self, song):
+        for place, row in enumerate(self._rows):
+            if row[0] == song:
+                break
+        else:
+            raise ValueError("no such song")
+        self._rows.pop(place)
+""",
+    ),
+    ("R3", _swap(_PLAYLIST, ("place < self._place", "place < self._place - 1"))),
+    ("R2", _swap(_PLAYLIST, ("        if not self.songs:\n            return None\n", ""))),
+    (
+        "R1",
+        _swap(
+            _PLAYLIST,
+            (
+                "        self._place = self._place % len(self.songs) + 1",
+                "        self._place = (self._place + 1) % len(self.songs)",
+            ),
+        ),
+    ),
+)
+
+# 15 ---------------------------------------------------------------------------------------------
+_ANAGRAMS = """def groups(words):
+    found = {}
+    for word in words:
+        group = found.setdefault("".join(sorted(word.lower())), [])
+        if word.lower() not in [other.lower() for other in group]:
+            group.append(word)
+    return [group for group in found.values() if len(group) > 1]
+"""
+_add(
+    "anagrams",
+    None,
+    "Create anagrams.py with groups(words). Words hold only letters from a to z, small or capital. "
+    "Two words are anagrams if they have the same letters, each the same number of times.",
+    (
+        R(
+            "R1",
+            "It returns a list of groups. A group is the list of all words that are anagrams of "
+            "each other, and has at least two words.",
+        ),
+        R(
+            "R2",
+            "Capital and small letters count as the same letter. Words are returned as they "
+            "were written.",
+        ),
+        R(
+            "R3",
+            "A word that was given before, also with other capitals, is left out. The first one "
+            "stays.",
+        ),
+        R(
+            "R4",
+            "Words in a group are in the order given. Groups are in the order of their first word.",
+        ),
+    ),
+    """
+from anagrams import groups as g
+
+class T(unittest.TestCase):
+    def test_groups(self):
+        self.assertEqual(g(["tea", "cat", "eat", "dog", "act"]), [["tea", "eat"], ["cat", "act"]])
+        self.assertEqual([g([]), g(["tea"]), g(["aab", "abb"])], [[], [], []])
+    def test_capitals(self):
+        self.assertEqual(g(["Tea", "eat"]), [["Tea", "eat"]])
+    def test_twice(self):
+        self.assertEqual(g(["tea", "tea"]), [])
+        self.assertEqual(g(["tea", "Tea", "eat", "tea"]), [["tea", "eat"]])
+    def test_order(self):
+        self.assertEqual(g(["tea", "ate", "eat"]), [["tea", "ate", "eat"]])
+        self.assertEqual(g(["on", "ab", "ba", "no"]), [["on", "no"], ["ab", "ba"]])
+""",
+    _ANAGRAMS,
+    (
+        """from collections import Counter
+
+
+def groups(words):
+    kept = {}
+    for word in words:
+        kept.setdefault(word.casefold(), word)
+    out = []
+    for low, word in kept.items():
+        for letters, group in out:
+            if letters == Counter(low):
+                group.append(word)
+                break
+        else:
+            out.append((Counter(low), [word]))
+    return [group for _, group in out if len(group) >= 2]
+""",
+        """from collections import defaultdict
+
+
+def _key(word):
+    return tuple(word.lower().count(letter) for letter in "abcdefghijklmnopqrstuvwxyz")
+
+
+def groups(words):
+    seen, piles = set(), defaultdict(list)
+    for word in words:
+        if word.upper() in seen:
+            continue
+        seen.add(word.upper())
+        piles[_key(word)].append(word)
+    return list(filter(lambda pile: pile[1:], piles.values()))
+""",
+        """def groups(words):
+    lows = [word.lower() for word in words]
+    rest = [i for i, low in enumerate(lows) if low not in lows[:i]]
+    out = []
+    while rest:
+        first = sorted(lows[rest[0]])
+        same = [i for i in rest if sorted(lows[i]) == first]
+        rest = [i for i in rest if i not in same]
+        if len(same) != 1:
+            out.append([words[i] for i in same])
+    return out
+""",
+    ),
+    ("R1", _swap(_ANAGRAMS, ("len(group) > 1", "len(group) > 2"))),
+    (
+        "R3",
+        _swap(
+            _ANAGRAMS,
+            (
+                "        if word.lower() not in [other.lower() for other in group]:\n            group.append(word)",
+                "        group.append(word)",
+            ),
+        ),
+    ),
+    ("R2", _swap(_ANAGRAMS, ("sorted(word.lower())", "sorted(word)"))),
+)
+
+# 16 ---------------------------------------------------------------------------------------------
+_PROGRESS = """def bar(done, total, width):
+    if total < 1 or not 0 <= done <= total:
+        raise ValueError("done must be from 0 to total")
+    full = done * width // total
+    if done and not full:
+        full = 1
+    if full == width and done < total:
+        full -= 1
+    return "#" * full + "-" * (width - full)
+"""
+_add(
+    "progress",
+    None,
+    "Create progress.py with bar(done, total, width). It returns a text that shows how much is "
+    "done. All are whole numbers, and width is at least 2.",
+    (
+        R(
+            "R1",
+            'The text is width long. It has a "#" for each full part that is done, and then a '
+            '"-" for each of the others, so bar(1, 2, 4) gives "##--".',
+        ),
+        R("R2", 'As soon as anything is done there is at least one "#".'),
+        R("R3", 'As long as not everything is done there is at least one "-".'),
+        R("R4", "It raises ValueError if total is below 1, or done is below 0 or above total."),
+    ),
+    """
+from progress import bar
+
+class T(unittest.TestCase):
+    def test_parts(self):
+        self.assertEqual([bar(1, 2, 4), bar(0, 5, 3), bar(5, 5, 3)], ["##--", "---", "###"])
+        self.assertEqual([bar(3, 4, 10), bar(2, 3, 10)], ["#######---", "######----"])
+    def test_begun(self):
+        self.assertEqual([bar(1, 100, 5), bar(1, 1000, 2)], ["#----", "#-"])
+    def test_nearly(self):
+        self.assertEqual([bar(99, 100, 5), bar(1, 2, 2)], ["####-", "#-"])
+        self.assertEqual(bar(999, 1000, 2), "#-")
+    def test_wrong(self):
+        for done, total in ((0, 0), (-1, 5), (6, 5)):
+            with self.assertRaises(ValueError):
+                bar(done, total, 5)
+        self.assertEqual(bar(1, 1, 2), "##")
+""",
+    _PROGRESS,
+    (
+        """def bar(done, total, width):
+    if total <= 0 or done < 0 or done > total:
+        raise ValueError((done, total))
+    if done == 0:
+        full = 0
+    elif done == total:
+        full = width
+    else:
+        full = max(1, int(done * width / total))
+    return ("#" * full).ljust(width, "-")
+""",
+        """class BadProgress(ValueError):
+    pass
+
+
+def bar(done, total, width):
+    if done not in range(max(total, -1) + 1) or not total:
+        raise BadProgress(done)
+    signs = ["#" if (place + 1) * total <= done * width else "-" for place in range(width)]
+    if done:
+        signs[0] = "#"
+    return "".join(signs)
+""",
+        """from fractions import Fraction
+from math import floor
+
+
+def bar(done, total, width):
+    if min(done, total - 1, total - done) < 0:
+        raise ValueError("out of range")
+    full = floor(Fraction(done, total) * width) or (done > 0)
+    return "#" * full + "-" * (width - full)
+""",
+    ),
+    (
+        "R4",
+        _swap(
+            _PROGRESS,
+            ("total < 1", "total < 0"),
+            (
+                "    full = done * width // total\n",
+                "    full = done * width // total if total else 0\n",
+            ),
+        ),
+    ),
+    ("R2", _swap(_PROGRESS, ("    if done and not full:\n        full = 1\n", ""))),
+    (
+        "R3",
+        _swap(
+            _PROGRESS,
+            ("done * width // total", "round(done * width / total)"),
+            ("    if full == width and done < total:\n        full -= 1\n", ""),
+        ),
     ),
 )

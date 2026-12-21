@@ -17,19 +17,27 @@ import sixteen_tasks  # noqa: E402
 from controls import CONTROLS  # noqa: E402
 from unseen import TASKS, Unseen  # noqa: E402
 
+ALL = TASKS + more_tasks.TASKS + fresh_tasks.TASKS + sixteen_tasks.TASKS
+
+
+def test_no_two_tasks_share_a_name() -> None:
+    assert len({task.name for task in ALL}) == len(ALL)
+
 
 @pytest.mark.parametrize(
     "task",
-    TASKS + more_tasks.TASKS + fresh_tasks.TASKS + sixteen_tasks.TASKS,
+    ALL,
     ids=lambda task: task.name,
 )
 def test_hidden_tests_accept_only_right_answers(task: Unseen, tmp_path: Path) -> None:
-    def passes(files: dict[str, str]) -> bool:
+    def passes(files: dict[str, str], hangs: bool = False) -> bool:
         for name, content in {**files, "test_hidden.py": task.hidden_test}.items():
             (tmp_path / name).write_text(content)
         argv = [sys.executable, "-B", "-m", "unittest", "-q", "test_hidden"]
         try:
-            done = subprocess.run(argv, cwd=tmp_path, capture_output=True, timeout=10)
+            done = subprocess.run(
+                argv, cwd=tmp_path, capture_output=True, timeout=4 if hangs else 60
+            )
         except subprocess.TimeoutExpired:
             return False
         return done.returncode == 0
@@ -46,4 +54,5 @@ def test_hidden_tests_accept_only_right_answers(task: Unseen, tmp_path: Path) ->
     for broken, files in task.wrong.items():
         assert broken in ids
         assert files != task.right
-        assert not passes({**task.files, **files}), broken
+        hangs = (task.name, broken) in sixteen_tasks.HANGS
+        assert not passes({**task.files, **files}, hangs), broken

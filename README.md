@@ -236,8 +236,9 @@ It contacts another machine only if you name it with `--host`, and shows cloud m
 project that allows them (`--allow-cloud`). Beside each model it shows whether this machine has a
 scorecard for it and whether the model passed. A scorecard counts only for the same build of the
 model, the same settings (context, thinking, samples and prompt version) and this machine, and only
-the latest one counts. A model also needs a pass on the sealed confirmation set before it leaves
-shadow mode. You may choose a model that has not passed, but it then works in shadow mode only.
+the latest one counts. To leave shadow mode a model must also show on the sealed
+confirmation set, with 95% confidence, that it calls fewer than 1 in 20 wrong pieces "done": no miss
+in 59, 1 in 93 or 2 in 124. You may choose a model that has not passed, but it then works in shadow mode only.
 Nothing has passed yet, so for now every choice is in shadow mode. Each chosen local model is asked
 for a word before anything is saved (`--no-check` skips this). The choices are saved in the tool's
 own folder, under the project's full path, never inside the project. A session works out the

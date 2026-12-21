@@ -179,3 +179,6 @@ This replaces "a run that times out says nothing" and "a result that changes bet
    mistakes are reported apart from the planted ones, because planted faults may not resemble real ones.
 
 For second solutions themselves, nothing changes: one that hangs, breaks or changes its answer gives no result there.
+
+The tasks are in [sixteen_tasks.py](sixteen_tasks.py). While writing them, a new test for task names showed that four
+of them repeated ideas from our earlier task sets. Those four were replaced before the method or any model saw them.
