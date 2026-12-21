@@ -52,5 +52,7 @@ ignore = ["ASYNC109"]
 [tool.mypy]
 strict = true
 files = ["src", "tests", "experiments"]
+# Finished experiments whose code needs an older commit. Their README names it.
+exclude = ["2026-12-21-verification/run_verification\\.py$"]
 explicit_package_bases = true
-mypy_path = "src:experiments/2026-12-21-local-model"
+mypy_path = "src:experiments/2026-12-21-local-model:experiments/2026-12-21-unseen-tasks"

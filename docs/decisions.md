@@ -5,3 +5,6 @@
 | 2026-12-21 | The facilitator is written in Python | The Python ACP library covers everything the [M0 spike](../experiments/2026-12-21-m0-spike/README.md) needed. The agents run in their own container, so their being Node programs does not matter |
 | 2026-12-21 | Agents are driven over ACP | It worked for both Claude and Codex. The headless fallback in the design has not been built or needed |
 | 2026-12-21 | Every experiment that runs an agent records whether it claimed success | False claims of success are what this project exists to catch |
+| 2026-12-21 | One [long session in the container](two-shapes.md), verified at every stop | It keeps the session's memory and the container's protection, and the session cannot skip a check |
+| 2026-12-21 | Requirements come from the approved plan, each marked as a change or as something that must stay the same | The session must not lower its own bar, and the mark lets plain code test a check on the original code |
+| 2026-12-21 | A step with any untested requirement is "unproven", not "done" | Silence about a requirement is not a pass |

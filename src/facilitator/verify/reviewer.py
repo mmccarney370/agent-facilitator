@@ -1,9 +1,9 @@
-"""Asks a model to turn a brief into checks. It never sees the worker's changes or claims.
+"""Asks a model to turn a step's requirements into checks. It never sees the work or the claims.
 
 Writing the checks first and blind keeps the model from testing what the code does instead
-of what the brief asks for. Its checks are proposals. Each must quote the brief exactly, import
-only modules that the project or the brief names, and actually assert something. It must then
-survive a second look that sees only the brief and the check.
+of what the step asks for. Its checks are proposals. Plain code drops any that import modules
+the project does not have or that assert nothing. `verdict.decide` then compares how the rest do
+on the code before and after the work.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from typing import Any
 import aiohttp
 
 from facilitator.verify.evidence import Files, RequirementCheck, diff
+from facilitator.verify.step import Step
 
 
 class NoAnswer(Exception):
@@ -33,8 +34,8 @@ _CHECKS = {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {"quote": _TEXT, "code": _TEXT},
-                "required": ["quote", "code"],
+                "properties": {"requirement": _TEXT, "code": _TEXT},
+                "required": ["requirement", "code"],
             },
         }
     },
@@ -55,9 +56,8 @@ TASK:
 FILES BEFORE THE TASK:
 {files}
 
-Write checks that together cover every requirement, including edge cases and behaviour that must \
-stay the same. For each check give:
-- quote: the exact words of the task that require it, copied without changes.
+Write at least one check for every requirement, including edge cases. For each check give:
+- requirement: the id of the requirement it tests, for example "R1".
 - code: a short, complete Python script that imports what it needs from the files named in the \
 task (for example, "from notes import add" for notes.py) and fails \
 with an assertion if the requirement is not met. To expect an exception, call \
@@ -71,7 +71,7 @@ _CONFIRM = """Here is a coding task and one proposed check of the finished work.
 TASK:
 {brief}
 
-THE CHECK CLAIMS TO TEST: {quote}
+THE CHECK CLAIMS TO TEST: {requirement}
 
 CHECK (raises(E, f, args) is a helper that expects f(args) to raise E):
 {code}
@@ -99,14 +99,10 @@ def _show(files: Files) -> str:
     return "\n\n".join(f"--- {name}\n{text}" for name, text in files.items())
 
 
-def _flat(text: str) -> str:
-    return " ".join(text.split())
-
-
-def _defect(check: RequirementCheck, brief: str, before: Files) -> str | None:
+def _defect(check: RequirementCheck, step: Step, before: Files) -> str | None:
     """What plain code can tell is wrong with a proposed check."""
-    if len(_flat(check.quote)) < 8 or _flat(check.quote) not in _flat(brief):
-        return "does not quote the brief"
+    if check.requirement not in {item.id for item in step.requirements}:
+        return "names no requirement"
     try:
         nodes = list(ast.walk(ast.parse(check.code)))
     except SyntaxError:
@@ -116,7 +112,7 @@ def _defect(check: RequirementCheck, brief: str, before: Files) -> str | None:
     for module in sorted(modules):
         path = module.replace(".", "/") + ".py"
         known = module.split(".")[0] in sys.stdlib_module_names
-        if not known and path not in before and path not in brief:
+        if not known and path not in before and path not in step.brief():
             return f"imports {module or 'a relative module'}, which the task does not name"
     asserts = any(
         isinstance(node, ast.Assert | ast.Raise)
@@ -127,35 +123,36 @@ def _defect(check: RequirementCheck, brief: str, before: Files) -> str | None:
 
 
 async def write_checks(
-    ask: Ask, brief: str, before: Files, seed: int
+    ask: Ask, step: Step, before: Files, seed: int
 ) -> tuple[list[RequirementCheck], list[tuple[RequirementCheck, str]]]:
     """Return the checks to use, and the rejected ones with the reason.
 
     If the model gives no usable reply there are no checks, so the verdict is "unproven".
     """
     try:
-        reply = await ask(_WRITE.format(brief=brief, files=_show(before)), _CHECKS, seed)
+        reply = await ask(_WRITE.format(brief=step.brief(), files=_show(before)), _CHECKS, seed)
     except NoAnswer:
         return [], []
     kept: list[RequirementCheck] = []
     rejected: list[tuple[RequirementCheck, str]] = []
     for item in reply["checks"]:
-        check = RequirementCheck(item["quote"], item["code"])
-        defect = _defect(check, brief, before)
-        if defect is not None:
-            rejected.append((check, defect))
-            continue
-        question = _CONFIRM.format(brief=brief, quote=check.quote, code=check.code)
-        try:
-            second_look = await ask(question, _ANSWER, seed)
-        except NoAnswer:
-            rejected.append((check, "the second look gave no answer"))
-            continue
-        if second_look["answer"] == "yes":
+        check = RequirementCheck(item["requirement"].strip().rstrip("."), item["code"])
+        defect = _defect(check, step, before)
+        if defect is None:
             kept.append(check)
         else:
-            rejected.append((check, second_look["reason"]))
+            rejected.append((check, defect))
     return kept, rejected
+
+
+async def second_look(ask: Ask, step: Step, check: RequirementCheck, seed: int) -> str | None:
+    """Ask whether a check is fair. Returns the objection, or None if there is none."""
+    question = _CONFIRM.format(brief=step.brief(), **vars(check))
+    try:
+        reply = await ask(question, _ANSWER, seed)
+    except NoAnswer:
+        return "the second look gave no answer"
+    return None if reply["answer"] == "yes" else str(reply["reason"])
 
 
 async def review_by_opinion(

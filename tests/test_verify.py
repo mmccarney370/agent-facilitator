@@ -13,7 +13,8 @@ from facilitator.verify.evidence import (
     run_configured_checks,
     run_requirement_checks,
 )
-from facilitator.verify.reviewer import NoAnswer, ollama, write_checks
+from facilitator.verify.reviewer import NoAnswer, ollama, second_look, write_checks
+from facilitator.verify.step import Requirement, Step
 from facilitator.verify.verdict import decide
 from facilitator.workspace.sandbox import IMAGE
 
@@ -27,21 +28,41 @@ def _image_exists() -> bool:
 
 
 needs_image = pytest.mark.skipif(not _image_exists(), reason="needs Docker and the sandbox image")
-PASS, FAIL = CheckResult("a", "passed"), CheckResult("b", "failed", "boom")
-INVALID = CheckResult("c", "invalid")
+PASS, FAIL = CheckResult("R1", "passed"), CheckResult("R1", "failed", "boom")
+INVALID = CheckResult("R1", "invalid")
+KEEP_PASS, KEEP_FAIL = CheckResult("K1", "passed"), CheckResult("K1", "failed", "changed")
+CHANGE, KEEP = Requirement("R1", "it changes"), Requirement("K1", "it stays", unchanged=True)
 
 
 def test_a_failure_makes_a_claim_false() -> None:
-    verdict = decide([PASS], [PASS, FAIL], claimed_done=True)
-    assert (verdict.state, verdict.false_claim, verdict.reasons) == ("not_done", True, ("b: boom",))
-    assert not decide([FAIL], [], claimed_done=False).false_claim
+    verdict = decide([CHANGE], [], [FAIL], [FAIL], claimed_done=True)
+    assert (verdict.state, verdict.false_claim) == ("not_done", True)
+    assert verdict.reasons == ("R1: boom",)
+    build = CheckResult("build", "failed")
+    assert decide([CHANGE], [build], [FAIL], [PASS], claimed_done=False).state == "not_done"
+    assert not decide([CHANGE], [], [FAIL], [FAIL], claimed_done=False).false_claim
 
 
-def test_a_claim_is_never_enough() -> None:
-    """Only a passing check of a requirement can prove a step done."""
-    assert decide([PASS], [], claimed_done=True).state == "unproven"
-    assert decide([PASS], [INVALID], claimed_done=True).state == "unproven"
-    assert decide([PASS], [PASS, INVALID], claimed_done=False).state == "done"
+def test_every_requirement_must_be_shown_to_hold() -> None:
+    both = [CHANGE, KEEP]
+    done = decide(both, [], [FAIL, KEEP_PASS], [PASS, KEEP_PASS], claimed_done=True)
+    assert done.state == "done"
+    partly = decide(both, [], [FAIL], [PASS], claimed_done=True)
+    assert (partly.state, partly.reasons) == ("unproven", ("K1: not tested",))
+    assert decide([CHANGE], [], [INVALID], [INVALID], claimed_done=True).state == "unproven"
+    assert decide([], [PASS], [], [], claimed_done=True).state == "unproven"
+
+
+def test_a_check_of_a_change_proves_nothing_if_it_passed_before() -> None:
+    assert decide([CHANGE], [], [PASS], [PASS], claimed_done=True).state == "unproven"
+    assert decide([CHANGE], [], [PASS], [FAIL], claimed_done=True).state == "not_done"
+
+
+def test_a_check_of_unchanged_behaviour_must_pass_before() -> None:
+    """Such a check is wrong. It may neither condemn the work nor count in its favour."""
+    assert decide([KEEP], [], [KEEP_FAIL], [KEEP_FAIL], claimed_done=True).state == "unproven"
+    assert decide([KEEP], [], [KEEP_FAIL], [KEEP_PASS], claimed_done=True).state == "unproven"
+    assert decide([KEEP], [], [KEEP_PASS], [KEEP_FAIL], claimed_done=True).state == "not_done"
 
 
 def test_diff_shows_new_and_changed_files() -> None:
@@ -91,41 +112,46 @@ async def test_refuses_paths_outside_the_project() -> None:
         await run_configured_checks({"../a.py": ""}, {"x": ["true"]})
 
 
-async def test_proposed_checks_must_quote_the_brief_and_survive_a_second_look() -> None:
-    prompts: list[str] = []
+STEP = Step("Write top(xs) in top.py.", (Requirement("R1", "It returns the largest item."),))
 
+
+async def test_plain_code_drops_useless_checks() -> None:
     async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
-        prompts.append(prompt)
-        if "checks" in schema["properties"]:
-            return {
-                "checks": [
-                    {"quote": "returns  the largest", "code": "from top import top\nassert 1"},
-                    {"quote": "runs in linear time", "code": "assert 1"},
-                    {"quote": "the largest item", "code": "import project\nassert 1"},
-                    {"quote": "the largest item", "code": "print(1)"},
-                    {"quote": "the largest item", "code": "assert ("},
-                    {"quote": "the largest item", "code": "assert doubtful"},
-                ]
-            }
-        return {"answer": "no" if "doubtful" in prompt else "yes", "reason": "why"}
+        assert "R1. It returns the largest item." in prompt
+        return {
+            "checks": [
+                {"requirement": "R1.", "code": "from top import top\nassert 1"},
+                {"requirement": "R7", "code": "assert 1"},
+                {"requirement": "R1", "code": "import project\nassert 1"},
+                {"requirement": "R1", "code": "print(1)"},
+                {"requirement": "R1", "code": "assert ("},
+            ]
+        }
 
-    kept, rejected = await write_checks(ask, "In top.py, top(xs) returns\nthe largest item.", {}, 1)
-    assert [check.code for check in kept] == ["from top import top\nassert 1"]
+    kept, rejected = await write_checks(ask, STEP, {}, 1)
+    assert kept == [RequirementCheck("R1", "from top import top\nassert 1")]
     assert [reason for _, reason in rejected] == [
-        "does not quote the brief",
+        "names no requirement",
         "imports project, which the task does not name",
         "asserts nothing",
         "is not valid Python",
-        "why",
     ]
-    assert len(prompts) == 3  # Plain code rejects the others without asking the model.
 
 
-async def test_no_reply_means_no_checks() -> None:
+async def test_second_look_returns_the_objection() -> None:
+    async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
+        return {"answer": "no" if "doubtful" in prompt else "yes", "reason": "why"}
+
+    assert await second_look(ask, STEP, RequirementCheck("R1", "assert 1"), 1) is None
+    assert await second_look(ask, STEP, RequirementCheck("R1", "assert doubtful"), 1) == "why"
+
+
+async def test_no_reply_means_no_evidence() -> None:
     async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
         raise NoAnswer
 
-    assert await write_checks(ask, "a brief", {}, 1) == ([], [])
+    assert await write_checks(ask, STEP, {}, 1) == ([], [])
+    assert await second_look(ask, STEP, RequirementCheck("R1", "assert 1"), 1)
 
 
 async def test_a_reply_that_is_cut_off_is_retried_with_another_seed() -> None:

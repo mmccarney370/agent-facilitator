@@ -26,33 +26,33 @@ does not work for a build that runs overnight.
 
 ## The idea
 
-Agent Facilitator will sit between you and the coding agent. You give it a build plan. For each
-step, it will:
+Agent Facilitator will run your coding agent for you, in one long session inside a sealed container. You
+give it a build plan, and it hands the session one step at a time. Whenever the session stops, it will:
 
-1. **Brief** the agent on one step, with clear requirements.
-2. **Check** the result itself, by reading the changes and running the build and tests.
+1. **Freeze** the work and take a copy, from outside the container.
+2. **Check** the copy itself, by reading the changes and running the build and tests.
 3. **Review** the work with a second AI model, which must point to evidence for what it says.
-4. **Decide**, using fixed rules in ordinary code: accept the step, send it back, or ask you.
+4. **Decide**, using fixed rules in ordinary code: commit it and go on, send it back, or ask you.
 
 ```mermaid
 flowchart LR
-    plan[Your build plan] --> brief[Brief one step]
-    brief --> agent[Coding agent works<br/>in a sealed container]
-    agent --> check[Facilitator runs<br/>its own checks]
-    check -->|checks fail| brief
+    plan[Your build plan] --> agent[Long coding session<br/>in a sealed container]
+    agent -->|it stops, or is stopped| check[Facilitator checks<br/>a frozen copy]
+    check -->|checks fail| agent
     check -->|checks pass| review[Second model reviews]
-    review -->|problems found| brief
+    review -->|problems found| agent
     review -->|needs a decision| you[You decide]
-    you --> brief
-    review -->|accepted| next[Next step]
+    you --> agent
+    review -->|accepted| commit[Commit]
+    commit -->|next step| agent
 ```
+
+The session cannot skip, configure or end the check. If it works too long or changes too much without
+stopping, the facilitator stops it. If it gets stuck, the facilitator starts a new session from the last
+verified commit. [Why it works this way](docs/two-shapes.md).
 
 This is the design. So far, the sealed container works and the checking step is an early
 prototype.
-
-One part is still open: whether the facilitator starts the agent for each step, as drawn here, or a
-long-running coding session reports to it at each stopping point. See [the two
-shapes](docs/two-shapes.md).
 
 It will never write project code itself, and it will not merge, push or deploy without a person
 agreeing.
@@ -166,14 +166,15 @@ experiment](experiments/2026-12-21-local-model/README.md).
 | Milestone | What it adds | State |
 |---|---|---|
 | M0 Spike | Control real agents inside the sandbox | Nearly done. A test with a real login remains |
-| M1 Single step | Take one step from brief to checked result | Next |
-| M2 Review loop | A second model reviews, and work is sent back with reasons | Planned |
+| M1 Verified stops | One long session, checked at every stop, with a commit for each stop that passes | Next |
+| M2 Review loop | A second model reviews, work is sent back with reasons, and a stuck session is restarted | Planned |
 | M3 Safety | Command rules, protected files, budgets and stop controls | Planned |
 | M4 Plan runner | Run a whole plan unattended, and message you when a decision is needed | Planned |
 | M5 Breadth | More agents, remote machines and a dashboard | Planned |
 | M6 to M8 Learning | Learn from past work, and prove that each change helps | Planned |
 
-The first unattended run on a real project comes only after M3.
+The first real project is a private one of ours, on a copy without its secrets and with someone
+watching. Unattended runs come only after M3.
 
 ## Research questions
 

@@ -30,9 +30,9 @@ class CheckResult:
 
 @dataclass(frozen=True)
 class RequirementCheck:
-    """A piece of Python that raises if `quote`, copied from the brief, is not met."""
+    """A piece of Python that raises if the requirement with this id is not met."""
 
-    quote: str
+    requirement: str
     code: str
 
 
@@ -141,9 +141,9 @@ async def run_requirement_checks(
     _, output = await _run(files, ["python3", "-I", "-c", _RUNNER], job, limit)
     _, found, answer = output.rpartition(secret)
     if not found:
-        return [CheckResult(check.quote, "failed", output[-300:]) for check in checks]
+        return [CheckResult(check.requirement, "failed", output[-300:]) for check in checks]
     rows = json.loads(answer)
     return [
-        CheckResult(check.quote, outcome, detail)
+        CheckResult(check.requirement, outcome, detail)
         for check, (outcome, detail) in zip(checks, rows, strict=True)
     ]

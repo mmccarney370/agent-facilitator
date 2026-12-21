@@ -45,9 +45,10 @@ on new tasks is needed before trusting the numbers.
 ## How to run
 
 Start the model server as described in the [local-model](../2026-12-21-local-model/README.md)
-experiment, then:
+experiment. The verifier has changed since, so use the commit that was measured:
 
 ```sh
+git checkout 4ba6a7e
 python experiments/2026-12-21-verification/run_verification.py
 ```
 
