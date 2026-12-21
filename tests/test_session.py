@@ -84,7 +84,11 @@ class Scripted:
 
 
 async def run(
-    tmp_path: Path, turns: list[Turn], limits: SessionLimits | None = None, chatty: bool = False
+    tmp_path: Path,
+    turns: list[Turn],
+    limits: SessionLimits | None = None,
+    chatty: bool = False,
+    slow: float = 0,
 ) -> tuple[Report, Scripted, Snapshots]:
     work = tmp_path / "work"
     work.mkdir()
@@ -96,6 +100,7 @@ async def run(
 
     async def verify(step: Step, before: Path, after: Path, claimed: bool) -> Verdict:
         frozen.append(agent.is_frozen)
+        await asyncio.sleep(slow)
         path = after / f"{step.goal}.txt"
         text = path.read_text() if path.exists() else "missing"
         if text == "good":
@@ -154,9 +159,36 @@ async def test_changing_failures_still_run_out(tmp_path: Path) -> None:
     assert (report.outcome, len(report.stops), agent.started) == ("stuck", 8, 2)
 
 
-async def test_unproven_work_is_never_committed(tmp_path: Path) -> None:
-    report, _, record = await run(tmp_path, [{"one.txt": "unclear"}])
-    assert (report.outcome, log(record)) == ("unproven", [])
+async def test_unproven_work_is_sent_back_once_and_then_committed_with_a_flag(
+    tmp_path: Path,
+) -> None:
+    turns: list[Turn] = [{"one.txt": "unclear"}, {"test_one.txt": "x"}, {"two.txt": "good"}]
+    report, agent, record = await run(tmp_path, turns)
+    assert (report.outcome, agent.started) == ("finished", 1)
+    assert log(record) == ["[unproven] one", "two"]
+    assert [stop.step for stop in report.unproven] == [0]
+    assert "Add a test" in agent.prompts[1][1]
+    assert "R1: not tested" in agent.prompts[1][1]
+
+
+async def test_a_missing_test_that_turns_up_clears_the_flag(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": "unclear"}, {"one.txt": "good"}, {"two.txt": "good"}]
+    report, _, record = await run(tmp_path, turns)
+    assert (report.unproven, log(record)) == ((), ["one", "two"])
+
+
+async def test_each_step_is_sent_back_for_tests_in_its_own_right(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": "unclear"}, {}, {"two.txt": "unclear"}, {}]
+    report, _, record = await run(tmp_path, turns)
+    assert log(record) == ["[unproven] one", "[unproven] two"]
+    assert len(report.stops) == 4
+
+
+async def test_every_stop_is_timed(tmp_path: Path) -> None:
+    report, _, _ = await run(tmp_path, [{"one.txt": "good"}, {"two.txt": "good"}], slow=0.1)
+    for stop in report.stops:
+        assert 0.1 <= stop.seconds_verifying <= stop.seconds_frozen
+        assert stop.seconds_worked > 0
 
 
 async def test_a_crashed_agent_is_verified_and_replaced(tmp_path: Path) -> None:

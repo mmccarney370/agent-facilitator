@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from pydantic import SecretStr
+from yarl import URL
 
 from facilitator.agents.acp_client import AcpAgentAdapter
 from facilitator.workspace.credential_proxy import CredentialProxy, Upstream
@@ -17,10 +18,22 @@ from facilitator.workspace.sandbox import PROXY_SOCKET, PROXY_URL, Sandbox
 Started = tuple[AcpAgentAdapter, CredentialProxy]
 
 
+class CodeWouldLeave(Exception):
+    """The model is not on this machine, and nobody said that the code may be sent to it."""
+
+
 @asynccontextmanager
 async def _started(
-    workspace: Path, proxy: CredentialProxy, argv: Sequence[str], env: Mapping[str, str], mode: str
+    workspace: Path,
+    proxy: CredentialProxy,
+    argv: Sequence[str],
+    env: Mapping[str, str],
+    mode: str,
+    cloud: bool,
 ) -> AsyncIterator[Started]:
+    host = URL(proxy.upstream.base_url).host
+    if not cloud and host not in ("127.0.0.1", "::1", "localhost"):
+        raise CodeWouldLeave(f"the owner has not allowed code to be sent to {host}")
     with tempfile.TemporaryDirectory(prefix="facilitator-proxy-") as sockets:
         await proxy.listen_unix(Path(sockets, PROXY_SOCKET))
         command = Sandbox(workspace, Path(sockets)).command(argv, env)
@@ -35,9 +48,17 @@ async def _started(
 
 @asynccontextmanager
 async def sandboxed_claude(
-    workspace: Path, upstream: Upstream, api_key: SecretStr, model: str | None = None
+    workspace: Path,
+    upstream: Upstream,
+    api_key: SecretStr,
+    model: str | None = None,
+    *,
+    cloud: bool = False,
 ) -> AsyncIterator[Started]:
-    """Yields a started Claude. `model` is needed when the upstream is not Anthropic's."""
+    """Yields a started Claude. `model` is needed when the upstream is not Anthropic's.
+
+    `cloud` is the owner's permission to send the project's code to a model elsewhere.
+    """
     proxy = CredentialProxy(upstream, api_key)
     env = {
         "ANTHROPIC_API_KEY": proxy.placeholder,
@@ -48,7 +69,7 @@ async def sandboxed_claude(
         # Claude also uses smaller models for side tasks, so name the same one for all.
         for name in ("MODEL", "DEFAULT_OPUS_MODEL", "DEFAULT_SONNET_MODEL", "DEFAULT_HAIKU_MODEL"):
             env[f"ANTHROPIC_{name}"] = model
-    async with _started(workspace, proxy, ["claude-agent-acp"], env, "default") as started:
+    async with _started(workspace, proxy, ["claude-agent-acp"], env, "default", cloud) as started:
         yield started
 
 
@@ -60,6 +81,7 @@ async def sandboxed_codex(
     model: str,
     *,
     ask: bool = True,
+    cloud: bool = False,
 ) -> AsyncIterator[Started]:
     """Yields a started Codex.
 
@@ -87,5 +109,5 @@ async def sandboxed_codex(
         "MODEL_PROVIDER": "facilitator",
         "NO_BROWSER": "1",
     }
-    async with _started(workspace, proxy, ["codex-acp"], env, mode) as started:
+    async with _started(workspace, proxy, ["codex-acp"], env, mode, cloud) as started:
         yield started

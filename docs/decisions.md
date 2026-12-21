@@ -8,3 +8,5 @@
 | 2026-12-21 | One [long session in the container](two-shapes.md), verified at every stop | It keeps the session's memory and the container's protection, and the session cannot skip a check |
 | 2026-12-21 | Requirements come from the approved plan, each marked as a change or as something that must stay the same | The session must not lower its own bar, and the mark lets plain code test a check on the original code |
 | 2026-12-21 | A step with any untested requirement is "unproven", not "done" | Silence about a requirement is not a pass |
+| 2026-12-21 | An "unproven" step goes back once for tests, and is then committed with a mark | The build does not stall, and the owner can find every weak spot |
+| 2026-12-21 | A project's code goes only to a model on this machine unless the owner says otherwise | Sending private code to a provider cannot be undone |

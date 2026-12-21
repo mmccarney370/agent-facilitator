@@ -9,11 +9,27 @@ facilitator's container, and must pass verification at every stopping point.
    session's turn ends. The session has no way to start, skip, configure or end it, and gets no further
    message until there is a verdict.
 2. **Work between stops is capped.** A stop is forced after a set time or a set number of changed lines,
-   whichever comes first. The first values, 45 minutes and 400 lines, are guesses to be tuned from data.
+   whichever comes first. The facilitator does the timing and counting itself, from outside the container,
+   and never asks the session. The first values, 45 minutes and 400 lines, are guesses to be tuned from the
+   times recorded at each stop.
 3. **Every verified stop is a commit.** The facilitator makes it, in a repository the session cannot see,
    so one bad stretch can be rolled back without losing the rest.
 4. **A stuck session is restarted.** The new one starts from the last verified commit with a clean summary.
    Code builds that summary from the facilitator's own records, not from the old session's account.
+
+## When a requirement could not be tested
+
+The verdict is then "unproven". The step goes back once, asking for the missing tests. If it is still
+unproven, it is committed with the mark `[unproven]` and the build goes on. The final report lists every
+marked step for the owner. A test that the session wrote does not clear the mark by itself, because the
+session would then be judging its own work.
+
+## Private projects
+
+- The session gets a copy of one commit, with no history and nothing that git ignores. The copy is searched
+  for secrets, and refused if it has any.
+- The model must run on this machine. Sending the code to a model elsewhere needs the owner's explicit yes,
+  and the facilitator refuses to start without it.
 
 ## What was considered
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import tempfile
+import time
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass, field
@@ -33,7 +34,7 @@ class SessionAdapter(AgentAdapter, Protocol):
 StartAgent = Callable[[], AbstractAsyncContextManager[SessionAdapter]]
 # Judges a step from the last verified files, a copy of the new ones, and the agent's claim.
 Verify = Callable[[Step, Path, Path, bool], Awaitable[Verdict]]
-Outcome = Literal["finished", "unproven", "stuck"]
+Outcome = Literal["finished", "stuck"]
 
 
 @dataclass(frozen=True)
@@ -48,7 +49,10 @@ class SessionLimits:
 
 @dataclass(frozen=True)
 class Stop:
-    """What was seen and decided at one stop. The commit is set only if the work was verified."""
+    """What was seen and decided at one stop.
+
+    The commit is set if the step was accepted. It is flagged if the verdict is "unproven".
+    """
 
     step: int
     session: int
@@ -57,6 +61,9 @@ class Stop:
     changed_lines: int  # Since the last verified commit.
     moved: bool  # Whether any file changed since the stop before.
     verdict: Verdict
+    seconds_worked: float
+    seconds_verifying: float
+    seconds_frozen: float  # Verifying, plus copying the files and committing them.
     commit: str | None = None
 
 
@@ -64,6 +71,11 @@ class Stop:
 class Report:
     outcome: Outcome
     stops: tuple[Stop, ...]
+
+    @property
+    def unproven(self) -> tuple[Stop, ...]:
+        """Accepted steps that the owner still has to look at."""
+        return tuple(s for s in self.stops if s.commit and s.verdict.state == "unproven")
 
 
 _RULES = """
@@ -91,9 +103,22 @@ def _feedback(stop: Stop) -> str:
     )
 
 
-def _summary(plan: Sequence[Step], number: int, last: Stop) -> str:
+def _ask_for_tests(verdict: Verdict) -> str:
+    return (
+        "Nothing failed, but these requirements could not be shown to hold:\n"
+        f"{_findings(verdict)}\n\nAdd a test to the project for each of them, and fix anything "
+        f"the tests turn up. Do not change what already works.{_RULES}"
+    )
+
+
+def _summary(plan: Sequence[Step], number: int, stops: Sequence[Stop]) -> str:
     """For a new session. Built from our own records, never from what the old session said."""
-    done = "\n".join(f"- {step.goal}" for step in plan[:number]) or "- Nothing yet"
+    last = stops[-1]
+    flagged = {stop.step for stop in Report("stuck", tuple(stops)).unproven}
+    done = "- Nothing yet"
+    if number:
+        notes = [" (not fully tested)" if i in flagged else "" for i in range(number)]
+        done = "\n".join(f"- {step.goal}{note}" for step, note in zip(plan, notes, strict=False))
     failed = (
         "\n\nAn earlier attempt at this step was thrown away. These checks failed on it:\n"
         + _findings(last.verdict)
@@ -101,7 +126,7 @@ def _summary(plan: Sequence[Step], number: int, last: Stop) -> str:
         else ""
     )
     return (
-        "You are taking over a piece of work. The files hold only work that has been checked.\n\n"
+        "You are taking over a piece of work. The files hold only work that was accepted.\n\n"
         f"Finished steps:\n{done}\n\nYour step:\n{plan[number].brief()}{failed}{_RULES}"
     )
 
@@ -132,6 +157,7 @@ async def run_plan(
     limits = limits or SessionLimits()
     stops: list[Stop] = []
     number = restarts = sessions = 0
+    asked = False  # Whether this step was already sent back for missing tests.
     message = plan[0].brief() + _RULES
 
     while True:
@@ -150,37 +176,46 @@ async def run_plan(
                         return False  # A file moved while we looked. Look again next time.
 
                 while True:
+                    began = time.monotonic()
                     turn = await run_turn(
                         agent, session, message, decide, limits.turn, changed_too_much
                     )
                     # An agent that is gone has no container left to freeze.
                     gone = turn.killed or turn.ended.reason == "crashed"
+                    stopped = time.monotonic()
                     async with nullcontext() if gone else agent.command.frozen():
                         replace_contents(work, copy)
+                        checking = time.monotonic()
                         verdict = await verify(
                             plan[number], snapshots.verified, copy, _claims_done(turn)
                         )
+                        checked = time.monotonic()
                         changed = changed_lines(snapshots.verified, copy)
                         moved = changed_lines(previous, copy) > 0
                         commit = None
                         if verdict.state == "done":
                             commit = snapshots.accept(copy, plan[number].goal)
+                        elif verdict.state == "unproven" and (asked or gone):
+                            # Asked once already. Go on, but leave a mark that the owner can find.
+                            message = f"[unproven] {plan[number].goal}\n\n{_findings(verdict)}"
+                            commit = snapshots.accept(copy, message)
                     replace_contents(copy, previous)
                     stop = Stop(
                         number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
-                        verdict, commit,
+                        verdict, stopped - began, checked - checking, time.monotonic() - stopped,
+                        commit,
                     )  # fmt: skip
                     stops.append(stop)
                     recent.append(stop)
                     if commit is not None:
-                        number, restarts, recent = number + 1, 0, []
+                        number, restarts, recent, asked = number + 1, 0, [], False
                         if number == len(plan):
                             return Report("finished", tuple(stops))
                         message = (
                             f"That step is accepted. Next step:\n{plan[number].brief()}{_RULES}"
                         )
                     elif verdict.state == "unproven":
-                        return Report("unproven", tuple(stops))
+                        asked, message = True, _ask_for_tests(verdict)
                     elif _stuck(recent, limits):
                         break
                     else:
@@ -193,4 +228,4 @@ async def run_plan(
                 return Report("stuck", tuple(stops))
             restarts += 1
         snapshots.restore(work)
-        message = _summary(plan, number, stops[-1])
+        message = _summary(plan, number, stops)
