@@ -11,6 +11,11 @@ Notable changes to this project are listed here.
   stricter, and `fails_closed`, for safety steps that must refuse when what they rely on breaks.
 - `verify/trials.py` and `verify/second.py`: second solutions, which look for inputs that no check
   tried. Built and tested without a model, and not used until its experiment shows that it helps.
+- Work that may be stuck, or that could not be compared with a second solution, is held back as "unproven".
+- `core/record.py` works the project's record out again from its sources and compares the two. Built, and neither
+  scored nor used by a session yet.
+- `core/bars.py` says whether a score proves a bar or could be luck.
+- `scripts/pre-push` runs every check before a push.
 - `core/commands.py` checks a command before a person is asked to run it.
 
 ## 0.1.0 (21 December 2026)

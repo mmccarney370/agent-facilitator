@@ -66,6 +66,9 @@ Catching these would only show that it finds the mistakes we thought of. So **a 
 knows nothing about the checker**: it takes a random field of a random record and changes, removes, repeats or swaps
 its value. A change that leaves the record equal is drawn again. The two groups are reported apart.
 
+We also make random changes to the sources and report them, without judging them. They show which sources need
+protection.
+
 **From the literature:** in [one study](https://arxiv.org/abs/2612.11030), an agent took a planted wrong record into
 its next action in 23 of 30 cases. That was office casework, one kind of error and one model that had been told to check
 "when needed". Asking models to check helped little. Nobody measured a check by code, which is our idea to prove.

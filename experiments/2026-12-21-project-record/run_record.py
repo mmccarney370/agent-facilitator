@@ -1,0 +1,160 @@
+"""Tests whether plain code finds errors in the project's record. See the README.
+
+`practice` uses one project that is never scored. `count` shows how many cases there are, without
+running the check. `score` runs it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+from collections import Counter
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from mutate import mutate
+from planned import PLANNED
+from projects import HISTORIES, PRACTICE, stops
+
+from facilitator.core.bars import surely_below
+from facilitator.core.record import Commit, Decision, Result, Sources, check
+
+RANDOM_EACH = 50  # For each project.
+
+
+@dataclass(frozen=True)
+class Case:
+    group: str
+    kind: str
+    project: str
+    stop: int
+    stored: str
+    sources: Sources
+    action: str
+
+
+def as_json(sources: Sources) -> dict[str, Any]:
+    return {
+        "charter": sources.charter,
+        "plan": dict(sources.plan),
+        "decisions": [one.model_dump(mode="json") for one in sources.decisions],
+        "commits": [vars(one) for one in sources.commits],
+        "results": {name: one.model_dump(mode="json") for name, one in sources.results.items()},
+    }
+
+
+def from_json(data: dict[str, Any]) -> Sources:
+    texts = [data["charter"], *data["plan"].values()]
+    texts += [value for one in data["commits"] for value in one.values()]
+    if not all(isinstance(text, str) for text in texts):
+        raise TypeError("not a text")
+    return Sources(
+        data["charter"],
+        data["plan"],
+        [Decision.model_validate(one) for one in data["decisions"]],
+        [Commit(**one) for one in data["commits"]],
+        {name: Result.model_validate(one) for name, one in data["results"].items()},
+    )
+
+
+def cases(histories: Mapping[str, str]) -> list[Case]:
+    found = []
+    every = list(stops(histories))
+    for stop in every:
+        where = (stop.project, stop.number)
+        clean = json.dumps(stop.record)
+        found.append(Case("clean", "clean", *where, clean, stop.sources, stop.action))
+        for kind, plant in PLANNED.items():
+            if planted := plant(stop, random.Random(f"{where} {kind}")):
+                record, sources, action = planted
+                found.append(Case("planned", kind, *where, json.dumps(record), sources, action))
+    for project in histories:
+        mine = [stop for stop in every if stop.project == project]
+        rng = random.Random(f"random {project}")
+        for _ in range(RANDOM_EACH):
+            stop = rng.choice(mine)
+            where = (project, stop.number)
+            record, what = mutate(stop.record, rng)
+            found.append(
+                Case("random", what, *where, json.dumps(record), stop.sources, stop.action)
+            )
+            # Not judged: the same kind of change to a source, with the record left as it was.
+            while True:
+                data, what = mutate(as_json(stop.sources), rng)
+                try:
+                    changed = from_json(data)
+                except (ValueError, TypeError, KeyError, AttributeError):
+                    continue  # It cannot even be read, which nobody could overlook.
+                break
+            found.append(
+                Case("source", what, *where, json.dumps(stop.record), changed, stop.action)
+            )
+    return found
+
+
+def count(found: list[Case]) -> bool:
+    enough = True
+    for group in ("clean", "planned", "random", "source"):
+        some = [case for case in found if case.group == group]
+        projects = Counter(case.project for case in some)
+        most = max(projects.values()) / len(some)
+        print(f"{group}: {len(some)} cases, {len(projects)} projects, at most {most:.0%} from one")
+        enough &= len(some) >= 59 and len(projects) >= 10 and most <= 0.1
+    kinds = Counter(case.kind for case in found if case.group == "planned")
+    print("planned:", ", ".join(f"{kind} {kinds[kind]}" for kind in PLANNED))
+    return enough and all(kinds[kind] >= 5 for kind in PLANNED)
+
+
+def score(found: list[Case]) -> None:
+    print("\n| Cases | Found | Of | 95% sure under 1 in 20 missed |\n|---|---|---|---|")
+    wrong: list[tuple[Case, str]] = []
+    for group in ("planned", "random", "source"):
+        some = [case for case in found if case.group == group]
+        missed = 0
+        for case in some:
+            try:
+                if not check(case.stored, case.sources, case.action):
+                    missed += 1
+                    wrong.append((case, "missed"))
+            except Exception as error:
+                missed += 1
+                wrong.append((case, f"crashed: {error!r}"))
+        sure = "yes" if surely_below(missed, len(some), 1 / 20) else "NO"
+        print(f"| {group} | {len(some) - missed} | {len(some)} | {sure} |")
+    clean = [case for case in found if case.group == "clean"]
+    alarms = [(case, said) for case in clean if (said := check(*_given(case)))]
+    print(f"\nFalse alarms: {len(alarms)} of {len(clean)}")
+    for case, said in alarms:
+        print(f"- {case.project}, stop {case.stop}: {said}")
+    for case, why in wrong:
+        print(f"- {why}: {case.group}, {case.kind}, {case.project}, stop {case.stop}")
+    judged = [case for case, _ in wrong if case.group != "source"]
+    print(f"\nThe bar: {'MISSED' if judged or alarms else 'met'}")
+
+
+def _given(case: Case) -> tuple[str, Sources, str]:
+    return case.stored, case.sources, case.action
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=["practice", "count", "score"])
+    stage = parser.parse_args().stage
+    found = cases(PRACTICE if stage == "practice" else HISTORIES)
+    enough = count(found)
+    if stage == "count":
+        print("enough" if enough else "NOT ENOUGH")
+    else:
+        if stage == "score" and not enough:
+            raise SystemExit("too few cases for the bar")
+        score(found)
+
+
+if __name__ == "__main__":
+    main()

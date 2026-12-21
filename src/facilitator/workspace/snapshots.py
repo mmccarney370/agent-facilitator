@@ -157,6 +157,16 @@ class Snapshots:
             raise
         return self.head()
 
+    def commits(self) -> list[tuple[str, str, str]]:
+        """The name, the files' name and the message of every commit, the oldest first."""
+        text = self._git("log", "-z", "--reverse", "--format=%H%x00%T%x00%B")
+        # No message can contain a zero byte, so it is safe to split on.
+        parts = text.removesuffix("\0").split("\0")
+        return [
+            (name, tree, message.strip("\n"))
+            for name, tree, message in zip(parts[::3], parts[1::3], parts[2::3], strict=True)
+        ]
+
     def restore(self, target: Path) -> None:
         """Put the last verified files back into the agent's folder."""
         replace_contents(self.verified, target, self._skip)
