@@ -8,8 +8,9 @@ In the [approved examples](../2026-12-21-examples/README.md) test, the verifier 
 The Roman numeral answer, for one, was wrong only for numbers that use "CD", such as 400. Better-written checks
 will not find such inputs. Something has to go looking for them.
 
-> **Read the [amendment](#amendment-21-december-2026-before-any-code-or-run) first.** It replaces the voting rule,
-> the rule for a step forward, the number of tasks and the predictions. The first version is kept below as it was.
+> **Read the [amendment](#amendment-21-december-2026-before-any-code-or-run) and the [second
+> amendment](#second-amendment-21-december-2026-before-any-task-or-run) first.** They replace the voting rule, the rule
+> for a step forward, the number of tasks, the predictions, and what happens when the work hangs. The first version is kept below as it was.
 
 ## The method
 
@@ -148,3 +149,33 @@ A second solution counts as wrong if, on any seed where our four right answers a
 **The method fails if** it flags fewer than half of the wrong pieces that the checks call "done", or makes more than
 a third of the correct work "unproven". Both are judged by the main rule. The first cannot be judged if the checks
 miss fewer than 2.
+
+## Second amendment, 21 December 2026, before any task or run
+
+The comparison was built, but no task for it exists yet and no model has used it. A review ran it on work that hangs
+on the input 0 and is right otherwise. **It answered "agrees", after comparing 24 of 100 cases.** A case that timed out
+counted for nothing, and five of them ended the trial. Crashes and changing results were dropped in the same way.
+This replaces "a run that times out says nothing" and "a result that changes between the two says nothing".
+
+1. **The work must give the result that two second solutions share.** All of these are now differences:
+   - it ran out of time, stopped early or ran out of memory (1 GB);
+   - it raised an error at the call itself, for example because it takes other arguments;
+   - it gave different results in the two runs. These are reported separately.
+2. **Slow is not stuck.** A case that ran out of time (2 seconds) is run again alone with 10 seconds, twice. Only if
+   that also runs out does it count. This stops after 3 stuck cases or 10 tries. If any are left and
+   nothing else differs, the answer is "no second opinion" and never "agrees".
+3. **A hang does not end the trial.** After 3 cases ran out of time, each later one gets 20 times the slowest that
+   finished, and at least a tenth of a second. A trial has 45 seconds in each run. Cases that were not run are counted
+   and reported.
+4. **"Agrees" needs at least half of all cases compared.** Below that the answer is "no second opinion", with the
+   reason. A difference needs only one case, because one is enough to ask the owner about.
+5. **At least three planted faults hang**, each on one class of input, since agents make that mistake too.
+
+6. **Reported, without changing the rules.** For each wrong piece: the share of cases that show its fault, and whether
+   the trials never reached it or reached it and no two second solutions agreed there. Faults shown by under 1 in 4
+   cases are also listed apart. A [study of 73,785 faulty programs](https://arxiv.org/abs/2609.09315) written by models
+   found that knowing the right answer was the harder part, and warns against taking coverage or mutation scores as
+   proof. So the count of branches reached is a description here, and never a reason to trust a result. Qwen's own
+   mistakes are reported apart from the planted ones, because planted faults may not resemble real ones.
+
+For second solutions themselves, nothing changes: one that hangs, breaks or changes its answer gives no result there.

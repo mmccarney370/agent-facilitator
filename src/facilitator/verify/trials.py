@@ -12,12 +12,17 @@ import re
 import secrets
 from collections import Counter
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
+from typing import Any, Literal
 
 from facilitator.verify.evidence import Files, RequirementCheck, _run
 from facilitator.workspace.sandbox import Sandbox
 
 SEEDS = 300
+# "Agrees" needs this share of all cases compared. Set before anything was scored.
+MIN_COMPARED = 1 / 2
+# A case that ran out of time is run again alone with this limit, to tell slow from stuck.
+LONG = 10.0
 
 # Used in the container, and copied into an example that the owner settles.
 _HELPERS = '''
@@ -103,14 +108,16 @@ def show(value):
     return "an object"
 '''
 
-# For every trial and seed: [result or null, the calls made, the lines passed from and to].
-_TRIAL_RUNNER = r'''
-import json, os, select, signal, sys, time
+# For every trial and seed: [how it went, the result or what went wrong, the calls made]. How it
+# went is "ok", "broke" (an exception outside the code under test), "died", "late" or "not run".
+_TRIAL_RUNNER = r"""
+import json, os, resource, select, signal, sys, time
 job = json.load(sys.stdin)
 HOME = "/workspace/"
 
 def child(source, seed, pipe):
     os.setsid()
+    resource.setrlimit(resource.RLIMIT_AS, (job["memory"], job["memory"]))
     quiet = os.open(os.devnull, os.O_RDWR)
     for stream in (0, 1, 2):
         os.dup2(quiet, stream)
@@ -158,16 +165,21 @@ def child(source, seed, pipe):
             found = scope["show"](scope["trial"](rng))
         finally:
             sys.settrace(None)
+        how = "ok"
+    except MemoryError:
+        how, found = "died", "ran out of memory"
     except BaseException as error:
-        found = "raises " + scope["kind"](error) if scope["ours"](error) else None
-    if found is not None and len(found) > 4000:
+        if scope["ours"](error):
+            how, found = "ok", "raises " + scope["kind"](error)
+        else:
+            how, found = "broke", f"{type(error).__name__}: {error}"[:300]
+    if len(found) > 4000:
         import hashlib
         found = found[:4000] + " and more " + hashlib.sha256(found.encode()).hexdigest()
     with os.fdopen(pipe, "w") as out:
-        json.dump([found, calls, sorted(arcs)], out)
+        json.dump([how, found, calls, sorted(arcs)], out)
 
-def once(source, seed):
-    """Its answer, or None if it stopped early, or False if it ran out of time."""
+def once(source, seed, seconds):
     get, put = os.pipe()
     pid = os.fork()
     if pid == 0:
@@ -177,7 +189,7 @@ def once(source, seed):
         finally:
             os._exit(0)
     os.close(put)
-    data, end, late = b"", time.monotonic() + job["seconds"], False
+    data, end, late = b"", time.monotonic() + seconds, False
     while True:
         ready, _, _ = select.select([get], [], [], max(0, end - time.monotonic()))
         if not ready:
@@ -195,33 +207,71 @@ def once(source, seed):
             pass
     os.waitpid(pid, 0)
     if late:
-        return False
+        return ["late", "ran out of time", [], []]
     try:
         return json.loads(data)
     except ValueError:
-        return None
+        return ["died", "stopped before it answered", [], []]
 
 rows, arcs = [], set()
-for source in job["trials"]:
-    row, late = [], 0
-    for seed in range(job["seeds"]):
-        found = once(source, seed) if late < 5 else False
-        late += found is False
-        if found:
-            arcs.update(map(tuple, found[2]))
-        row.append(found[:2] if found else [None, []])
+for t, source in enumerate(job["trials"]):
+    row, late, slowest, end = [], 0, 0, time.monotonic() + job["budget"]
+    for seed in job["seeds"]:
+        if [t, seed] in job["skip"]:
+            row.append(["late", "ran out of time", []])
+            continue
+        if time.monotonic() > end:
+            row.append(["not run", "no time was left", []])
+            continue
+        # After a few that ran out of time, wait less for each, so that the rest are still run.
+        seconds = job["seconds"]
+        if late >= 3:
+            seconds = min(seconds, max(0.1, 20 * slowest))
+        start = time.monotonic()
+        found = once(source, seed, seconds)
+        if found[0] == "late":
+            late += 1
+        else:
+            slowest = max(slowest, time.monotonic() - start)
+        arcs.update(map(tuple, found[3]))
+        row.append(found[:3])
     rows.append(row)
 print(job["secret"] + json.dumps([rows, sorted(arcs)]))
-'''
+"""
+
+
+How = Literal["ok", "broke", "died", "late", "not run", "unstable", "stuck"]
+
+
+@dataclass(frozen=True)
+class Cell:
+    """What one version of the code did with one case.
+
+    "broke" is an exception outside the code under test, such as a call that it does not accept.
+    "late" ran out of time and may only be slow. "stuck" did so again, alone, with a long limit.
+    """
+
+    how: How
+    text: str  # The result, or what went wrong.
+    calls: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Runs:
-    """What one version of the code gave, by trial and seed. None where that says nothing."""
+    """What one version of the code did, by trial and seed."""
 
-    results: tuple[tuple[str | None, ...], ...]
-    calls: tuple[tuple[tuple[str, ...], ...], ...] = ()
+    cells: tuple[tuple[Cell, ...], ...]
     arcs: frozenset[tuple[str, int, int]] = frozenset()
+
+
+def _both(one: Cell, two: Cell) -> Cell:
+    """One outcome from two runs of the same case."""
+    if (one.how, one.text) == (two.how, two.text):
+        return one
+    for cell in (one, two):
+        if cell.how in ("late", "not run"):
+            return replace(cell, calls=one.calls or two.calls)
+    return Cell("unstable", f"{one.text} and then {two.text}", one.calls)
 
 
 async def run_trials(
@@ -229,31 +279,41 @@ async def run_trials(
     trials: Sequence[str],
     numbers: Sequence[float] = (),
     *,
-    seeds: int = SEEDS,
+    seeds: int | Sequence[int] = SEEDS,
     seconds: float = 2,  # For each case.
-    limit: float = 300,
+    budget: float = 45,  # For each trial, in each of the two runs.
     base: Sandbox | None = None,
 ) -> Runs:
-    """Run every trial twice. A result that differs between the two says nothing."""
+    """Run every trial twice, and compare the two."""
+    seeds = list(range(seeds)) if isinstance(seeds, int) else list(seeds)
     job: dict[str, object] = {"helpers": _HELPERS, "trials": list(trials)}
-    job |= {"numbers": list(numbers)}
-    job |= {"seeds": seeds, "seconds": seconds}
-    both = []
+    job |= {"numbers": list(numbers), "seeds": seeds, "seconds": seconds}
+    job |= {"budget": budget, "memory": 2**30}
+    limit = 30 + len(trials) * (budget + seconds)
+    both: list[list[list[Cell]]] = []
+    arcs: list[Any] = []
+    skip: list[list[int]] = []
     for _ in range(2):  # Each has another hash seed, so an order that rests on it shows up.
         secret = secrets.token_hex(16)
         argv = ["python3", "-I", "-c", _TRIAL_RUNNER]
-        _, output = await _run(files, argv, json.dumps(job | {"secret": secret}), limit, base)
+        text = json.dumps(job | {"secret": secret, "skip": skip})
+        _, output = await _run(files, argv, text, limit, base)
         _, ran, answer = output.rpartition(secret)
         if not ran:
-            return Runs(tuple((None,) * seeds for _ in trials))
-        both.append(json.loads(answer))
-    (rows, arcs), (again, _) = both
+            lost = Cell("not run", "the container gave no answer")
+            return Runs(tuple((lost,) * len(seeds) for _ in trials))
+        rows, passed = json.loads(answer)
+        both.append([[Cell(how, text, tuple(calls)) for how, text, calls in row] for row in rows])
+        arcs += passed
+        # No need to wait for these again.
+        skip = [
+            [t, seed]
+            for t, row in enumerate(both[0])
+            for seed, cell in zip(seeds, row, strict=True)
+            if cell.how == "late"
+        ]
     return Runs(
-        tuple(
-            tuple(a[0] if a[0] == b[0] else None for a, b in zip(one, two, strict=True))
-            for one, two in zip(rows, again, strict=True)
-        ),
-        tuple(tuple(tuple(cell[1]) for cell in row) for row in rows),
+        tuple(tuple(map(_both, one, two)) for one, two in zip(*both, strict=True)),
         frozenset((name, old, new) for name, old, new in arcs),
     )
 
@@ -294,6 +354,17 @@ def branches(files: Files, runs: Runs) -> tuple[int, int]:
     return taken, total
 
 
+# "result" is another result, "unfinished" none at all, and "unstable" another one each time.
+Kind = Literal["result", "unfinished", "unstable"]
+_KINDS: dict[str, Kind] = {
+    "ok": "result",
+    "broke": "unfinished",
+    "died": "unfinished",
+    "stuck": "unfinished",
+    "unstable": "unstable",
+}
+
+
 @dataclass(frozen=True)
 class Case:
     """One made-up case on which the versions differ."""
@@ -303,6 +374,7 @@ class Case:
     calls: tuple[str, ...]
     work: str
     others: str  # What the second solutions gave.
+    kind: Kind = "result"
 
 
 @dataclass(frozen=True)
@@ -310,46 +382,124 @@ class Opinion:
     """What the second solutions say about the work."""
 
     solutions: int  # That could be used.
-    compared: int = 0  # Cases on which two of them agree and the work gave a result.
+    total: int = 0  # Cases made up.
+    agreed: int = 0  # Cases on which two second solutions agree.
+    compared: int = 0  # Of those, the ones where it is known what the work did.
     cases: tuple[Case, ...] = ()  # Two agree and the work differs, the shortest first.
-    any_one: tuple[Case, ...] = field(default=())  # At least one differs from the work.
+    any_one: tuple[Case, ...] = ()  # At least one differs from the work.
+    late: int = 0  # Two agree, and it was never settled whether the work is slow or stuck.
 
     @property
     def state(self) -> str:
-        if self.solutions < 2 or not self.compared:
+        if self.solutions < 2:
             return "no second opinion"
-        return "differs" if self.cases else "agrees"
+        if self.cases:
+            return "differs"
+        enough = self.total and self.compared >= MIN_COMPARED * self.total and not self.late
+        return "agrees" if enough else "no second opinion"
+
+    @property
+    def why(self) -> str:
+        """Why there is no second opinion, for the owner."""
+        if self.state != "no second opinion":
+            return ""
+        if self.solutions < 2:
+            return f"{self.solutions} second solutions could be used, and it takes two"
+        if self.late:
+            return f"the work ran out of time on {self.late} cases, and may be stuck there"
+        lost = self.agreed - self.compared
+        return (
+            f"only {self.compared} of {self.total} cases could be compared: on "
+            f"{self.total - self.agreed} no two second solutions agreed, and on {lost} the work "
+            "was not run"
+        )
 
 
 def compare(work: Runs, solutions: Sequence[Runs]) -> Opinion:
-    """Only a result that two second solutions share counts against the work."""
-    compared = 0
+    """Only a result that two second solutions share counts against the work.
+
+    Where two share one, the work must give it too. Hanging, dying, not accepting the call or
+    giving another result each time are all differences.
+    """
+    total = agreed = compared = late = 0
     cases: list[Case] = []
     any_one: list[Case] = []
-    for t, row in enumerate(work.results):
+    for t, row in enumerate(work.cells):
         for seed, mine in enumerate(row):
-            if mine is None:
+            total += 1
+            given = [cell for run in solutions if (cell := run.cells[t][seed]).how == "ok"]
+            count = Counter(cell.text for cell in given)
+            shared = any(votes >= 2 for votes in count.values())
+            agreed += shared
+            late += shared and mine.how == "late"
+            kind = _KINDS.get(mine.how)
+            if kind is None:
                 continue
-            given = [(run.results[t][seed], run.calls[t][seed]) for run in solutions]
-            count = Counter(result for result, _ in given if result is not None)
-            for result, votes in count.items():
-                if result != mine:
-                    calls = next(calls for found, calls in given if found == result)
-                    case = Case(t, seed, calls, mine, result)
-                    any_one.append(case)
-                    if votes >= 2:
-                        cases.append(case)
-            compared += any(votes >= 2 for votes in count.values())
+            compared += shared
+            for text, votes in count.items():
+                if kind == "result" and text == mine.text:
+                    continue
+                calls = next(cell.calls for cell in given if cell.text == text)
+                case = Case(t, seed, calls, mine.text, text, kind)
+                any_one.append(case)
+                if votes >= 2:
+                    cases.append(case)
 
     def length(case: Case) -> tuple[int, int, int]:
         return len(" ".join(case.calls)), case.trial, case.seed
 
     return Opinion(
         len(solutions),
+        total,
+        agreed,
         compared,
         tuple(sorted(cases, key=length)),
         tuple(sorted(any_one, key=length)),
+        late,
     )
+
+
+async def judge(
+    files: Files,
+    trials: Sequence[str],
+    numbers: Sequence[float],
+    solutions: Sequence[Runs],
+    *,
+    seeds: int = SEEDS,
+    seconds: float = 2,
+    budget: float = 45,
+    long: float = LONG,
+    most: int = 3,
+    base: Sandbox | None = None,
+) -> tuple[Opinion, Runs]:
+    """Run the trials on the work and compare. `solutions` must have run the same ones.
+
+    A case that ran out of time is run again alone with a long limit, if two second solutions agree
+    on it. That stops once `most` are stuck, or after ten. While any are left, it cannot agree.
+    """
+    work = await run_trials(
+        files, trials, numbers, seeds=seeds, seconds=seconds, budget=budget, base=base
+    )
+    cells = [list(row) for row in work.cells]
+    stuck = tried = 0
+    for t, row in enumerate(cells):
+        for seed, cell in enumerate(row):
+            texts = [c.text for run in solutions if (c := run.cells[t][seed]).how == "ok"]
+            if cell.how != "late" or len(set(texts)) == len(texts):
+                continue
+            if stuck >= most or tried >= 10:
+                break
+            tried += 1
+            again = await run_trials(
+                files, [trials[t]], numbers, seeds=[seed], seconds=long, base=base
+            )
+            found = again.cells[0][0]
+            if found.how == "late":
+                stuck += 1
+                found = replace(found, how="stuck", text=f"did not finish in {long:g} seconds")
+            row[seed] = found
+    work = replace(work, cells=tuple(map(tuple, cells)))
+    return compare(work, solutions), work
 
 
 def settled(

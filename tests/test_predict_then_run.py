@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from facilitator.testing.needs import image_exists
 from facilitator.verify.evidence import run_lines
 from facilitator.verify.reviewer import NoAnswer, Use, predict_then_run, write_checks
 from facilitator.verify.step import Requirement, Step
@@ -13,6 +14,7 @@ STEP = Step("Sell coffee.", (Requirement("R1", "Coffee costs 4."),))
 SETUP = "from shop import price"
 
 
+@pytest.mark.skipif(not image_exists(), reason="needs the sandbox image")
 async def test_each_line_is_run_on_the_real_code() -> None:
     lines = [
         (SETUP, "price('tea')"),
@@ -45,6 +47,7 @@ def test_a_prediction_is_compared_by_value(predicted: str, real: str, right: boo
     assert Use("", "x", predicted, real).right is right
 
 
+@pytest.mark.skipif(not image_exists(), reason="needs the sandbox image")
 async def test_the_writer_sees_real_results_and_its_own_mistakes() -> None:
     prompts = []
 

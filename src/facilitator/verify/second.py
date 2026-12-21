@@ -128,9 +128,14 @@ async def meets_examples(
 def question(case: Case) -> str:
     """The case as the owner is asked about it."""
     calls = "\n".join(f"  {call}" for call in case.calls) or "  (no calls were recorded)"
+    work = {
+        "result": f"The work gives {case.work}",
+        "unfinished": f"The work gives no result: {case.work}",
+        "unstable": f"The work gives another result each time: {case.work}",
+    }[case.kind]
     return (
         f"These calls give different results:\n{calls}\n"
-        f"The work gives {case.work}\nTwo second solutions give {case.others}\n"
+        f"{work}\nTwo second solutions give {case.others}\n"
         "Which is right, or does the task leave it open?"
     )
 
