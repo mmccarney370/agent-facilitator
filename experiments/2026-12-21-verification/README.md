@@ -53,4 +53,38 @@ python experiments/2026-12-21-verification/run_verification.py
 
 ## Results
 
-Not run yet.
+Run on 21 December 2026. **The prediction was partly wrong.** Blind checks caught more than opinion did,
+but raised far more false alarms than expected. Full record: `results.json`.
+
+| Method | Wrong work flagged, of 7 | Correct work flagged, of 22 |
+|---|---|---|
+| Configured checks only | 1 | 0 |
+| Blind checks, 5 rounds | 7, 3, 7, 7, 3 (average 5.4) | 8, 0, 8, 8, 0 (average 4.8) |
+| Opinion, 3 rounds | 3, 5, 4 (average 4) | 2, 2, 1 (average 1.7) |
+
+**Some of those catches were luck.** One wrong check fails every run of its task, right or wrong. Counting
+only wrong work flagged by a sound check, the rounds caught 6, 3, 3, 7 and 3 of 7, an average of 4.4
+(`python experiments/2026-12-21-verification/analyse.py`). That is about the same as opinion.
+
+By task:
+
+- `paginate` and `slugify`: every verdict was right in all five rounds. Both wrong runs were caught and
+  no correct one was flagged.
+- `config`: it failed in every round. Either one wrong check flagged all 8 correct runs (rounds 1, 3 and
+  4), or no check covered the mistake and 4 of the 5 wrong runs were called "done" (rounds 2 and 5).
+
+Against the prediction: hits averaged above 5 as predicted, but only when luck is counted. False alarms
+were predicted at 2 or fewer, and the average of 4.8 is past the limit of 4 that we said would prove us
+wrong. The details are in the discovery
+[ONE-BAD-CHECK](../../docs/discoveries/ONE-BAD-CHECK-one-wrong-check-condemns-all-correct-work.md).
+
+**The verifier is not good enough to use yet.** The parts written as plain code worked. The weak part is
+the model that writes and approves the checks.
+
+## Limitations
+
+- Three tasks, 7 wrong runs, and one small model that also did the work.
+- Results within a task move together, because every run of a task meets the same checks. The real sample
+  is closer to three tasks than to 29 runs.
+- We had seen the wrong runs before building the verifier.
+- "Sound" is judged with the answer key: a check is unsound if it fails any correct run.

@@ -13,3 +13,5 @@ Notable changes to this project are listed here.
 - Support Codex as a second agent.
 - Run the Claude agent on a local model, and grade its work with hidden tests.
 - Record whether each run claimed success, and save its transcript.
+- Add a first verification core, and test it on 29 labelled runs.
+- Add incident reports and discoveries.

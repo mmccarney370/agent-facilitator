@@ -47,7 +47,8 @@ flowchart LR
     review -->|accepted| next[Next step]
 ```
 
-This is the design. So far only the "coding agent works in a sealed container" box exists.
+This is the design. So far, the sealed container works and the checking step is an early
+prototype.
 
 One part is still open: whether the facilitator starts the agent for each step, as drawn here, or a
 long-running coding session reports to it at each stopping point. See [the two
@@ -74,6 +75,7 @@ agreeing.
 | [Sandbox](src/facilitator/workspace/sandbox.py) | Runs the agent in a container with no network, a read-only system and access to one folder |
 | [Credential proxy](src/facilitator/workspace/credential_proxy.py) | Gives the agent a placeholder key, and swaps in the real one outside the container |
 | [Permission policy](src/facilitator/policy/permissions.py) | Allows file edits inside the project folder and refuses the other requests it receives |
+| [Verification, early](src/facilitator/verify) | Tests finished work against its brief and decides in plain code. The checks a model writes for it are not reliable yet |
 | [Test tools](src/facilitator/testing) | A scripted agent and scripted models, so the tests need no account and cost nothing |
 
 It has been run with **Claude** and **Codex**, and with Claude driving **Qwen 3.5 9B** on a laptop.
@@ -113,6 +115,7 @@ model provider.
 | [M0 spike](experiments/2026-12-21-m0-spike/README.md) | Can we control a real agent safely? | Yes. It can be driven, refused and cancelled in the sandbox without holding the key |
 | [Local model](experiments/2026-12-21-local-model/README.md) | Can a small local model do the work? | Sometimes. It passed 6 of 9 tasks and claimed success on all 3 failures |
 | [Running code](experiments/2026-12-21-running-code/README.md) | Did it fail because it could not run code? | Not settled. It passed 7 of 10 without running code and 9 of 10 with it, too few runs to tell |
+| [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably yet. Checks written by a small model caught 3 to 7 of 7 false claims, but in 3 of 5 rounds they also rejected 8 of 22 correct runs |
 
 **Failed runs that claimed success: 7 of 7**, out of 29 recorded runs. This is the number the project
 is about, and we record it for every run. The sample is small and comes from one model.
