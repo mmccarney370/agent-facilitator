@@ -31,7 +31,7 @@ from facilitator.agents.base import (  # noqa: E402
     ToolCallStarted,
     ToolCallUpdated,
 )
-from facilitator.agents.claude import sandboxed_claude  # noqa: E402
+from facilitator.agents.sandboxed import sandboxed_claude  # noqa: E402
 from facilitator.agents.turn import TurnLimits, run_turn  # noqa: E402
 from facilitator.policy.permissions import EditsWithinRoot  # noqa: E402
 from facilitator.workspace.credential_proxy import ANTHROPIC  # noqa: E402

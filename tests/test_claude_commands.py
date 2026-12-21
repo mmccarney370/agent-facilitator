@@ -9,7 +9,7 @@ import pytest
 from pydantic import SecretStr
 
 from facilitator.agents.base import ToolCallUpdated
-from facilitator.agents.claude import sandboxed_claude
+from facilitator.agents.sandboxed import sandboxed_claude
 from facilitator.agents.turn import run_turn
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.testing.fake_model import FakeModel

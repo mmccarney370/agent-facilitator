@@ -90,11 +90,31 @@ Adapter 0.118.1, Node 22.24.0, Python 3.12.3, ACP Python SDK 1.1.0, Linux x64.
   considers read-only, such as `ls` and `cat`, without a permission request. The policy cannot
   stop them, so only the sandbox limits what they can read.
 
+### A second agent: Codex
+
+Added later on 21 December 2026, with `codex-acp` 2.16.1 and a scripted model. No prediction was
+written first, so this is a compatibility check and not an experiment. The same client, proxy
+and container work without change. `tests/test_codex.py` covers what follows.
+
+| | Claude | Codex, in "read-only" mode |
+|---|---|---|
+| File edits | Ask first | Ask first |
+| When refused | Carries on with the turn | Ends the whole turn as cancelled |
+| Shell commands | Read-only ones run without asking, others ask | Fail, unless Codex asks to run them outside its own sandbox |
+| Cancel | Works | Works |
+
+Codex wraps commands in a sandbox of its own, which cannot start inside our container. The
+facilitator must also tell "the agent was refused" from "the person cancelled", because Codex
+reports both the same way.
+
 ## Limitations
+
+- No real key or paid service has been used with either agent. The proxy swapped in a made-up
+  key and a scripted model received it.
 
 - The model is scripted. Nothing here says how the agent behaves on real work.
 - Only file writes were tried in these runs.
 - On the host, nothing stops the agent from bypassing the proxy. Only the container does.
 - The agent's own settings files can also grant permissions, and that was not tested.
-- Still open from the M0 checklist: a second agent, and whether a read-only
-  login file breaks token refresh. The last one needs a real login.
+- Still open from the M0 checklist: whether a read-only login file breaks token refresh. That
+  needs a real login.

@@ -182,6 +182,10 @@ class AcpAgentAdapter:
         self._takes_titles = False
 
     @property
+    def command(self) -> AgentCommand:
+        return self._command
+
+    @property
     def profile(self) -> AgentProfile:
         if self._profile is None:
             raise AgentError("agent has not been started")

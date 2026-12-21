@@ -1,3 +1,3 @@
 # Documentation
 
-Nothing here yet.
+- [Decisions](decisions.md): choices made so far, and why.

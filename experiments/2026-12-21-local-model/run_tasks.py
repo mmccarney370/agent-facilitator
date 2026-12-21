@@ -19,7 +19,7 @@ from pydantic import SecretStr
 from tasks import TASKS, Task
 
 from facilitator.agents.base import MessageChunk, ToolCallStarted, UsageReported
-from facilitator.agents.claude import sandboxed_claude
+from facilitator.agents.sandboxed import sandboxed_claude
 from facilitator.agents.turn import TurnLimits, run_turn
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.workspace.credential_proxy import ANTHROPIC

@@ -10,4 +10,6 @@ Notable changes to this project are listed here.
 - Add a sandbox image and its container command.
 - Run the M0 spike on the host and in the sandbox, with the real Claude adapter and a
   scripted model.
+- Support Codex as a second agent.
 - Run the Claude agent on a local model, and grade its work with hidden tests.
+- Record whether each run claimed success, and save its transcript.

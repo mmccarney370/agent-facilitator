@@ -1,91 +1,198 @@
 # Agent Facilitator
 
-An open source research project by Arcform LLC.
+**A supervisor for AI coding agents that checks their work instead of taking their word for it.**
 
-> **Status: early development (milestone M0).** The parts that start an agent, keep the
-> API key away from it and handle its permission requests exist and are tested. There is
-> no reviewer, plan runner or usable command yet. Do not use it on anything that matters.
+An open source research project, published by Arcform LLC.
 
-## Overview
+> **Status: early development.** The foundations work and are tested: running an agent in a
+> locked-down container, keeping the API key away from it, and answering its permission
+> requests. The supervisor itself, which plans, checks and reviews, is not built yet. You
+> cannot use this on a project today. See [what works](#what-works-today) and the
+> [roadmap](#roadmap).
 
-Agent Facilitator is a local supervisor for coding agents. It will take
-an agent through a build plan one step at a time, check each step with evidence
-it gathers itself, have a second model review the work, and ask a human only
-when a decision is needed. It will never write project code itself.
+## The problem
 
-The design rests on three ideas:
+AI coding agents such as Claude Code and Codex can write a lot of code quickly. They also tell
+you when they are finished, and that report is not always true.
 
-- **One protocol for every agent.** Agents connect through the
-  [Agent Client Protocol](https://agentclientprotocol.com/protocol/overview),
-  with headless command-line adapters as a fallback.
-- **Evidence before opinion.** The supervisor reads the diff and runs the build,
-  tests and linters. The agent's own summary is treated as unverified claims.
-- **Improvement is measured, not assumed.** A learned change is kept only if it
-  beats the current version on signals that no model controls.
+We measured this on a small scale. In our [first test with a local
+model](experiments/2026-12-21-local-model/README.md), an agent did nine small coding tasks. It
+got three wrong, and **said it had succeeded in all three**. One brief said an empty list must
+have exactly one page. The agent's code returned zero pages, and its report said the requirement
+was met.
 
-## Research questions
+Someone has to catch that. Today it is usually a person reading every change, which is slow and
+does not work for a build that runs overnight.
 
-1. Does independent evidence plus a second-model review reduce the defects that
-   survive in accepted work, and at what cost per step?
-2. How many real defects does a model reviewer catch, and how often does it
-   raise false alarms? We plan to measure this with seeded defects and
-   known-good changes.
-3. Does a reviewer from a different model family catch more than one from the
-   same family as the worker?
-4. Can a supervisor improve its own prompts, lessons and routing from past work
-   without the worker and reviewer simply learning to agree with each other?
+## The idea
+
+Agent Facilitator will sit between you and the coding agent. You give it a build plan. For each
+step, it will:
+
+1. **Brief** the agent on one step, with clear requirements.
+2. **Check** the result itself, by reading the changes and running the build and tests.
+3. **Review** the work with a second AI model, which must point to evidence for what it says.
+4. **Decide**, using fixed rules in ordinary code: accept the step, send it back, or ask you.
+
+```mermaid
+flowchart LR
+    plan[Your build plan] --> brief[Brief one step]
+    brief --> agent[Coding agent works<br/>in a sealed container]
+    agent --> check[Facilitator runs<br/>its own checks]
+    check -->|checks fail| brief
+    check -->|checks pass| review[Second model reviews]
+    review -->|problems found| brief
+    review -->|needs a decision| you[You decide]
+    you --> brief
+    review -->|accepted| next[Next step]
+```
+
+This is the design. So far only the "coding agent works in a sealed container" box exists.
+
+It will never write project code itself, and it will not merge, push or deploy without a person
+agreeing.
+
+### Three principles
+
+- **Evidence before opinion.** What the agent says about its work is a claim to check, not a
+  result.
+- **Any agent.** Agents connect through a shared standard, the
+  [Agent Client Protocol](https://agentclientprotocol.com/protocol/overview) (ACP), so the
+  facilitator is not tied to one company's model.
+- **Improvement is measured.** The facilitator is meant to learn from past work, but a learned
+  change is kept only if it beats the current version on measures that no AI model controls.
 
 ## What works today
 
 | Part | What it does |
 |---|---|
-| [`agents/`](src/facilitator/agents) | Drives any ACP agent: sessions, events, permissions, time limits, cancel and kill |
-| [`credential_proxy.py`](src/facilitator/workspace/credential_proxy.py) | Swaps a placeholder token for the real API key, and forwards only listed paths |
-| [`sandbox.py`](src/facilitator/workspace/sandbox.py) | Runs an agent in a locked-down container with no network |
-| [`testing/`](src/facilitator/testing) | A scripted agent and a scripted model, so tests need no account and cost nothing |
+| [Agent control](src/facilitator/agents) | Starts an agent, gives it work, answers its permission requests, and stops it on a time limit |
+| [Sandbox](src/facilitator/workspace/sandbox.py) | Runs the agent in a container with no network, a read-only system and access to one folder |
+| [Credential proxy](src/facilitator/workspace/credential_proxy.py) | Gives the agent a placeholder key, and swaps in the real one outside the container |
+| [Permission policy](src/facilitator/policy/permissions.py) | Allows file edits inside the project folder and refuses the other requests it receives |
+| [Test tools](src/facilitator/testing) | A scripted agent and scripted models, so the tests need no account and cost nothing |
 
-Results so far:
+It has been run with **Claude** and **Codex**, and with Claude driving **Qwen 3.5 9B** on a laptop.
 
-- [M0 spike](experiments/2026-12-21-m0-spike/README.md): the real Claude agent can be driven,
-  denied and cancelled inside the sandbox, without ever holding the API key.
-- [Local model](experiments/2026-12-21-local-model/README.md): Qwen 3.5 9B on a laptop finished
-  6 of 9 small tasks. It claimed success in all 3 failures.
+### How the agent is contained
 
-## Development
+We treat the agent as untrusted: it may make mistakes, or be misled by something it reads.
 
-Needs Python 3.12 and, for the tests with the real Claude adapter, Node 22.
+```mermaid
+flowchart LR
+    subgraph container [Container with no network]
+        agent[Coding agent<br/>placeholder key only]
+    end
+    subgraph host [Your computer]
+        proxy[Credential proxy<br/>holds the real key]
+        folder[One project folder]
+    end
+    agent <-->|private socket| proxy
+    agent <--> folder
+    proxy <-->|a few allowed paths| model[Model provider<br/>or local model]
+```
+
+The agent never holds the real key, and its only way out is the proxy, which talks to a single
+model provider.
+
+**Known limits:**
+
+- The key protection has been tested with a made-up key and not yet with a real provider.
+- Claude runs commands it considers read-only, such as `cat`, without asking. The permission
+  policy never sees them, so anything placed in the container must be safe for the agent to read.
+- There has been no independent security review.
+
+## Results so far
+
+| Experiment | What we asked | What we found |
+|---|---|---|
+| [M0 spike](experiments/2026-12-21-m0-spike/README.md) | Can we control a real agent safely? | Yes. It can be driven, refused and cancelled in the sandbox without holding the key |
+| [Local model](experiments/2026-12-21-local-model/README.md) | Can a small local model do the work? | Sometimes. It passed 6 of 9 tasks and claimed success on all 3 failures |
+| [Running code](experiments/2026-12-21-running-code/README.md) | Did it fail because it could not run code? | Not settled. It passed 7 of 10 without running code and 9 of 10 with it, too few runs to tell |
+
+**Failed runs that claimed success: 7 of 7**, out of 29 recorded runs. This is the number the project
+is about, and we record it for every run. The sample is small and comes from one model.
+
+The runs with a local model are smoke tests on three small tasks that we wrote by hand: nine runs in
+the first experiment and twenty in the second. They show that the parts work together. They do not
+measure how good the model is. We write down our prediction before each experiment and keep the results that prove us
+wrong.
+
+## Try it
+
+You need Linux, Python 3.12, Docker, and Node 22 for a few of the tests. No account or API key is
+needed.
 
 ```sh
+git clone https://github.com/mmccarney370/agent-facilitator.git
+cd agent-facilitator
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
 (cd sandbox && npm ci --ignore-scripts)
+docker build -t agent-facilitator-sandbox:dev sandbox
+```
+
+**Run the checks.** Tests that need Docker or Node 22 are skipped if those are missing.
+
+```sh
 pytest && mypy && ruff check .
 ```
 
-Tests that need Node 22 or Docker are skipped when those are missing.
+**Watch the real Claude agent being controlled.** This runs it in the container with a scripted
+model, nine times: three where its edit is allowed, three refused and three cancelled.
 
-## Repository layout
+```sh
+python experiments/2026-12-21-m0-spike/run.py docker
+```
+
+This overwrites the saved results file, so use `git restore experiments` afterwards.
+
+To use a real local model instead, follow the [local model
+experiment](experiments/2026-12-21-local-model/README.md).
+
+## Roadmap
+
+| Milestone | What it adds | State |
+|---|---|---|
+| M0 Spike | Control real agents inside the sandbox | Nearly done. A test with a real login remains |
+| M1 Single step | Take one step from brief to checked result | Next |
+| M2 Review loop | A second model reviews, and work is sent back with reasons | Planned |
+| M3 Safety | Command rules, protected files, budgets and stop controls | Planned |
+| M4 Plan runner | Run a whole plan unattended, and message you when a decision is needed | Planned |
+| M5 Breadth | More agents, remote machines and a dashboard | Planned |
+| M6 to M8 Learning | Learn from past work, and prove that each change helps | Planned |
+
+The first unattended run on a real project comes only after M3.
+
+## Research questions
+
+1. Do independent checks plus a second-model review reduce the mistakes that survive in accepted
+   work, and what does that cost per step?
+2. How many real defects does a model reviewer catch, and how often does it raise a false alarm?
+3. Does a reviewer from a different model family catch more than one from the same family?
+4. Can a supervisor improve from its own history, without the agent and the reviewer simply
+   learning to agree with each other?
+
+The first main experiment will test the claim the design depends on: that tests written by the
+reviewer catch more wrong code than a reviewer giving its opinion.
+
+## Finding your way around
 
 | Path | Contents |
 |---|---|
-| `src/` | Source code |
-| `tests/` | Tests |
-| `sandbox/` | The container image and the pinned agents inside it |
-| `experiments/` | One folder per experiment: plan, configuration, scripts and results |
-| `data/` | Small datasets and notes on where larger ones live |
-| `papers/` | Papers, preprints and technical notes |
-| `docs/` | Design notes and guides |
+| `src/facilitator/` | The program |
+| `tests/` | Its tests |
+| `sandbox/` | The container image and the exact agent versions inside it |
+| `experiments/` | One folder per experiment: question, prediction, method, results |
+| `docs/` | [Decisions](docs/decisions.md) made so far, and why |
+| `data/`, `papers/` | Placeholders for datasets and write-ups |
 
 ## Contributing
 
-Questions, replications and corrections are welcome. See
-[CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
-Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+Questions, replications and corrections are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Please report security problems privately, as described in
+[SECURITY.md](SECURITY.md).
 
-## Citing
+To cite this work, use [CITATION.cff](CITATION.cff).
 
-Use the metadata in [CITATION.cff](CITATION.cff).
-
-## License
-
-[Apache License 2.0](LICENSE).
+Copyright 2026 Arcform LLC. Released under the [Apache License 2.0](LICENSE).
