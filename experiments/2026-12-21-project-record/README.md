@@ -3,6 +3,10 @@
 **Built on 21 December 2026. Not scored yet.** The question, prediction and bar are in the
 [research plan](../../docs/research-plan.md). We score one study at a time, and this one waits for the second solutions.
 
+**Amended on 21 December 2026, before any score.** A record can match its sources while the project is not finished. The
+study now also asks whether the sources support the claim, with six groups of cases. The numbers below are from before
+that. See the research plan.
+
 ## How it works
 
 The code under test is `facilitator.core.record`. It works the project's record out again from the charter, the plan, the

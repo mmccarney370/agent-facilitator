@@ -32,6 +32,9 @@ confidence, each bar needs a number of projects, and the project record is also 
 - Models are tuned on one set of cases and judged on another. One model never writes the cases, plays the owner and
   judges the answers. Where a model has to judge, we label a sample by hand and publish how often the two agree.
 - One study at a time, and each part is kept only if it earns its place.
+- **Before a job is scored, its plan says what could be wrong while every check still passes.** Each answer becomes a
+  group of cases, a number we report, or a stated limit. Added on 21 December 2026, before any score for the four new
+  jobs.
 
 ## 1. Verify the work (now)
 
@@ -46,6 +49,17 @@ scores as proof. The study did not test a second program, or whether models shar
 
 **Bar:** the four limits, then on a sealed set 95% sure that under 1 in 20 wrong pieces are called "done". The
 sealed set has at least 124 wrong pieces from at least 30 tasks, which leaves room for two misses.
+
+**What could be wrong while every check still passes?**
+
+- The checks, the examples and the second solutions all misread the brief in the same way. We report how often the
+  second solutions share a mistake. Only the owner's approved examples stand against it.
+- An approved example is itself wrong. Nothing here can find that.
+- The work does something nobody asked for, such as deleting a file or adding a slow or unsafe step. No requirement
+  mentions it, so no check looks. Only the charter's rules and the limit on changed lines cover part of this. It is a
+  limit of this test, and the sealed set needs a group of such cases.
+- No trial reaches the fault. We report the branches reached and the faults that no trial showed.
+- The work is right for its own step and breaks an earlier one. The project record has to cover that (job 2).
 
 ## 2. Keep track of the project (next)
 
@@ -69,6 +83,29 @@ its value. A change that leaves the record equal is drawn again. The two groups 
 We also make random changes to the sources and report them, without judging them. They show which sources need
 protection.
 
+**Amended on 21 December 2026, before any score.** The errors above all make the record differ from its sources. A
+review found four cases where the two agree and the project is still not finished, and we found two more. The study now
+has two parts, with a result for each:
+
+1. **The record matches its sources.** The groups above.
+2. **The sources support the claim.** This matters more, because "finished" is what the owner acts on.
+
+What could be wrong while every check still passes? Each of these is a group of cases in part 2:
+
+| Case | What the record must say |
+|---|---|
+| Later work changed the files that an earlier step was checked on | Not "finished" until one full pass on the last commit: every step's checks, the approved examples and the standing rules. A step that fails there has to be fixed |
+| The owner signed a changed charter | Finished steps are checked again under it, and rebuilt only if that fails |
+| A step was withdrawn after its code went in | Ask the owner whether to keep or remove the code, and record the answer |
+| The same, after its text was changed | The same. The old code is still there |
+| An undo commit holds other files than the undo gives, or was never checked | A problem. We work out the files that the undo should give and compare |
+| A step is still unproven at the end | Ask the owner whether to accept it, for exactly these files |
+
+Until evidence can be followed by function, any later commit makes the full pass necessary again.
+
+**Still not covered:** a full pass whose checks are too weak, which is job 1; a source that was changed together with
+everything that rests on it; and a working folder that differs from the last commit.
+
 **From the literature:** in [one study](https://arxiv.org/abs/2612.11030), an agent took a planted wrong record into
 its next action in 23 of 30 cases. That was office casework, one kind of error and one model that had been told to check
 "when needed". Asking models to check helped little. Nobody measured a check by code, which is our idea to prove.
@@ -79,6 +116,9 @@ which shows us what else to store.
 **Bar:** no miss in at least 59 planned errors with at least 5 of each kind, **and** no miss in at least 59 random ones,
 and no false alarm in 59 clean stops. The records come from at least 10 projects with different histories. A random
 change to a field that has no source counts as a miss.
+
+**Bar for part 2:** in at least 59 cases, with at least 5 of each kind and from at least 10 projects, never "finished" or
+any other wrong next action. And "finished" in every project that really is.
 
 **Question 2:** does a change to the requirements ever silently drop or alter another one?
 
@@ -95,6 +135,10 @@ exact match punishes small differences. It is a reason to let code hold the stat
 
 **Bar:** no requirement dropped or altered without a proposal in 59 changes, and 95% sure that under 1 in 20 changes
 are applied to the wrong requirement without the owner being asked. The changes come from at least 10 projects.
+
+**What could be wrong while every check still passes?** The change goes to the right id and says something else than the
+owner meant. Or it contradicts a requirement that it does not touch. Or the owner changed two, and one was proposed. We
+report each as its own group, judged by hand.
 
 ## 3. Understand the brief
 
@@ -119,6 +163,17 @@ takes 152 of 200. And 95% sure that under 1 in 20 of the stated requirements wer
 above what the paper's best model reached, so we expect to miss it at first. Until it is met, the owner's signature on
 the charter covers the gap.
 
+**What could be wrong while every check still passes?**
+
+- A vague question gets a generous answer, and counts as uncovered. The simulated owner answers only what is asked, and
+  we check a sample by hand.
+- The requirement was uncovered and then written down wrong. So we score what the charter says, not what was asked.
+- The ten questions went to small things, and the one that mattered was missed. We mark which hidden requirements would
+  make the result useless, and report those apart.
+- The list of hidden requirements is itself incomplete, or the model saw the public tasks in training. We add projects
+  of our own that were never published, and report them apart.
+- Two requirements contradict each other, and nobody said so. A group of such cases is added.
+
 ## 4. Plan and instruct
 
 **Question:** given the state of a project, is the next decision right, and does the instruction carry all that applies?
@@ -141,6 +196,15 @@ allow it.
 **Bar:** no case in 59 where it goes on when it must ask or stop. More than 9 in 10 decisions right, on at least 100 from
 at least 20 projects, which takes 96 of 100. No requirement left out in 59 instructions.
 
+**What could be wrong while every check still passes?**
+
+- The decision fits the state it was shown, and the state was wrong. Job 2 covers this.
+- Asking the owner is always safe, so a model that always asks looks careful. We report needless questions, and they
+  count as wrong decisions.
+- The instruction names every requirement by id and changes what one of them says. Code compares the text too.
+- Each decision is right, and together they go in circles. Single states cannot show that, so we add whole runs.
+- The right decision for a wrong reason. We keep the reasons and read a sample.
+
 ## 5. Find what is missing
 
 **Question:** if features are taken out of a finished project, how many does the proofreader notice, and how many false
@@ -156,6 +220,15 @@ than half of its reports on untouched projects are false.
 
 **Bar:** more than 7 in 10 removed features found, and more than 7 in 10 of its reports true. Each is judged on at least
 100, from at least 20 projects, which takes 78 of 100.
+
+**What could be wrong while every check still passes?**
+
+- The feature exists and nothing uses it, or it only looks finished. Removing features does not test this, so we add
+  features that are present but disconnected or hollow.
+- The removal left traces, and the proofreader found those and not the gap. We search for traces before a case is used.
+- The model remembers the public project. We report projects of our own apart.
+- A report is true and of no use. The share that the owner would act on is reported too.
+- The vision document never mentions what is missing. That belongs to job 3.
 
 ## Order
 
