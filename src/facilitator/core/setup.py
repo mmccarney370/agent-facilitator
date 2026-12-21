@@ -11,9 +11,11 @@ shadow mode only: its verdicts are recorded and change nothing.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import itertools
 import json
 import os
+import pkgutil
 import shutil
 import subprocess
 import tomllib
@@ -271,11 +273,20 @@ MIN_WRONG = MIN_CORRECT = 20
 
 
 def prompt_version() -> str:
-    """Changes whenever the prompts that write and review checks change."""
-    from facilitator.verify import reviewer
+    """Changes whenever any prompt or reply format of the reviewing roles changes.
 
-    text = "".join(getattr(reviewer, name) for name in ("_WRITE", "_CARD", "_PREDICT", "_SEEN"))
-    return hashlib.sha256(text.encode()).hexdigest()[:12]
+    It takes every constant in `facilitator.verify` that is text or a format, so a new prompt there
+    is covered without being listed. That takes in a little too much, which only costs a new test.
+    """
+    from facilitator import verify
+
+    found = []
+    for item in sorted(pkgutil.iter_modules(verify.__path__), key=lambda item: item.name):
+        module = importlib.import_module(f"{verify.__name__}.{item.name}")
+        for name, value in sorted(vars(module).items()):
+            if name.isupper() and isinstance(value, str | dict):
+                found.append(f"{item.name}.{name}={value!r}")
+    return hashlib.sha256("\n".join(found).encode()).hexdigest()[:12]
 
 
 def machine() -> str:
@@ -298,7 +309,8 @@ class Serving:
     prompt: str = ""  # prompt_version() when it was scored.
 
     def now(self) -> Serving:
-        return replace(self, prompt=self.prompt or prompt_version())
+        """These settings with the prompts in use now, whatever they were when it was saved."""
+        return replace(self, prompt=prompt_version())
 
 
 @dataclass(frozen=True)
@@ -424,7 +436,7 @@ def recheck(
     for role, saved in (roles if isinstance(roles, dict) else {}).items():
         if not isinstance(saved, dict):
             continue
-        serving = Serving(**saved.get("serving", {}))
+        serving = Serving(**saved.get("serving", {})).now()
         model = found.get(str(saved.get("model")))
         shadow = model is None or standing(model, role, cards, serving, here) != "passed"
         now[role] = Choice(str(saved.get("model")), str(saved.get("where")), shadow, serving)

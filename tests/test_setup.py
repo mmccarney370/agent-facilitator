@@ -5,12 +5,14 @@ from collections.abc import Iterator
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Literal
 
 import pytest
 
 from facilitator import cli
 from facilitator.core import setup as s
+from facilitator.verify import reviewer, rules
 
 GIB = 2**30
 TAGS = {"models": [{"name": "small:9b", "size": 6 * GIB, "digest": "abc123def4567890"}]}
@@ -202,6 +204,27 @@ def test_the_standing_is_worked_out_again_when_a_session_starts(tmp_path: Path) 
         "reviewer"
     ].shadow
     assert s.recheck(config, [MODEL], [card()], "machine-2")["reviewer"].shadow
+
+
+PROMPTS = [
+    (module, name)
+    for module in (reviewer, rules)
+    for name, value in vars(module).items()
+    if name.isupper() and isinstance(value, str) and "{" in value
+]
+
+
+@pytest.mark.parametrize(("module", "name"), PROMPTS, ids=[name for _, name in PROMPTS])
+def test_editing_any_prompt_puts_a_trusted_role_back_in_shadow_mode(
+    module: ModuleType, name: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    passed = card()
+    path = tmp_path / "config.toml"
+    chosen = s.choice(MODEL, "reviewer", [passed], HERE)
+    s.save(s.Setup("claude", "", "simple", {"reviewer": chosen}), path)
+    assert not s.recheck(s.load(path), [MODEL], [passed], HERE)["reviewer"].shadow
+    monkeypatch.setattr(module, name, getattr(module, name) + " Be brief.")
+    assert s.recheck(s.load(path), [MODEL], [passed], HERE)["reviewer"].shadow
 
 
 FOUND = s.Found(
