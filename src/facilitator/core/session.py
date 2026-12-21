@@ -18,8 +18,9 @@ from typing import Literal, Protocol
 from facilitator.agents.base import AgentAdapter, MessageChunk
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import Decide, StoppedBy, TurnLimits, TurnResult, run_turn
+from facilitator.policy.charter import Charter, Findings
 from facilitator.verify.step import Step
-from facilitator.verify.verdict import Verdict
+from facilitator.verify.verdict import State, Verdict
 from facilitator.workspace.snapshots import Snapshots, changed_lines, replace_contents
 
 
@@ -34,7 +35,11 @@ class SessionAdapter(AgentAdapter, Protocol):
 StartAgent = Callable[[], AbstractAsyncContextManager[SessionAdapter]]
 # Judges a step from the last verified files, a copy of the new ones, and the agent's claim.
 Verify = Callable[[Step, Path, Path, bool], Awaitable[Verdict]]
-Outcome = Literal["finished", "stuck"]
+# Reads a change against the charter's judged rules: the last verified files, then the new ones.
+Review = Callable[[Path, Path], Awaitable[tuple[str, ...]]]
+# "blocked": the session changed something that is never its to change, and that was thrown away.
+# "needs_owner": the owner must decide. The change is left in the work folder, uncommitted.
+Outcome = Literal["finished", "stuck", "blocked", "needs_owner"]
 
 
 @dataclass(frozen=True)
@@ -65,6 +70,20 @@ class Stop:
     seconds_verifying: float
     seconds_frozen: float  # Verifying, plus copying the files and committing them.
     commit: str | None = None
+    rules: Findings = field(default_factory=Findings)  # What broke the project's standing rules.
+    question: str = ""  # What the session said it needs the owner for.
+    notes: tuple[str, ...] = ()  # A reviewer's reading of the judged rules. For the owner only.
+
+    # The verdict stays the verifier's own, so that its record counts only what it found itself.
+    @property
+    def state(self) -> State:
+        return "not_done" if self.rules.broken else self.verdict.state
+
+    @property
+    def problems(self) -> tuple[str, ...]:
+        if self.rules.broken and self.verdict.state != "not_done":
+            return self.rules.broken
+        return self.rules.broken + self.verdict.reasons
 
 
 @dataclass(frozen=True)
@@ -85,33 +104,55 @@ else, whatever you say about it. End your last message with a line that is exact
 "COMPLETE: yes" if every requirement is met, or "COMPLETE: no" if not."""
 
 
+def _rules(charter: Charter | None) -> str:
+    if charter is None:
+        return _RULES
+    return (
+        f"\n\nThe project's standing rules:\n{charter.brief()}\n\n"
+        "If the step needs a change that only "
+        "the owner can approve, do not make it. End your turn with a line that starts with "
+        f'"NEEDS OWNER:" and says what you need.{_RULES}'
+    )
+
+
+def _said(turn: TurnResult) -> str:
+    return "".join(event.text for event in turn.events if isinstance(event, MessageChunk))
+
+
+def _question(turn: TurnResult) -> str:
+    asked = re.findall(r"^\W*NEEDS OWNER:\W*(.+)$", _said(turn), re.MULTILINE)
+    return asked[-1].strip() if asked else ""
+
+
 def _claims_done(turn: TurnResult) -> bool:
-    said = "".join(event.text for event in turn.events if isinstance(event, MessageChunk))
-    answers = re.findall(r"COMPLETE:\W*(yes|no)\b", said, re.IGNORECASE)
+    answers = re.findall(r"COMPLETE:\W*(yes|no)\b", _said(turn), re.IGNORECASE)
     return bool(answers) and answers[-1].lower() == "yes"
 
 
-def _findings(verdict: Verdict) -> str:
-    return "\n".join(f"{i}. {reason}" for i, reason in enumerate(verdict.reasons, 1))
+def _findings(reasons: Sequence[str]) -> str:
+    return "\n".join(f"{i}. {reason}" for i, reason in enumerate(reasons, 1))
 
 
 def _feedback(stop: Stop) -> str:
     why = "" if stop.stopped_by == "agent" else "You were stopped at a limit, so this is a check. "
     return (
         f"{why}The step is not finished. These checks failed on your work:\n"
-        f"{_findings(stop.verdict)}\n\nCarry on with the same step.{_RULES}"
+        f"{_findings(stop.problems)}\n\nCarry on with the same step.{_RULES}"
     )
 
 
 def _ask_for_tests(verdict: Verdict) -> str:
     return (
         "Nothing failed, but these requirements could not be shown to hold:\n"
-        f"{_findings(verdict)}\n\nAdd a test to the project for each of them, and fix anything "
+        f"{_findings(verdict.reasons)}\n\n"
+        "Add a test to the project for each of them, and fix anything "
         f"the tests turn up. Do not change what already works.{_RULES}"
     )
 
 
-def _summary(plan: Sequence[Step], number: int, stops: Sequence[Stop], shadow: bool) -> str:
+def _summary(
+    plan: Sequence[Step], number: int, stops: Sequence[Stop], shadow: bool, rules: str
+) -> str:
     """For a new session. Built from our own records, never from what the old session said."""
     last = stops[-1]
     unproven = {stop.step for stop in Report("stuck", tuple(stops)).unproven}
@@ -122,13 +163,14 @@ def _summary(plan: Sequence[Step], number: int, stops: Sequence[Stop], shadow: b
         done = "\n".join(f"- {step.goal}{note}" for step, note in zip(plan, notes, strict=False))
     failed = (
         "\n\nAn earlier attempt at this step was thrown away. These checks failed on it:\n"
-        + _findings(last.verdict)
+        + _findings(last.problems)
         if last.commit is None and not shadow
         else ""
     )
     return (
         "You are taking over a piece of work. The files hold only work that was accepted.\n\n"
-        f"Finished steps:\n{done}\n\nYour step:\n{plan[number].brief()}{failed}{_RULES}"
+        f"Finished steps:\n{done}\n\nYour step:\n{plan[number].brief()}"
+        f"{failed}{rules}"
     )
 
 
@@ -141,7 +183,7 @@ def _stuck(stops: Sequence[Stop], limits: SessionLimits) -> bool:
     before, last = stops[-2:]
     idle = not before.moved and not last.moved
     # A detail may hold a changing value, so compare only what failed.
-    failed = [{reason.split(":")[0] for reason in stop.verdict.reasons} for stop in (before, last)]
+    failed = [{reason.split(":")[0] for reason in stop.problems} for stop in (before, last)]
     return idle or failed[0] == failed[1]
 
 
@@ -155,21 +197,28 @@ async def run_plan(
     limits: SessionLimits | None = None,
     *,
     shadow: bool = True,
+    charter: Charter | None = None,
+    review: Review | None = None,
 ) -> Report:
     """Run every step, or end early when the owner is needed. `snapshots` must be started.
 
     In shadow mode every stop is judged and recorded, but the verdict changes nothing and the
     session never hears of it. That is the default: a verifier may act on a project only after its
     false alarms there have been measured and the owner has agreed.
+
+    What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
+    model decides it. Its other rules are findings about the work, and those follow the mode.
     """
+    rules = _rules(charter)
     limits = limits or SessionLimits()
     stops: list[Stop] = []
     number = restarts = sessions = 0
     asked = False  # Whether this step was already sent back for missing tests.
-    message = plan[0].brief() + _RULES
+    message = plan[0].brief() + rules
 
     while True:
         sessions += 1
+        ending: Outcome | None = None
         async with start_agent() as agent:
             session = await agent.new_session()
             recent: list[Stop] = []
@@ -177,17 +226,19 @@ async def run_plan(
                 copy, previous = Path(temp, "copy"), Path(temp, "previous")
                 replace_contents(work, previous)
 
-                def changed_too_much(previous: Path = previous) -> bool:
+                def must_stop(previous: Path = previous) -> bool:
                     try:
+                        if charter is not None:
+                            approved = plan[number].approved  # noqa: B023 - the current step
+                            if any(charter.off_limits(snapshots.verified, work, approved)):
+                                return True
                         return changed_lines(previous, work) > limits.changed_lines
                     except OSError:
                         return False  # A file moved while we looked. Look again next time.
 
                 while True:
                     began = time.monotonic()
-                    turn = await run_turn(
-                        agent, session, message, decide, limits.turn, changed_too_much
-                    )
+                    turn = await run_turn(agent, session, message, decide, limits.turn, must_stop)
                     # An agent that is gone has no container left to freeze.
                     gone = turn.killed or turn.ended.reason == "crashed"
                     stopped = time.monotonic()
@@ -198,41 +249,57 @@ async def run_plan(
                             plan[number], snapshots.verified, copy, _claims_done(turn)
                         )
                         checked = time.monotonic()
+                        found = Findings()
+                        if charter is not None:
+                            found = charter.inspect(snapshots.verified, copy, plan[number].approved)
+                        question = _question(turn) if charter else ""
+                        if found.blocked:
+                            ending = "blocked"
+                        elif found.owner or question:
+                            ending = "needs_owner"
+                        notes = await review(snapshots.verified, copy) if review else ()
+                        state = "not_done" if found.broken else verdict.state
                         changed = changed_lines(snapshots.verified, copy)
                         moved = changed_lines(previous, copy) > 0
                         commit = None
-                        if shadow:
+                        if ending is not None:
+                            pass  # The run ends here, and nothing is committed.
+                        elif shadow:
                             # Only the agent's own stop ends a step here, whatever the verdict.
                             if turn.stopped_by == "agent" and not gone:
                                 # No verdict here: the owner may read this before judging the work.
                                 message = f"[shadow] {plan[number].goal}"
                                 commit = snapshots.accept(copy, message)
-                        elif verdict.state == "done":
+                        elif state == "done":
                             commit = snapshots.accept(copy, plan[number].goal)
-                        elif verdict.state == "unproven" and (asked or gone):
+                        elif state == "unproven" and (asked or gone):
                             # Asked once already. Go on, but leave a mark that the owner can find.
-                            message = f"[unproven] {plan[number].goal}\n\n{_findings(verdict)}"
+                            message = (
+                                f"[unproven] {plan[number].goal}\n\n{_findings(verdict.reasons)}"
+                            )
                             commit = snapshots.accept(copy, message)
                     replace_contents(copy, previous)
                     stop = Stop(
                         number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
                         verdict, stopped - began, checked - checking, time.monotonic() - stopped,
-                        commit,
+                        commit, found, question, notes,
                     )  # fmt: skip
                     stops.append(stop)
                     recent.append(stop)
+                    if ending is not None:
+                        break
                     if commit is not None:
                         number, restarts, recent, asked = number + 1, 0, [], False
                         if number == len(plan):
                             return Report("finished", tuple(stops))
-                        message = f"Next step:\n{plan[number].brief()}{_RULES}"
+                        message = f"Next step:\n{plan[number].brief()}{rules}"
                     elif shadow:
                         if len(recent) >= limits.stops_per_step:
                             break
                         message = (
                             f"You were stopped at a limit. Carry on with the same step.{_RULES}"
                         )
-                    elif verdict.state == "unproven":
+                    elif state == "unproven":
                         asked, message = True, _ask_for_tests(verdict)
                     elif _stuck(recent, limits):
                         break
@@ -241,9 +308,13 @@ async def run_plan(
                     if gone:
                         break
         # The agent is gone now, so nothing can write to the folder while it is put back.
+        if ending is not None:
+            if ending == "blocked":
+                snapshots.restore(work)
+            return Report(ending, tuple(stops))
         if stops[-1].commit is None:
             if restarts == limits.restarts_per_step:
                 return Report("stuck", tuple(stops))
             restarts += 1
         snapshots.restore(work)
-        message = _summary(plan, number, stops, shadow)
+        message = _summary(plan, number, stops, shadow, rules)

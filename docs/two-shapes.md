@@ -55,6 +55,27 @@ The default in the code is shadow mode, so acting has to be switched on.
 A stop that broke the older tests does not count towards the 20 wrong ones. The verifier runs those tests
 itself, so it would catch every one of them and prove nothing about the checks it writes.
 
+## Standing rules
+
+A project has rules that hold at all times, such as "these packages never import each other". They are not
+part of any step, so a verifier that only checks steps would miss them. The owner writes them in a
+[charter](../src/facilitator/policy/charter.py), a file kept outside the session's folder. It is checked at
+every stop:
+
+| Kind of rule | Who decides | What happens |
+|---|---|---|
+| Blocked | Plain code | The change is thrown away and the run ends. No step can allow it. Blocked files that exist are also mounted read-only |
+| Owner decides | Plain code | The run ends with the change uncommitted, unless the owner approved that area for the step |
+| Can be linted | Plain code | A finding, sent back like a failed check. Only new breaches count |
+| Needs reading | A model's notes | Shown to the owner. They decide nothing, because we have not measured how often they are right |
+
+The first two also apply in shadow mode, and they are looked for while the session works, not only when it
+stops. The session can also end its turn with "NEEDS OWNER:" and a question.
+
+**What this does not do.** The checks read paths and text, so code can be written to get past them. A real
+order is out of reach for another reason: the container has no network and no broker login, and nothing leaves
+the run's record unless the owner takes it.
+
 ## Private projects
 
 - The session gets a copy of one commit, with no history and nothing that git ignores. The copy is searched

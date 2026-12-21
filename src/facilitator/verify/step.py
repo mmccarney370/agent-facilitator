@@ -20,6 +20,8 @@ class Requirement:
 class Step:
     goal: str
     requirements: tuple[Requirement, ...]
+    # Areas of the project's charter that the owner lets this step change.
+    approved: tuple[str, ...] = ()
 
     def brief(self) -> str:
         lines = [self.goal, "", "Requirements:"]

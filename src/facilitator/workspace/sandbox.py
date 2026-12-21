@@ -37,6 +37,8 @@ class Sandbox:
     # The agent can read all of it.
     tools: Mapping[str, Path] = field(default_factory=dict)
     settings: Mapping[str, str] = field(default_factory=dict)
+    # Files and folders of the clone that the agent may read and not change.
+    locked: Sequence[str] = ()
 
     def run_args(self, name: str, argv: Sequence[str], env: Mapping[str, str]) -> list[str]:
         uid, gid = os.getuid(), os.getgid()
@@ -61,6 +63,9 @@ class Sandbox:
         ]  # fmt: skip
         if self.proxy_dir is not None:
             args += ["--mount", _bind(self.proxy_dir, PROXY_DIR) + ",readonly"]
+        for name_inside in self.locked:
+            locked = _bind(self.clone / name_inside, f"{WORKSPACE}/{name_inside}")
+            args += ["--mount", locked + ",readonly"]
         for target, source in self.tools.items():
             args += ["--mount", _bind(source, target) + ",readonly"]
         for key, value in {**self.settings, **env}.items():

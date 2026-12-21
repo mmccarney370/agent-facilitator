@@ -17,3 +17,6 @@
 | 2026-12-21 | Part of the suite stays out of this repository | A task that is public, or has been tuned on, no longer gives a fair score |
 | 2026-12-21 | The verifier may act only if it called at most 1 in 20 wrong stops done, over at least 20, and it loses that right if it slips | Calling wrong work done is the error this tool exists to catch, and the first rule had no limit on it |
 | 2026-12-21 | The owner is not told which stops need extra care | It would give away the verdict and spoil the blind labels |
+| 2026-12-21 | A project's standing rules are checked at every stop, by plain code where possible | They belong to no step, so checks of steps miss them. In the first project we read, one rule was broken in 32 places with nothing to catch it |
+| 2026-12-21 | Some areas are blocked outright, and no approval can open them during a run | For money and logins, a pause that someone can click through is too weak |
+| 2026-12-21 | A model's reading of the other rules is a note for the owner | How often it is right has not been measured |

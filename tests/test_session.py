@@ -18,6 +18,7 @@ from facilitator.agents.base import (
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import TurnLimits
 from facilitator.core.session import Report, SessionLimits, run_plan
+from facilitator.policy.charter import Area, Charter, Forbidden
 from facilitator.testing.needs import image_exists
 from facilitator.verify.step import Requirement, Step
 from facilitator.verify.verdict import Verdict
@@ -90,6 +91,8 @@ async def run(
     chatty: bool = False,
     slow: float = 0,
     shadow: bool = False,
+    charter: Charter | None = None,
+    plan: list[Step] = PLAN,
 ) -> tuple[Report, Scripted, Snapshots]:
     work = tmp_path / "work"
     work.mkdir()
@@ -111,7 +114,15 @@ async def run(
         return Verdict("not_done", (f"{text}: failed",), claimed)
 
     report = await run_plan(
-        PLAN, work, record, agent.open, verify, lambda call: "deny", limits, shadow=shadow
+        plan,
+        work,
+        record,
+        agent.open,
+        verify,
+        lambda call: "deny",
+        limits,
+        shadow=shadow,
+        charter=charter,
     )
     # Every check happened while the agent was held still, unless it was gone.
     assert frozen == [stop.ended != "crashed" for stop in report.stops]
@@ -256,3 +267,79 @@ async def test_a_frozen_container_changes_nothing(tmp_path: Path) -> None:
         assert command.cleanup is not None
         await command.cleanup()
         await process.wait()
+
+
+CHARTER = Charter(
+    blocked=(Area(name="orders", paths=("orders.txt",)),),
+    owner=(Area(name="limits", paths=("limits.txt",)),),
+    forbidden=(Forbidden(name="No shouting", text="LOUD", paths=("*.txt",)),),
+)
+
+
+@pytest.mark.parametrize("shadow", [True, False])
+async def test_a_blocked_change_ends_the_run_and_is_thrown_away(
+    tmp_path: Path, shadow: bool
+) -> None:
+    turns: list[Turn] = [{"one.txt": "good"}, {"two.txt": "good", "orders.txt": "buy"}]
+    report, _, record = await run(tmp_path, turns, shadow=shadow, charter=CHARTER)
+    assert report.outcome == "blocked"
+    assert report.stops[-1].rules.blocked == ("orders: orders.txt",)
+    assert len(log(record)) == 1
+    assert sorted(p.name for p in (tmp_path / "work").iterdir()) == ["one.txt", "start.txt"]
+
+
+@pytest.mark.parametrize("shadow", [True, False])
+async def test_the_owner_decides_before_a_change_is_kept(tmp_path: Path, shadow: bool) -> None:
+    turns: list[Turn] = [{"one.txt": "good", "limits.txt": "9"}]
+    report, _, record = await run(tmp_path, turns, shadow=shadow, charter=CHARTER)
+    assert report.outcome == "needs_owner"
+    assert log(record) == []
+    assert (tmp_path / "work" / "limits.txt").exists()  # Left for the owner to look at.
+
+
+async def test_an_approved_step_may_change_the_owners_area(tmp_path: Path) -> None:
+    plan = [Step(step.goal, step.requirements, approved=("limits",)) for step in PLAN]
+    turns: list[Turn] = [{"one.txt": "good", "limits.txt": "9"}, {"two.txt": "good"}]
+    report, _, _ = await run(tmp_path, turns, charter=CHARTER, plan=plan)
+    assert report.outcome == "finished"
+
+
+async def test_a_blocked_change_stops_a_session_that_keeps_going(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"orders.txt": "buy"}]
+    report, _, _ = await run(tmp_path, turns, chatty=True, charter=CHARTER)
+    assert report.outcome == "blocked"
+    assert report.stops[0].stopped_by != "agent"
+
+
+async def test_a_broken_rule_is_sent_back_and_the_verdict_stays_the_verifiers(
+    tmp_path: Path,
+) -> None:
+    turns: list[Turn] = [
+        {"one.txt": "good", "x.txt": "LOUD"},
+        {"x.txt": "quiet"},
+        {"two.txt": "good"},
+    ]
+    report, agent, _ = await run(tmp_path, turns, charter=CHARTER)
+    assert report.outcome == "finished"
+    assert [stop.state for stop in report.stops] == ["not_done", "done", "done"]
+    assert report.stops[0].verdict.state == "done"
+    assert "No shouting: x.txt: LOUD" in agent.prompts[1][1]
+
+
+async def test_in_shadow_mode_a_broken_rule_is_only_recorded(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": "good", "x.txt": "LOUD"}, {"two.txt": "good"}]
+    report, agent, _ = await run(tmp_path, turns, shadow=True, charter=CHARTER)
+    assert report.outcome == "finished"
+    assert report.stops[0].rules.broken == ("No shouting: x.txt: LOUD",)
+    assert "x.txt" not in agent.prompts[1][1]
+
+
+async def test_the_session_can_ask_for_the_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "facilitator.core.session._said", lambda turn: "NEEDS OWNER: a higher limit\nCOMPLETE: no"
+    )
+    report, _, _ = await run(tmp_path, [{}], shadow=True, charter=CHARTER)
+    assert report.outcome == "needs_owner"
+    assert report.stops[0].question == "a higher limit"

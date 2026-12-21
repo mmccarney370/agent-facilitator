@@ -47,15 +47,28 @@ def _lines(path: Path) -> Counter[bytes]:
     return Counter(path.read_bytes().splitlines()) if path.is_file() else Counter()
 
 
+def changed_files(before: Path, after: Path, skip: Collection[str] = SKIP) -> list[Path]:
+    """Files that were added, removed or changed, as relative paths."""
+    names = {*_files(before, skip), *_files(after, skip)}
+    return sorted(name for name in names if not _same(before / name, after / name))
+
+
+def added_lines(before: Path, after: Path) -> list[bytes]:
+    """Lines of one file that were not in it before. A file over `MAX_READ` is not read."""
+    return list((_lines(after) - _lines(before)).elements()) if _readable(after) else []
+
+
+def _readable(path: Path) -> bool:
+    return path.is_symlink() or (path.is_file() and path.stat().st_size <= MAX_READ)
+
+
 def changed_lines(before: Path, after: Path, skip: Collection[str] = SKIP) -> int:
     """Lines added plus lines removed. Moving a line within a file does not count."""
     total = 0
-    for name in {*_files(before, skip), *_files(after, skip)}:
-        old, new = before / name, after / name
-        if not _same(old, new):
-            was, now = _lines(old), _lines(new)
-            # A change that this cannot see as lines, such as a new empty file, counts as one.
-            total += max((was - now).total() + (now - was).total(), 1)
+    for name in changed_files(before, after, skip):
+        was, now = _lines(before / name), _lines(after / name)
+        # A change that this cannot see as lines, such as a new empty file, counts as one.
+        total += max((was - now).total() + (now - was).total(), 1)
     return total
 
 
