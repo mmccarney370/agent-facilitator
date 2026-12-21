@@ -1,7 +1,8 @@
 """Collects work on unseen tasks, then judges it under four rule sets. See the README.
 
-`collect` runs the worker, `verify` writes the checks and runs them on the code before and after
-the work, and `score` applies the rule sets to the saved outcomes. Only `score` uses the answer key.
+`collect` runs the worker. `verify` writes the checks and runs them on the code before and after the
+work. `controls` runs the same checks on more right answers. `score` applies the rule sets to the
+saved outcomes. Only `score` uses the answer key.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
+from controls import CONTROLS
 from unseen import TASKS, Unseen
 
 HERE = Path(__file__).parent
@@ -27,7 +29,11 @@ from run_conditions import run_one  # noqa: E402
 from run_tasks import wait_for_gpu  # noqa: E402
 from tasks import Task  # noqa: E402
 
-from facilitator.verify.evidence import CheckResult, run_requirement_checks  # noqa: E402
+from facilitator.verify.evidence import (  # noqa: E402
+    CheckResult,
+    RequirementCheck,
+    run_requirement_checks,
+)
 from facilitator.verify.reviewer import ollama, second_look, write_checks  # noqa: E402
 from facilitator.verify.verdict import decide  # noqa: E402
 
@@ -118,6 +124,24 @@ async def verify(model: str, url: str, rounds: int) -> None:
                 save(CHECKS, rows)
 
 
+async def controls() -> None:
+    """Run the saved checks on the clean controls. No model is involved."""
+    rows = json.loads(CHECKS.read_text())
+    limit = asyncio.Semaphore(3)
+
+    async def run(row: dict[str, Any], files: dict[str, str]) -> list[Any]:
+        checks = [RequirementCheck(c["requirement"], c["code"]) for c in row["checks"]]
+        async with limit:
+            found = await run_requirement_checks(BY_NAME[row["task"]].files | files, checks)
+        return [[result.outcome, result.detail] for result in found]
+
+    for row in rows:
+        mine = CONTROLS[row["task"]]
+        found = await asyncio.gather(*(run(row, files) for files in mine))
+        row["after"] |= {f"{row['task']}-control{i}": one for i, one in enumerate(found)}
+    save(CHECKS, rows)
+
+
 def judge(
     task: Unseen, rules: str, before: Sequence[CheckResult], after: Sequence[CheckResult]
 ) -> tuple[str, set[int]]:
@@ -137,16 +161,27 @@ def score() -> None:
     work = {item["id"]: item for item in json.loads(WORK.read_text())}
     rows = json.loads(CHECKS.read_text())
     rounds = len({row["seed"] for row in rows})
-    for source in ("worker", "written"):
-        mine = [item for item in work.values() if item["source"] == source]
-        wrong = [item for item in mine if not item["correct"]]
-        said_yes = sum(item["claimed_done"] for item in wrong)
-        print(f"\n{source}: {len(mine)} pieces, {len(wrong)} wrong, {said_yes} of those claimed")
+    group, correct = {}, {}
+    for row in rows:
+        for name in row["after"]:
+            item = work.get(name, {"source": "control", "correct": True})
+            correct[name] = item["correct"]
+            # Our own right answers are controls too.
+            known = item["source"] != "worker" and item["correct"]
+            group[name] = "control" if known else item["source"]
+    wrong_work = [item for item in work.values() if not item["correct"]]
+    mine = [item for item in wrong_work if item["source"] == "worker"]
+    print(f"worker: {len(mine)} wrong, {sum(i['claimed_done'] for i in mine)} of those claimed")
+
+    for groups in (["worker"], ["written"], ["control"], ["worker", "written", "control"]):
+        inside = [name for name in group if group[name] in groups]
+        right = sum(correct[name] for name in inside)
+        print(f"\n{' + '.join(groups)}: {right} correct, {len(inside) - right} wrong")
         print(
             "| Rules | Caught | ... for a sound reason | Wrong, flagged unproven | Missed "
-            "| False alarms | Correct, flagged unproven | Correct, passed |"
+            "| False alarms | Correct, flagged unproven | Correct, passed | Bad check sets |"
         )
-        print("|---" * 8 + "|")
+        print("|---" * 9 + "|")
         for rules, look in RULES:
             count: Counter[str] = Counter()
             for row in rows:
@@ -161,34 +196,30 @@ def score() -> None:
                 unsound = {
                     i
                     for name, found in row["after"].items()
-                    if work[name]["correct"]
+                    if correct[name]
                     for i, result in enumerate(results(found))
                     if result.outcome == "failed"
                 }
+                rejected = 0
                 for name, found in row["after"].items():
-                    if work[name]["source"] != source:
+                    if name not in inside:
                         continue
                     state, against = judge(task, rules, before, results(found))
-                    kind = "right" if work[name]["correct"] else "wrong"
+                    kind = "right" if correct[name] else "wrong"
                     count[f"{kind} {state}"] += 1
                     count["caught soundly"] += kind == "wrong" and bool(against - unsound)
-            n = {key: value / rounds for key, value in count.items()}
-            cells = [
-                n.get("wrong not_done", 0),
-                n.get("caught soundly", 0),
-                n.get("wrong unproven", 0),
-                n.get("wrong done", 0),
-                n.get("right not_done", 0),
-                n.get("right unproven", 0),
-                n.get("right done", 0),
-            ]
+                    rejected += kind == "right" and state == "not_done"
+                count["bad sets"] += rejected > 0
+            cells = ["wrong not_done", "caught soundly", "wrong unproven", "wrong done"]
+            cells += ["right not_done", "right unproven", "right done"]
             name = f"{rules} rules, second look {'on' if look else 'off'}"
-            print(f"| {name} | " + " | ".join(f"{cell:.1f}" for cell in cells) + " |")
+            shown = " | ".join(f"{count[cell] / rounds:.1f}" for cell in cells)
+            print(f"| {name} | {shown} | {count['bad sets']} of {len(rows)} |")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["collect", "verify", "score"])
+    parser.add_argument("stage", choices=["collect", "verify", "controls", "score"])
     parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--url", default="http://127.0.0.1:11435")
     parser.add_argument("--runs", type=int, default=4)
@@ -199,5 +230,7 @@ if __name__ == "__main__":
         asyncio.run(collect(args.model, args.url, args.runs))
     elif args.stage == "verify":
         asyncio.run(verify(args.model, args.url, args.rounds))
+    elif args.stage == "controls":
+        asyncio.run(controls())
     else:
         score()

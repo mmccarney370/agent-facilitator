@@ -89,6 +89,7 @@ async def run(
     limits: SessionLimits | None = None,
     chatty: bool = False,
     slow: float = 0,
+    shadow: bool = False,
 ) -> tuple[Report, Scripted, Snapshots]:
     work = tmp_path / "work"
     work.mkdir()
@@ -109,7 +110,9 @@ async def run(
             return Verdict("unproven", ("R1: not tested",), False)
         return Verdict("not_done", (f"{text}: failed",), claimed)
 
-    report = await run_plan(PLAN, work, record, agent.open, verify, lambda call: "deny", limits)
+    report = await run_plan(
+        PLAN, work, record, agent.open, verify, lambda call: "deny", limits, shadow=shadow
+    )
     # Every check happened while the agent was held still, unless it was gone.
     assert frozen == [stop.ended != "crashed" for stop in report.stops]
     return report, agent, record
@@ -182,6 +185,24 @@ async def test_each_step_is_sent_back_for_tests_in_its_own_right(tmp_path: Path)
     report, _, record = await run(tmp_path, turns)
     assert log(record) == ["[unproven] one", "[unproven] two"]
     assert len(report.stops) == 4
+
+
+async def test_shadow_mode_records_verdicts_and_tells_the_session_nothing(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": "bad"}, {"two.txt": "good"}]
+    report, agent, record = await run(tmp_path, turns, shadow=True)
+    assert report.outcome == "finished"
+    assert [stop.verdict.state for stop in report.stops] == ["not_done", "done"]
+    assert log(record) == ["[shadow: not_done] one", "[shadow: done] two"]
+    assert not any("failed" in prompt or "accepted" in prompt for _, prompt in agent.prompts)
+
+
+async def test_shadow_mode_still_forces_stops(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": "good"}] * 8
+    limits = SessionLimits(TurnLimits(wall=0.1))
+    report, agent, record = await run(tmp_path, turns, limits, chatty=True, shadow=True)
+    assert (report.outcome, agent.started, log(record)) == ("stuck", 2, [])
+    assert {stop.stopped_by for stop in report.stops} == {"time_limit"}
+    assert not any("failed" in prompt for _, prompt in agent.prompts)
 
 
 async def test_every_stop_is_timed(tmp_path: Path) -> None:

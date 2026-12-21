@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "experiments/2026-12-21-unseen-tasks"))
+from controls import CONTROLS
 from unseen import TASKS, Unseen
 
 
@@ -20,6 +21,10 @@ def test_hidden_tests_accept_only_right_answers(task: Unseen, tmp_path: Path) ->
 
     assert not passes(task.files)
     assert passes({**task.files, **task.right})
+    controls = CONTROLS[task.name]
+    assert len({str(files) for files in (task.right, *controls)}) == 4
+    for files in controls:
+        assert passes({**task.files, **files})
     ids = {item.id for item in task.step.requirements}
     for broken, files in task.wrong.items():
         assert broken in ids

@@ -24,6 +24,14 @@ unproven, it is committed with the mark `[unproven]` and the build goes on. The 
 marked step for the owner. A test that the session wrote does not clear the mark by itself, because the
 session would then be judging its own work.
 
+## Shadow mode comes first
+
+The verifier's known weakness is rejecting correct work. On a new project it therefore starts in shadow
+mode: it judges and records every stop, but the session is told nothing and the verdict changes nothing.
+Someone decides whether each piece of work was right *before* seeing the verdict, and the two are compared.
+The verifier may send work back on that project only once its false alarms there are within a limit agreed
+with the owner. Shadow mode is the default in the code, so acting has to be switched on.
+
 ## Private projects
 
 - The session gets a copy of one commit, with no history and nothing that git ignores. The copy is searched

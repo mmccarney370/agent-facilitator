@@ -111,10 +111,11 @@ def _ask_for_tests(verdict: Verdict) -> str:
     )
 
 
-def _summary(plan: Sequence[Step], number: int, stops: Sequence[Stop]) -> str:
+def _summary(plan: Sequence[Step], number: int, stops: Sequence[Stop], shadow: bool) -> str:
     """For a new session. Built from our own records, never from what the old session said."""
     last = stops[-1]
-    flagged = {stop.step for stop in Report("stuck", tuple(stops)).unproven}
+    unproven = {stop.step for stop in Report("stuck", tuple(stops)).unproven}
+    flagged = set() if shadow else unproven
     done = "- Nothing yet"
     if number:
         notes = [" (not fully tested)" if i in flagged else "" for i in range(number)]
@@ -122,7 +123,7 @@ def _summary(plan: Sequence[Step], number: int, stops: Sequence[Stop]) -> str:
     failed = (
         "\n\nAn earlier attempt at this step was thrown away. These checks failed on it:\n"
         + _findings(last.verdict)
-        if last.commit is None
+        if last.commit is None and not shadow
         else ""
     )
     return (
@@ -152,8 +153,15 @@ async def run_plan(
     verify: Verify,
     decide: Decide,
     limits: SessionLimits | None = None,
+    *,
+    shadow: bool = True,
 ) -> Report:
-    """Run every step, or end early when the owner is needed. `snapshots` must be started."""
+    """Run every step, or end early when the owner is needed. `snapshots` must be started.
+
+    In shadow mode every stop is judged and recorded, but the verdict changes nothing and the
+    session never hears of it. That is the default: a verifier may act on a project only after its
+    false alarms there have been measured and the owner has agreed.
+    """
     limits = limits or SessionLimits()
     stops: list[Stop] = []
     number = restarts = sessions = 0
@@ -193,7 +201,12 @@ async def run_plan(
                         changed = changed_lines(snapshots.verified, copy)
                         moved = changed_lines(previous, copy) > 0
                         commit = None
-                        if verdict.state == "done":
+                        if shadow:
+                            # Only the agent's own stop ends a step here, whatever the verdict.
+                            if turn.stopped_by == "agent" and not gone:
+                                message = f"[shadow: {verdict.state}] {plan[number].goal}"
+                                commit = snapshots.accept(copy, message)
+                        elif verdict.state == "done":
                             commit = snapshots.accept(copy, plan[number].goal)
                         elif verdict.state == "unproven" and (asked or gone):
                             # Asked once already. Go on, but leave a mark that the owner can find.
@@ -211,8 +224,12 @@ async def run_plan(
                         number, restarts, recent, asked = number + 1, 0, [], False
                         if number == len(plan):
                             return Report("finished", tuple(stops))
+                        message = f"Next step:\n{plan[number].brief()}{_RULES}"
+                    elif shadow:
+                        if len(recent) >= limits.stops_per_step:
+                            break
                         message = (
-                            f"That step is accepted. Next step:\n{plan[number].brief()}{_RULES}"
+                            f"You were stopped at a limit. Carry on with the same step.{_RULES}"
                         )
                     elif verdict.state == "unproven":
                         asked, message = True, _ask_for_tests(verdict)
@@ -228,4 +245,4 @@ async def run_plan(
                 return Report("stuck", tuple(stops))
             restarts += 1
         snapshots.restore(work)
-        message = _summary(plan, number, stops)
+        message = _summary(plan, number, stops, shadow)

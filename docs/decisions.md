@@ -10,3 +10,4 @@
 | 2026-12-21 | A step with any untested requirement is "unproven", not "done" | Silence about a requirement is not a pass |
 | 2026-12-21 | An "unproven" step goes back once for tests, and is then committed with a mark | The build does not stall, and the owner can find every weak spot |
 | 2026-12-21 | A project's code goes only to a model on this machine unless the owner says otherwise | Sending private code to a provider cannot be undone |
+| 2026-12-21 | The verifier starts on a new project in shadow mode | It rejected about 1 in 5 correct runs in its first test. Acting on that would send good work back again and again |
