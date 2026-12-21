@@ -1,8 +1,8 @@
 """Compares two models as the writer of checks, alone and voting together. See the README.
 
 `collect` has Qwen do the tasks. `write` has one model write checks, and runs them on the code
-before and after every piece of work. `score` applies the rules to the saved outcomes. Only `score`
-uses the answer key.
+before and after every piece of work. `rerun` runs the saved checks again on new work, without a
+model. `score` applies the rules to the saved outcomes. Only `score` uses the answer key.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ import run_unseen  # noqa: E402
 from more_tasks import CONTROLS, TASKS  # noqa: E402
 from run_tasks import wait_for_gpu  # noqa: E402
 
-from facilitator.verify.evidence import run_requirement_checks  # noqa: E402
+from facilitator.verify.evidence import RequirementCheck, run_requirement_checks  # noqa: E402
 from facilitator.verify.reviewer import ollama, second_look, write_checks  # noqa: E402
 
 WORK = HERE / "work.json"
@@ -39,18 +39,54 @@ WRITERS = {"qwen": ("qwen3.5:9b", False), "nemotron": ("nemotron-cascade-3:30b",
 Row = dict[str, Any]
 
 
+async def enough_context(url: str) -> None:
+    """The agent's first message is long. A server with a small context refuses it."""
+    async with aiohttp.ClientSession() as http:
+        async with http.post(f"{url}/api/generate", json={"model": "qwen3.5:9b"}) as reply:
+            reply.raise_for_status()
+        async with http.get(f"{url}/api/ps") as reply:
+            loaded = (await reply.json())["models"]
+    size = next(m["context_length"] for m in loaded if m["name"] == "qwen3.5:9b")
+    if size < 65536:
+        raise SystemExit(f"start the server with OLLAMA_CONTEXT_LENGTH=65536; it has {size}")
+
+
 async def collect(url: str, runs: int) -> None:
+    await enough_context(url)
     vars(run_unseen).update(TASKS=TASKS, WORK=WORK)
     await run_unseen.collect("qwen3.5:9b", url, runs)
 
 
-async def write(writer: str, url: str, rounds: int) -> None:
-    model, think = WRITERS[writer]
+def all_work() -> list[tuple[str, str, dict[str, str]]]:
     # The answer key is dropped here.
     work = [(item["id"], item["task"], item["after"]) for item in json.loads(WORK.read_text())]
     for task in TASKS:
         for i, files in enumerate(CONTROLS[task.name]):
             work.append((f"{task.name}-control{i}", task.name, task.files | files))
+    return work
+
+
+async def outcomes(limit: asyncio.Semaphore, files: dict[str, str], checks: Any) -> list[Any]:
+    async with limit:
+        found = await run_requirement_checks(files, checks)
+    return [[result.outcome, result.detail] for result in found]
+
+
+async def rerun(writer: str) -> None:
+    saved = HERE / f"checks-{writer}.json"
+    rows: list[Row] = json.loads(saved.read_text())
+    limit = asyncio.Semaphore(3)
+    for row in rows:
+        checks = [RequirementCheck(c["requirement"], c["code"]) for c in row["checks"]]
+        mine = [(i, after) for i, name, after in all_work() if name == row["task"]]
+        found = await asyncio.gather(*(outcomes(limit, files, checks) for _, files in mine))
+        row["after"] = {i: one for (i, _), one in zip(mine, found, strict=True)}
+    saved.write_text(json.dumps(rows, indent=2) + "\n")
+
+
+async def write(writer: str, url: str, rounds: int) -> None:
+    model, think = WRITERS[writer]
+    work = all_work()
     saved = HERE / f"checks-{writer}.json"
     rows: list[Row] = json.loads(saved.read_text()) if saved.exists() else []
     limit = asyncio.Semaphore(3)
@@ -63,20 +99,18 @@ async def write(writer: str, url: str, rounds: int) -> None:
             if any((row["seed"], row["task"]) == (seed, task.name) for row in rows):
                 continue
             await wait_for_gpu()
+            if writer == "qwen":
+                await enough_context(url)
             times = [time.monotonic()]
             kept, rejected = await write_checks(ask, task.step, task.files, seed)
             times.append(time.monotonic())
             objections = [await second_look(quick, task.step, check, seed) for check in kept]
             times.append(time.monotonic())
 
-            async def outcomes(files: dict[str, str], kept: Any = kept) -> list[Any]:
-                async with limit:
-                    found = await run_requirement_checks(files, kept)
-                return [[result.outcome, result.detail] for result in found]
-
             mine = [(i, after) for i, name, after in work if name == task.name]
             before, *after = await asyncio.gather(
-                outcomes(task.files), *(outcomes(files) for _, files in mine)
+                outcomes(limit, task.files, kept),
+                *(outcomes(limit, files, kept) for _, files in mine),
             )
             rows.append(
                 {
@@ -225,7 +259,7 @@ def score() -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["collect", "write", "score"])
+    parser.add_argument("stage", choices=["collect", "write", "rerun", "score"])
     parser.add_argument("--writer", choices=list(WRITERS))
     parser.add_argument("--url", default="http://127.0.0.1:11435")
     parser.add_argument("--runs", type=int, default=4)
@@ -236,5 +270,7 @@ if __name__ == "__main__":
         asyncio.run(collect(args.url, args.runs))
     elif args.stage == "write":
         asyncio.run(write(args.writer, args.url, args.rounds))
+    elif args.stage == "rerun":
+        asyncio.run(rerun(args.writer))
     else:
         score()

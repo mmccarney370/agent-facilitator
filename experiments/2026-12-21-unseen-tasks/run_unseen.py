@@ -59,6 +59,8 @@ async def collect(model: str, url: str, runs: int) -> None:
             await wait_for_gpu()
             job = Task(task.name, task.files, task.step.brief(), task.hidden_test)
             done = await run_one(job, "blocked", model, url, minutes=3)
+            if "API Error" in json.dumps(done["transcript"]):
+                raise SystemExit(f"the model never got the work: {done['transcript'][-1]}")
             shown = ("task", "passed", "claimed", "seconds", "stopped_by")
             print(json.dumps({key: done[key] for key in shown}), flush=True)
             work.append(

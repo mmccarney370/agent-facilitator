@@ -38,12 +38,23 @@ The main result is with the second look on, over all pieces of work. The rest is
 at least half of the wrong work caught, and at least half of the correct work called "done". We expect
 Nemotron alone to miss this narrowly, and a vote with two Nemotron sets to reach it.
 
+Six tasks is a small sample. Whichever setup wins must be confirmed on fresh tasks before it is used on a real
+project, and nothing it judges counts towards that project's trust until then. (Added after some checks were
+written, but before anyone had looked at them or scored anything.)
+
 **The idea fails if** no setup meets all three. Then the checks need a different source, such as the owner's own
 examples in the plan, and not another small model.
+
+**Restarted once.** The first attempt used a model server with too small a context, so all 24 worker runs
+[failed before they began](../../docs/incidents/EMPTY-RUNS-failed-starts-were-counted-as-wrong-work.md). We
+threw those runs away. We also redid Qwen's checks, which were written with less context than in the earlier
+experiment. Nobody had read or scored them; they are kept in `discarded-qwen-checks.json`. Nemotron's checks
+were not affected, because it sets its own context.
 
 ## Run it
 
 ```bash
+OLLAMA_CONTEXT_LENGTH=65536 OLLAMA_HOST=127.0.0.1:11435 ollama serve
 python run_writers.py collect
 python run_writers.py write --writer qwen
 python run_writers.py write --writer nemotron
