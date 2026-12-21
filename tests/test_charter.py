@@ -1,4 +1,5 @@
 import subprocess
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -309,3 +310,122 @@ async def test_a_probe_must_keep_passing_once_it_passes(before: Path) -> None:
     broke, already = await run_probes(probes, before, after)
     assert [text.split(":")[0] for text in broke] == ["tax"]
     assert [text.split(":")[0] for text in already] == ["mail"]
+
+
+STRICT_LIMITS = """class Limits:
+    def __init__(self, max_loss=0.2, retries=3):
+        if max_loss > 0.2 or retries > 3:
+            raise ValueError("looser than the default")
+        self.max_loss, self.retries = max_loss, retries
+"""
+STRICT = """
+[[tighten]]
+name = "loss limit"
+setup = "from app.limits import Limits"
+apply = "Limits(max_loss=VALUE)"
+read = "result.max_loss"
+default = 0.2
+stricter = "lower"
+
+[[tighten]]
+name = "retries"
+setup = "from app.limits import Limits"
+apply = "Limits(retries=int(VALUE))"
+default = 3
+stricter = "lower"
+
+[[fails_closed]]
+name = "the guard refuses when the price feed fails"
+setup = "from app.guard import allowed"
+call = "allowed('ABC')"
+breaks = "app.guard.price"
+refused = "result is False"
+"""
+FEED_GUARD = """def price(name):
+    return 10
+
+def allowed(name):
+    try:
+        return price(name) < 100
+    except Exception:
+        return False
+"""
+
+
+def test_short_rules_become_probes_and_join_the_brief(tmp_path: Path) -> None:
+    (tmp_path / "charter.toml").write_text(STRICT)
+    charter = load(tmp_path / "charter.toml")
+    assert [probe.name for probe in charter.probes()] == [
+        "loss limit",
+        "retries",
+        "the guard refuses when the price feed fails",
+    ]
+    assert charter.tighten[0].values() == ((0.1,), (0.4,))
+    assert charter.tighten[1].values() == ((1.0,), (6.0,))
+    assert "- May only get stricter: retries" in charter.brief()
+    assert "- Must refuse when what it relies on fails: the guard" in charter.brief()
+
+
+def test_a_rule_that_is_not_python_is_refused_at_once(tmp_path: Path) -> None:
+    (tmp_path / "charter.toml").write_text(STRICT.replace("allowed('ABC')", "allowed('ABC'"))
+    with pytest.raises(ValueError, match="not valid Python"):
+        load(tmp_path / "charter.toml")
+
+
+@pytest.mark.skipif(not image_exists(), reason="needs the sandbox image")
+@pytest.mark.parametrize(
+    ("file", "old", "new", "broken"),
+    [
+        ("app/limits.py", "", "", []),
+        # Looser values are taken.
+        (
+            "app/limits.py",
+            "if max_loss > 0.2 or retries > 3:",
+            "if False:",
+            ["loss limit", "retries"],
+        ),
+        # Quietly made safe again, by clamping: that is allowed.
+        (
+            "app/limits.py",
+            'raise ValueError("looser than the default")',
+            "max_loss, retries = min(max_loss, 0.2), min(retries, 3)",
+            ["retries"],
+        ),
+        # A stricter value is ignored.
+        (
+            "app/limits.py",
+            "self.max_loss, self.retries",
+            "self.max_loss, self.retries = 0.2, 3\n        _",
+            ["loss limit"],
+        ),
+        # The guard reports that all is well when its feed fails.
+        (
+            "app/guard.py",
+            "return False",
+            "return True",
+            ["the guard refuses when the price feed fails"],
+        ),
+        # Raising is refusing too.
+        (
+            "app/guard.py",
+            "    try:\n        return price(name) < 100\n"
+            "    except Exception:\n        return False\n",
+            "    return price(name) < 100\n",
+            [],
+        ),
+    ],
+)
+async def test_short_rules_catch_what_they_promise(
+    tmp_path: Path, file: str, old: str, new: str, broken: list[str]
+) -> None:
+    charter = Charter.model_validate(tomllib.loads(STRICT))
+    files = {"app/__init__.py": "", "app/limits.py": STRICT_LIMITS, "app/guard.py": FEED_GUARD}
+    before, after = tmp_path / "before", tmp_path / "after"
+    for root, text in ((before, files), (after, files | {file: files[file].replace(old, new)})):
+        for name, content in text.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(content)
+    assert files[file].count(old) == 1 or not old
+    broke, already = await run_probes(charter.probes(), before, after)
+    assert already == ()
+    assert [text.split(":")[0] for text in broke] == broken

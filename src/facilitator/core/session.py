@@ -231,7 +231,7 @@ async def run_plan(
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
     """
-    if charter is not None and charter.probe and prove is None:
+    if charter is not None and charter.probes() and prove is None:
         raise ValueError("the charter has probes, and nothing was given to run them")
 
     def allowed(call: ToolCall) -> PermissionOutcome:

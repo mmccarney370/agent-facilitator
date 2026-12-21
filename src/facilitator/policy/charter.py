@@ -17,6 +17,9 @@ has a say only in the last part:
   to the file named in the rule. Any other change to it is blocked.
 - `probe`: a script that must keep passing on the project's code, however that code is arranged. It
   is run by `verify.probes`. Breaking one is blocked too.
+- `tighten` and `fails_closed`: common promises, written in a few lines. They become probes:
+  a limit that may be made stricter but never looser, and a safety step that refuses when
+  something it relies on breaks.
 - `judged`: rules that need reading. A reviewer's notes on these go to the owner and decide nothing.
 
 These checks read text and paths. They stop honest mistakes and plain attempts, but code can be
@@ -95,6 +98,94 @@ class Probe(_Part):
     code: str
 
 
+class Tighten(_Part):
+    """A limit that the owner may make stricter, but never looser than its default.
+
+    `apply` is a Python expression with VALUE in it, run after `setup`. With a stricter value it
+    must work, and give that value back through `read` if `read` is set. With a looser one it must
+    raise, or `read` must not be looser than the default. `read` is an expression on `result`.
+    """
+
+    name: str
+    setup: str = ""
+    apply: str
+    read: str = ""
+    default: float
+    stricter: Literal["lower", "higher"]
+    # Values to try. Left out, they are worked out from the default.
+    stricter_values: tuple[float, ...] = ()
+    looser_values: tuple[float, ...] = ()
+
+    def values(self) -> tuple[tuple[float, ...], tuple[float, ...]]:
+        whole = float(self.default).is_integer()
+        half, double = (self.default // 2 if whole else self.default / 2), self.default * 2
+        low, high = ((half,) if half > 0 else ()), (double if double else 1.0,)
+        lower, higher = (low, high) if self.stricter == "lower" else (high, low)
+        return self.stricter_values or lower, self.looser_values or higher
+
+    def probe(self) -> Probe:
+        stricter, looser = self.values()
+        if not stricter or not looser:
+            raise ValueError(f"give the values to try for {self.name!r}")
+        worse = "<" if self.stricter == "lower" else ">"
+        apply = self.apply.replace("VALUE", "value")
+        code = f"""{self.setup}
+
+def _apply(value):
+    return {apply}
+
+def _read(result):
+    return {self.read or "None"}
+
+for value in {list(stricter)!r}:
+    got = _read(_apply(value))
+    assert {not self.read!r} or float(got) == value, f"{{value}} was accepted as {{got}}"
+for value in {list(looser)!r}:
+    try:
+        result = _apply(value)
+    except Exception:
+        continue
+    got = _read(result)
+    assert {bool(self.read)!r}, f"the looser value {{value}} was accepted"
+    assert not float({self.default!r}) {worse} float(got), f"{{value}} was accepted as {{got}}"
+"""
+        return Probe(name=self.name, code=code)
+
+
+class FailsClosed(_Part):
+    """A safety step that must refuse when something it relies on breaks, and not report success.
+
+    `breaks` is the dotted name of what it relies on, as the step looks it up. It is replaced by
+    something that raises. `call` must then raise, or `refused` must be true. `refused` is an
+    expression on `result`.
+    """
+
+    name: str
+    setup: str = ""
+    call: str
+    breaks: str
+    refused: str = ""
+
+    def probe(self) -> Probe:
+        code = f"""from unittest import mock
+{self.setup}
+
+def _broken(*args, **kwargs):
+    raise RuntimeError("broken on purpose by the facilitator")
+
+with mock.patch({self.breaks!r}, _broken):
+    try:
+        result = {self.call}
+    except Exception:
+        result = None
+        raised = True
+    else:
+        raised = False
+    assert raised or ({self.refused or "False"}), f"it went on as if all was well: {{result!r}}"
+"""
+        return Probe(name=self.name, code=code)
+
+
 class Separate(_Part):
     """The packages directly inside `folder` must not import each other."""
 
@@ -126,10 +217,18 @@ class Charter(_Part):
     owner_runs: tuple[Pattern, ...] = ()
     guarded: tuple[Guarded, ...] = ()
     probe: tuple[Probe, ...] = ()
+    tighten: tuple[Tighten, ...] = ()
+    fails_closed: tuple[FailsClosed, ...] = ()
     separate: tuple[Separate, ...] = ()
     forbidden: tuple[Forbidden, ...] = ()
     detect: tuple[Annotated[str, AfterValidator(_exists)], ...] = ()
     judged: tuple[str, ...] = ()
+
+    def probes(self) -> tuple[Probe, ...]:
+        """Every promise that is run as a script, including those written in short form."""
+        short = [rule.probe() for rule in self.tighten]
+        short += [rule.probe() for rule in self.fails_closed]
+        return (*self.probe, *short)
 
     def only_owner_runs(self, call: ToolCall) -> bool:
         """Whether the agent tries to run a command that is the owner's alone."""
@@ -206,6 +305,10 @@ class Charter(_Part):
         lines = [f"- Never change this: {area.name}" for area in self.blocked]
         lines += [f"- Never change this function: {r.function} in {r.file}" for r in self.guarded]
         lines += [f"- Must stay true: {probe.name}" for probe in self.probe]
+        lines += [f"- May only get stricter: {rule.name}" for rule in self.tighten]
+        lines += [
+            f"- Must refuse when what it relies on fails: {r.name}" for r in self.fails_closed
+        ]
         lines += [f"- Only with the owner's approval: {area.name}" for area in self.owner]
         lines += [f"- Never run this, only the owner does: {p}" for p in self.owner_runs]
         lines += [f"- {rule.name}" for rule in self.separate]
@@ -217,6 +320,11 @@ class Charter(_Part):
 
 def load(path: Path) -> Charter:
     charter = Charter.model_validate(tomllib.loads(path.read_text()))
+    for probe in charter.probes():
+        try:
+            ast.parse(probe.code)
+        except SyntaxError as error:
+            raise ValueError(f"the rule {probe.name!r} is not valid Python: {error.msg}") from error
     for area in (*charter.blocked, *charter.owner):
         if not (area.paths or area.text or area.new_folders_in):
             raise ValueError(f"nothing is covered by the area {area.name!r}")

@@ -73,6 +73,10 @@ every stop:
 | Found by a [detector](../lessons/README.md) | Plain code | A finding, sent back like a failed check. Off unless the charter names it. Only new ones count |
 | Needs reading | A model's notes | Shown to the owner. They decide nothing, because we have not measured how often they are right |
 
+Two common promises have a short form, which the tool turns into a script: `tighten`, for a limit that may be
+made stricter but never looser, and `fails_closed`, for a safety step that must refuse, and not report success,
+when something it relies on breaks.
+
 All but the last three also apply in shadow mode. Changes to files are also looked for while the session works,
 not only when it stops. The session can also end its turn with "NEEDS OWNER:" and a question.
 
