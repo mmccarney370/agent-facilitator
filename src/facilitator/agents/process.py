@@ -12,6 +12,7 @@ import os
 import signal
 from collections import deque
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -28,6 +29,10 @@ class AgentCommand:
     process_cwd: Path | None = None
     # Runs on stop. Killing `docker run` does not kill its container, so this must.
     cleanup: Callable[[], Awaitable[None]] | None = field(default=None, compare=False)
+    # Holds every process of the agent still while the block runs.
+    frozen: Callable[[], AbstractAsyncContextManager[None]] = field(
+        default=contextlib.nullcontext, compare=False
+    )
 
 
 class AgentProcess:

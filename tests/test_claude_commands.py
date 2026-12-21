@@ -1,7 +1,5 @@
 """Which shell commands the real Claude agent runs without asking the facilitator."""
 
-import shutil
-import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -13,20 +11,13 @@ from facilitator.agents.sandboxed import sandboxed_claude
 from facilitator.agents.turn import run_turn
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.testing.fake_model import FakeModel
+from facilitator.testing.needs import image_exists
 from facilitator.workspace.credential_proxy import ANTHROPIC
-from facilitator.workspace.sandbox import IMAGE, WORKSPACE
-
-
-def _image_exists() -> bool:
-    if shutil.which("docker") is None:
-        return False
-    return (
-        subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode == 0
-    )
+from facilitator.workspace.sandbox import WORKSPACE
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(not _image_exists(), reason="needs Docker and the sandbox image")
+@pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
 @pytest.mark.parametrize(
     ("command", "asked", "ended"),
     [("cat a.txt", [], "completed"), ("touch b.txt", ["deny"], "failed")],

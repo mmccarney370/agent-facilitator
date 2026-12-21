@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 
 from facilitator.testing.claude_scenario import CONTENT, REAL_KEY, Case, run_claude
-from facilitator.workspace.sandbox import IMAGE, docker_env
+from facilitator.testing.needs import image_exists
+from facilitator.workspace.sandbox import IMAGE
 
 ADAPTER = (
     Path(__file__)
@@ -24,13 +25,6 @@ def _host_argv() -> list[str] | None:
         return None
     version = subprocess.run([node, "--version"], capture_output=True, text=True, check=True)
     return [node, str(ADAPTER)] if int(version.stdout[1:].split(".")[0]) >= 22 else None
-
-
-def _image_exists() -> bool:
-    if shutil.which("docker") is None:
-        return False
-    command = ["docker", "image", "inspect", IMAGE]
-    return subprocess.run(command, capture_output=True, env=docker_env()).returncode == 0
 
 
 HOST_ARGV = _host_argv()
@@ -48,7 +42,7 @@ MODES = [
         id="docker",
         marks=[
             pytest.mark.docker,
-            pytest.mark.skipif(not _image_exists(), reason=f"needs Docker and {IMAGE}"),
+            pytest.mark.skipif(not image_exists(), reason=f"needs Docker and {IMAGE}"),
         ],
     ),
 ]

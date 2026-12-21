@@ -51,8 +51,8 @@ The session cannot skip, configure or end the check. If it works too long or cha
 stopping, the facilitator stops it. If it gets stuck, the facilitator starts a new session from the last
 verified commit. [Why it works this way](docs/two-shapes.md).
 
-This is the design. So far, the sealed container works and the checking step is an early
-prototype.
+This is the design. So far, the sealed container works, and the session loop and the checking step are
+early prototypes that have not been joined up yet.
 
 It will never write project code itself, and it will not merge, push or deploy without a person
 agreeing.
@@ -75,6 +75,8 @@ agreeing.
 | [Sandbox](src/facilitator/workspace/sandbox.py) | Runs the agent in a container with no network, a read-only system and access to one folder |
 | [Credential proxy](src/facilitator/workspace/credential_proxy.py) | Gives the agent a placeholder key, and swaps in the real one outside the container |
 | [Permission policy](src/facilitator/policy/permissions.py) | Allows file edits inside the project folder and refuses the other requests it receives |
+| [Long session, early](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back. It forces a stop at a limit and restarts a stuck session. Tested with a scripted agent only |
+| [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone |
 | [Verification, early](src/facilitator/verify) | Tests finished work against its brief and decides in plain code. The checks a model writes for it are not reliable yet |
 | [Test tools](src/facilitator/testing) | A scripted agent and scripted models, so the tests need no account and cost nothing |
 

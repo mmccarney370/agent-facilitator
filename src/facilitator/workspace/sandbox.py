@@ -9,7 +9,8 @@ from __future__ import annotations
 import asyncio
 import os
 import secrets
-from collections.abc import Mapping, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,6 +68,7 @@ class Sandbox:
             env=docker_env(),
             session_cwd=WORKSPACE,
             cleanup=lambda: _remove(name),
+            frozen=lambda: _frozen(name),
         )
 
 
@@ -83,9 +85,23 @@ def _bind(source: Path, target: str) -> str:
     return f"type=bind,source={path},target={target}"
 
 
-async def _remove(name: str) -> None:
+async def _docker(*args: str) -> int:
     process = await asyncio.create_subprocess_exec(
-        "docker", "rm", "--force", name,
+        "docker", *args,
         stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL, env=docker_env(),
     )  # fmt: skip
-    await process.wait()
+    return await process.wait()
+
+
+async def _remove(name: str) -> None:
+    await _docker("rm", "--force", name)
+
+
+@asynccontextmanager
+async def _frozen(name: str) -> AsyncIterator[None]:
+    if await _docker("pause", name):
+        raise RuntimeError(f"could not freeze container {name}")
+    try:
+        yield
+    finally:
+        await _docker("unpause", name)

@@ -1,0 +1,134 @@
+"""Keeps verified copies of the work in a git repository that the agent cannot see.
+
+Git never runs inside the agent's folder, which could hold hooks or settings that the agent
+planted. Files are copied out first, and git is told to ignore any settings found among them.
+"""
+
+from __future__ import annotations
+
+import filecmp
+import os
+import shutil
+import subprocess
+from collections import Counter
+from collections.abc import Collection, Iterator
+from pathlib import Path
+
+# Made by tools and not part of the work. Named here, because the agent can edit .gitignore.
+SKIP = frozenset(
+    {".git", "__pycache__", ".venv", "node_modules", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+)
+
+MAX_READ = 10_000_000
+
+
+def _files(root: Path, skip: Collection[str]) -> Iterator[Path]:
+    """Files and links below `root`, as relative paths. Links are never followed."""
+    for folder, folders, names in os.walk(root):
+        links = [name for name in folders if Path(folder, name).is_symlink()]
+        folders[:] = [name for name in folders if name not in skip and name not in links]
+        for name in [*names, *links]:
+            path = Path(folder, name)
+            if name not in skip and (path.is_symlink() or path.is_file()):
+                yield path.relative_to(root)
+
+
+def _same(a: Path, b: Path) -> bool:
+    if a.is_symlink() or b.is_symlink():
+        return a.is_symlink() and b.is_symlink() and a.readlink() == b.readlink()
+    return a.is_file() and b.is_file() and filecmp.cmp(a, b)
+
+
+def _lines(path: Path) -> Counter[bytes]:
+    if path.is_symlink():
+        return Counter([os.fsencode(path.readlink())])
+    if path.is_file() and path.stat().st_size > MAX_READ:
+        return Counter({b"": path.stat().st_size // 40})  # Too big to read, so estimate.
+    return Counter(path.read_bytes().splitlines()) if path.is_file() else Counter()
+
+
+def changed_lines(before: Path, after: Path, skip: Collection[str] = SKIP) -> int:
+    """Lines added plus lines removed. Moving a line within a file does not count."""
+    total = 0
+    for name in {*_files(before, skip), *_files(after, skip)}:
+        old, new = before / name, after / name
+        if not _same(old, new):
+            was, now = _lines(old), _lines(new)
+            # A change that this cannot see as lines, such as a new empty file, counts as one.
+            total += max((was - now).total() + (now - was).total(), 1)
+    return total
+
+
+def replace_contents(source: Path, target: Path, skip: Collection[str] = SKIP) -> None:
+    """Make `target` hold exactly the files in `source`, apart from skipped names."""
+    target.mkdir(parents=True, exist_ok=True)
+    for name in list(_files(target, skip)):
+        (target / name).unlink()
+    for name in _files(source, skip):
+        goal = target / name
+        if goal.is_dir() and not goal.is_symlink():
+            shutil.rmtree(goal)  # Only empty folders and skipped names are left in it.
+        goal.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / name, goal, follow_symlinks=False)
+
+
+class Snapshots:
+    """`verified` is always a plain copy of the last commit on the run branch."""
+
+    def __init__(self, folder: Path, skip: Collection[str] = SKIP) -> None:
+        self.verified = folder / "verified"
+        self._git_dir = folder / "record.git"
+        self._skip = skip
+
+    def _git(self, *args: str) -> str:
+        env = {
+            "PATH": os.environ["PATH"],
+            "GIT_DIR": str(self._git_dir),
+            "GIT_WORK_TREE": str(self.verified),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+        }
+        for role in ("AUTHOR", "COMMITTER"):
+            env |= {f"GIT_{role}_NAME": "facilitator", f"GIT_{role}_EMAIL": "facilitator@localhost"}
+        done = subprocess.run(  # noqa: S603
+            ["git", "-c", "core.hooksPath=" + os.devnull, *args],  # noqa: S607
+            env=env, cwd=self.verified, capture_output=True, text=True, check=False,
+        )  # fmt: skip
+        if done.returncode:
+            raise RuntimeError(f"git {args[0]} failed: {done.stderr.strip()}")
+        return done.stdout.strip()
+
+    def start(self, source: Path) -> str:
+        replace_contents(source, self.verified, self._skip)
+        self._git("init", "--quiet", "--initial-branch=run")
+        # This file outranks any .gitattributes in the work, which could change what is stored.
+        info = self._git_dir / "info"
+        info.mkdir(exist_ok=True)
+        (info / "attributes").write_text("* -text -filter -ident -working-tree-encoding\n")
+        return self._commit("Starting point")
+
+    def _commit(self, message: str) -> str:
+        self._git("add", "--all", "--force", ".")
+        self._git("commit", "--quiet", "--allow-empty", "--message", message)
+        return self.head()
+
+    def head(self) -> str:
+        return self._git("rev-parse", "HEAD")
+
+    def accept(self, work: Path, message: str) -> str:
+        """Commit a verified copy of the work."""
+        replace_contents(work, self.verified, self._skip)
+        return self._commit(message)
+
+    def roll_back(self, commit: str) -> str:
+        """Undo one verified stop with a new commit, keeping the ones after it."""
+        try:
+            self._git("revert", "--no-edit", commit)
+        except RuntimeError:
+            self._git("revert", "--abort")
+            raise
+        return self.head()
+
+    def restore(self, target: Path) -> None:
+        """Put the last verified files back into the agent's folder."""
+        replace_contents(self.verified, target, self._skip)

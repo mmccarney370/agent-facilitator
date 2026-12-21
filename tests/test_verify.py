@@ -1,11 +1,10 @@
-import shutil
-import subprocess
 from typing import Any
 
 import aiohttp
 import pytest
 from aiohttp import web
 
+from facilitator.testing.needs import image_exists
 from facilitator.verify.evidence import (
     CheckResult,
     RequirementCheck,
@@ -16,18 +15,8 @@ from facilitator.verify.evidence import (
 from facilitator.verify.reviewer import NoAnswer, ollama, second_look, write_checks
 from facilitator.verify.step import Requirement, Step
 from facilitator.verify.verdict import decide
-from facilitator.workspace.sandbox import IMAGE
 
-
-def _image_exists() -> bool:
-    if shutil.which("docker") is None:
-        return False
-    return (
-        subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode == 0
-    )
-
-
-needs_image = pytest.mark.skipif(not _image_exists(), reason="needs Docker and the sandbox image")
+needs_image = pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
 PASS, FAIL = CheckResult("R1", "passed"), CheckResult("R1", "failed", "boom")
 INVALID = CheckResult("R1", "invalid")
 KEEP_PASS, KEEP_FAIL = CheckResult("K1", "passed"), CheckResult("K1", "failed", "changed")

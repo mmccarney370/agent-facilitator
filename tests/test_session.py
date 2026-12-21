@@ -1,0 +1,205 @@
+import asyncio
+import subprocess
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import pytest
+
+from facilitator.agents.base import (
+    AgentCapabilities,
+    AgentEvent,
+    AgentProfile,
+    MessageChunk,
+    PermissionOutcome,
+    ThoughtChunk,
+    TurnEnded,
+)
+from facilitator.agents.process import AgentCommand
+from facilitator.agents.turn import TurnLimits
+from facilitator.core.session import Report, SessionLimits, run_plan
+from facilitator.testing.needs import image_exists
+from facilitator.verify.step import Requirement, Step
+from facilitator.verify.verdict import Verdict
+from facilitator.workspace.sandbox import Sandbox
+from facilitator.workspace.snapshots import Snapshots
+
+PLAN = [Step(name, (Requirement("R1", f"{name}.txt says good"),)) for name in ("one", "two")]
+# What the agent does in one turn: file name to text. None means it crashes afterwards.
+Turn = dict[str, str] | None
+
+
+class Scripted:
+    """Plays the same list of turns in order, across all sessions."""
+
+    def __init__(self, work: Path, turns: list[Turn], chatty: bool = False) -> None:
+        self.work, self.turns, self.chatty = work, turns, chatty
+        self.prompts: list[tuple[int, str]] = []
+        self.started = 0
+        self.is_frozen = self.cancelled = False
+        self.command = AgentCommand([], {}, "", frozen=self._frozen)
+        self.profile = AgentProfile(
+            name="scripted", version="1", protocol_version=1, capabilities=AgentCapabilities()
+        )
+
+    @asynccontextmanager
+    async def _frozen(self) -> AsyncIterator[None]:
+        self.is_frozen = True
+        yield
+        self.is_frozen = False
+
+    @asynccontextmanager
+    async def open(self) -> AsyncIterator["Scripted"]:
+        self.started += 1
+        yield self
+
+    async def start(self) -> None: ...
+
+    async def stop(self) -> None: ...
+
+    async def new_session(self) -> str:
+        return "s"
+
+    async def resume_session(self, session: str) -> bool:
+        return False
+
+    async def answer_permission(self, request_id: str, outcome: PermissionOutcome) -> None: ...
+
+    async def cancel(self, session: str) -> None:
+        self.cancelled = True
+
+    async def prompt(self, session: str, text: str) -> AsyncGenerator[AgentEvent]:
+        assert not self.is_frozen
+        self.cancelled = False
+        self.prompts.append((self.started, text))
+        turn = self.turns.pop(0)
+        for name, content in (turn or {}).items():
+            (self.work / name).write_text(content)
+        yield MessageChunk(text="COMPLETE: yes")
+        while self.chatty and not self.cancelled:
+            await asyncio.sleep(0.001)
+            yield ThoughtChunk(text="hm")
+        reason = "cancelled" if self.cancelled else "crashed" if turn is None else "finished"
+        yield TurnEnded.model_validate({"reason": reason})
+
+
+async def run(
+    tmp_path: Path, turns: list[Turn], limits: SessionLimits | None = None, chatty: bool = False
+) -> tuple[Report, Scripted, Snapshots]:
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "start.txt").write_text("start\n")
+    record = Snapshots(tmp_path / "record")
+    record.start(work)
+    agent = Scripted(work, turns, chatty)
+    frozen: list[bool] = []
+
+    async def verify(step: Step, before: Path, after: Path, claimed: bool) -> Verdict:
+        frozen.append(agent.is_frozen)
+        path = after / f"{step.goal}.txt"
+        text = path.read_text() if path.exists() else "missing"
+        if text == "good":
+            return Verdict("done", (), False)
+        if text == "unclear":
+            return Verdict("unproven", ("R1: not tested",), False)
+        return Verdict("not_done", (f"{text}: failed",), claimed)
+
+    report = await run_plan(PLAN, work, record, agent.open, verify, lambda call: "deny", limits)
+    # Every check happened while the agent was held still, unless it was gone.
+    assert frozen == [stop.ended != "crashed" for stop in report.stops]
+    return report, agent, record
+
+
+def log(record: Snapshots) -> list[str]:
+    command = ["git", "-C", str(record._git_dir), "log", "--reverse", "--format=%s"]
+    return subprocess.run(command, capture_output=True, text=True).stdout.split("\n")[1:-1]
+
+
+async def test_one_session_goes_through_the_plan(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": "bad"}, {"one.txt": "good"}, {"two.txt": "good"}]
+    report, agent, record = await run(tmp_path, turns)
+    assert report.outcome == "finished"
+    assert agent.started == 1
+    assert [stop.verdict.state for stop in report.stops] == ["not_done", "done", "done"]
+    assert log(record) == ["one", "two"]  # One commit for each verified stop, and no others.
+    assert report.stops[0].verdict.false_claim
+    assert "1. bad: failed" in agent.prompts[1][1]
+
+
+async def test_a_stuck_session_is_replaced_by_one_with_a_clean_summary(tmp_path: Path) -> None:
+    turns: list[Turn] = [
+        {"one.txt": "good"},
+        {"two.txt": "bad", "junk.txt": "junk"},
+        {"two.txt": "bad"},
+        {"two.txt": "good"},
+    ]
+    report, agent, record = await run(tmp_path, turns)
+    assert report.outcome == "finished"
+    assert [session for session, _ in agent.prompts] == [1, 1, 1, 2]
+    summary = agent.prompts[-1][1]
+    assert "- one" in summary
+    assert "bad: failed" in summary
+    assert "COMPLETE: yes\n" not in summary
+    assert not (record.verified / "junk.txt").exists()  # It started from the last verified commit.
+
+
+async def test_the_owner_is_asked_when_a_new_session_is_stuck_too(tmp_path: Path) -> None:
+    report, agent, record = await run(tmp_path, [{"one.txt": "bad"}] * 4)
+    assert (report.outcome, agent.started, log(record)) == ("stuck", 2, [])
+
+
+async def test_changing_failures_still_run_out(tmp_path: Path) -> None:
+    turns: list[Turn] = [{"one.txt": f"bad{i}"} for i in range(8)]
+    report, agent, _ = await run(tmp_path, turns)
+    assert (report.outcome, len(report.stops), agent.started) == ("stuck", 8, 2)
+
+
+async def test_unproven_work_is_never_committed(tmp_path: Path) -> None:
+    report, _, record = await run(tmp_path, [{"one.txt": "unclear"}])
+    assert (report.outcome, log(record)) == ("unproven", [])
+
+
+async def test_a_crashed_agent_is_verified_and_replaced(tmp_path: Path) -> None:
+    report, agent, _ = await run(tmp_path, [None, {"one.txt": "good"}, {"two.txt": "good"}])
+    assert (report.outcome, agent.started) == ("finished", 2)
+    assert report.stops[0].ended == "crashed"
+
+
+@pytest.mark.parametrize(
+    ("limits", "stopped_by"),
+    [
+        (SessionLimits(TurnLimits(poll=0.05), changed_lines=10), "change_limit"),
+        (SessionLimits(TurnLimits(wall=0.2)), "time_limit"),
+    ],
+)
+async def test_a_stop_is_forced_and_verified(
+    tmp_path: Path, limits: SessionLimits, stopped_by: str
+) -> None:
+    """The agent never stops talking, so nothing but the limit can end its turn."""
+    big = "x\n" * 50
+    turns: list[Turn] = [{"one.txt": "good", "a": big}, {"two.txt": "good", "b": big}]
+    report, _, record = await run(tmp_path, turns, limits, chatty=True)
+    assert [stop.stopped_by for stop in report.stops] == [stopped_by] * 2
+    assert (report.outcome, log(record)) == ("finished", ["one", "two"])
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
+async def test_a_frozen_container_changes_nothing(tmp_path: Path) -> None:
+    ticks = tmp_path / "ticks"
+    loop = "while :; do echo x >> ticks; sleep 0.02; done"
+    command = Sandbox(tmp_path).command(["sh", "-c", loop], {})
+    process = await asyncio.create_subprocess_exec(*command.argv, env=dict(command.env))
+    try:
+        while not ticks.exists() or ticks.stat().st_size < 4:
+            await asyncio.sleep(0.05)
+        async with command.frozen():
+            size = ticks.stat().st_size
+            await asyncio.sleep(0.4)
+            assert ticks.stat().st_size == size
+        await asyncio.sleep(0.4)
+        assert ticks.stat().st_size > size
+    finally:
+        assert command.cleanup is not None
+        await command.cleanup()
+        await process.wait()
