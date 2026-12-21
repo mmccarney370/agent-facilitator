@@ -165,8 +165,16 @@ async def review_by_opinion(
 
 
 def ollama(
-    http: aiohttp.ClientSession, url: str, model: str, attempts: int = 3, *, think: bool = False
+    http: aiohttp.ClientSession,
+    url: str,
+    model: str,
+    attempts: int = 3,
+    *,
+    think: bool = False,
+    context: int | None = None,
 ) -> Ask:
+    """`context` is in tokens. Changing it between calls makes the server load the model again."""
+
     async def ask(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
         for attempt in range(attempts):
             body = {
@@ -180,7 +188,7 @@ def ollama(
                     "temperature": 0.6,
                     # Thinking counts towards the limit.
                     "num_predict": 20000 if think else 6000,
-                    **({"num_ctx": 32768} if think else {}),
+                    **({"num_ctx": context} if context else {}),
                 },
             }
             async with http.post(f"{url}/api/chat", json=body) as reply:

@@ -56,8 +56,9 @@ async def write(writer: str, url: str, rounds: int) -> None:
     limit = asyncio.Semaphore(3)
 
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
-        ask = ollama(http, url, model, think=think)
-        quick = ollama(http, url, model)
+        context = 32768 if think else None  # Thinking needs room.
+        ask = ollama(http, url, model, think=think, context=context)
+        quick = ollama(http, url, model, context=context)
         for seed, task in product(range(1, rounds + 1), TASKS):
             if any((row["seed"], row["task"]) == (seed, task.name) for row in rows):
                 continue
