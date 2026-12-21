@@ -11,11 +11,12 @@ import json
 import secrets
 import tempfile
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
 from facilitator.workspace.sandbox import Sandbox
+from facilitator.workspace.snapshots import replace_contents
 
 Files = Mapping[str, str]
 Outcome = Literal["passed", "failed", "invalid"]
@@ -82,7 +83,7 @@ results = []
 for source in job["checks"]:
     try:
         done = subprocess.run([sys.executable, "-P", "-c", CHILD], input=source + "\0" + job["secret"],
-                              capture_output=True, text=True, timeout=10)
+                              capture_output=True, text=True, timeout=job["seconds"])
         ok = done.returncode == 0 and job["secret"] in done.stdout
         outcome = "passed" if ok else "invalid" if done.returncode == 3 else "failed"
         detail = "" if ok else (done.stderr.strip().splitlines() or ["stopped early"])[-1]
@@ -93,8 +94,14 @@ print(job["secret"] + json.dumps(results))
 """  # noqa: E501
 
 
-async def _run(files: Files, argv: Sequence[str], stdin: str, limit: float) -> tuple[int, str]:
+async def _run(
+    files: Files | Path, argv: Sequence[str], stdin: str, limit: float, base: Sandbox | None = None
+) -> tuple[int, str]:
+    """`base` holds what the project needs to run. Its own folder is replaced by a copy."""
     with tempfile.TemporaryDirectory(prefix="facilitator-verify-") as temp:
+        if isinstance(files, Path):
+            replace_contents(files, Path(temp))
+            files = {}
         for name, content in files.items():
             path = PurePosixPath(name)
             if path.is_absolute() or ".." in path.parts:
@@ -102,7 +109,8 @@ async def _run(files: Files, argv: Sequence[str], stdin: str, limit: float) -> t
             target = Path(temp, path)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)  # noqa: ASYNC240 - small local files
-        command = Sandbox(Path(temp)).command(argv, {})
+        sandbox = replace(base, clone=Path(temp)) if base else Sandbox(Path(temp))
+        command = sandbox.command(argv, {})
         process = await asyncio.create_subprocess_exec(
             *command.argv,
             env=dict(command.env),
@@ -132,13 +140,20 @@ async def run_configured_checks(
 
 
 async def run_requirement_checks(
-    files: Files, checks: Sequence[RequirementCheck], limit: float = 180
+    files: Files | Path,
+    checks: Sequence[RequirementCheck],
+    limit: float = 180,
+    *,
+    base: Sandbox | None = None,
+    seconds: float = 10,  # For each check.
 ) -> list[CheckResult]:
     if not checks:
         return []
     secret = secrets.token_hex(16)
-    job = json.dumps({"secret": secret, "checks": [check.code for check in checks]})
-    _, output = await _run(files, ["python3", "-I", "-c", _RUNNER], job, limit)
+    job = json.dumps(
+        {"secret": secret, "seconds": seconds, "checks": [check.code for check in checks]}
+    )
+    _, output = await _run(files, ["python3", "-I", "-c", _RUNNER], job, limit, base)
     _, found, answer = output.rpartition(secret)
     if not found:
         return [CheckResult(check.requirement, "failed", output[-300:]) for check in checks]

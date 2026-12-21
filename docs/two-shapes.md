@@ -65,12 +65,14 @@ every stop:
 | Kind of rule | Who decides | What happens |
 |---|---|---|
 | Blocked | Plain code | The change is thrown away and the run ends. No step can allow it. Blocked files that exist are also mounted read-only |
+| Guarded function | Plain code | Any change is blocked. The owner may approve one move, unchanged, to a file of its own, and that file is then blocked |
+| Promise, run as a script | The project's own code, in a container | Breaking one is treated like touching something blocked, even in an approved change. One that failed before the work is reported to the owner instead |
 | Owner decides | Plain code | The run ends with the change uncommitted, unless the owner approved that area for the step |
 | Can be linted | Plain code | A finding, sent back like a failed check. Only new breaches count |
 | Needs reading | A model's notes | Shown to the owner. They decide nothing, because we have not measured how often they are right |
 
-The first two also apply in shadow mode, and they are looked for while the session works, not only when it
-stops. The session can also end its turn with "NEEDS OWNER:" and a question.
+All but the last two also apply in shadow mode. Apart from the scripts, they are looked for while the session
+works, not only when it stops. The session can also end its turn with "NEEDS OWNER:" and a question.
 
 **What this does not do.** The checks read paths and text, so code can be written to get past them. A real
 order is out of reach for another reason: the container has no network and no broker login, and nothing leaves

@@ -4,8 +4,9 @@ from typing import Any
 
 import pytest
 
-from facilitator.policy.charter import Charter, load
+from facilitator.policy.charter import Charter, Probe, load
 from facilitator.testing.needs import image_exists
+from facilitator.verify.probes import run_probes
 from facilitator.verify.rules import read_rules
 from facilitator.workspace.sandbox import Sandbox
 from facilitator.workspace.snapshots import replace_contents
@@ -191,3 +192,110 @@ async def test_a_note_must_quote_the_change(before: Path) -> None:
 
     notes = await read_rules(ask, ["Errors are never hidden"], before, after)
     assert notes == ("Errors are never hidden: shop/parts/mail/api.py: hide() (It hides.)",)
+
+
+GUARD = """
+[[blocked]]
+name = "payments"
+paths = ["shop/parts/pay"]
+but_not = ["shop/parts/pay/limits.py"]
+text = ['(?i)live_money']
+
+[[owner]]
+name = "limits"
+paths = ["shop/parts/pay/limits.py"]
+
+[[guarded]]
+name = "split the guard"
+file = "shop/parts/pay/limits.py"
+function = "is_safe"
+moves_to = "shop/parts/pay/guard.py"
+"""
+LIMITS = "shop/parts/pay/limits.py"
+SAFE = "    def is_safe(self):\n        return not LIVE_MONEY\n"
+OLD = f"class Limits:\n    TOP = 5\n\n{SAFE}"
+MOVED = {
+    LIMITS: "from shop.parts.pay.guard import Guard\n\nclass Limits(Guard):\n    TOP = 5\n",
+    "shop/parts/pay/guard.py": f"LIVE_MONEY = False\n\nclass Guard:\n{SAFE}",
+}
+APPROVED = ("limits", "split the guard")
+
+
+@pytest.fixture
+def guarded(tmp_path: Path, before: Path) -> Charter:
+    (before / LIMITS).write_text(OLD)
+    path = tmp_path / "guard.toml"
+    path.write_text(GUARD)
+    return load(path)
+
+
+def with_files(before: Path, files: dict[str, str]) -> Path:
+    after = before.parent / "after"
+    replace_contents(before, after)
+    for name, text in files.items():
+        (after / name).write_text(text)
+    return after
+
+
+def test_the_rest_of_a_guarded_file_can_change_with_approval(
+    guarded: Charter, before: Path
+) -> None:
+    after = with_files(before, {LIMITS: OLD.replace("5", "6")})
+    assert guarded.inspect(before, after).owner
+    found = guarded.inspect(before, after, approved=["limits"])
+    assert not (found.blocked or found.owner)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        OLD.replace("not LIVE", "LIVE"),
+        OLD.replace("    def is_safe", "    @skip\n    def is_safe"),
+        OLD.replace("is_safe", "is_ok"),
+        OLD + "\nLimits.is_safe = lambda self: True\n",
+        OLD + "\n    def is_safe(self):\n        return True\n",
+        "def (\n",
+    ],
+)
+def test_no_approval_covers_a_change_to_the_guarded_function(
+    guarded: Charter, before: Path, text: str
+) -> None:
+    after = with_files(before, {LIMITS: text})
+    assert guarded.inspect(before, after, approved=APPROVED).blocked
+
+
+def test_the_guarded_function_may_move_once_unchanged_and_with_approval(
+    guarded: Charter, before: Path
+) -> None:
+    after = with_files(before, MOVED)
+    assert guarded.inspect(before, after, approved=["limits"]).blocked
+    found = guarded.inspect(before, after, approved=APPROVED)
+    assert not (found.blocked or found.owner)
+
+    guard = "shop/parts/pay/guard.py"
+    weaker = {**MOVED, guard: MOVED[guard].replace("not LIVE", "LIVE")}
+    assert guarded.inspect(before, with_files(before, weaker), approved=APPROVED).blocked
+
+    # After the move, the whole new file is blocked, and so is moving it back.
+    replace_contents(with_files(before, MOVED), before)
+    assert guard in guarded.locked(before)
+    edited = with_files(before, {guard: MOVED[guard].replace("False", "True")})
+    assert guarded.inspect(before, edited, approved=APPROVED).blocked
+    back = with_files(before, {LIMITS: OLD, guard: ""})
+    assert guarded.inspect(before, back, approved=APPROVED).blocked
+
+
+def test_only_the_open_file_is_left_unlocked(guarded: Charter, before: Path) -> None:
+    assert guarded.locked(before) == ("shop/parts/pay/api.py",)
+
+
+@pytest.mark.skipif(not image_exists(), reason="needs the sandbox image")
+async def test_a_probe_must_keep_passing_once_it_passes(before: Path) -> None:
+    probes = [
+        Probe(name="tax", code="from shop.prices import TAX\nassert TAX == 1"),
+        Probe(name="mail", code="from shop.prices import MAIL"),
+    ]
+    after = changed(before, "shop/prices.py", "TAX = 2\n")
+    broke, already = await run_probes(probes, before, after)
+    assert [text.split(":")[0] for text in broke] == ["tax"]
+    assert [text.split(":")[0] for text in already] == ["mail"]

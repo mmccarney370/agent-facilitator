@@ -20,3 +20,4 @@
 | 2026-12-21 | A project's standing rules are checked at every stop, by plain code where possible | They belong to no step, so checks of steps miss them. In the first project we read, one rule was broken in 32 places with nothing to catch it |
 | 2026-12-21 | Some areas are blocked outright, and no approval can open them during a run | For money and logins, a pause that someone can click through is too weak |
 | 2026-12-21 | A model's reading of the other rules is a note for the owner | How often it is right has not been measured |
+| 2026-12-21 | A safety function is guarded by its text and also by a script that uses it | The text can stay the same while the call to it is removed. In a trial on a real project, only the script caught that |

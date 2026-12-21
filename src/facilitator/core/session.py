@@ -11,7 +11,7 @@ import tempfile
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -37,6 +37,8 @@ StartAgent = Callable[[], AbstractAsyncContextManager[SessionAdapter]]
 Verify = Callable[[Step, Path, Path, bool], Awaitable[Verdict]]
 # Reads a change against the charter's judged rules: the last verified files, then the new ones.
 Review = Callable[[Path, Path], Awaitable[tuple[str, ...]]]
+# Runs the charter's probes on the same two folders. Gives what broke, and what was already broken.
+Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]]]
 # "blocked": the session changed something that is never its to change, and that was thrown away.
 # "needs_owner": the owner must decide. The change is left in the work folder, uncommitted.
 Outcome = Literal["finished", "stuck", "blocked", "needs_owner"]
@@ -199,6 +201,7 @@ async def run_plan(
     shadow: bool = True,
     charter: Charter | None = None,
     review: Review | None = None,
+    prove: Prove | None = None,
 ) -> Report:
     """Run every step, or end early when the owner is needed. `snapshots` must be started.
 
@@ -209,6 +212,8 @@ async def run_plan(
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
     """
+    if charter is not None and charter.probe and prove is None:
+        raise ValueError("the charter has probes, and nothing was given to run them")
     rules = _rules(charter)
     limits = limits or SessionLimits()
     stops: list[Stop] = []
@@ -252,6 +257,9 @@ async def run_plan(
                         found = Findings()
                         if charter is not None:
                             found = charter.inspect(snapshots.verified, copy, plan[number].approved)
+                        if prove is not None:
+                            broke, already = await prove(snapshots.verified, copy)
+                            found = replace(found, blocked=found.blocked + broke, already=already)
                         question = _question(turn) if charter else ""
                         if found.blocked:
                             ending = "blocked"

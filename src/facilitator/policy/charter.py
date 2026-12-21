@@ -1,7 +1,7 @@
 """A project's standing rules, as its owner wrote them, checked at every stop.
 
-A charter is a file kept outside the agent's folder, so the agent cannot change it. It has four
-parts, and plain code decides the first three:
+A charter is a file kept outside the agent's folder, so the agent cannot change it. A model
+has a say only in the last part:
 
 - `blocked`: never the agent's to change. The change is thrown away and the run ends. No step can
   allow it.
@@ -9,6 +9,10 @@ parts, and plain code decides the first three:
   approved that area for the step.
 - `separate` and `forbidden`: rules that a lint can check. A breach is a finding about the work.
   Only new breaches count, so the agent is not blamed for what was there before.
+- `guarded`: one function that must stay exactly as it is. The owner may approve moving it, once,
+  to the file named in the rule. Any other change to it is blocked.
+- `probe`: a script that must keep passing on the project's code, however that code is arranged. It
+  is run by `verify.probes`. Breaking one is blocked too.
 - `judged`: rules that need reading. A reviewer's notes on these go to the owner and decide nothing.
 
 These checks read text and paths. They stop honest mistakes and plain attempts, but code can be
@@ -20,16 +24,17 @@ from __future__ import annotations
 
 import ast
 import re
+import textwrap
 import tomllib
 from collections.abc import Collection, Iterator
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
-from facilitator.workspace.snapshots import MAX_READ, added_lines, changed_files
+from facilitator.workspace.snapshots import MAX_READ, SKIP, added_lines, changed_files, same_file
 
 
 def _compiles(pattern: str) -> str:
@@ -53,10 +58,29 @@ class Area(_Part):
 
     name: str
     paths: tuple[str, ...] = ()
+    # Files that are left out of `paths`. The text below still applies to them.
+    but_not: tuple[str, ...] = ()
     # Matched against each line that a change adds, in any file.
     text: tuple[Pattern, ...] = ()
     # Folders in which a new folder counts as touching this area. "." is the project itself.
     new_folders_in: tuple[str, ...] = ()
+
+
+class Guarded(_Part):
+    """A function that must not change. Its name must be defined once, in `file` or `moves_to`."""
+
+    name: str
+    file: str
+    function: str
+    # Where an approved step may move it. From then on that whole file is blocked.
+    moves_to: str
+
+
+class Probe(_Part):
+    """Python that raises if a promise of the project no longer holds."""
+
+    name: str
+    code: str
 
 
 class Separate(_Part):
@@ -80,11 +104,15 @@ class Findings:
     blocked: tuple[str, ...] = ()
     owner: tuple[str, ...] = ()
     broken: tuple[str, ...] = ()
+    # Probes that already failed before the work. Not the agent's fault, but the owner must know.
+    already: tuple[str, ...] = ()
 
 
 class Charter(_Part):
     blocked: tuple[Area, ...] = ()
     owner: tuple[Area, ...] = ()
+    guarded: tuple[Guarded, ...] = ()
+    probe: tuple[Probe, ...] = ()
     separate: tuple[Separate, ...] = ()
     forbidden: tuple[Forbidden, ...] = ()
     judged: tuple[str, ...] = ()
@@ -94,7 +122,15 @@ class Charter(_Part):
     ) -> tuple[tuple[str, ...], tuple[str, ...]]:
         """What the change touches that is blocked, and that the owner must decide on."""
         changed = changed_files(before, after)
-        blocked = [hit for area in self.blocked for hit in _touched(area, changed, before, after)]
+        moved, blocked = [], []
+        for rule in self.guarded:
+            state = _guard(rule, before, after)
+            if state == "moving" and rule.name in approved:
+                moved.append(Path(rule.moves_to))  # Known to hold the function, so not searched.
+            elif state != "kept":
+                blocked.append(f"{rule.name}: {rule.function} was changed or moved")
+        rest = [name for name in changed if name not in moved]
+        blocked += [hit for area in self.blocked for hit in _touched(area, rest, before, after)]
         owner = [
             hit
             for area in self.owner
@@ -123,12 +159,13 @@ class Charter(_Part):
     def locked(self, project: Path) -> tuple[str, ...]:
         """Blocked files and folders that exist, to be mounted read-only for the agent."""
         found = {
-            path.relative_to(project).as_posix()
+            name
             for area in self.blocked
             for pattern in area.paths
             for path in project.glob(pattern)
-            if not path.is_symlink()
+            for name in _without(path, project, area.but_not)
         }
+        found |= {rule.moves_to for rule in self.guarded if (project / rule.moves_to).is_file()}
         # A folder that is locked already covers what it holds.
         return tuple(
             sorted(
@@ -140,6 +177,8 @@ class Charter(_Part):
     def brief(self) -> str:
         """What the agent is told."""
         lines = [f"- Never change this: {area.name}" for area in self.blocked]
+        lines += [f"- Never change this function: {r.function} in {r.file}" for r in self.guarded]
+        lines += [f"- Must stay true: {probe.name}" for probe in self.probe]
         lines += [f"- Only with the owner's approval: {area.name}" for area in self.owner]
         lines += [f"- {rule.name}" for rule in self.separate]
         lines += [f"- {rule.name}" for rule in self.forbidden]
@@ -160,6 +199,56 @@ def _covers(patterns: Collection[str], name: Path) -> bool:
     return any(fnmatchcase(text, p) or fnmatchcase(text, p.rstrip("/") + "/*") for p in patterns)
 
 
+def _without(path: Path, project: Path, left_out: Collection[str]) -> Iterator[str]:
+    """`path`, or what it holds if some of that is left out."""
+    name = path.relative_to(project)
+    if path.is_symlink() or _covers(left_out, name):
+        return
+    if path.is_dir() and any(Path(other).is_relative_to(name) for other in left_out):
+        for child in path.iterdir():
+            if child.name not in SKIP:
+                yield from _without(child, project, left_out)
+    else:
+        yield name.as_posix()
+
+
+def _definitions(path: Path, function: str) -> list[str]:
+    """The source of everything in a file that gives this name a value."""
+    if path.is_symlink() or not path.is_file():
+        return []
+    try:
+        source = path.read_text()
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return ["cannot be read"]
+    found = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == function:
+            first = min([node.lineno, *(item.lineno for item in node.decorator_list)])
+            lines = source.splitlines()[first - 1 : node.end_lineno]
+            found.append(textwrap.dedent("\n".join(lines)))
+        elif (
+            isinstance(node, ast.Name | ast.Attribute)
+            and isinstance(node.ctx, ast.Store)
+            and function == (node.id if isinstance(node, ast.Name) else node.attr)
+        ):
+            found.append("assigned")
+    return found
+
+
+def _guard(rule: Guarded, before: Path, after: Path) -> Literal["kept", "moving", "broken"]:
+    old, new = (
+        (_definitions(p / rule.file, rule.function), _definitions(p / rule.moves_to, rule.function))
+        for p in (before, after)
+    )
+    if len(old[0]) + len(old[1]) != 1:
+        raise ValueError(f"{rule.function} is not defined exactly once in the project")
+    if old == new:
+        same = not old[1] or same_file(before / rule.moves_to, after / rule.moves_to)
+        return "kept" if same else "broken"
+    return "moving" if old[0] and new == ([], old[0]) else "broken"
+
+
 def _added(before: Path, after: Path) -> Iterator[str]:
     for line in added_lines(before, after):
         yield line.decode("utf-8", "replace")
@@ -169,7 +258,7 @@ def _touched(area: Area, changed: Collection[Path], before: Path, after: Path) -
     for name in changed:
         shown = f"{area.name}: {name.as_posix()}"
         new = after / name
-        if _covers(area.paths, name):
+        if _covers(area.paths, name) and not _covers(area.but_not, name):
             yield shown
         elif not area.text:
             pass

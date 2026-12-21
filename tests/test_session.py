@@ -17,8 +17,8 @@ from facilitator.agents.base import (
 )
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import TurnLimits
-from facilitator.core.session import Report, SessionLimits, run_plan
-from facilitator.policy.charter import Area, Charter, Forbidden
+from facilitator.core.session import Prove, Report, SessionLimits, run_plan
+from facilitator.policy.charter import Area, Charter, Forbidden, Probe
 from facilitator.testing.needs import image_exists
 from facilitator.verify.step import Requirement, Step
 from facilitator.verify.verdict import Verdict
@@ -93,9 +93,10 @@ async def run(
     shadow: bool = False,
     charter: Charter | None = None,
     plan: list[Step] = PLAN,
+    prove: Prove | None = None,
 ) -> tuple[Report, Scripted, Snapshots]:
     work = tmp_path / "work"
-    work.mkdir()
+    work.mkdir(parents=True)
     (work / "start.txt").write_text("start\n")
     record = Snapshots(tmp_path / "record")
     record.start(work)
@@ -123,6 +124,7 @@ async def run(
         limits,
         shadow=shadow,
         charter=charter,
+        prove=prove,
     )
     # Every check happened while the agent was held still, unless it was gone.
     assert frozen == [stop.ended != "crashed" for stop in report.stops]
@@ -343,3 +345,20 @@ async def test_the_session_can_ask_for_the_owner(
     report, _, _ = await run(tmp_path, [{}], shadow=True, charter=CHARTER)
     assert report.outcome == "needs_owner"
     assert report.stops[0].question == "a higher limit"
+
+
+async def test_a_broken_promise_ends_the_run_and_probes_cannot_be_forgotten(
+    tmp_path: Path,
+) -> None:
+    charter = Charter(probe=(Probe(name="p", code="assert True"),))
+
+    async def prove(before: Path, after: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        return (("p: broken",) if (after / "two.txt").exists() else ()), ("old: failing",)
+
+    with pytest.raises(ValueError, match="probes"):
+        await run(tmp_path / "a", [], charter=charter)
+    turns: list[Turn] = [{"one.txt": "good"}, {"two.txt": "good"}]
+    report, _, record = await run(tmp_path / "b", turns, charter=charter, prove=prove)
+    assert report.outcome == "blocked"
+    assert report.stops[0].rules.already == ("old: failing",)
+    assert len(log(record)) == 1

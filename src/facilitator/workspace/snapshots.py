@@ -33,7 +33,7 @@ def _files(root: Path, skip: Collection[str]) -> Iterator[Path]:
                 yield path.relative_to(root)
 
 
-def _same(a: Path, b: Path) -> bool:
+def same_file(a: Path, b: Path) -> bool:
     if a.is_symlink() or b.is_symlink():
         return a.is_symlink() and b.is_symlink() and a.readlink() == b.readlink()
     return a.is_file() and b.is_file() and filecmp.cmp(a, b)
@@ -50,7 +50,7 @@ def _lines(path: Path) -> Counter[bytes]:
 def changed_files(before: Path, after: Path, skip: Collection[str] = SKIP) -> list[Path]:
     """Files that were added, removed or changed, as relative paths."""
     names = {*_files(before, skip), *_files(after, skip)}
-    return sorted(name for name in names if not _same(before / name, after / name))
+    return sorted(name for name in names if not same_file(before / name, after / name))
 
 
 def added_lines(before: Path, after: Path) -> list[bytes]:
