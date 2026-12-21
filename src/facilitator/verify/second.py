@@ -140,8 +140,16 @@ def question(case: Case) -> str:
     )
 
 
-def with_opinion(verdict: Verdict, opinion: Opinion) -> Verdict:
-    """A difference turns "done" into "unproven". Nothing here can reject work or pass it."""
-    if verdict.state != "done" or opinion.state != "differs":
+def with_opinion(verdict: Verdict, opinion: Opinion, *, strict: bool = True) -> Verdict:
+    """Hold back "done" as "unproven" on a difference. Nothing here can reject work or pass it.
+
+    Work that may be stuck is held back too. With `strict`, so is work that could not be compared
+    for any other reason. Use that on real projects unless a test shows that it costs too much.
+    """
+    if verdict.state != "done" or opinion.state == "agrees":
         return verdict
-    return replace(verdict, state="unproven", reasons=(question(opinion.cases[0]),))
+    if opinion.state == "differs":
+        return replace(verdict, state="unproven", reasons=(question(opinion.cases[0]),))
+    if strict or opinion.late:
+        return replace(verdict, state="unproven", reasons=(f"no second opinion: {opinion.why}",))
+    return verdict

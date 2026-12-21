@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs every check before a push, so that main stays green. To use it:
+#   ln -s ../../scripts/pre-push .git/hooks/pre-push
+# It checks the working folder, so it also refuses if that differs from what is being pushed.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if ! git diff --quiet HEAD -- src tests experiments scripts pyproject.toml; then
+    echo "pre-push: commit or stash your changes first, so that the checks see what is pushed" >&2
+    exit 1
+fi
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+if scripts/check.sh > "$log" 2>&1; then
+    tail -1 "$log"
+else
+    tail -30 "$log" >&2
+    echo "pre-push: the checks failed, so nothing was pushed" >&2
+    exit 1
+fi

@@ -14,7 +14,6 @@ import hashlib
 import importlib
 import itertools
 import json
-import math
 import os
 import pkgutil
 import shutil
@@ -27,6 +26,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
+
+from facilitator.core.bars import surely_below
 
 ROLES = ("check_writer", "reviewer", "proofreader")
 Role = Literal["check_writer", "reviewer", "proofreader"]
@@ -273,17 +274,7 @@ def find(*, named: Iterable[str] = (), cloud: bool = False) -> Found:
 MIN_WRONG = MIN_CORRECT = 20
 # To leave shadow mode, the sealed set must also show with this confidence that fewer than 1 in 20
 # wrong pieces are called "done": no miss in 59, 1 in 93 or 2 in 124.
-CONFIDENCE = 0.95
 MAX_MISS_RATE = 1 / 20
-
-
-def surely_rare(missed: int, wrong: int) -> bool:
-    """Whether so few misses would be unlikely if the true rate were as high as the limit."""
-    chance = sum(
-        math.comb(wrong, k) * MAX_MISS_RATE**k * (1 - MAX_MISS_RATE) ** (wrong - k)
-        for k in range(missed + 1)
-    )
-    return wrong > 0 and chance <= 1 - CONFIDENCE
 
 
 def prompt_version() -> str:
@@ -347,7 +338,7 @@ class Scorecard:
 
     @property
     def confirmed(self) -> bool:
-        return surely_rare(self.sealed_missed, self.sealed_wrong)
+        return surely_below(self.sealed_missed, self.sealed_wrong, MAX_MISS_RATE)
 
     @property
     def passed(self) -> bool:

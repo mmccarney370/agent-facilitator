@@ -182,14 +182,6 @@ def test_a_pass_must_be_confirmed_on_the_sealed_set_before_shadow_mode_ends() ->
     assert not s.choice(MODEL, "reviewer", [card()], HERE).shadow
 
 
-@pytest.mark.parametrize(("missed", "enough"), [(0, 59), (1, 93), (2, 124), (3, 153)])
-def test_the_final_bar_needs_enough_wrong_pieces_to_be_sure(missed: int, enough: int) -> None:
-    assert s.surely_rare(missed, enough)
-    assert not s.surely_rare(missed, enough - 1)
-    assert not s.surely_rare(2, 40)  # 1 in 20, but it may just be luck.
-    assert not s.surely_rare(0, 0)
-
-
 def test_two_projects_with_one_name_keep_their_own_settings(tmp_path: Path) -> None:
     one, two = tmp_path / "a" / "app", tmp_path / "b" / "app"
     assert s.config_path(one) != s.config_path(two)

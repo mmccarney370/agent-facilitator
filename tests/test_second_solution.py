@@ -144,17 +144,28 @@ def test_a_difference_only_ever_holds_back_done(state: State, after: State) -> N
     if state == "done":
         assert "fee(50000)" in held.reasons[0]
         assert "The work gives 5" in held.reasons[0]
+    lone, stuck = t.Opinion(1, 10), t.Opinion(3, 10, 10, 9, late=1)
+    for opinion in (lone, stuck):
+        held = with_opinion(verdict, opinion)
+        assert held.state == after
+        assert state != "done" or "no second opinion" in held.reasons[0]
+    # The looser rule lets work pass that could not be compared, but never work that may be stuck.
+    assert with_opinion(verdict, lone, strict=False) == verdict
+    assert with_opinion(verdict, stuck, strict=False).state == after
     for nothing in (
         t.Opinion(3, 10, 10, 10, (), (case,)),
         t.Opinion(1, 10, 10, 10, (case,), (case,)),
     ):
-        assert with_opinion(verdict, nothing) == verdict
+        assert with_opinion(verdict, nothing, strict=False) == verdict
 
 
 @needs_image
 async def test_a_fault_at_one_exact_number_is_found_and_becomes_an_example() -> None:
     wrong, right, other = await asyncio.gather(
-        *(t.run_trials(files, [TRIAL], NUMBERS, seeds=80) for files in (WRONG, RIGHT, OTHER))
+        *(
+            t.run_trials(files, [TRIAL], NUMBERS, seeds=80, cover=True)
+            for files in (WRONG, RIGHT, OTHER)
+        )
     )
     # Different ways to be right agree, down to the kind of exception.
     assert t.compare(right, [other, other]).state == "agrees"
@@ -214,6 +225,7 @@ def fine(n):
         ],
         seeds=8,
         seconds=0.3,
+        cover=True,
     )
     hows = [{cell.how for cell in row} for row in found.cells]
     assert hows[:4] == [{"late"}, {"died"}, {"ok"}, {"unstable"}]
@@ -334,3 +346,11 @@ async def test_a_hang_does_not_hide_another_fault() -> None:
         (("f(0)",), "unfinished"),
         (("f(7)",), "result"),
     }
+
+
+@needs_image
+async def test_counting_branches_does_not_make_slow_code_look_stuck() -> None:
+    code = "def f(n):\n    for i in range(3_000_000):\n        n += i\n    return n\n"
+    trial = "from f import f\ndef trial(rng):\n    return f(rng.randint(0, 9))\n"
+    found = await t.run_trials({"f.py": code}, [trial], seeds=4, seconds=1.5, cover=True)
+    assert {cell.how for cell in found.cells[0]} == {"ok"}

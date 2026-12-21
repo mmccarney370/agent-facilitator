@@ -23,6 +23,8 @@ SEEDS = 300
 MIN_COMPARED = 1 / 2
 # A case that ran out of time is run again alone with this limit, to tell slow from stuck.
 LONG = 10.0
+# Cases of each trial that are run once more to count the branches they reach.
+COVERED = 100
 
 # Used in the container, and copied into an example that the owner settles.
 _HELPERS = '''
@@ -142,6 +144,8 @@ def child(source, seed, pipe):
                 given += [scope["show"](value) for value in rest]
             name = code.co_qualname.removesuffix(".__init__")
             calls.append((name + "(" + ", ".join(given) + ")")[:300])
+        if not job["cover"]:
+            return None  # Following every line is slow, and would make slow code look stuck.
         last = [None]
 
         def step(frame, event, arg):
@@ -160,7 +164,8 @@ def child(source, seed, pipe):
         exec(compile(source, "<trial>", "exec"), scope)
         rng = scope["Edges"](seed)
         rng.numbers = job["numbers"]
-        sys.settrace(trace)
+        if job["cover"] or job["calls"]:
+            sys.settrace(trace)
         try:
             found = scope["show"](scope["trial"](rng))
         finally:
@@ -281,19 +286,25 @@ async def run_trials(
     *,
     seeds: int | Sequence[int] = SEEDS,
     seconds: float = 2,  # For each case.
-    budget: float = 45,  # For each trial, in each of the two runs.
+    budget: float = 45,  # For each trial, in each run.
+    cover: bool = False,  # Count branches too.
+    calls: bool = True,  # List the calls, which slows the code. Not needed for the work itself.
     base: Sandbox | None = None,
 ) -> Runs:
     """Run every trial twice, and compare the two."""
     seeds = list(range(seeds)) if isinstance(seeds, int) else list(seeds)
     job: dict[str, object] = {"helpers": _HELPERS, "trials": list(trials)}
     job |= {"numbers": list(numbers), "seeds": seeds, "seconds": seconds}
-    job |= {"budget": budget, "memory": 2**30}
+    job |= {"budget": budget, "memory": 2**30, "cover": False, "calls": calls}
     limit = 30 + len(trials) * (budget + seconds)
     both: list[list[list[Cell]]] = []
     arcs: list[Any] = []
     skip: list[list[int]] = []
-    for _ in range(2):  # Each has another hash seed, so an order that rests on it shows up.
+    # Each run has another hash seed, so an order that rests on it shows up. The third only counts
+    # branches, on some of the cases, and its results are not used.
+    for turn in range(3 if cover else 2):
+        if turn == 2:
+            job |= {"cover": True, "seeds": seeds[:COVERED]}
         secret = secrets.token_hex(16)
         argv = ["python3", "-I", "-c", _TRIAL_RUNNER]
         text = json.dumps(job | {"secret": secret, "skip": skip})
@@ -301,10 +312,14 @@ async def run_trials(
         _, ran, answer = output.rpartition(secret)
         if not ran:
             lost = Cell("not run", "the container gave no answer")
+            if turn == 2:
+                break
             return Runs(tuple((lost,) * len(seeds) for _ in trials))
         rows, passed = json.loads(answer)
+        if turn == 2:
+            arcs = passed
+            break
         both.append([[Cell(how, text, tuple(calls)) for how, text, calls in row] for row in rows])
-        arcs += passed
         # No need to wait for these again.
         skip = [
             [t, seed]
@@ -470,6 +485,7 @@ async def judge(
     budget: float = 45,
     long: float = LONG,
     most: int = 3,
+    cover: bool = False,
     base: Sandbox | None = None,
 ) -> tuple[Opinion, Runs]:
     """Run the trials on the work and compare. `solutions` must have run the same ones.
@@ -478,7 +494,15 @@ async def judge(
     on it. That stops once `most` are stuck, or after ten. While any are left, it cannot agree.
     """
     work = await run_trials(
-        files, trials, numbers, seeds=seeds, seconds=seconds, budget=budget, base=base
+        files,
+        trials,
+        numbers,
+        seeds=seeds,
+        seconds=seconds,
+        budget=budget,
+        cover=cover,
+        calls=False,
+        base=base,
     )
     cells = [list(row) for row in work.cells]
     stuck = tried = 0
@@ -491,7 +515,7 @@ async def judge(
                 break
             tried += 1
             again = await run_trials(
-                files, [trials[t]], numbers, seeds=[seed], seconds=long, base=base
+                files, [trials[t]], numbers, seeds=[seed], seconds=long, calls=False, base=base
             )
             found = again.cells[0][0]
             if found.how == "late":

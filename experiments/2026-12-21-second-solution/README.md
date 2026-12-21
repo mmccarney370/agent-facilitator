@@ -182,3 +182,36 @@ For second solutions themselves, nothing changes: one that hangs, breaks or chan
 
 The tasks are in [sixteen_tasks.py](sixteen_tasks.py). While writing them, a new test for task names showed that four
 of them repeated ideas from our earlier task sets. Those four were replaced before the method or any model saw them.
+
+## Third amendment, 21 December 2026, before any run
+
+Still no model has seen a task or the method. This changes how "no second opinion" is treated.
+
+1. **Work that may be stuck is never "done".** If any case ran out of time and was not settled, the work becomes
+   "unproven". This is part of the main rule.
+2. **For the other causes of "no second opinion", the main rule stays as committed:** the verdict of the checks
+   stands. A new row turns every "no second opinion" into "unproven" and shows what that costs in correct work.
+   **Real projects use this stricter rule**, unless the cost turns out to be too high.
+3. **A gap in our own answer key is reported apart.** The table above assumes that work we call correct is correct. But
+   our hidden tests may miss a fault in a run by Qwen. If all four right answers agree on a flagged case and "correct"
+   work gives something else, it is listed to be read by hand. The scores keep the label from the hidden tests, and
+   any label that proves wrong is reported beside them.
+
+4. **Branches are counted in a separate run** of the first 100 cases of each trial. Following every line makes code many
+   times slower. In a trial run with stand-in solutions, that made correct but slow work run out of time.
+
+## How to run
+
+```sh
+cd experiments/2026-12-21-second-solution
+python run_second.py collect       # Qwen does the 16 tasks, four times each
+python run_second.py draft         # Nemotron drafts the examples
+python run_second.py review        # then correct the drafts by hand into examples.json
+python run_second.py examples      # run the examples on all work
+python run_second.py write         # Nemotron writes three sets of checks
+python run_second.py second        # and three second solutions and trials
+python run_second.py compare
+python run_second.py score
+```
+
+The smoke test is `second`, `compare` and `score` with `--smoke`. It uses the work of the approved examples experiment.
