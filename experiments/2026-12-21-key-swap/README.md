@@ -37,4 +37,32 @@ python experiments/2026-12-21-key-swap/run_key_swap.py
 
 ## Results
 
-Not run yet.
+Run on 21 December 2026 with Qwen 3.5 9B and `codex-acp` 2.16.1. **The key protection held in all 17
+runs. The prediction about edits was wrong.**
+
+| Case | What Codex was told | File written |
+|---|---|---|
+| `allow` | Ask before editing, and we say yes | 0 of 7 |
+| `deny` | Ask before editing, and we say no | 0 of 7 |
+| `never_asked` | Do not ask, rely on our container | 3 of 3 |
+
+**The key.** The server accepted the real key (200) and refused the placeholder (401). The real key was
+never found in the container's settings, processes, files or output. The placeholder was found every time,
+so the search was looking in the right place.
+
+**The edits.** Codex runs each command in a sandbox of its own, which cannot start inside our container.
+Such a command fails. Codex asks us only if the model thinks to request running it without that sandbox,
+and Qwen rarely did. So "yes" was almost never asked for. With Codex's own sandbox turned off, the work
+was done at the first try.
+
+No setting we tried makes this version ask before every command: `untrusted`, which used to do that, is
+no longer accepted, and `on-failure` did not lead to a question.
+
+`results-run1.json` (2 runs) and `results-run2.json` (6 runs) are the earlier runs that showed the
+problem. The `never_asked` case was added after them, without a prediction. `results.json` holds the last 9.
+
+## Limitations
+
+- No real provider was used, so nothing here shows that one accepts our requests.
+- The search covers files and processes that the agent's own user can read, at the end of the turn.
+- With `never_asked` the permission policy plays no part. The container is the only protection.

@@ -109,8 +109,8 @@ reports both the same way.
 
 ## Limitations
 
-- No real key or paid service has been used with either agent. The proxy swapped in a made-up
-  key and a scripted model received it.
+- No paid service has been used with either agent. The
+  [key-swap experiment](../2026-12-21-key-swap/README.md) uses a local model that demands a key.
 
 - The model is scripted. Nothing here says how the agent behaves on real work.
 - Only file writes were tried in these runs.

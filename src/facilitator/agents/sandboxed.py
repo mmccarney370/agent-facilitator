@@ -54,13 +54,20 @@ async def sandboxed_claude(
 
 @asynccontextmanager
 async def sandboxed_codex(
-    workspace: Path, upstream: Upstream, api_key: SecretStr, model: str
+    workspace: Path,
+    upstream: Upstream,
+    api_key: SecretStr,
+    model: str,
+    *,
+    ask: bool = True,
 ) -> AsyncIterator[Started]:
     """Yields a started Codex.
 
-    In "read-only" mode it asks before every edit. Its own command sandbox cannot start
-    inside ours, so a command fails unless Codex asks to run it without that sandbox.
+    With `ask` it asks before every edit. Its own command sandbox cannot start inside ours,
+    so a command fails unless the model thinks to ask for it to run without that sandbox.
+    Without `ask` everything runs and nothing is asked: only the container holds it back.
     """
+    mode = "read-only" if ask else "agent-full-access"
     proxy = CredentialProxy(upstream, api_key)
     provider = {
         "name": "facilitator",
@@ -80,5 +87,5 @@ async def sandboxed_codex(
         "MODEL_PROVIDER": "facilitator",
         "NO_BROWSER": "1",
     }
-    async with _started(workspace, proxy, ["codex-acp"], env, "read-only") as started:
+    async with _started(workspace, proxy, ["codex-acp"], env, mode) as started:
         yield started

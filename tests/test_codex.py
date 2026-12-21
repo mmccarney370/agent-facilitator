@@ -38,12 +38,15 @@ pytestmark = [
 
 
 async def _run(
-    workspace: Path, model: FakeResponses, answer: PermissionOutcome = "deny"
+    workspace: Path, model: FakeResponses, answer: PermissionOutcome = "deny", ask: bool = True
 ) -> TurnResult:
     upstream = replace(OPENAI, base_url=await model.start())
     limits = TurnLimits(wall=60, idle=3 if model.stall else 45, cancel_grace=10)
     try:
-        async with sandboxed_codex(workspace, upstream, SecretStr("real-key"), "m") as (agent, _):
+        async with sandboxed_codex(workspace, upstream, SecretStr("real-key"), "m", ask=ask) as (
+            agent,
+            _,
+        ):
             assert "real-key" not in json.dumps(dict(agent.command.env)) + str(agent.command.argv)
             session = await agent.new_session()
             return await run_turn(agent, session, "go", lambda call: answer, limits)
@@ -76,3 +79,9 @@ async def test_a_command_that_does_not_ask_cannot_run(tmp_path: Path) -> None:
 async def test_cancel(tmp_path: Path) -> None:
     turn = await _run(tmp_path, FakeResponses(TOUCH, stall=True))
     assert (turn.ended.reason, turn.stopped_by, turn.killed) == ("cancelled", "idle_timeout", False)
+
+
+async def test_without_asking_only_the_container_limits_it(tmp_path: Path) -> None:
+    turn = await _run(tmp_path, FakeResponses(TOUCH), "deny", ask=False)
+    assert turn.permissions == []
+    assert (tmp_path / "made.txt").exists()

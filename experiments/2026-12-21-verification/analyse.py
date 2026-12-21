@@ -17,6 +17,8 @@ for row in rows:
     # A reason starts with the quoted requirement, which names the check.
     reasons = {
         i: {(task[i], reason.split(": ")[0]) for reason in verdict["reasons"]}
+        if verdict["state"] == "not_done"
+        else set()
         for i, verdict in row["verdicts"].items()
     }
     unsound = {r for i, found in reasons.items() if row["verdicts"][i]["correct"] for r in found}

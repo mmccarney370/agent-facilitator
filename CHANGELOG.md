@@ -15,3 +15,4 @@ Notable changes to this project are listed here.
 - Record whether each run claimed success, and save its transcript.
 - Add a first verification core, and test it on 29 labelled runs.
 - Add incident reports and discoveries.
+- Show that an agent can work with a key it never holds, using only local models.

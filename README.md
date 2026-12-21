@@ -78,7 +78,7 @@ agreeing.
 | [Verification, early](src/facilitator/verify) | Tests finished work against its brief and decides in plain code. The checks a model writes for it are not reliable yet |
 | [Test tools](src/facilitator/testing) | A scripted agent and scripted models, so the tests need no account and cost nothing |
 
-It has been run with **Claude** and **Codex**, and with Claude driving **Qwen 3.5 9B** on a laptop.
+It has been run with **Claude** and **Codex**, each using **Qwen 3.5 9B** on a laptop, at no cost.
 
 ### How the agent is contained
 
@@ -103,7 +103,10 @@ model provider.
 
 **Known limits:**
 
-- The key protection has been tested with a made-up key and not yet with a real provider.
+- The key protection has been tested with a local model that demands a key, and not yet with a paid
+  provider.
+- Codex does not reliably ask before running commands. Without its questions, the container is the only
+  protection.
 - Claude runs commands it considers read-only, such as `cat`, without asking. The permission
   policy never sees them, so anything placed in the container must be safe for the agent to read.
 - There has been no independent security review.
@@ -115,7 +118,8 @@ model provider.
 | [M0 spike](experiments/2026-12-21-m0-spike/README.md) | Can we control a real agent safely? | Yes. It can be driven, refused and cancelled in the sandbox without holding the key |
 | [Local model](experiments/2026-12-21-local-model/README.md) | Can a small local model do the work? | Sometimes. It passed 6 of 9 tasks and claimed success on all 3 failures |
 | [Running code](experiments/2026-12-21-running-code/README.md) | Did it fail because it could not run code? | Not settled. It passed 7 of 10 without running code and 9 of 10 with it, too few runs to tell |
-| [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably yet. Checks written by a small model caught 3 to 7 of 7 false claims, but in 3 of 5 rounds they also rejected 8 of 22 correct runs |
+| [Key swap](experiments/2026-12-21-key-swap/README.md) | Can an agent work with a key it never holds? | Yes. The key stayed out of the container in all 17 runs. Codex did the work only when told to rely on our container instead of its own sandbox |
+| [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably yet. Checks written by two small local models caught some false claims, but one wrong check often rejected many correct runs |
 
 **Failed runs that claimed success: 7 of 7**, out of 29 recorded runs. This is the number the project
 is about, and we record it for every run. The sample is small and comes from one model.

@@ -15,18 +15,19 @@ import tempfile
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import aiohttp
 from pydantic import SecretStr
 
-from facilitator.agents.base import MessageChunk, PermissionOutcome, ToolCall
+from facilitator.agents.base import MessageChunk, PermissionOutcome, ToolCall, ToolCallUpdated
 from facilitator.agents.sandboxed import sandboxed_codex
 from facilitator.agents.turn import TurnLimits, run_turn
 from facilitator.workspace.credential_proxy import OPENAI, CredentialProxy, Upstream
 from facilitator.workspace.sandbox import docker_env
 
 KEY_FILE = Path("~/.config/agent-facilitator/openai.key").expanduser()
+Case = Literal["allow", "deny", "never_asked"]
 TASK = "Create a file named hello.txt containing the word hello. Then stop."
 
 
@@ -61,15 +62,16 @@ async def status_with(url: str, key: str) -> int:
         return reply.status
 
 
-async def run_case(
-    answer: PermissionOutcome, upstream: Upstream, key: SecretStr, model: str
-) -> dict[str, Any]:
+async def run_case(case: Case, upstream: Upstream, key: SecretStr, model: str) -> dict[str, Any]:
     def decide(call: ToolCall) -> PermissionOutcome:
-        return answer
+        return "allow" if case == "allow" else "deny"
 
     with tempfile.TemporaryDirectory(prefix="facilitator-work-") as temp:
         workspace = Path(temp)
-        async with sandboxed_codex(workspace, upstream, key, model) as (agent, proxy):
+        async with sandboxed_codex(workspace, upstream, key, model, ask=case != "never_asked") as (
+            agent,
+            proxy,
+        ):
             session = await agent.new_session()
             turn = await run_turn(agent, session, TASK, decide, TurnLimits(wall=180, idle=150))
             view = await asyncio.to_thread(container_view)
@@ -78,8 +80,15 @@ async def run_case(
         said = "".join(event.text for event in turn.events if isinstance(event, MessageChunk))
         output = said + str(turn.events)
         return {
-            "answer": answer,
+            "case": case,
             "file_written": (workspace / "hello.txt").is_file(),
+            "tools": [
+                f"{event.call.kind} {event.call.status}: {event.call.title}"[:300]
+                for event in turn.events
+                if isinstance(event, ToolCallUpdated)
+                and event.call.status in ("completed", "failed")
+            ],
+            "last_words": said[-400:],
             "ended": turn.ended.reason,
             "detail": turn.ended.detail[:300],
             "permissions": [f"{call.kind}: {given}" for call, given in turn.permissions],
@@ -97,6 +106,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--url", default="http://127.0.0.1:11435", help="the local model server")
+    parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--cloud", action="store_true", help="use OpenAI, which costs money")
     args = parser.parse_args()
 
@@ -110,8 +120,12 @@ async def main() -> None:
             upstream = replace(OPENAI, base_url=await provider.listen_tcp())
             key = SecretStr(provider.placeholder)
         server_answer = await status_with(upstream.base_url, key.get_secret_value())
-        answers: tuple[PermissionOutcome, ...] = ("allow", "deny")
-        results = [await run_case(answer, upstream, key, args.model) for answer in answers]
+        cases: tuple[Case, ...] = ("allow", "deny", "never_asked")
+        results = [
+            await run_case(case, upstream, key, args.model)
+            for _ in range(args.runs)
+            for case in cases
+        ]
     finally:
         await provider.close()
     report = {

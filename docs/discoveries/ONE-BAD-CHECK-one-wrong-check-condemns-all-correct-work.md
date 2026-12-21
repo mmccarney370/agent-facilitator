@@ -1,6 +1,6 @@
 # ONE-BAD-CHECK: one wrong check condemns all correct work
 
-**Discovery ID:** ONE-BAD-CHECK · **Date:** 2026-12-21 · **Confidence:** clear in this data, one small reviewer model
+**Discovery ID:** ONE-BAD-CHECK · **Date:** 2026-12-21 · **Confidence:** seen with two small reviewer models
 
 ## Summary
 
@@ -27,6 +27,9 @@ Counting only the flags makes the method look better than it is. In rounds 1, 3 
 wrong runs, but in rounds 1 and 3 some of them were flagged only by the wrong check, which flags
 everything.
 
+**A second model did the same.** With Gemma 4 12B as the reviewer, 1 wrong check in each of two rounds
+caused all 22 false alarms. It used a Python attribute that does not exist (`co_argnames`).
+
 The opposite failure also happened. In rounds 2 and 5 no check about the missing host survived, and 4
 wrong runs were called "done".
 
@@ -45,11 +48,13 @@ tasks:
 
 1. Report "unproven" when any numbered requirement has no surviving check.
 2. Have a stronger model, or one from a different family, write or confirm the checks.
-3. When a check fails, ask who is wrong, the check or the work, before deciding. The design calls this a
+3. Run each check on the code as it was before the work. A check that something has *not* changed must pass
+   there. This would have exposed the made-up attribute with no model involved.
+4. Drop the second look by the same model. It approved wrong checks and rejected good ones.
+5. When a check fails, ask who is wrong, the check or the work, before deciding. The design calls this a
    dispute.
 
 ## Limits
 
-One small model wrote and confirmed the checks, and it is the same model that did the work. There were
-three tasks, and all three wrong checks were for the same one. A stronger model may make fewer mistakes.
+Two small models, each confirming its own checks, on three tasks that we wrote. A stronger model may make fewer mistakes.
 Whether it makes few enough is the open question.

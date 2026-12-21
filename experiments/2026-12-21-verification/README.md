@@ -92,7 +92,25 @@ and confirming the checks. It is a little larger, and comes from a different fam
 If neither improves, a different small model is not the answer. Nothing else is changed, so this compares
 the reviewers. It does not show how the method does on new tasks.
 
-Not run yet.
+**Result: neither improved, so the prediction was wrong.** Full record: `results-gemma4-12b.json`.
+
+| Average per round | Qwen 3.5 9B | Gemma 4 12B |
+|---|---|---|
+| Blind checks: wrong work flagged, of 7 | 5.4 | 3.8 |
+| ... for a sound reason | 4.4 | 3.0 |
+| Blind checks: correct work flagged, of 22 | 4.8 | 4.4 |
+| Opinion: wrong work flagged, of 7 | 4.0 | 5.3 |
+| Opinion: correct work flagged, of 22 | 1.7 | 6.7 |
+
+Two different faults explain Gemma's result:
+
+- **It made up a Python feature.** Its check that the function signatures had not changed used an
+  attribute that does not exist. That one mistake, made in two rounds, caused all 22 false alarms.
+- **Its second look threw out good checks.** For `config` it rejected 33 of 36 proposals. Many were
+  sound, and the only reason given was "no". With too few checks left, 12 or 13 of the 29 runs, right
+  and wrong alike, came out as "unproven" in three of the five rounds.
+
+Swapping one small model for another is not the answer.
 
 ## Limitations
 
