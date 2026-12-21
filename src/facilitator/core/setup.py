@@ -10,6 +10,7 @@ shadow mode only: its verdicts are recorded and change nothing.
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import os
@@ -20,7 +21,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
@@ -75,6 +76,8 @@ class Model:
     size: int = 0  # Bytes on disk, 0 if unknown.
     digest: str = ""
     cloud: bool = False
+    address: str = ""  # host:port of its server, "" for a cloud model.
+    api: Literal["ollama", "openai", ""] = ""
 
     @property
     def key(self) -> str:
@@ -143,13 +146,24 @@ def _server(kind: str, address: str, seconds: float = 1.5) -> list[Model] | None
     tags = _get(f"{base}/api/tags", seconds)
     if isinstance(tags, dict) and isinstance(tags.get("models"), list):
         return [
-            Model(m["name"], f"Ollama at {address}", int(m.get("size", 0)), m.get("digest", ""))
+            Model(
+                m["name"],
+                f"Ollama at {address}",
+                int(m.get("size", 0)),
+                m.get("digest", ""),
+                address=address,
+                api="ollama",
+            )
             for m in tags["models"]
             if isinstance(m, dict) and "name" in m
         ]
     listed = _get(f"{base}/v1/models", seconds)
     if isinstance(listed, dict) and isinstance(listed.get("data"), list):
-        return [Model(m["id"], where) for m in listed["data"] if isinstance(m, dict) and "id" in m]
+        return [
+            Model(m["id"], where, address=address, api="openai")
+            for m in listed["data"]
+            if isinstance(m, dict) and "id" in m
+        ]
     return None
 
 
@@ -256,17 +270,52 @@ def find(*, named: Iterable[str] = (), cloud: bool = False) -> Found:
 MIN_WRONG = MIN_CORRECT = 20
 
 
+def prompt_version() -> str:
+    """Changes whenever the prompts that write and review checks change."""
+    from facilitator.verify import reviewer
+
+    text = "".join(getattr(reviewer, name) for name in ("_WRITE", "_CARD", "_PREDICT", "_SEEN"))
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
+def machine() -> str:
+    """This machine, without saying which it is."""
+    try:
+        raw = Path("/etc/machine-id").read_text().strip()
+    except OSError:
+        raw = os.uname().nodename
+    gpus = ",".join(name for name, _, _ in hardware().gpus)
+    return hashlib.sha256(f"{raw}|{gpus}".encode()).hexdigest()[:12]
+
+
+@dataclass(frozen=True)
+class Serving:
+    """How a model is run. Any change gives a new model, which needs a scorecard of its own."""
+
+    context: int = 32768
+    thinking: bool = True
+    samples: int = 1
+    prompt: str = ""  # prompt_version() when it was scored.
+
+    def now(self) -> Serving:
+        return replace(self, prompt=self.prompt or prompt_version())
+
+
 @dataclass(frozen=True)
 class Scorecard:
     model: str  # Model.key: the name, and the digest where the server gives one.
     role: str  # One of ROLES, or "worker".
     suite: str
+    machine: str
+    serving: Serving
+    date: str  # ISO 8601. Only the latest card for a model, role, machine and setting counts.
     wrong: int = 0
     caught: int = 0
     missed: int = 0
     correct: int = 0
     rejected: int = 0
     passed_correct: int = 0
+    confirmed: bool = False  # Passed the sealed confirmation set too.
 
     @property
     def passed(self) -> bool:
@@ -289,20 +338,39 @@ def scorecards(folder: Path | None = None) -> tuple[Scorecard, ...]:
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else ():
         try:
             data = json.loads(path.read_text())
+            data["serving"] = Serving(**data["serving"])
             cards.append(Scorecard(**data))
-        except (OSError, ValueError, TypeError):
-            continue  # A broken file is no scorecard.
+        except (OSError, ValueError, TypeError, KeyError):
+            continue  # A broken or older file is no scorecard.
     return tuple(cards)
 
 
-def standing(model: Model, role: str, cards: Sequence[Scorecard]) -> str:
-    """How a model stands in a role on this machine, in a few words."""
-    mine = [card for card in cards if card.role == role and card.model in (model.key, model.name)]
+def standing(
+    model: Model, role: str, cards: Sequence[Scorecard], serving: Serving, here: str
+) -> str:
+    """How a model stands in a role on this machine with these settings, in a few words.
+
+    A card counts only for the same build of the model, which means the digest wherever the server
+    gives one, the same settings and the same machine. Of those, only the latest counts: a later
+    fail undoes an earlier pass, and cards are never combined.
+    """
+    serving = serving.now()
+    mine = [
+        card
+        for card in cards
+        if card.role == role
+        and card.model == model.key
+        and card.machine == here
+        and card.serving == serving
+    ]
     if not mine:
         return "no scorecard"
     if role == "worker":
         return "scorecard, no bar for workers"
-    return "passed" if any(card.passed for card in mine) else "scorecard, not passed"
+    latest = max(mine, key=lambda card: card.date)
+    if not latest.passed:
+        return "scorecard, not passed"
+    return "passed" if latest.confirmed else "passed, not yet confirmed on the sealed set"
 
 
 @dataclass(frozen=True)
@@ -310,6 +378,7 @@ class Choice:
     model: str
     where: str
     shadow: bool  # True unless the model passed its bar for this role on this machine.
+    serving: Serving = Serving()
 
 
 @dataclass(frozen=True)
@@ -319,15 +388,79 @@ class Setup:
     mode: Literal["simple", "advanced"]
     roles: dict[str, Choice]
     allow_cloud: bool = False
+    project: str = ""  # The project's full path.
 
 
-def choice(model: Model, role: str, cards: Sequence[Scorecard]) -> Choice:
-    return Choice(model.key, model.where, standing(model, role, cards) != "passed")
+def choice(
+    model: Model, role: str, cards: Sequence[Scorecard], here: str, serving: Serving = Serving()
+) -> Choice:
+    serving = serving.now()
+    shadow = standing(model, role, cards, serving, here) != "passed"
+    return Choice(model.key, model.where, shadow, serving)
 
 
 def config_path(project: Path) -> Path:
-    """The tool keeps each project's settings in its own folder, never inside the project."""
-    return home() / "projects" / project.resolve().name / "config.toml"
+    """The tool keeps each project's settings in its own folder, never inside the project.
+
+    The folder is named from the project's full path, so two projects with the same name do not
+    share settings.
+    """
+    full = project.resolve()
+    tag = hashlib.sha256(str(full).encode()).hexdigest()[:8]
+    return home() / "projects" / f"{full.name}-{tag}" / "config.toml"
+
+
+def recheck(
+    config: dict[str, object], models: Sequence[Model], cards: Sequence[Scorecard], here: str
+) -> dict[str, Choice]:
+    """The saved roles, with their standing worked out again now. A session calls this on start.
+
+    A model that is gone, or that the server now gives under another digest, is a model without a
+    scorecard, so its role is in shadow mode.
+    """
+    roles = config.get("roles")
+    found = {model.key: model for model in models}
+    now: dict[str, Choice] = {}
+    for role, saved in (roles if isinstance(roles, dict) else {}).items():
+        if not isinstance(saved, dict):
+            continue
+        serving = Serving(**saved.get("serving", {}))
+        model = found.get(str(saved.get("model")))
+        shadow = model is None or standing(model, role, cards, serving, here) != "passed"
+        now[role] = Choice(str(saved.get("model")), str(saved.get("where")), shadow, serving)
+    return now
+
+
+def answers(model: Model, seconds: float = 300) -> str:
+    """Asks the model for a word, to see that it runs. Returns what went wrong, or "".
+
+    An Ollama model is unloaded straight after, so the check leaves the GPU as it found it. A cloud
+    model is not asked, because that would cost money.
+    """
+    if model.cloud or not model.address:
+        return ""
+    if model.api == "ollama":
+        url, body = f"http://{model.address}/api/generate", {
+            "model": model.name, "prompt": "Reply with the word ready.", "stream": False,
+            "options": {"num_predict": 16}, "keep_alive": 0, "think": False,
+        }  # fmt: skip
+    else:
+        url, body = f"http://{model.address}/v1/chat/completions", {
+            "model": model.name, "max_tokens": 16,
+            "messages": [{"role": "user", "content": "Reply with the word ready."}],
+        }  # fmt: skip
+    request = urllib.request.Request(  # noqa: S310 - http to a server that was found or named
+        url, json.dumps(body).encode(), {"Content-Type": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=seconds) as reply:  # noqa: S310
+            data = json.load(reply)
+    except (OSError, ValueError, urllib.error.URLError) as error:
+        return f"{model.name} did not answer: {error}"
+    text = data.get("response") if model.api == "ollama" else (
+        (data.get("choices") or [{}])[0].get("message", {}).get("content")
+    )  # fmt: skip
+    return "" if isinstance(text, str) and text.strip() else f"{model.name} gave an empty answer"
 
 
 def load(path: Path) -> dict[str, object]:
@@ -355,6 +488,7 @@ def save(setup: Setup, path: Path) -> None:
         f"mode = {_string(setup.mode)}",
         f"allow_cloud = {str(setup.allow_cloud).lower()}",
     ]
+    lines[3:3] = [f"project = {_string(setup.project)}", ""]
     for role, chosen in setup.roles.items():
         lines += [
             "",
@@ -362,6 +496,12 @@ def save(setup: Setup, path: Path) -> None:
             f"model = {_string(chosen.model)}",
             f"where = {_string(chosen.where)}",
             f"shadow = {str(chosen.shadow).lower()}",
+            "",
+            f"[roles.{role}.serving]",
+            f"context = {chosen.serving.context}",
+            f"thinking = {str(chosen.serving.thinking).lower()}",
+            f"samples = {chosen.serving.samples}",
+            f"prompt = {_string(chosen.serving.prompt)}",
         ]
     text = "\n".join(lines) + "\n"
     tomllib.loads(text)  # Never write a file that cannot be read back.

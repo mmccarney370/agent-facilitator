@@ -2,8 +2,10 @@ import json
 import threading
 import tomllib
 from collections.abc import Iterator
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any, Literal
 
 import pytest
 
@@ -98,16 +100,15 @@ def test_the_fit_is_judged_from_memory(size: int, fit: str) -> None:
     assert hardware.fit(s.Model("m", "x", size * GIB)) == fit
 
 
-def card(**counts: int) -> s.Scorecard:
-    full = {
-        "wrong": 20,
-        "caught": 10,
-        "missed": 1,
-        "correct": 20,
-        "rejected": 2,
-        "passed_correct": 10,
-    }
-    return s.Scorecard("small:9b@abc123def456", "reviewer", "suite-1", **(full | counts))
+HERE = "machine-1"
+
+
+def card(**changes: Any) -> s.Scorecard:
+    passing = s.Scorecard(
+        "small:9b@abc123def456", "reviewer", "suite-1", HERE, s.Serving().now(), "2026-12-01",
+        wrong=20, caught=10, missed=1, correct=20, rejected=2, passed_correct=10, confirmed=True,
+    )  # fmt: skip
+    return replace(passing, **changes)
 
 
 @pytest.mark.parametrize(
@@ -125,18 +126,82 @@ def test_a_scorecard_passes_only_the_whole_bar(counts: dict[str, int], passed: b
     assert card(**counts).passed is passed
 
 
-def test_standing_follows_the_scorecards_on_this_machine(tmp_path: Path) -> None:
+MODEL = s.Model("small:9b", "x", digest="abc123def4567890")
+
+
+def stands(*cards: s.Scorecard, model: s.Model = MODEL, role: str = "reviewer") -> str:
+    return s.standing(model, role, cards, s.Serving(), HERE)
+
+
+def test_cards_are_read_back_and_old_or_broken_ones_are_dropped(tmp_path: Path) -> None:
     folder = tmp_path / "cards"
     folder.mkdir()
-    (folder / "good.json").write_text(json.dumps(card().__dict__))
+    data = card().__dict__ | {"serving": card().serving.__dict__}
+    (folder / "good.json").write_text(json.dumps(data))
+    (folder / "old.json").write_text(json.dumps({k: v for k, v in data.items() if k != "machine"}))
     (folder / "broken.json").write_text("{")
-    cards = s.scorecards(folder)
-    model = s.Model("small:9b", "x", digest="abc123def4567890")
-    assert s.standing(model, "reviewer", cards) == "passed"
-    assert s.standing(model, "proofreader", cards) == "no scorecard"
-    # Another build of the same name is another model.
-    assert s.standing(s.Model("small:9b", "x", digest="ffff"), "reviewer", cards) == "no scorecard"
-    assert s.standing(model, "reviewer", [card(missed=5)]) == "scorecard, not passed"
+    assert s.scorecards(folder) == (card(),)
+    assert stands(*s.scorecards(folder)) == "passed"
+    assert stands(*s.scorecards(folder), role="proofreader") == "no scorecard"
+
+
+def test_a_card_counts_only_for_the_same_build_of_the_model() -> None:
+    assert stands(card(), model=s.Model("small:9b", "x", digest="ffff")) == "no scorecard"
+    # A card under the bare name does not cover a model whose server gives a digest.
+    assert stands(card(model="small:9b")) == "no scorecard"
+    # Where the server gives no digest, the name is all there is.
+    assert stands(card(model="served"), model=s.Model("served", "x")) == "passed"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"machine": "machine-2"},
+        {"serving": s.Serving(thinking=False).now()},
+        {"serving": s.Serving(context=8192).now()},
+        {"serving": s.Serving(samples=3).now()},
+        {"serving": s.Serving(prompt="an-older-prompt")},
+    ],
+)
+def test_another_machine_or_setting_has_no_scorecard(change: dict[str, object]) -> None:
+    assert stands(card(**change)) == "no scorecard"
+
+
+def test_only_the_latest_card_counts() -> None:
+    old_pass, new_fail = card(date="2026-11-01"), card(date="2026-12-01", missed=5)
+    assert stands(old_pass, new_fail) == "scorecard, not passed"
+    assert stands(new_fail, card(date="2026-12-02")) == "passed"
+
+
+def test_a_pass_must_be_confirmed_on_the_sealed_set_before_shadow_mode_ends() -> None:
+    assert stands(card(confirmed=False)) == "passed, not yet confirmed on the sealed set"
+    assert s.choice(MODEL, "reviewer", [card(confirmed=False)], HERE).shadow
+    assert not s.choice(MODEL, "reviewer", [card()], HERE).shadow
+
+
+def test_two_projects_with_one_name_keep_their_own_settings(tmp_path: Path) -> None:
+    one, two = tmp_path / "a" / "app", tmp_path / "b" / "app"
+    assert s.config_path(one) != s.config_path(two)
+    assert s.config_path(one) == s.config_path(tmp_path / "a" / ".." / "a" / "app")
+
+
+def test_the_standing_is_worked_out_again_when_a_session_starts(tmp_path: Path) -> None:
+    chosen = s.Setup(
+        "claude", "", "simple", {"reviewer": s.choice(MODEL, "reviewer", [card()], HERE)}
+    )
+    path = tmp_path / "config.toml"
+    s.save(chosen, path)
+    config = s.load(path)
+    assert not s.recheck(config, [MODEL], [card()], HERE)["reviewer"].shadow
+    # A newer failing card, the model gone, a new build, or another machine: shadow mode.
+    assert s.recheck(config, [MODEL], [card(), card(date="2026-12-09", missed=9)], HERE)[
+        "reviewer"
+    ].shadow
+    assert s.recheck(config, [], [card()], HERE)["reviewer"].shadow
+    assert s.recheck(config, [s.Model("small:9b", "x", digest="new")], [card()], HERE)[
+        "reviewer"
+    ].shadow
+    assert s.recheck(config, [MODEL], [card()], "machine-2")["reviewer"].shadow
 
 
 FOUND = s.Found(
@@ -158,7 +223,7 @@ def answers(*given: str) -> cli.Ask:
 
 
 def test_simple_mode_gives_every_role_one_model_in_shadow_mode_until_it_passes() -> None:
-    chosen = cli.choose(FOUND, [card()], answers("2", "", "1", "1"), allow_cloud=False)
+    chosen = cli.choose(FOUND, [card()], answers("2", "", "1", "1"), allow_cloud=False, here=HERE)
     assert (chosen.agent, chosen.agent_model, chosen.mode) == ("qwen", "", "simple")
     assert {role: (c.model, c.shadow) for role, c in chosen.roles.items()} == {
         "check_writer": ("small:9b@abc123def456", True),
@@ -179,8 +244,10 @@ def test_advanced_mode_sets_each_role_and_asks_again_after_a_bad_answer() -> Non
 
 
 def test_the_choice_is_saved_where_the_project_is_not_touched(tmp_path: Path) -> None:
-    chosen = cli.choose(FOUND, [], answers("1", "1", "1", "2"), allow_cloud=True)
     project = tmp_path / "shop"
+    chosen = cli.choose(
+        FOUND, [], answers("1", "1", "1", "2"), allow_cloud=True, project=str(project)
+    )
     project.mkdir()
     path = s.config_path(project)
     s.save(chosen, path)
@@ -188,7 +255,10 @@ def test_the_choice_is_saved_where_the_project_is_not_touched(tmp_path: Path) ->
     saved = tomllib.loads(path.read_text())
     assert saved["agent"] == {"program": "claude", "model": ""}
     assert saved["models"] == {"mode": "simple", "allow_cloud": True}
-    assert saved["roles"]["proofreader"] == {"model": "big:30b", "where": "Ollama", "shadow": True}
+    assert saved["project"] == str(project)
+    assert saved["roles"]["proofreader"]["model"] == "big:30b"
+    assert saved["roles"]["proofreader"]["shadow"] is True
+    assert saved["roles"]["proofreader"]["serving"]["prompt"] == s.prompt_version()
 
 
 def test_the_list_shows_hardware_agents_and_models() -> None:
@@ -206,7 +276,7 @@ def test_setup_saves_the_project_choice_and_cloud_stays_allowed(
 ) -> None:
     monkeypatch.setattr(s, "find", lambda **kw: FOUND)
     monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
-    assert cli.main(["setup", str(tmp_path), "--allow-cloud"]) == 0
+    assert cli.main(["setup", str(tmp_path), "--allow-cloud", "--no-check"]) == 0
     assert "Shadow mode only for: check writer, proofreader, reviewer" in capsys.readouterr().out
     seen: list[dict[str, object]] = []
 
@@ -217,3 +287,69 @@ def test_setup_saves_the_project_choice_and_cloud_stays_allowed(
     monkeypatch.setattr(s, "find", find)
     assert cli.main(["setup", str(tmp_path), "--list"]) == 0
     assert seen == [{"named": [], "cloud": True}]
+
+
+def test_cloud_allowed_for_one_project_is_not_allowed_for_another(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: list[object] = []
+
+    def find(**kw: object) -> s.Found:
+        seen.append(kw["cloud"])
+        return FOUND
+
+    monkeypatch.setattr(s, "find", find)
+    monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
+    one, two = tmp_path / "a" / "app", tmp_path / "b" / "app"
+    one.mkdir(parents=True)
+    two.mkdir(parents=True)
+    assert cli.main(["setup", str(one), "--allow-cloud", "--no-check"]) == 0
+    assert cli.main(["setup", str(two), "--list"]) == 0
+    assert cli.main(["setup", str(one), "--list"]) == 0
+    assert seen == [True, False, True]
+
+
+@pytest.fixture
+def generate() -> Iterator[str]:
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            text = {"good": "ready", "empty": ""}.get(body["model"])
+            reply = {"response": text} if self.path == "/api/generate" else {
+                "choices": [{"message": {"content": text}}]
+            }  # fmt: skip
+            self.send_response(200 if text is not None else 404)
+            self.end_headers()
+            self.wfile.write(json.dumps(reply).encode())
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.mark.parametrize("api", ["ollama", "openai"])
+def test_a_chosen_model_must_answer(generate: str, api: Literal["ollama", "openai"]) -> None:
+
+    def ask(name: str) -> str:
+        return s.answers(s.Model(name, "x", address=generate, api=api), seconds=5)
+
+    assert ask("good") == ""
+    assert "empty answer" in ask("empty")
+    assert "did not answer" in ask("missing")
+    assert s.answers(s.Model("claude-x", "cloud", cloud=True)) == ""  # Never paid for.
+
+
+def test_nothing_is_saved_when_a_chosen_model_does_not_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, generate: str
+) -> None:
+    found = s.Found(
+        FOUND.agents, (s.Model("missing", "x", address=generate, api="ollama"),), FOUND.hardware
+    )
+    monkeypatch.setattr(s, "find", lambda **kw: found)
+    monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
+    assert cli.main(["setup", str(tmp_path)]) == 1
+    assert not s.config_path(tmp_path).exists()

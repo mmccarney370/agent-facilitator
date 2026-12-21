@@ -48,9 +48,9 @@ def _menu(title: str, options: Sequence[str], ask: Ask, *, default: int = 1) -> 
 
 
 def _role_label(
-    model: s.Model, roles: Sequence[str], cards: Sequence[s.Scorecard], fit: str
+    model: s.Model, roles: Sequence[str], cards: Sequence[s.Scorecard], fit: str, here: str
 ) -> str:
-    stands = {role: s.standing(model, role, cards) for role in roles}
+    stands = {role: s.standing(model, role, cards, s.Serving(), here) for role in roles}
     if len(set(stands.values())) == 1:
         standing = next(iter(stands.values()))
     else:
@@ -59,7 +59,15 @@ def _role_label(
     return f"{model.name}  [{model.where}]  {standing}{shadow}{'  ' + fit if fit else ''}"
 
 
-def choose(found: s.Found, cards: Sequence[s.Scorecard], ask: Ask, *, allow_cloud: bool) -> s.Setup:
+def choose(
+    found: s.Found,
+    cards: Sequence[s.Scorecard],
+    ask: Ask,
+    *,
+    allow_cloud: bool,
+    here: str = "",
+    project: str = "",
+) -> s.Setup:
     if not found.agents:
         raise SystemExit(
             "No coding agent was found on the PATH. Install one, then run setup again."
@@ -68,7 +76,8 @@ def choose(found: s.Found, cards: Sequence[s.Scorecard], ask: Ask, *, allow_clou
         _menu("Coding agent", [f"{a.name} ({a.version})" for a in found.agents], ask)
     ]
     worker_options = ["the agent's own default model"] + [
-        f"{m.name}  [{m.where}]  {s.standing(m, 'worker', cards)}" for m in found.models
+        f"{m.name}  [{m.where}]  {s.standing(m, 'worker', cards, s.Serving(), here)}"
+        for m in found.models
     ]
     picked = _menu(f"Model for {agent.name}", worker_options, ask)
     agent_model = "" if picked == 0 else found.models[picked - 1].key
@@ -77,7 +86,7 @@ def choose(found: s.Found, cards: Sequence[s.Scorecard], ask: Ask, *, allow_clou
             "\nNo model was found for the reviewing roles. "
             "Start a model server, then run setup again."
         )
-        return s.Setup(agent.program, agent_model, "simple", {}, allow_cloud)
+        return s.Setup(agent.program, agent_model, "simple", {}, allow_cloud, project)
     modes: tuple[Literal["simple", "advanced"], ...] = ("simple", "advanced")
     mode = modes[
         _menu(
@@ -97,16 +106,18 @@ def choose(found: s.Found, cards: Sequence[s.Scorecard], ask: Ask, *, allow_clou
             if mode == "simple"
             else f"Model for the {group[0].replace('_', ' ')}"
         )
-        labels = [_role_label(m, group, cards, found.hardware.fit(m)) for m in found.models]
+        labels = [_role_label(m, group, cards, found.hardware.fit(m), here) for m in found.models]
         model = found.models[_menu(title, labels, ask)]
-        roles.update({role: s.choice(model, role, cards) for role in group})
-    return s.Setup(agent.program, agent_model, mode, roles, allow_cloud)
+        roles.update({role: s.choice(model, role, cards, here) for role in group})
+    return s.Setup(agent.program, agent_model, mode, roles, allow_cloud, project)
 
 
 def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
     ask = ask or input
+    project = str(Path(args.project).resolve())
     path = Path(args.config) if args.config else s.config_path(Path(args.project))
-    saved = s.load(path).get("models")
+    config = s.load(path)
+    saved = config.get("models") if config.get("project") == project else None
     allow_cloud = args.allow_cloud or (isinstance(saved, dict) and saved.get("allow_cloud") is True)
     found = s.find(named=args.host, cloud=allow_cloud)
     cards = s.scorecards()
@@ -115,7 +126,15 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
         print("\nCloud models are not shown: this project does not allow them (see --allow-cloud).")
     if args.list:
         return 0
-    chosen = choose(found, cards, ask, allow_cloud=allow_cloud)
+    here = s.machine()
+    chosen = choose(found, cards, ask, allow_cloud=allow_cloud, here=here, project=project)
+    if not args.no_check:
+        picked = {c.model for c in chosen.roles.values()} | {chosen.agent_model} - {""}
+        for model in (m for m in found.models if m.key in picked):
+            print(f"Asking {model.name} for a word, to see that it runs...")
+            if problem := s.answers(model):
+                print(f"\nNothing was saved: {problem}")
+                return 1
     s.save(chosen, path)
     print(f"\nSaved to {path}")
     shadow = sorted(role for role, c in chosen.roles.items() if c.shadow)
@@ -142,6 +161,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )  # fmt: skip
     one.add_argument(
         "--allow-cloud", action="store_true", help="allow cloud models for this project"
+    )
+    one.add_argument(
+        "--no-check", action="store_true", help="save without asking the chosen models to answer"
     )
     one.add_argument("--config", help="where to save (default: the tool's folder for this project)")
     args = parser.parse_args(argv)
