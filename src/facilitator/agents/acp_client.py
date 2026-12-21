@@ -21,6 +21,7 @@ from acp.schema import (
     PermissionOption,
     PromptResponse,
     RequestPermissionResponse,
+    SessionModeState,
     TextContentBlock,
     ToolCallProgress,
     ToolCallStart,
@@ -112,6 +113,12 @@ class _Client:
         if event is not None:
             turn.events.put_nowait(event)
 
+    async def auth_status_update(self, **_: Any) -> None:
+        """Agents report their login state. The facilitator manages credentials itself."""
+
+    async def ext_notification(self, method: str, params: dict[str, Any]) -> None:
+        """Vendor extensions are ignored."""
+
     async def request_permission(
         self, session_id: str, tool_call: ToolCallUpdate, options: list[PermissionOption], **_: Any
     ) -> RequestPermissionResponse:
@@ -152,8 +159,21 @@ class _Client:
 
 
 class AcpAgentAdapter:
-    def __init__(self, command: AgentCommand, *, start_timeout: float = 30.0) -> None:
+    """`session_mode` is the agent's own name for the mode in which it asks first.
+
+    Agents may default to approving their own actions. Claude's adapter does, and needs
+    "default" here. A session that cannot be put in the requested mode is refused.
+    """
+
+    def __init__(
+        self,
+        command: AgentCommand,
+        *,
+        session_mode: str | None = None,
+        start_timeout: float = 30.0,
+    ) -> None:
         self._command = command
+        self._session_mode = session_mode
         self._start_timeout = start_timeout
         self._client = _Client()
         self._process: AgentProcess | None = None
@@ -181,7 +201,12 @@ class AcpAgentAdapter:
             raise AgentError(f"could not start {self._command.argv[0]}: {exc}") from exc
         # The SDK's Client protocol lists every optional method; it accepts partial clients.
         client: Any = self._client
-        self._connection = ClientSideConnection(client, self._process.stdin, self._process.stdout)
+        self._connection = ClientSideConnection(
+            client,
+            self._process.stdin,
+            self._process.stdout,
+            use_unstable_protocol=True,  # Only so that auth/status_update is understood.
+        )
         try:
             reply = await asyncio.wait_for(
                 self._connection.initialize(
@@ -216,18 +241,29 @@ class AcpAgentAdapter:
 
     async def new_session(self) -> str:
         reply = await self._conn.new_session(cwd=self._command.session_cwd, mcp_servers=[])
+        await self._set_mode(reply.session_id, reply.modes)
         return reply.session_id
+
+    async def _set_mode(self, session: str, modes: SessionModeState | None) -> None:
+        if self._session_mode is None:
+            return
+        offered = [mode.id for mode in modes.available_modes] if modes else []
+        if self._session_mode not in offered:
+            raise AgentError(f"agent has no mode {self._session_mode!r}; it offers {offered}")
+        await self._conn.set_session_mode(session_id=session, mode_id=self._session_mode)
 
     async def resume_session(self, session: str) -> bool:
         caps = self.profile.capabilities
         if caps.resume:
-            await self._conn.resume_session(
+            resumed = await self._conn.resume_session(
                 cwd=self._command.session_cwd, session_id=session, mcp_servers=[]
             )
+            await self._set_mode(session, resumed.modes)
         elif caps.load:
-            await self._conn.load_session(
+            loaded = await self._conn.load_session(
                 cwd=self._command.session_cwd, session_id=session, mcp_servers=[]
             )
+            await self._set_mode(session, loaded.modes)
         else:
             return False
         return True

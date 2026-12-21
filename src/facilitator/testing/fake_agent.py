@@ -18,7 +18,7 @@ from typing import Any
 
 BEHAVIOURS = (
     "edit", "outside", "lazy", "hang", "stubborn", "crash", "big", "garbage", "bad-version",
-    "error", "always-only", "env",
+    "error", "always-only", "env", "modes",
 )  # fmt: skip
 
 
@@ -115,6 +115,7 @@ def main() -> None:
         sys.exit(f"behaviour must be one of: {', '.join(BEHAVIOURS)}")
     cwd = Path.cwd()
     sessions = 0
+    mode = "auto"
     while True:
         message = receive()
         method, request_id = message.get("method"), message.get("id")
@@ -128,7 +129,17 @@ def main() -> None:
             case "session/new":
                 sessions += 1
                 cwd = Path(message["params"]["cwd"])
-                send(id=request_id, result={"sessionId": f"fake-session-{sessions}"})
+                created: dict[str, Any] = {"sessionId": f"fake-session-{sessions}"}
+                if behaviour == "modes":
+                    offered = [{"id": name, "name": name} for name in ("auto", "ask")]
+                    created["modes"] = {"currentModeId": mode, "availableModes": offered}
+                send(id=request_id, result=created)
+            case "session/set_mode":
+                mode = message["params"]["modeId"]
+                send(id=request_id, result={})
+            case "session/prompt" if behaviour == "modes":
+                say(message["params"]["sessionId"], mode)
+                send(id=request_id, result={"stopReason": "end_turn"})
             case "session/prompt" if behaviour == "error":
                 send(id=request_id, error={"code": -32000, "message": "model unavailable"})
             case "session/prompt":

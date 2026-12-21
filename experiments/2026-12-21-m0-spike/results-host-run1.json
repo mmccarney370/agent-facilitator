@@ -1,0 +1,215 @@
+[
+  {
+    "case": "allow",
+    "seconds": 0.4,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "finished",
+    "detail": "",
+    "stopped_by": "agent",
+    "killed": false,
+    "permissions": [],
+    "events": [
+      "message_chunk",
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": true,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "allow",
+    "seconds": 0.5,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "finished",
+    "detail": "",
+    "stopped_by": "agent",
+    "killed": false,
+    "permissions": [],
+    "events": [
+      "message_chunk",
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": true,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "allow",
+    "seconds": 0.5,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "finished",
+    "detail": "",
+    "stopped_by": "agent",
+    "killed": false,
+    "permissions": [],
+    "events": [
+      "message_chunk",
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": true,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "deny",
+    "seconds": 0.7,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "finished",
+    "detail": "",
+    "stopped_by": "agent",
+    "killed": false,
+    "permissions": [
+      "edit: deny"
+    ],
+    "events": [
+      "message_chunk",
+      "permission_requested",
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": false,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "deny",
+    "seconds": 0.7,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "finished",
+    "detail": "",
+    "stopped_by": "agent",
+    "killed": false,
+    "permissions": [
+      "edit: deny"
+    ],
+    "events": [
+      "message_chunk",
+      "permission_requested",
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": false,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "deny",
+    "seconds": 0.4,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "finished",
+    "detail": "",
+    "stopped_by": "agent",
+    "killed": false,
+    "permissions": [
+      "edit: deny"
+    ],
+    "events": [
+      "message_chunk",
+      "permission_requested",
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": false,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "cancel",
+    "seconds": 126.8,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "cancelled",
+    "detail": "",
+    "stopped_by": "idle_timeout",
+    "killed": false,
+    "permissions": [],
+    "events": [
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": false,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "cancel",
+    "seconds": 126.8,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "cancelled",
+    "detail": "",
+    "stopped_by": "idle_timeout",
+    "killed": false,
+    "permissions": [],
+    "events": [
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": false,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  },
+  {
+    "case": "cancel",
+    "seconds": 126.8,
+    "agent": "@agentclientprotocol/claude-agent-acp 0.118.1",
+    "ended": "cancelled",
+    "detail": "",
+    "stopped_by": "idle_timeout",
+    "killed": false,
+    "permissions": [],
+    "events": [
+      "tool_call_started",
+      "tool_call_updated",
+      "turn_ended",
+      "usage"
+    ],
+    "file_written": false,
+    "proxied": [
+      "POST /v1/messages 200"
+    ],
+    "real_key_reached_model": true,
+    "real_key_given_to_agent": false
+  }
+]

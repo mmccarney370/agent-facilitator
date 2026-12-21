@@ -29,11 +29,11 @@ Start = Callable[..., AcpAgentAdapter]
 async def make(tmp_path: Path) -> AsyncIterator[Start]:
     made: list[AcpAgentAdapter] = []
 
-    def build(behaviour: str, start_timeout: float = 10) -> AcpAgentAdapter:
+    def build(behaviour: str, session_mode: str | None = None) -> AcpAgentAdapter:
         argv = [sys.executable, str(fake_agent.__file__), behaviour]
         env = {"ONLY": "this"}
         command = AgentCommand(argv=argv, env=env, session_cwd=str(tmp_path))
-        made.append(AcpAgentAdapter(command, start_timeout=start_timeout))
+        made.append(AcpAgentAdapter(command, session_mode=session_mode, start_timeout=10))
         return made[-1]
 
     yield build
@@ -168,6 +168,19 @@ async def test_a_session_can_take_a_second_turn(make: Start, tmp_path: Path) -> 
     for _ in range(2):
         result = await run_turn(adapter, session, "go", EditsWithinRoot(str(tmp_path)))
         assert result.ended.reason == "finished"
+
+
+async def test_puts_the_agent_in_the_mode_that_asks(make: Start, tmp_path: Path) -> None:
+    assert text(await turn(make("modes"), tmp_path)) == "auto"
+    assert text(await turn(make("modes", "ask"), tmp_path)) == "ask"
+
+
+@pytest.mark.parametrize("behaviour", ["modes", "lazy"])
+async def test_refuses_a_session_without_the_required_mode(make: Start, behaviour: str) -> None:
+    adapter = make(behaviour, "no-such-mode")
+    await adapter.start()
+    with pytest.raises(AgentError, match="no-such-mode"):
+        await adapter.new_session()
 
 
 async def test_resume_reports_missing_support(make: Start) -> None:

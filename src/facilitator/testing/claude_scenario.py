@@ -72,9 +72,9 @@ async def run_claude(case: Case, *, host_argv: Sequence[str] | None = None) -> O
             env["ANTHROPIC_BASE_URL"] = PROXY_URL
             command = Sandbox(workspace, sockets).command(["claude-agent-acp"], env)
 
-        adapter = AcpAgentAdapter(command, start_timeout=60)
+        adapter = AcpAgentAdapter(command, session_mode="default", start_timeout=60)
         # Cancelling must interrupt a request in flight, so the idle limit is the trigger.
-        limits = TurnLimits(wall=60, idle=5 if case == "cancel" else 45, cancel_grace=10)
+        limits = TurnLimits(wall=60, idle=3 if case == "cancel" else 45, cancel_grace=10)
         try:
             await adapter.start()
             profile = adapter.profile

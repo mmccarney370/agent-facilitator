@@ -27,7 +27,8 @@ class FakeModel:
     tool: str
     tool_input: dict[str, Any]
     final_text: str = "The scripted model is done."
-    # Start answering the trigger, then go silent, to give a turn that must be cancelled.
+    # Go silent partway through the tool call. It must be before the block ends, because
+    # Claude runs a tool as soon as its block is complete, without waiting for the rest.
     stall: bool = False
     stalled: Event = field(default_factory=Event)
     seen: list[SeenRequest] = field(default_factory=list)
@@ -37,7 +38,7 @@ class FakeModel:
         app = web.Application(client_max_size=64 * 1024 * 1024)
         app.router.add_post("/v1/messages", self._messages)
         app.router.add_post("/v1/messages/count_tokens", self._count)
-        self._runner = web.AppRunner(app, access_log=None)
+        self._runner = web.AppRunner(app, access_log=None, shutdown_timeout=1)
         await self._runner.setup()
         await web.TCPSite(self._runner, "127.0.0.1", 0).start()
         return f"http://127.0.0.1:{self._runner.addresses[0][1]}"
@@ -99,7 +100,7 @@ class FakeModel:
             {"type": "message_stop"},
         ]
         for event in events:
-            if self.stall and block["type"] == "tool_use" and event["type"] == "message_delta":
+            if self.stall and block["type"] == "tool_use" and event["type"] == "content_block_stop":
                 self.stalled.set()
                 await Event().wait()
             await response.write(f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode())

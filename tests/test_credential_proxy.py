@@ -168,6 +168,14 @@ async def test_a_broken_stream_is_not_passed_off_as_complete(
             await reply.content.read()
 
 
+async def test_closes_promptly_with_a_stream_open(
+    client: aiohttp.ClientSession, proxy: CredentialProxy
+) -> None:
+    async with client.post("/v1/messages?mode=stream") as reply:
+        await reply.content.readany()
+        await asyncio.wait_for(proxy.close(), 5)
+
+
 async def test_unreachable_upstream() -> None:
     upstream = replace(ANTHROPIC, base_url="http://127.0.0.1:1")
     proxy = CredentialProxy(upstream, SecretStr(KEY))

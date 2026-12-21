@@ -71,6 +71,8 @@ class CredentialProxy:
     api_key: SecretStr
     placeholder: str = field(default_factory=lambda: "facilitator-" + secrets.token_urlsafe(32))
     max_request_bytes: int = 64 * 1024 * 1024
+    # How long closing waits for open streams. aiohttp would wait a minute.
+    close_timeout: float = 1.0
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
     _http: aiohttp.ClientSession | None = field(default=None, init=False, repr=False)
@@ -91,7 +93,7 @@ class CredentialProxy:
             raise RuntimeError("proxy is already running")
         app = web.Application(client_max_size=self.max_request_bytes)
         app.router.add_route("*", "/{path:.*}", self._handle)
-        self._runner = web.AppRunner(app, access_log=None)
+        self._runner = web.AppRunner(app, access_log=None, shutdown_timeout=self.close_timeout)
         await self._runner.setup()
         self._http = aiohttp.ClientSession(
             # Pass compressed bodies through untouched.

@@ -4,7 +4,9 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import net from "node:net";
 
-const SOCKET = "/run/facilitator/proxy.sock";
+// The overrides exist for tests that run this file outside a container.
+const SOCKET = process.env.ENTRYPOINT_SOCKET ?? "/run/facilitator/proxy.sock";
+const PORT = Number(process.env.ENTRYPOINT_PORT ?? 8080);
 const [command, ...args] = process.argv.slice(2);
 if (!command) {
   console.error("usage: entrypoint.mjs COMMAND [ARGS...]");
@@ -20,7 +22,7 @@ if (existsSync(SOCKET)) {
   });
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(8080, "127.0.0.1", resolve);
+    server.listen(PORT, "127.0.0.1", resolve);
   });
 }
 

@@ -2,12 +2,14 @@
 
 An open source research project by Arcform LLC.
 
-> **Status: design stage.** There is no code and there are no results yet. This
-> page describes what we plan to build and test.
+> **Status: early development (milestone M0).** The parts that start an agent, keep the
+> API key away from it and handle its permission requests exist and are tested. There is
+> no reviewer, plan runner or usable command yet, and the container sandbox has not been
+> run. Do not use it on anything that matters.
 
 ## Overview
 
-Agent Facilitator is a planned local supervisor for coding agents. It will take
+Agent Facilitator is a local supervisor for coding agents. It will take
 an agent through a build plan one step at a time, check each step with evidence
 it gathers itself, have a second model review the work, and ask a human only
 when a decision is needed. It will never write project code itself.
@@ -34,11 +36,37 @@ The design rests on three ideas:
 4. Can a supervisor improve its own prompts, lessons and routing from past work
    without the worker and reviewer simply learning to agree with each other?
 
+## What works today
+
+| Part | What it does |
+|---|---|
+| [`agents/`](src/facilitator/agents) | Drives any ACP agent: sessions, events, permissions, time limits, cancel and kill |
+| [`credential_proxy.py`](src/facilitator/workspace/credential_proxy.py) | Swaps a placeholder token for the real API key, and forwards only listed paths |
+| [`sandbox.py`](src/facilitator/workspace/sandbox.py) | Builds the locked-down, no-network container command. Not yet run |
+| [`testing/`](src/facilitator/testing) | A scripted agent and a scripted model, so tests need no account and cost nothing |
+
+Results so far: the [M0 spike](experiments/2026-12-21-m0-spike/README.md).
+
+## Development
+
+Needs Python 3.12 and, for the tests with the real Claude adapter, Node 22.
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+(cd sandbox && npm ci --ignore-scripts)
+pytest && mypy && ruff check .
+```
+
+Tests that need Node 22 or Docker are skipped when those are missing.
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `src/` | Source code |
+| `tests/` | Tests |
+| `sandbox/` | The container image and the pinned agents inside it |
 | `experiments/` | One folder per experiment: plan, configuration, scripts and results |
 | `data/` | Small datasets and notes on where larger ones live |
 | `papers/` | Papers, preprints and technical notes |
