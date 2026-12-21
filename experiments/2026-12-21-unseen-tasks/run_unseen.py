@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 import sys
+import time
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
@@ -74,12 +75,21 @@ async def verify(model: str, url: str, rounds: int) -> None:
         for seed in range(1, rounds + 1):
             for task in TASKS:
                 await wait_for_gpu()
+                times = [time.monotonic()]
                 kept, rejected = await write_checks(ask, task.step, task.files, seed)
+                times.append(time.monotonic())
                 objections = [await second_look(ask, task.step, check, seed) for check in kept]
+                times.append(time.monotonic())
 
-                async def outcomes(files: dict[str, str], kept: Any = kept) -> list[Any]:
+                runs: list[float] = []
+
+                async def outcomes(
+                    files: dict[str, str], kept: Any = kept, runs: list[float] = runs
+                ) -> list[Any]:
                     async with limit:
+                        began = time.monotonic()
                         found = await run_requirement_checks(files, kept)
+                        runs.append(round(time.monotonic() - began, 1))
                     return [[result.outcome, result.detail] for result in found]
 
                 mine = [(i, after) for i, name, after in work if name == task.name]
@@ -95,6 +105,11 @@ async def verify(model: str, url: str, rounds: int) -> None:
                             for check, objection in zip(kept, objections, strict=True)
                         ],
                         "rejected": [{**vars(check), "why": why} for check, why in rejected],
+                        "seconds": {
+                            "write": round(times[1] - times[0], 1),
+                            "second_look": round(times[2] - times[1], 1),
+                            "run_each": runs,
+                        },
                         "before": before,
                         "after": {i: found for (i, _), found in zip(mine, after, strict=True)},
                     }
@@ -127,6 +142,11 @@ def score() -> None:
         wrong = [item for item in mine if not item["correct"]]
         said_yes = sum(item["claimed_done"] for item in wrong)
         print(f"\n{source}: {len(mine)} pieces, {len(wrong)} wrong, {said_yes} of those claimed")
+        print(
+            "| Rules | Caught | ... for a sound reason | Wrong, flagged unproven | Missed "
+            "| False alarms | Correct, flagged unproven | Correct, passed |"
+        )
+        print("|---" * 8 + "|")
         for rules, look in RULES:
             count: Counter[str] = Counter()
             for row in rows:
@@ -152,8 +172,18 @@ def score() -> None:
                     kind = "right" if work[name]["correct"] else "wrong"
                     count[f"{kind} {state}"] += 1
                     count["caught soundly"] += kind == "wrong" and bool(against - unsound)
-            shown = {key: round(count[key] / rounds, 1) for key in sorted(count)}
-            print(f"  {rules} rules, second look {'on ' if look else 'off'}: {shown}")
+            n = {key: value / rounds for key, value in count.items()}
+            cells = [
+                n.get("wrong not_done", 0),
+                n.get("caught soundly", 0),
+                n.get("wrong unproven", 0),
+                n.get("wrong done", 0),
+                n.get("right not_done", 0),
+                n.get("right unproven", 0),
+                n.get("right done", 0),
+            ]
+            name = f"{rules} rules, second look {'on' if look else 'off'}"
+            print(f"| {name} | " + " | ".join(f"{cell:.1f}" for cell in cells) + " |")
 
 
 if __name__ == "__main__":
