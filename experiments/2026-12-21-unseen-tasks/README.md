@@ -113,7 +113,7 @@ taken with the second look on:
 |---|---|
 | Proven by a fair check | 35 |
 | No check was written | 11 |
-| Plain code threw the check out, mostly for asserting nothing | 13 |
+| Plain code threw the check out, for invalid Python or for asserting nothing | 13 |
 | The second look threw it out | 13 |
 | Only wrong checks were left | 7 |
 | The only fair check already passed before the work | 2 |
