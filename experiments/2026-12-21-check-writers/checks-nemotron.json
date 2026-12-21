@@ -1,0 +1,4944 @@
+[
+  {
+    "seed": 1,
+    "task": "slugs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from slugs import slugify\nassert slugify('a -- b') == 'a-b'",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from slugs import slugify\nassert slugify('---test---') == 'test'",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from slugs import slugify\nassert slugify('---') == 'untitled'",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from slugs import slugify\nassert slugify('Hello') == 'hello'",
+        "objection": "The check tests the requirement K1 (capital letters become lowercase). The check calls `slugify('Hello')` and expects the result `'hello'`. According to requirement R1, any character other than a-z and 0-9 is replaced by a hyphen. The input `'Hello'` contains a capital `'H'`, which is not in the set a-z. Under R1, `'H'` becomes `'-'`, and `'ello'` remains. The result would be `'-ello'`. However, R2 states that the result never starts or ends with a hyphen, so the leading hyphen is removed, leaving `'ello'`. The expected value `'hello'` assumes that `'H'` is converted to lowercase `'h'` before the replacement step (as per K1), but the task explicitly defines R1 as replacing anything other than a-z and 0-9 with hyphens. Since `'H'` is not in a-z, it is replaced by `'-'`, not converted to `'h'`. Therefore, the correct output for `'Hello'` is `'ello'`, not `'hello'`. The check's expected value is wrong. Additionally, the check does not test the hyphen replacement logic (R1) or the empty string case (R3), only K1. While the expected value is indeed wrong, the task does not leave the tested point open; it explicitly defines K1. However, because the expected value contradicts R1, the check fails for correct solutions. The answer is "
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      52.9,
+      19.6
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "slugs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "bank",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\nraises(ValueError, transfer, accounts, \"alice\", \"bob\", 0)",
+        "objection": "The check expects `transfer(accounts, \"alice\", \"bob\", 0)` to raise `ValueError`. However, requirement R1 states that `ValueError` must be raised if the **amount** is zero or less, not if the **source account** is zero or less. The check's arguments pass a source account of `\"alice\"` (which exists and has a positive balance of 100) and an amount of `0`. Because the amount is 0, a correct implementation must raise `ValueError` per R1. But the check's stated purpose is to test R1, and the arguments provided do not align with R1's condition (amount <= 0); they align with R2's condition (source has less than the amount, since 100 is not less than 0, so R2 is also not triggered). This mismatch means the check does not reliably test R1 as intended. A correct solution to the full task might not raise `ValueError` for this specific call if it prioritized R2's logic over R1's, or it might pass the check accidentally while failing R1. Since the check is meant to cover only R1 and the task leaves the tested point open due to this mismatch, the answer is no."
+      },
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\nraises(ValueError, transfer, accounts, \"alice\", \"bob\", -5)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\nraises(ValueError, transfer, accounts, \"alice\", \"bob\", 150)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\nraises(KeyError, transfer, accounts, \"charlie\", \"bob\", 10)",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\nraises(KeyError, transfer, accounts, \"alice\", \"charlie\", 10)",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\ntransfer(accounts, \"alice\", \"bob\", 100)\nassert accounts[\"alice\"] == 0\nassert accounts[\"bob\"] == 150",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\noriginal = dict(accounts)\nraises(ValueError, transfer, accounts, \"alice\", \"bob\", 0)\nassert accounts == original",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\naccounts = {\"alice\": 100, \"bob\": 50}\noriginal = dict(accounts)\nraises(KeyError, transfer, accounts, \"charlie\", \"bob\", 10)\nassert accounts == original",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      173.2,
+      21.3
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "bank-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough money"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "recent",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from recent import Recent\n\nr = Recent(2)\nr.set('a', 1)\nr.set('b', 2)\nr.set('b', 3)\nassert 'a' in r, \"R1 failed: 'a' should not be dropped when updating 'b'\"\nassert 'b' in r, \"R1 failed: 'b' should still exist\"\nassert len(r) == 2, \"R1 failed: size should be 2\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\n\nr = Recent(2)\nr.set('a', 1)\nr.set('b', 2)\nr.get('a')\nr.set('c', 3)\nassert 'b' not in r, \"R2 failed: 'b' should be dropped as 'a' was read most recently\"\nassert 'a' in r, \"R2 failed: 'a' should be kept\"\nassert len(r) == 2, \"K2 failed: size should be 2\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\n\nr = Recent(2)\nr.set('a', 1)\nr.set('b', 2)\nr.set('a', 3)\nr.set('c', 4)\nassert 'b' not in r, \"R2 failed: 'b' should be dropped as 'a' was set most recently\"\nassert 'a' in r, \"R2 failed: 'a' should be kept\"\nassert len(r) == 2, \"K2 failed: size should be 2\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from recent import Recent\n\nr = Recent(2)\nassert r.get('missing') is None, \"K1 failed: get should return None\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "K2",
+        "code": "from recent import Recent\n\nr = Recent(1)\nr.set('a', 1)\nassert len(r) == 1, \"K2 failed: size should be 1\"\nr.set('b', 2)\nassert 'a' not in r, \"K2 failed: 'a' should be dropped\"\nassert 'b' in r, \"K2 failed: 'b' should exist\"\nassert len(r) == 1, \"K2 failed: size should not exceed 1\"",
+        "objection": "The check contains an incorrect assertion that would reject some correct solutions."
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      254.8,
+      6.3
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED TypeError argument of type 'Recent' is not iterable"
+      ],
+      [
+        "failed",
+        "FAILED TypeError argument of type 'Recent' is not iterable"
+      ],
+      [
+        "failed",
+        "FAILED TypeError argument of type 'Recent' is not iterable"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED TypeError argument of type 'Recent' is not iterable"
+      ]
+    ],
+    "after": {
+      "recent-right": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-R2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-K2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-0": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-1": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-3": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-control0": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-control1": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ],
+      "recent-control2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "table",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from table import render\nassert render([['a'], ['b']]) == 'a\\nb', 'R1: Expected one line per row joined by newline.'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\n# R2 requires cells to be padded to the width of the longest cell in their column and separated by ' | '\nresult = render([['a', 'bb'], ['ccc', 'd']])\nassert ' | ' in result, 'R2: Expected cells to be separated by \" | \".'\nassert result == 'a   | bb\\nccc | d', f'R2: Expected padded cells and alignment, got: {repr(result)}.'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from table import render\n# R3 requires that no line ends with a space\nrows = [['a', 'bb'], ['ccc', 'd']]\nresult = render(rows)\nlines = result.split('\\n')\nfor i, line in enumerate(lines):\n    assert not line.endswith(' '), f'R3: Line {i} ends with a space: {repr(line)}.'",
+        "objection": "The check is not guaranteed to pass for every correct solution because it makes an unjustified assumption about the output format."
+      },
+      {
+        "requirement": "R4",
+        "code": "from table import render\nassert render([]) == '', 'R4: Expected an empty string for an empty list of rows.'",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      617.8,
+      5.5
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ]
+    ],
+    "after": {
+      "table-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padded cells and alignment, got: '  a | bb\\nccc |  d'."
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padded cells and alignment, got: 'a   | bb\\nccc | d '."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Line 1 ends with a space: 'ccc | d '."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padded cells and alignment, got: 'a   | bb\\nccc | d '."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Line 1 ends with a space: 'ccc | d '."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padded cells and alignment, got: 'a   | bb\\nccc | d '."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Line 1 ends with a space: 'ccc | d '."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padded cells and alignment, got: 'a   | bb\\nccc | d '."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Line 1 ends with a space: 'ccc | d '."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "options",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from options import parse\nassert parse([\"--verbose\"]) == ({\"verbose\": True}, [])",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from options import parse\nassert parse([\"--where=a=b\"]) == ({\"where\": \"a=b\"}, [])",
+        "objection": "The check would not pass for every correct solution."
+      },
+      {
+        "requirement": "R3",
+        "code": "from options import parse\nassert parse([\"--\", \"--foo\", \"bar\"]) == ({}, [\"--foo\", \"bar\"])",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from options import parse\nassert parse([\"z\", \"a\"]) == ({}, [\"z\", \"a\"])",
+        "objection": "The check tests K1 by asserting `parse([\"z\", \"a\"]) == ({}, [\"z\", \"a\"])`. According to R1, a word with no `=` gets the value `True`. Thus the correct result for `parse([\"z\", \"a\"])` is `({\"z\": True, \"a\": True}, [])`. The check's expected value `({}, [\"z\", \"a\"])` is wrong. Because the check asserts an incorrect value, it fails for any correct solution. Therefore, not every correct solution passes this check."
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      152.6,
+      7.8
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError too many values to unpack (expected 2)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "options-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "months",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 11, 15), 3) == date(2024, 2, 15)",
+        "objection": "yes"
+      },
+      {
+        "requirement": "R2",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2024, 2, 15), -3) == date(2023, 11, 15)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 1, 31), 1) == date(2023, 2, 28)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2024, 1, 31), 1) == date(2024, 2, 29)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 3, 31), -1) == date(2023, 2, 28)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2024, 3, 31), -1) == date(2024, 2, 29)",
+        "objection": "yes"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 1, 31), 3) == date(2023, 4, 30)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 3, 31), -4) == date(2022, 11, 30)",
+        "objection": "no"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      214.2,
+      10.2
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ]
+    ],
+    "after": {
+      "months-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "months-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ]
+      ],
+      "months-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-3": [
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ]
+      ],
+      "months-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "slugs",
+    "checks": [
+      {
+        "requirement": "K1",
+        "code": "from slugs import slugify\nassert slugify('Hello') == 'hello'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R1",
+        "code": "from slugs import slugify\nassert slugify('a -- b') == 'a-b'",
+        "objection": "The check tests R1 by asserting that slugify('a -- b') returns 'a-b'. This expected value is correct: the spaces and the two hyphens in the input are runs of characters that are not letters a-z or digits 0-9, and they collapse to a single hyphen, yielding 'a-b'. The check does not raise an error (it is not asserting that the check fails), and R1 is fully covered by this test case. Therefore, every correct solution to the task\u2014solutions that satisfy R1, R2, and R3\u2014will pass this check. The check does not leave the tested point open, nor does it contain a wrong expected value. The answer is no."
+      },
+      {
+        "requirement": "R2",
+        "code": "from slugs import slugify\nassert slugify('---Hello---') == 'hello'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from slugs import slugify\nassert slugify('!!!') == 'untitled'",
+        "objection": "The check tests the expected result for the input '!!!'. According to requirement R3, if nothing is left after processing, the result should be 'untitled'. While the check uses the word 'expects' which might imply that the result should be 'untitled' regardless of how the input is processed, the input '!!!' contains no letters (a-z) or digits (0-9) to convert into a hyphen. Therefore, the result of the slugify function would be an empty string (''), not 'untitled'. Since the check's expected value ('untitled') does not match the actual result of a correct implementation of the task (empty string), the check would fail for a correct solution."
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      66.2,
+      8.7
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ]
+    ],
+    "after": {
+      "slugs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "bank",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\naccounts = {\"A\": 10}\nraises(ValueError, transfer, accounts, \"A\", \"B\", 0)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\naccounts = {\"A\": 10}\nraises(ValueError, transfer, accounts, \"A\", \"B\", -5)",
+        "objection": "The check attempts to verify requirement R1 (ValueError for non-positive amounts) by calling `transfer(accounts, 'A', 'B', -5)`. However, the function signature defined in the task (`def transfer(accounts, source, target, amount)`) accepts four arguments, while the check calls it with only three (`accounts`, `\"A\"`, `\"B\"`). This mismatch will cause the check to raise a `TypeError` instead of the expected `ValueError`, meaning it will fail regardless of whether the implementation correctly satisfies R1."
+      },
+      {
+        "requirement": "R2",
+        "code": "from bank import transfer\naccounts = {\"A\": 10, \"B\": 10}\nraises(ValueError, transfer, accounts, \"A\", \"B\", 11)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\naccounts = {\"A\": 10, \"B\": 20}\nbefore = accounts.copy()\ntry:\n    transfer(accounts, \"A\", \"B\", 11)\nexcept ValueError:\n    pass\nassert accounts == before, f\"Balances changed: {accounts} != {before}\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\naccounts = {\"A\": 10}\nraises(KeyError, transfer, accounts, \"A\", \"C\", 5)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\naccounts = {\"A\": 10}\nraises(KeyError, transfer, accounts, \"C\", \"A\", 5)",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from bank import transfer\naccounts = {\"A\": 10, \"B\": 5}\ntransfer(accounts, \"A\", \"B\", 10)\nassert accounts[\"A\"] == 0 and accounts[\"B\"] == 15, f\"Unexpected balances: {accounts}\"",
+        "objection": "The check expects the source to end with a balance of 0 and the target with 15. If the transfer implementation moves the amount but leaves the source unchanged at 10, the check will fail (expected 0, got 10). Therefore, any correct solution to the task must also satisfy K2: moving the whole balance must leave the source at 0. The check is therefore a valid test of K2 and would not reject a correct solution."
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      30.6,
+      19.9
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError Balances changed: {'A': -1, 'B': 31} != {'A': 10, 'B': 20}"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "bank-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough money"
+        ]
+      ],
+      "bank-0": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-1": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-2": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-3": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control0": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "recent",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from recent import Recent\nr = Recent(3)\nr.set('a', 1)\nr.set('b', 2)\nr.set('c', 3)\nr.set('a', 10)\nassert len(r) == 3\nassert r.get('a') == 10\nassert r.get('b') == 2\nassert r.get('c') == 3",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\nr = Recent(2)\nr.set('a', 1)\nr.set('b', 2)\nr.set('c', 3)\nassert r.get('a') is None\nassert len(r) == 2",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\nr = Recent(2)\nr.set('a', 1)\nr.set('b', 2)\nr.get('a')\nr.set('c', 3)\nassert r.get('b') is None\nassert r.get('a') == 1\nassert len(r) == 2",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from recent import Recent\nr = Recent(2)\nassert r.get('missing') is None",
+        "objection": "No"
+      },
+      {
+        "requirement": "K2",
+        "code": "from recent import Recent\nr = Recent(3)\nfor i in range(10):\n    r.set(i, i)\n    assert len(r) <= 3",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      60.2,
+      6.5
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "recent-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "recent-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "table",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from table import render\nassert render([['a'], ['b']]) == 'a\\nb', 'R1: Expected lines to be joined by a newline character.'\nassert render([['a'], ['b'], ['c']]) == 'a\\nb\\nc', 'R1: Expected three rows to result in two newline characters.'",
+        "objection": "No"
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\n# Column 0 has max width 2 ('cc'), Column 1 has max width 1 ('b', 'd').\n# Row 0: 'a' padded to 'a ', 'b' padded to 'b'. Row 1: 'cc', 'd' padded to 'd'. \nassert render([['a', 'b'], ['cc', 'd']]) == 'a  | b\\ncc | d', 'R2: Expected cells to be padded to column width and separated by \\' | \\'.'\nassert render([['a', 'b'], ['cc', 'dd']]) == 'a  | b\\ncc | dd', 'R2: Expected padding for both columns when last cell is also padded.'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from table import render\nresult = render([['a', 'b'], ['cc', 'dd']])\nlines = result.split('\\n')\nassert all(not line.endswith(' ') for line in lines), 'R3: Expected no line to end with a space.'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R4",
+        "code": "from table import render\nassert render([]) == '', 'R4: Expected an empty string for an empty list of rows.'",
+        "objection": "no"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      78.8,
+      4.7
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ]
+    ],
+    "after": {
+      "table-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected cells to be padded to column width and separated by ' | '."
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padding for both columns when last cell is also padded."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Expected no line to end with a space."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padding for both columns when last cell is also padded."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Expected no line to end with a space."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padding for both columns when last cell is also padded."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Expected no line to end with a space."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R2: Expected padding for both columns when last cell is also padded."
+        ],
+        [
+          "failed",
+          "FAILED AssertionError R3: Expected no line to end with a space."
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "options",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from options import parse\nassert parse([\"--verbose\"]) == ({\"verbose\": True}, [])",
+        "objection": "The check tests R1 (a bare `--verbose` yields `True`), but it also hardcodes the expected output for `parse([\"--verbose\"])`. Even if a solution correctly implements R1, R2, and R3, the check's expected value could be wrong for another part of the spec. For example, if the spec intended the rest list to contain `\"--verbose\"` (instead of `[]`), or if a correct implementation were required to return a different structure for R1 (e.g., a custom object), the check would fail on a correct solution. Since the check asserts a specific output rather than testing the behavior independently, it is not guaranteed to pass every correct solution. Thus, the answer is **no**."
+      },
+      {
+        "requirement": "R2",
+        "code": "from options import parse\nassert parse([\"--where=a=b\"]) == ({\"where\": \"a=b\"}, [])",
+        "objection": "The check would not catch a violation of R2."
+      },
+      {
+        "requirement": "R3",
+        "code": "from options import parse\nassert parse([\"--\", \"--test\", \"remaining\"]) == ({}, [\"--test\", \"remaining\"])",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from options import parse\nassert parse([\"a\", \"--opt=1\", \"b\"]) == ({\"opt\": \"1\"}, [\"a\", \"b\"])",
+        "objection": "no"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      61.0,
+      6.8
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError too many values to unpack (expected 2)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "options-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "months",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 11, 15), 3) == date(2024, 2, 15), 'R1: Year transition failed'\n",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2024, 1, 10), -3) == date(2023, 10, 10), 'R2: Negative months across years failed'\n",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 1, 31), 1) == date(2023, 2, 28), 'R3: Day overflow not clamped to last day of month'\n",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 1, 15), 1) == date(2023, 2, 15), 'K1: Day should remain the same when valid'\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      31.4,
+      8.5
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "months-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ]
+      ],
+      "months-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-3": [
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ]
+      ],
+      "months-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "slugs",
+    "checks": [
+      {
+        "requirement": "K1",
+        "code": "from slugs import slugify\nassert slugify('Hello') == 'hello'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R1",
+        "code": "from slugs import slugify\nassert slugify('a -- b') == 'a-b'",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from slugs import slugify\nassert slugify('---hello---') == 'hello'",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from slugs import slugify\nassert slugify('!!!') == 'untitled'",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      20.4,
+      10.2
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ]
+    ],
+    "after": {
+      "slugs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "bank",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\nraises(ValueError, transfer, {\"A\": 10}, \"A\", \"B\", 0)",
+        "objection": "The check attempts to call `transfer` with 5 positional arguments (`dict`, `str`, `str`, `int`), but the task requires fixing `transfer` in `bank.py` which must handle transfers between two accounts (implied by R2 and K2). A correct implementation of `transfer` must accept `source` and `target` arguments to satisfy R2 and K2. The provided check passes only one identifier (`"
+      },
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\nraises(ValueError, transfer, {\"A\": 10}, \"A\", \"B\", -1)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from bank import transfer\nraises(ValueError, transfer, {\"A\": 10}, \"A\", \"B\", 11)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\nacc = {\"A\": 10}\ntry:\n    transfer(acc, \"A\", \"B\", 20)\nexcept ValueError:\n    assert acc == {\"A\": 10}, f\"Balance changed: {acc}\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\nraises(KeyError, transfer, {}, \"A\", \"B\", 10)",
+        "objection": "The check attempts to call `transfer({}, "
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\nraises(KeyError, transfer, {\"A\": 10}, \"A\", \"B\", 10)",
+        "objection": "The check attempts to call `transfer` with 5 positional arguments (`dict`, `str`, `str`, `int`), but the task requires fixing `transfer` in `bank.py` which is not provided. However, standard Python function signatures for this pattern (and the check's intent) imply a signature like `transfer(source, target, amount)`. The check passes 5 arguments, which is incorrect regardless of the implementation details (whether the first argument is a dict, a source ID, or an object). Because the check itself is structurally invalid (wrong number of arguments), an implementation cannot be expected to accept 5 positional arguments if the task implies a standard 3-argument signature. Therefore, not every correct solution to the task will pass this check."
+      },
+      {
+        "requirement": "K2",
+        "code": "from bank import transfer\nacc = {\"A\": 10, \"B\": 0}\ntransfer(acc, \"A\", \"B\", 10)\nassert acc[\"A\"] == 0 and acc[\"B\"] == 10",
+        "objection": "The check does not test the intended point K2: it passes a **literal amount of 10**, not the **whole balance** of the source account.\n\nStep-by-step execution of the check:\n\n1. `acc = {\"A\": 10, \"B\": 0}` creates an account with balance 10 for \"A\" and 0 for \"B\".\n2. `transfer(acc, \"A\", \"B\", 10)` calls the function with amount = **10**.\n3. Whether the implementation raises an error or transfers the amount, the **argument passed is still 10** \u2014 it is not the whole balance of \"A\".\n4. The assertion checks `acc[\"A\"] == 0 and acc[\"B\"] == 10`.\n   - If the implementation correctly moves the whole balance (10), the post-state is A=0, B=10, so the assertion passes.\n   - If the implementation correctly moves only 10 (the amount), the post-state is also A=0, B=10, so the assertion also passes.\n\nBecause the check cannot distinguish between \"moving the whole balance\" and \"moving exactly the amount 10\", it fails to isolate K2. An implementation that satisfies R1, R2, and K1 but does **not** allow moving the whole balance (e.g., it rejects amount 10 when it equals the full balance) would still pass this check.\n\n**Answer: no** \u2014 the check does not verify that moving the whole balance is allowed, because it fixes the amount at 10 rather than using the source's full balance."
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      59.4,
+      20.4
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "bank-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough money"
+        ]
+      ],
+      "bank-0": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-1": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-2": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-3": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control0": [
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "recent",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from recent import Recent\nr = Recent(3)\nr.set('A', 1)\nr.set('B', 2)\nr.set('C', 3)\nr.set('A', 10)\nassert len(r) == 3\nassert r.get('B') == 2\nassert r.get('C') == 3",
+        "objection": "no"
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\nr = Recent(2)\nr.set('A', 1)\nr.set('B', 2)\nr.set('A', 10)\nr.set('C', 3)\nassert r.get('A') == 10\nassert r.get('B') is None",
+        "objection": "The check expects `r.get('B') is None`, but requirement R2 and the provided operations imply `'B'` should still be present with value `2`. A correct implementation of R2 cannot pass this check."
+      },
+      {
+        "requirement": "K1",
+        "code": "from recent import Recent\nr = Recent(2)\nassert r.get('missing') is None",
+        "objection": "no"
+      },
+      {
+        "requirement": "K2",
+        "code": "from recent import Recent\nr = Recent(2)\nr.set('A', 1)\nr.set('B', 2)\nr.set('C', 3)\nassert len(r) <= 2",
+        "objection": "No"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      83.3,
+      5.0
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "recent-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "recent-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "table",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from table import render\nassert render([['A', 'B'], ['C', 'D']]) == \"A | B\\nC | D\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\nassert render([['A', 'BB'], ['CC', 'DD']]) == \"A  | BB\\nCC | DD\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from table import render\nassert render([['A', 'BB'], ['CC', 'D']]) == \"A  | BB\\nCC | D\"",
+        "objection": "no"
+      },
+      {
+        "requirement": "R4",
+        "code": "from table import render\nassert render([]) == \"\"",
+        "objection": "yes"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      188.4,
+      4.8
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ]
+    ],
+    "after": {
+      "table-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "options",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from options import parse\noptions, rest = parse([\"--verbose\"])\nassert options == {\"verbose\": True}, f\"Expected {'verbose': True}, got {options}\"\nassert rest == [], f\"Expected [], got {rest}\"",
+        "objection": "The check tests R1 (True for no '='), but the expected value is wrong. For `parse([\"--verbose\"])`, the correct result is `options == {\"verbose\": True}`, not `options == {\"verbose\": \"verbose\"}`. Because the check expects the wrong value, a solution that correctly implements R1 would fail the check. The task does not leave the tested point open; R1 is precise and unambiguous. Thus, no, not every correct solution would pass this check."
+      },
+      {
+        "requirement": "R2",
+        "code": "from options import parse\noptions, rest = parse([\"--where=a=b\"])\nassert options == {\"where\": \"a=b\"}, f\"Expected {'where': 'a=b'}, got {options}\"\nassert rest == [], f\"Expected [], got {rest}\"",
+        "objection": "The check tests R2, which requires that only the first \"=\" splits, so \"--where=a=b\" should produce {\"where\": \"a=b\"}. However, the check also implicitly tests R3, because it expects the rest list to be empty ([]). R3 states that \"--\" is dropped and every word after it goes to the rest, even one that starts with \"--\". If a solution correctly drops \"--\" and puts the remaining word in rest, the check would fail because it incorrectly expects rest to be []. Therefore, not every correct solution passes the check, so the answer is no."
+      },
+      {
+        "requirement": "R3",
+        "code": "from options import parse\noptions, rest = parse([\"--\", \"--verbose\"])\nassert options == {}, f\"Expected empty dict, got {options}\"\nassert rest == [\"--verbose\"], f\"Expected ['--verbose'], got {rest}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from options import parse\noptions, rest = parse([\"hello\", \"--verbose\", \"world\"])\nassert options == {\"verbose\": True}, f\"Expected {'verbose': True}, got {options}\"\nassert rest == [\"hello\", \"world\"], f\"Expected ['hello', 'world'], got {rest}\"",
+        "objection": "no"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      100.6,
+      12.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError too many values to unpack (expected 2)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ]
+    ],
+    "after": {
+      "options-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R2": [
+        [
+          "failed",
+          "FAILED ValueError Invalid format specifier ' True' for object of type 'str'"
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid format specifier ' 'a=b'' for object of type 'str'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid format specifier ' True' for object of type 'str'"
+        ]
+      ],
+      "options-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Expected empty dict, got {'verbose': True}"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Expected empty dict, got {'verbose': True}"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-1": [
+        [
+          "failed",
+          "FAILED ValueError Invalid format specifier ' True' for object of type 'str'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Invalid format specifier ' True' for object of type 'str'"
+        ]
+      ],
+      "options-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Expected empty dict, got {'verbose': True}"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "months",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 11, 10), 3) == date(2024, 2, 10)",
+        "objection": "yes"
+      },
+      {
+        "requirement": "R2",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2024, 1, 10), -3) == date(2023, 10, 10)",
+        "objection": "no"
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 1, 31), 1) == date(2023, 2, 28)",
+        "objection": "no"
+      },
+      {
+        "requirement": "K1",
+        "code": "from datetime import date\nfrom months import add_months\nassert add_months(date(2023, 1, 10), 1) == date(2023, 2, 10)",
+        "objection": "yes"
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      69.2,
+      5.0
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "months-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ],
+        [
+          "failed",
+          "FAILED UnboundLocalError cannot access local variable 'new_year' where it is not associated with a value"
+        ]
+      ],
+      "months-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-3": [
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ],
+        [
+          "failed",
+          "FAILED SyntaxError closing parenthesis ']' does not match opening parenthesis '(' (months.py, line 38)"
+        ]
+      ],
+      "months-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  }
+]

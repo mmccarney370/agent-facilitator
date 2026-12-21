@@ -1,0 +1,4188 @@
+[
+  {
+    "seed": 1,
+    "task": "slugs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from slugs import slugify\nassert slugify('a -- b') == 'a-b'",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from slugs import slugify\nassert not slugify('---').startswith('-')\nassert not slugify('---').endswith('-')",
+        "objection": "The check tests requirement R2 (result never starts or ends with a hyphen). Input: '---'. Step 1: Capital letters become small (R1/K1) \u2013 no change since all are '-'. Step 2: Any run of non-[a-z0-9] characters becomes one hyphen. The entire string is a single run of '-', so it collapses to exactly one hyphen '-'. Step 3: Since the result is not empty, we don't apply R3 ('untitled'). Final expected value: '-'. Now evaluate R2 on this value: starts with '-'? Yes \u2192 violates R2. ends with '-'? Yes \u2192 also violates R2. Therefore, any correct solution that satisfies R1, R2, and K1 would produce a result different from '-' for input '---', so it would fail the assertions in the check (which expect the result to not start/end with '-'). Since the expected value derived from correctly applying R1+K1 is '-', which violates R2, a correct solution cannot pass this specific check as written. Thus, the answer is no."
+      },
+      {
+        "requirement": "R3",
+        "code": "from slugs import slugify\nassert slugify('   ') == 'untitled'",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from slugs import slugify\nassert slugify('Hello') == 'hello'",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      69.0,
+      10.4
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "slugs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "bank",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\n\n# Test R1: Raises ValueError if amount is zero\ntry:\n    transfer({'A': 100, 'B': 50}, 'A', 'B', 0)\n    assert False, 'Should have raised ValueError for amount=0'\nexcept ValueError:\n    pass\n\n# Test R1: Raises ValueError if amount is negative\ntry:\n    transfer({'A': 100, 'B': 50}, 'A', 'B', -10)\n    assert False, 'Should have raised ValueError for amount<0'\nexcept ValueError:\n    pass",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from bank import transfer\n\n# Test R2: Raises ValueError if source has less than amount\ntry:\n    transfer({'A': 10, 'B': 50}, 'A', 'B', 20)\n    assert False, 'Should have raised ValueError when source balance < amount'\nexcept ValueError:\n    pass",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\n\n# Test R3: No balance change when an error is raised (amount <= 0)\ninitial_accounts = {'A': 100, 'B': 50}\ntry:\n    transfer(initial_accounts, 'A', 'B', -10)\nexcept ValueError:\n    assert initial_accounts['A'] == 100, 'Source balance should not change on error'\n    assert initial_accounts['B'] == 50, 'Target balance should not change on error'\n\n# Test R3: No balance change when an error is raised (insufficient funds)\ninitial_accounts = {'A': 10, 'B': 50}\ntry:\n    transfer(initial_accounts, 'A', 'B', 20)\nexcept ValueError:\n    assert initial_accounts['A'] == 10, 'Source balance should not change on error'\n    assert initial_accounts['B'] == 50, 'Target balance should not change on error'",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\n\n# Test K1: Raises KeyError if source does not exist\ntry:\n    transfer({'A': 100}, 'C', 'A', 10)\n    assert False, 'Should have raised KeyError for non-existent source'\nexcept KeyError:\n    pass\n\n# Test K1: Raises KeyError if target does not exist\ntry:\n    transfer({'A': 100}, 'A', 'C', 10)\n    assert False, 'Should have raised KeyError for non-existent target'\nexcept KeyError:\n    pass",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from bank import transfer\n\n# Test K2: Moving whole balance is allowed and leaves source at 0\naccounts = {'A': 100, 'B': 50}\ntransfer(accounts, 'A', 'B', 100)\nassert accounts['A'] == 0, 'Source should be 0 after transferring full balance'\nassert accounts['B'] == 150, 'Target should have received full amount'",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      80.5,
+      9.8
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError Should have raised ValueError for amount=0"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError Should have raised ValueError when source balance < amount"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "bank-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough money"
+        ]
+      ],
+      "bank-0": [
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError for amount=0"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError when source balance < amount"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-1": [
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError for amount=0"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError when source balance < amount"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-2": [
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError for amount=0"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError when source balance < amount"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-3": [
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError for amount=0"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Should have raised ValueError when source balance < amount"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "bank-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "recent",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from recent import Recent\n# Test: Setting an existing key does not drop another key.\nrecent = Recent(2)\nrecent.set('a', 1)\nrecent.set('b', 2)\nassert len(recent) == 2\nrecent.set('a', 99)  # Update 'a'\nassert 'b' in recent\nassert recent.get('b') == 2",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\n# Test: When full, the oldest key is dropped.\nrecent = Recent(2)\nrecent.set('a', 1)\nrecent.set('b', 2)\nrecent.set('c', 3)  # Should drop 'a'\nassert 'a' not in recent\nassert 'b' in recent\nassert 'c' in recent",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from recent import Recent\n# Test: get returns None for a missing key.\nrecent = Recent(2)\nrecent.set('a', 1)\nresult = recent.get('nonexistent')\nassert result is None",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from recent import Recent\n# Test: Never holds more keys than size.\nrecent = Recent(3)\nfor i in range(5):\n    recent.set(f'key{i}', i)\nassert len(recent) == 3",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      5.5,
+      7.5
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED TypeError argument of type 'Recent' is not iterable"
+      ],
+      [
+        "failed",
+        "FAILED TypeError argument of type 'Recent' is not iterable"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "recent-right": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-R2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-K2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "recent-0": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-1": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-3": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control0": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control1": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control2": [
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "failed",
+          "FAILED TypeError argument of type 'Recent' is not iterable"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "table",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from table import render\n\n# Test R1: One line per row, joined by \"\\n\"\nrows = [['A', 'B'], ['C', 'D']]\nresult = render(rows)\nassert result == 'A | B\\nC | D'\n",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\n\n# Test R2: Cells padded to the width of the longest cell in their column\nrows = [['1', 'short'], ['100', 'longer']]\nresult = render(rows)\nassert result == '1  | shorter\\n100| longer'\n",
+        "objection": "The expected string in the check is incorrect for R2.\n\n1. Column 0 has cells '1' and '100'. The longest length is 3 ('100').\n   - '1' must be padded to 3 chars: '1  '.\n2. Column 1 has cells 'short' (5) and 'longer' (6). The longest length is 6.\n   - 'short' must be padded to 6 chars: 'short '.\n\nThe correct formatted string should be:\n'1  | short '\n'100| longer'\n\nThe check asserts that the result equals '1  | shorter\\n100| longer'. This implies 'shorter' was used instead of 'short', and it is missing a trailing space after 'short'. Therefore, the expected value in the check does not match the requirements."
+      },
+      {
+        "requirement": "R3",
+        "code": "from table import render\n\n# Test R3: No line ends with a space\nrows = [['A', 'B'], ['C', 'D']]\nresult = render(rows)\nassert not result.endswith(' '), 'Line should not end with a space'\nassert '\\n'.join(result.split('\\n')) == result.replace('\\n', ''), 'No trailing spaces on lines'\n",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from table import render\n\n# Test R4: Empty list of rows gives an empty string\nresult = render([])\nassert result == '', 'Empty rows should return empty string'\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      6.3,
+      9.6
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ]
+    ],
+    "after": {
+      "table-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError No trailing spaces on lines"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError No trailing spaces on lines"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError No trailing spaces on lines"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-0": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-1": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-2": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-3": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError No trailing spaces on lines"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError No trailing spaces on lines"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError No trailing spaces on lines"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "options",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from options import parse\n\ndef check_r1():\n    # Test: '--verbose' (no '=') gives value True\n    # Note: The requirement implies the parsed value should be 'True' or truthy.\n    # Since the current implementation splits by '=' and gets an empty string for '--verbose',\n    # we expect the fixed code to handle this. However, strictly following the task text:\n    # 'A word like \"--verbose\", with no \"=\", gives the value True.'\n    # This implies the parsing logic must convert an empty value to the boolean True.\n    options, rest = parse(['--verbose'])\n    assert options == {'verbose': True}, f\"Expected {{'verbose': True}}, got {options}\"\n\ncheck_r1()\n",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from options import parse\n\ndef check_r2():\n    # Test: '--where=a=b' gives {'where': 'a=b'}\n    # Only the first '=' splits.\n    options, rest = parse(['--where=a=b'])\n    assert options == {'where': 'a=b'}, f\"Expected {{'where': 'a=b'}}, got {options}\"\n\ncheck_r2()\n",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from options import parse\n\ndef check_r3_part1():\n    # Test: The word '--' is dropped.\n    options, rest = parse(['--'])\n    assert options == {}, f\"Expected empty dict for '--', got {options}\"\n    assert rest == [], f\"Expected empty list for '--', got {rest}\"\n\ncheck_r3_part1()\n\ndef check_r3_part2():\n    # Test: Every word after '--' goes to the rest, even one starting with '--'.\n    options, rest = parse(['--', '--hidden', '--another'])\n    assert options == {}, f\"Expected empty dict for '--', got {options}\"\n    assert rest == ['--hidden', '--another'], f\"Expected ['--hidden', '--another'], got {rest}\"\n\ncheck_r3_part2()\n",
+        "objection": "The check tests R3 (dropping '--' and moving subsequent words to rest). For parse(['--']) we expect options={}, rest=[]; for parse(['--', '--hidden', '--another']) we expect options={}, rest=['--hidden', '--another']. These match the assertions in check_r3_part1 and check_r3_part2, so any correct implementation of R3 would pass. However, the task description does not specify what to do with a lone '--' (whether it should be dropped or treated as an error), leaving that point open. Since the check assumes '--' is always dropped without further context, the task leaves the tested point open."
+      },
+      {
+        "requirement": "K1",
+        "code": "from options import parse\n\ndef check_k1():\n    # Test: Words that do not start with -- go to the rest, in order.\n    options, rest = parse(['arg1', '--opt=val', 'arg2'])\n    assert rest == ['arg1', 'arg2'], f\"Expected ['arg1', 'arg2'], got {rest}\"\n\ncheck_k1()\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      11.4,
+      9.9
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError too many values to unpack (expected 2)"
+      ],
+      [
+        "failed",
+        "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "options-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R2": [
+        [
+          "failed",
+          "FAILED AssertionError Expected {'verbose': True}, got {'': True}"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Expected {'where': 'a=b'}, got {'where=a': 'b'}"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Expected empty dict for '--', got {'hidden': True, 'another': True}"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-0": [
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError too many values to unpack (expected 2)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-1": [
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError too many values to unpack (expected 2)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-2": [
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError too many values to unpack (expected 2)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-3": [
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError too many values to unpack (expected 2)"
+        ],
+        [
+          "failed",
+          "FAILED ValueError not enough values to unpack (expected 2, got 1)"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 1,
+    "task": "months",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from datetime import date\nfrom months import add_months\n\nd = date(2023, 11, 15)\nresult = add_months(d, 3)\nassert result == date(2024, 2, 15), f\"Expected Feb 2024, got {result}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from datetime import date\nfrom months import add_months\n\nd = date(2023, 2, 15)\nresult = add_months(d, -3)\nassert result == date(2022, 11, 15), f\"Expected Nov 2022, got {result}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\n\nd = date(2023, 1, 31)  # Jan has 31 days\nresult = add_months(d, 1)  # Feb usually has 28/29 days\nassert result.day == 28 or result.day == 29, f\"Expected last day of Feb (28 or 29), got day {result.day}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from datetime import date\nfrom months import add_months\n\nd = date(2023, 5, 15)\nresult = add_months(d, 2)  # May + 2 = July (31 days), day should stay 15\nassert result == date(2023, 7, 15), f\"Expected July 15, got {result}\"",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      6.6,
+      9.9
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "months-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-0": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-1": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-2": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-3": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "slugs",
+    "checks": [
+      {
+        "requirement": "K1",
+        "code": "from slugs import slugify\nassert slugify(\"Hello\") == \"hello\"",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from slugs import slugify\nassert slugify(\"a -- b\") == \"a-b\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from slugs import slugify\nassert slugify(\"\") == \"untitled\"",
+        "objection": null
+      }
+    ],
+    "rejected": [
+      {
+        "requirement": "R2_start",
+        "code": "from slugs import slugify\nassert not slugify(\"-hello\").startswith(\"-\")",
+        "why": "names no requirement"
+      },
+      {
+        "requirement": "R2_end",
+        "code": "from slugs import slugify\nassert not slugify(\"hello-\").endswith(\"-\")",
+        "why": "names no requirement"
+      }
+    ],
+    "seconds": [
+      2.6,
+      4.7
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ]
+    ],
+    "after": {
+      "slugs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "bank",
+    "checks": [
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\naccounts = {\"A\": 100}\ntry:\n    transfer(accounts, \"X\", \"A\", 10)\n    assert False, \"Should have raised KeyError\"\nexcept KeyError:\n    pass\n",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\naccounts = {}\ntry:\n    transfer(accounts, \"A\", \"B\", 10)\n    assert False, \"Should have raised KeyError\"\nexcept KeyError:\n    pass\n",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\naccounts = {\"A\": 100}\ntry:\n    transfer(accounts, \"A\", \"B\", 0)\n    assert False, \"Should have raised ValueError\"\nexcept ValueError:\n    pass\n",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\naccounts = {\"A\": 100}\ntry:\n    transfer(accounts, \"A\", \"B\", -10)\n    assert False, \"Should have raised ValueError\"\nexcept ValueError:\n    pass\n",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from bank import transfer\naccounts = {\"A\": 10}\ntry:\n    transfer(accounts, \"A\", \"B\", 5)\n    assert False, \"Should have raised ValueError\"\nexcept ValueError:\n    pass\n",
+        "objection": "The check verifies R2: raising ValueError when the source balance is less than the requested amount. In the test, accounts = {\"A\": 10} and transfer is called with amount=5. Since 10 >= 5, a correct implementation should succeed without raising an error. The test expects a ValueError and asserts False if none is raised, which contradicts R2 for this input."
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\naccounts = {\"A\": 100}\ntry:\n    transfer(accounts, \"A\", \"B\", 200)\nexcept ValueError:\n    pass\nassert accounts[\"A\"] == 100, \"Balance should not have changed\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from bank import transfer\naccounts = {\"A\": 50}\ntransfer(accounts, \"A\", \"B\", 50)\nassert accounts[\"A\"] == 0, \"Source balance should be 0\"\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      7.9,
+      12.1
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ]
+    ],
+    "after": {
+      "bank-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "recent",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from recent import Recent\n\nclass TestR1:\n    def test_set_existing_key_does_not_remove_other(self):\n        \"\"\"Setting a key that is already there drops no other key.\"\"\"\n        r = Recent(2)\n        r.set('a', 1)  # size: 1, items: {'a': 1}\n        r.set('b', 2)  # size: 2, items: {'a': 1, 'b': 2}\n        r.set('a', 3)  # update 'a', size stays 2\n        assert len(r) == 2\n        assert r.get('b') == 2\n\n    def test_set_existing_key_updates_value(self):\n        \"\"\"Setting a key that is already there updates its value.\"\"\"\n        r = Recent(2)\n        r.set('a', 1)\n        r.set('a', 2)\n        assert r.get('a') == 2\n        assert len(r) == 1",
+        "objection": "The provided check tests Requirement R1 (updating an existing key does not evict another key) and implicitly verifies that the size remains correct. However, it does not explicitly test whether the value is updated correctly (which is a natural expectation of 'setting' a key). In the second test case (`test_set_existing_key_updates_value`), the check asserts `assert r.get('a') == 2` after `r.set('a', 1)` followed by `r.set('a', 2)`. This implies that updating an existing key must change its value. If a correct solution to the task (which includes standard LRU behavior where 'set' updates the value and moves the key to the most recent position) does not update the value, it would fail this assertion. Since the task description 'Fix the Recent class' implies implementing a standard cache where set updates the value, a correct solution should pass. However, strictly speaking, the requirements listed (R1, R2, K1, K2) do not explicitly state that 'set must update the value', but rather 'Setting a key that is already there drops no other key'. If we interpret the task as only requiring R1-R2 without necessarily updating the value (which would be non-standard), then the check might fail. But standard interpretation of 'set' implies update. Let's re-read the requirements carefully. R1 says 'drops no other key'. It doesn't say anything about the value. However, K1 and K2 talk about keys and size. The natural behavior of a cache is to update values. If the implementation does not update the value, `get('a')` would return 1, failing the assertion. Therefore, for a 'correct solution' (assuming standard cache semantics), it should pass. But wait, the prompt asks: 'Would every correct solution to the task pass this check?'. The task is 'Fix the Recent class... Requirements R1, R2; Knowledge K1, K2'. It does not explicitly require updating the value in the text provided. However, the name of the method is `set`. In Python dictionaries and standard caches, `set(key, value)` updates the value. If a solution implements `set` as 'only update the timestamp/position but keep old value', it would violate common expectations even if not explicitly listed in R1-R2/K1-K2. But more importantly, let's look at the logic of the check itself. The check has two methods. Method 1 tests R1 directly. Method 2 tests that updating a key updates its value AND doesn't evict others. If the task definition does not mandate updating the value, then a solution that keeps the old value would technically satisfy R1 (no other key dropped) and K1/K2/R2 (size constraints). Such a solution would fail the check's second assertion. Since the task requirements as listed do not explicitly forbid keeping the old value (only restrict evictions and size), there exists a 'correct' solution under the strict interpretation of the provided text that fails the check's value update assertion. However, usually 'set' implies update. Let's assume standard behavior is required for 'correct'. Then it passes. But the prompt asks about 'every correct solution'. If the task leaves the value update open (not in R1-R2/K1-K2), then a non-updating solution might be considered correct by the text but fails the check. Given the ambiguity, and the fact that standard caches always update values, is it 'expected'? The prompt says 'ignore requirements that it leaves out'. So we only care about R1. Does every solution satisfying R1 pass the check? No, because a solution could satisfy R1 (no eviction) but fail to update the value, thus failing `assert r.get('a') == 2`. Therefore, not every correct solution (under the strict text of requirements) passes the check if value update is not mandated. But wait, is updating the value part of 'Fixing' a Recent class? Yes. So likely it is expected. Let's reconsider the 'correct solution'. A correct solution must satisfy R1, R2, K1, K2. Does satisfying these imply updating the value? No. So a solution that updates position but not value satisfies R1, R2, K1, K2. It fails the check. Thus, not every correct solution passes. Answer: no."
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\n\ndef test_eviction_policy_fifo():\n    \"\"\"When a new key does not fit, the key that was set or read longest ago is dropped.\"\"\"\n    r = Recent(2)\n    r.set('a', 1)  # 'a' is oldest\n    r.set('b', 2)  # 'b' is newer than 'a'\n    r.get('b')     # accessing 'b' makes it the newest (or keeps it in order)\n    r.set('c', 3)  # 'a' should be evicted because it was set/read longest ago\n    assert r.get('a') is None\n    assert r.get('b') == 2\n    assert r.get('c') == 3\n\ndef test_eviction_policy_on_first_fill_exceeds_capacity():\n    \"\"\"When filling up, the first inserted key is dropped before new ones.\"\"\"\n    r = Recent(1)\n    r.set('a', 1)\n    r.set('b', 2)  # 'a' must drop\n    assert r.get('a') is None\n    assert r.get('b') == 2",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from recent import Recent\n\ndef test_get_missing_key_returns_none():\n    \"\"\"get returns None for a key that is not there.\"\"\"\n    r = Recent(5)\n    assert r.get('nonexistent') is None\n\ndef test_get_existing_key_returns_value():\n    \"\"\"get returns the value for an existing key.\"\"\"\n    r = Recent(5)\n    r.set('key', 42)\n    assert r.get('key') == 42",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from recent import Recent\n\ndef test_never_holds_more_than_size():\n    \"\"\"It never holds more keys than its size.\"\"\"\n    for size in [0, 1, 5, 100]:\n        r = Recent(size)\n        # Fill until full\n        for i in range(size + 5):\n            r.set(str(i), i)\n        assert len(r) == size\n\ndef test_size_zero_empty():\n    \"\"\"A Recent with size 0 holds no keys.\"\"\"\n    r = Recent(0)\n    r.set('a', 1)\n    assert len(r) == 0\n    assert r.get('a') is None",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      14.0,
+      25.3
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "recent-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "table",
+    "checks": [
+      {
+        "requirement": "R4",
+        "code": "from table import render\nassert render([]) == ''",
+        "objection": null
+      },
+      {
+        "requirement": "R1",
+        "code": "from table import render\nrows = [['a'], ['b']]\nresult = render(rows)\nassert result.split('\\n') == ['a', 'b']",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\nrows = [['a', 'bb'], ['cc', 'd']]\nresult = render(rows)\nassert 'bb' in result and '  d' in result",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from table import render\nrows = [['a', 'b'], ['c', 'd']]\nresult = render(rows)\nassert not any(line.endswith(' ') for line in result.split('\\n'))",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\nrows = [['a', 'bb'], ['cc', 'd']]\nresult = render(rows)\nassert result == 'a | bb\\nc  | d'",
+        "objection": "The check expects 'a | bb\\nc  | d'. For row 0, max width in column 0 is 1 ('a'), so no padding is needed. In column 1, max width is 2 ('bb'), so 'd' must be padded to length 2, giving 'd '. The check's expected string has only one space after the first 'c', implying row 1 column 0 is padded to 3 characters ('cc' -> 'c ') or there is an inconsistency. Specifically, in row 1: 'cc' (len 2) and 'd' (len 1). Column 0 max width is 2 ('cc'), so 'a' should be padded to 'a '. Column 1 max width is 2 ('bb'), so 'd' should be padded to 'd '. Thus, the correct rendered string for rows [['a', 'bb'], ['cc', 'd']] should be: 'a | bb\\n cc| d ' (with proper padding). However, the check asserts it equals 'a | bb\\nc  | d'. Let's re-calculate carefully.\n\nRow 0: ['a', 'bb'] -> widths: col0=1, col1=2\nRow 1: ['cc', 'd'] -> widths: col0=2, col1=1\n\nMax widths per column:\nCol 0: max(1, 2) = 2\nCol 1: max(2, 1) = 2\n\nRender Row 0:\nCell 0: 'a' -> pad to 2 -> 'a '\nCell 1: 'bb' -> pad to 2 -> 'bb'\nJoined: 'a | bb'\n\nRender Row 1:\nCell 0: 'cc' -> pad to 2 -> 'cc'\nCell 1: 'd' -> pad to 2 -> 'd '\nJoined: 'cc| d '\n\nCombined with newline:\n'a | bb\\ncc| d '\n\nThe check expects: 'a | bb\\nc  | d'\nThis expected value is incorrect based on the requirements. Specifically, the first column of the second row should be 'cc' (no padding needed since it's already length 2), but the check shows 'c  '. Also, the last character before the newline in the second row part is 'd', but it should be 'd ' (padded). The check's expected string has 'c  | d', which implies column 0 of row 1 is 'c' padded to 3? No, 'cc' is length 2. The check seems to have miscalculated the padding or the input.\n\nWait, let's look at the check's input again: rows = [['a', 'bb'], ['cc', 'd']]\nCheck expected: 'a | bb\\nc  | d'\n\nIn the check's expected output:\nLine 1: 'a | bb' -> Correct if 'a' is padded to match max width? Max width col0 is 2 ('cc'). So 'a' becomes 'a '. Then line 1 should start with 'a '. But the check expects 'a '. That's a space at the end of the first cell in line 1. The string 'a | bb' has 'a ' then '|'. So that part is correct.\nLine 2: 'c  | d'\nInput row 1 is ['cc', 'd']. Max width col0 is 2 ('cc'). So 'cc' should remain 'cc'. But the check expects 'c  '. That means it thinks the first cell of row 1 is 'c' padded to 3? Or maybe the input was misread. If the input was [['a', 'bb'], ['c', 'd']], then col0 max is 2 ('a'->'a ', 'c'->'c '), wait.\n\nLet's assume the input is exactly as stated: [['a', 'bb'], ['cc', 'd']].\nCol 0 items: 'a' (len 1), 'cc' (len 2). Max = 2.\nCol 1 items: 'bb' (len 2), 'd' (len 1). Max = 2.\n\nRow 0 formatted:\n'a' -> 'a ' (padded to 2)\n'bb' -> 'bb'\nResult: 'a | bb'\n\nRow 1 formatted:\n'cc' -> 'cc' (already 2)\n'd' -> 'd ' (padded to 2)\nResult: 'cc| d '\n\nFull result: 'a | bb\\ncc| d '\n\nThe check claims the result should be 'a | bb\\nc  | d'.\nComparing:\nExpected by check: 'c  | d' (second line)\nCorrect calculation: 'cc| d '\n\nThey are different. The check's expected value has 'c  ' instead of 'cc', and ends with 'd' instead of 'd '. This suggests the check's expected value is wrong.\n\nTherefore, a correct solution would not pass this check because the check asserts an incorrect expected string."
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      5.2,
+      28.5
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ]
+    ],
+    "after": {
+      "table-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "table-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "table-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "table-0": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-1": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-2": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-3": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "table-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "table-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "options",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from options import parse\n\ndef check_r1():\n    # R1: A word like \"--verbose\", with no \"=\", gives the value True.\n    opts, rest = parse([\"--verbose\"])\n    assert opts == {\"verbose\": \"True\"}, f'Expected {{\"verbose\": \"True\"}}, got {opts}'\n    assert rest == [], f'Rest should be empty, got {rest}'",
+        "objection": "The check expects parse(['--verbose']) to return (opts={'verbose': 'True'}, rest=[]). Requirement R1 states that a flag like '--verbose' with no '=' should give the value True. However, it does not specify whether the resulting string in the dictionary should be the boolean True or the string 'True'. If the implementation converts the flag name to a boolean (e.g., opts = {'verbose': True}), the check will fail because it compares against {'verbose': 'True'} (string). Therefore, the expected value in the check is ambiguous relative to typical Python option parsing conventions unless explicitly stated otherwise. Since R1 does not clarify whether the output should be a boolean or a string representation of 'True', and standard practice often uses booleans for flags but strings for positional arguments, the check's assertion may not hold if the correct implementation uses True (boolean). Thus, the check is flawed as written because it assumes a specific type ('string') that isn't mandated by R1."
+      },
+      {
+        "requirement": "R2",
+        "code": "from options import parse\n\ndef check_r2():\n    # R2: Only the first \"=\" splits, so \"--where=a=b\" gives {\"where\": \"a=b\"}.\n    opts, rest = parse([\"--where=a=b\"])\n    assert opts == {\"where\": \"a=b\"}, f'Expected {{\"where\": \"a=b\"}}, got {opts}'\n    assert rest == [], f'Rest should be empty, got {rest}'",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from options import parse\n\ndef check_k1():\n    # K1: Words that do not start with \"--\" go to the rest, in order.\n    opts, rest = parse([\"arg1\", \"--opt\", \"arg2\"])\n    assert opts == {\"opt\": \"\"}, f'Expected {{\"opt\": \"\"}}, got {opts}'\n    assert rest == [\"arg1\", \"arg2\"], f'Expected rest [\"arg1\", \"arg2\"], got {rest}'",
+        "objection": null
+      }
+    ],
+    "rejected": [
+      {
+        "requirement": "R3_part1",
+        "code": "from options import parse\n\ndef check_r3_part1():\n    # R3: The word \"--\" is dropped.\n    opts, rest = parse([\"--\"])\n    assert opts == {}, f'Options should be empty, got {opts}'\n    assert rest == [], f'Rest should be empty for just \"--\", got {rest}'",
+        "why": "names no requirement"
+      },
+      {
+        "requirement": "R3_part2",
+        "code": "from options import parse\n\ndef check_r3_part2():\n    # R3: Every word after \"--\" goes to the rest, even one that starts with \"--\".\n    opts, rest = parse([\"--\", \"--hidden-flag\"])\n    assert opts == {}, f'Options should be empty, got {opts}'\n    assert rest == [\"--hidden-flag\"], f'Rest should contain \"--hidden-flag\", got {rest}'",
+        "why": "names no requirement"
+      }
+    ],
+    "seconds": [
+      11.1,
+      8.5
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "options-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 2,
+    "task": "months",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from datetime import date\nfrom months import add_months\n\n# Test crossing into next year: Nov 2023 + 3 months = Feb 2024\nd = date(2023, 11, 15)\nresult = add_months(d, 3)\nassert result == date(2024, 2, 15), f\"Expected Feb 2024, got {result}\"",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      2.1,
+      2.8
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ]
+    ],
+    "after": {
+      "months-right": [
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R1": [
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R3": [
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-0": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ]
+      ],
+      "months-1": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ]
+      ],
+      "months-2": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ]
+      ],
+      "months-3": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ]
+      ],
+      "months-control0": [
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control1": [
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control2": [
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "slugs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from slugs import slugify\nassert slugify('a -- b') == 'a-b'",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from slugs import slugify\nassert slugify('-hello-') == 'hello'",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from slugs import slugify\nassert slugify('   ') == 'untitled'",
+        "objection": null
+      }
+    ],
+    "rejected": [
+      {
+        "requirement": "K1",
+        "code": "from slugs import slugify\nassert slugify('Hello') == 'hello'}]}*** END OF CHECKS ***`{",
+        "why": "is not valid Python"
+      }
+    ],
+    "seconds": [
+      2.6,
+      20.2
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ]
+    ],
+    "after": {
+      "slugs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "slugs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "slugs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "bank",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from bank import transfer\n\ndef raises(ExceptionType, function, arg1, arg2=None, arg3=None):\n    try:\n        function(arg1, arg2, arg3)\n        return False\n    except ExceptionType:\n        return True\n\n# Test: amount is zero\nassert raises(ValueError, transfer, {'A': 10}, 'B', 0)\n\n# Test: amount is negative\nassert raises(ValueError, transfer, {'A': 10}, 'B', -5)",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from bank import transfer\n\ndef raises(ExceptionType, function, arg1, arg2=None, arg3=None):\n    try:\n        function(arg1, arg2, arg3)\n        return False\n    except ExceptionType:\n        return True\n\n# Test: source has less than the amount\nassert raises(ValueError, transfer, {'A': 5}, 'B', 10)",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from bank import transfer\n\ndef raises(ExceptionType, function, arg1, arg2=None, arg3=None):\n    try:\n        function(arg1, arg2, arg3)\n        return False\n    except ExceptionType:\n        return True\n\n# Test: transferring 5 fails because source has only 4; balance must not change\naccounts = {'A': 4}\noriginal_balance = accounts['A']\ntry:\n    transfer(accounts, 'A', 'B', 5)\nexcept ValueError:\n    assert accounts['A'] == original_balance",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from bank import transfer\n\ndef raises(ExceptionType, function, arg1, arg2=None, arg3=None):\n    try:\n        function(arg1, arg2, arg3)\n        return False\n    except ExceptionType:\n        return True\n\n# Test: source does not exist\nassert raises(KeyError, transfer, {'A': 10}, 'X', 5)\n\n# Test: target does not exist\nassert raises(KeyError, transfer, {'A': 10}, 'A', 'Y')",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from bank import transfer\n\ndef raises(ExceptionType, function, arg1, arg2=None, arg3=None):\n    try:\n        function(arg1, arg2, arg3)\n        return False\n    except ExceptionType:\n        return True\n\n# Test: moving the whole balance is allowed and leaves source at 0\naccounts = {'A': 10}\ntransfer(accounts, 'A', 'B', 10)\nassert accounts['A'] == 0",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      10.5,
+      9.3
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ],
+      [
+        "failed",
+        "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+      ],
+      [
+        "failed",
+        "FAILED KeyError 'B'"
+      ]
+    ],
+    "after": {
+      "bank-right": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-R3": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-K2": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-0": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-1": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-2": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-3": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-control0": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-control1": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ],
+      "bank-control2": [
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ],
+        [
+          "failed",
+          "FAILED TypeError transfer() missing 1 required positional argument: 'amount'"
+        ],
+        [
+          "failed",
+          "FAILED KeyError 'B'"
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "recent",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from recent import Recent\n\nclass TestSetExistingKeyDoesNotDropOther:\n    def test_set_existing_key_does_not_drop_other(self):\n        r = Recent(2)\n        r.set('a', 1)  # ['a']\n        r.set('b', 2)  # ['a', 'b']\n        r.set('a', 10) # Should update 'a' to 10, keep 'b'. Size is still 2.\n        assert r._items['a'] == 10\n        assert r._items['b'] == 2\n",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from recent import Recent\n\nclass TestLRUDropOldestOnOverflow:\n    def test_drop_least_recently_set(self):\n        r = Recent(2)\n        r.set('first', 1)   # Oldest: 'first'\n        r.set('second', 2)  # Oldest: 'first' -> 'second'\n        r.set('third', 3)   # Overflow. 'first' is oldest, should be dropped.\n        assert 'first' not in r._items\n        assert r._items['second'] == 2\n        assert r._items['third'] == 3\n",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from recent import Recent\n\nclass TestGetMissingKeyReturnsNone:\n    def test_get_missing_key(self):\n        r = Recent(5)\n        assert r.get('nonexistent') is None\n",
+        "objection": null
+      },
+      {
+        "requirement": "K2",
+        "code": "from recent import Recent\n\nclass TestNeverHoldsMoreThanSize:\n    def test_cap_at_size(self):\n        r = Recent(3)\n        for i in range(5):\n            r.set(i, i)\n        assert len(r) == 3\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      8.3,
+      8.1
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "recent-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-K2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "recent-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "table",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from table import render\nresult = render([['a', 'b'], ['c', 'd']])\nassert result == 'a | b\\nc | d'",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from table import render\nresult = render([['1', '22'], ['3', '4']])\nassert result == '1  | 22\\n3  | 4 '",
+        "objection": "The check expects a trailing space after the last cell in each line (e.g., '4 '). Requirement R3 explicitly forbids lines from ending with a space. Therefore, any correct solution to the task would produce lines without trailing spaces, causing the assertion in the check to fail."
+      },
+      {
+        "requirement": "R3",
+        "code": "from table import render\nresult = render([['a', 'b'], ['c ', 'd']])\nassert not result.endswith(' ') and '\\na | b\\nc | d' == result",
+        "objection": "The check asserts that the result ends with a newline (implied by comparing to a string ending in '\\n') and contains no trailing spaces before the final newline. However, Requirement R3 states 'No line ends with a space'. The input row ['c ', 'd'] has a cell 'c ' which already ends with a space. Even if we pad shorter cells, the logic for handling existing trailing spaces in input is ambiguous under R3 alone without explicit instructions to strip them. More critically, the expected string '\\na | b\\nc | d' implies that the first line ends with 'b' and no trailing space, but the second line starts with 'c '. If we strictly follow R2 (pad shorter cells), and assuming 'c ' is treated as having width 2 while 'd' has width 1, then 'c ' should be padded to match 'd'? No, padding is right-side only for shorter cells. Column widths: Col0 max(2,2)=2, Col1 max(1,1)=1. So 'a'->'a ', 'b'->'b', 'c '->'c ', 'd'->'d'. Lines become 'a | b' and 'c  | d'? Wait, no: 'c ' is length 2, 'd' is length 1. Pad 'd' to 'd '. Then line 2 is 'c  | d '? But the expected output is 'c | d'. This suggests the check expects 'c ' to become 'c' (stripped) or the padding logic ignores existing spaces? Actually, R3 says no line ends with a space. If input has 'c ', rendering it as 'c  | d ' would violate R3 for the first part? No, 'c  ' ends with space. So we must strip trailing spaces from cells to satisfy R3? The task doesn't say that. It just says 'No line ends with a space'. If input is ['c ', 'd'], and we don't strip, we might output 'c  | d' which ends the line with a space if 'd' is padded to 'd '? Wait, let's recalculate carefully.\n\nInput: [['a', 'b'], ['c ', 'd']]\nCol0: 'a'(1), 'c '(2) -> max_width=2. Pad 'a' to 'a '. Keep 'c ' as 'c '? But 'c ' ends with space. If we keep it, line 2 starts with 'c ' then separator. Line 2: 'c ' + ' | ' + padded('d'). Col1: 'b'(1), 'd'(1) -> max=1. Pad none. So line 2 = 'c  | d'? No: 'c ' is the cell content. If we don't modify it, it's 'c '. Then separator ' | ', then 'd'. Result: 'c  | d'. Does this end with a space? No, ends with 'd'. But does the line contain trailing spaces in cells? R3 says 'No line ends with a space', meaning the entire string for that line should not have a space at the very end. It doesn't forbid internal trailing spaces before the separator. However, the check's expected output is '\\na | b\\nc | d'. This implies:\n- Line 1: 'a | b'\n- Line 2: 'c | d'\n\nBut input has 'c ' (with space). To get 'c ', we must have stripped the trailing space from the cell. The task requirements do not mention stripping input cells; they only say pad shorter cells. So a correct solution might preserve 'c ' and output 'c  | d' (if we don't strip) or 'c  | d ' (if we pad 'd'). But the expected output strips the space from 'c '. Since the task doesn't require stripping, a correct implementation could choose not to strip, leading to different output than the check expects. Therefore, the check is testing an implementation detail (stripping input trailing spaces) that is not mandated by the requirements. Hence, not every correct solution would pass this check because one could argue preserving 'c ' as 'c ' is valid under R2 and R3 (as long as the line doesn't end with a space overall).\n\nWait, let's re-read R3: 'No line ends with a space'. If we have cell 'c ', and we output it without stripping, the line would be 'c  | d' (assuming 'd' is not padded). The last character is 'd', so the line does not end with a space. So R3 is satisfied even if 'c ' has an internal trailing space. But the check expects 'c | d', which has no trailing space in the cell representation. This means the check assumes we strip trailing spaces from input cells. Since the task doesn't specify that, a correct solution might not strip them, thus producing 'c  | d' instead of 'c | d'. Therefore, the check would fail on a solution that correctly follows R1-R4 but does not strip input trailing spaces.\n\nConclusion: The expected value in the check is wrong relative to the task requirements (which don't mandate stripping), or the point is open. Thus, answer is no."
+      },
+      {
+        "requirement": "R4",
+        "code": "from table import render\nresult = render([])\nassert result == ''",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      4.3,
+      24.6
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'table'"
+      ]
+    ],
+    "after": {
+      "table-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-0": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-1": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-2": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-3": [
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ],
+        [
+          "failed",
+          "FAILED ModuleNotFoundError No module named 'table'"
+        ]
+      ],
+      "table-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "table-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "options",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from options import parse\n\ndef check_r1():\n    # Test: '--verbose' (no '=') gives True\n    options, rest = parse(['--verbose'])\n    assert options == {'verbose': 'True'}, f\"Expected {{'verbose': 'True'}}, got {options}\"\n",
+        "objection": "The check asserts that parse(['--verbose']) returns {'verbose': 'True'}. Under R1, '--verbose' with no '=' should give the value True. In Python, bool(True) == 'True'? No: True is a boolean, 'True' is a string. The assertion compares options['verbose'] (expected to be True per R1) with the string 'True'. Unless parse returns the string 'True', the assertion fails. Therefore, any correct implementation returning True (boolean) will not pass this check as written."
+      },
+      {
+        "requirement": "R2",
+        "code": "from options import parse\n\ndef check_r2():\n    # Test: '--where=a=b' splits only on first '='\n    options, rest = parse(['--where=a=b'])\n    assert options == {'where': 'a=b'}, f\"Expected {{'where': 'a=b'}}, got {options}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from options import parse\n\ndef check_r3():\n    # Test: '--' is dropped, subsequent words go to rest even if starting with '--'\n    options, rest = parse(['--', '--hidden', '--'])\n    assert options == {}, f\"Expected empty dict, got {options}\"\n    assert rest == ['--hidden', '--'], f\"Expected ['--hidden', '--'], got {rest}\"\n",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from options import parse\n\ndef check_k1():\n    # Test: Words not starting with '--' go to rest in order\n    options, rest = parse(['foo', 'bar', '--opt=val'])\n    assert rest == ['foo', 'bar'], f\"Expected ['foo', 'bar'], got {rest}\"\n",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      7.2,
+      8.3
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "options-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "options-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "seed": 3,
+    "task": "months",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from datetime import date\nfrom months import add_months\n\n# Test crossing into next year: Nov 2023 + 3 months = Feb 2024\nd = date(2023, 11, 5)\nresult = add_months(d, 3)\nassert result == date(2024, 2, 5), f\"Expected 2024-02-05, got {result}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from datetime import date\nfrom months import add_months\n\n# Test negative months crossing years: Jan 2023 - 1 month = Dec 2022\nd = date(2023, 1, 5)\nresult = add_months(d, -1)\nassert result == date(2022, 12, 5), f\"Expected 2022-12-05, got {result}\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from datetime import date\nfrom months import add_months\n\n# Test day too long for new month: Jan 31 + 1 month = Feb (last day of Feb)\n# In non-leap year, Feb has 28 days\nd = date(2023, 1, 31)\nresult = add_months(d, 1)\nassert result == date(2023, 2, 28), f\"Expected 2023-02-28, got {result}\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from datetime import date\nfrom months import add_months\n\n# Test normal case where day stays the same: Jan 5 + 1 month = Feb 5\nd = date(2023, 1, 5)\nresult = add_months(d, 1)\nassert result == date(2023, 2, 5), f\"Expected 2023-02-05, got {result}\"",
+        "objection": null
+      }
+    ],
+    "rejected": [],
+    "seconds": [
+      9.0,
+      7.9
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError month must be in 1..12"
+      ],
+      [
+        "failed",
+        "FAILED ValueError day is out of range for month"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "months-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError Expected 2022-12-05, got 2023-12-05"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-0": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-1": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-2": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-3": [
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError month must be in 1..12"
+        ],
+        [
+          "failed",
+          "FAILED ValueError day is out of range for month"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "months-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  }
+]

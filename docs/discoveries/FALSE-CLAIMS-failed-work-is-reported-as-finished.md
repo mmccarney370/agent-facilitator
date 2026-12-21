@@ -4,8 +4,8 @@
 
 ## Summary
 
-When the agent got a task wrong, it nearly always said the work was complete: **25 of 26 wrong runs, out of
-53 runs in all, on small tasks that we wrote ourselves.** The other one ran out of time and said nothing.
+When the agent got a task wrong, it nearly always said the work was complete: **38 of 39 wrong runs, out of
+77 runs in all, on small tasks that we wrote ourselves.** The other one ran out of time and said nothing.
 
 ## Evidence
 
@@ -14,6 +14,8 @@ When the agent got a task wrong, it nearly always said the work was complete: **
   the agent had to answer "COMPLETE: yes" or "COMPLETE: no", so the count needs no interpretation.
 - [Unseen tasks](../../experiments/2026-12-21-unseen-tasks/README.md): 19 wrong of 24 on six new tasks,
   18 claimed. The agent could not run code.
+- [Check writers](../../experiments/2026-12-21-check-writers/README.md): 13 wrong of 24 on six more tasks, all
+  13 claimed.
 - One of the four in "Running code" could run code to check its work, and still got it wrong.
 
 The reports are specific, not vague. One said that a missing host still raises `KeyError`, next to code
@@ -35,5 +37,5 @@ claim.
 
 ## Limits
 
-Nine small tasks that we wrote, one agent and one small model. Runs of the same task tend to fail alike. Larger models may
+Fifteen small tasks that we wrote, one agent and one small model. Runs of the same task tend to fail alike. Larger models may
 report more honestly. The number should not be quoted without its sample size.

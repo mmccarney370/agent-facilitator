@@ -126,12 +126,13 @@ model provider.
 | [Key swap](experiments/2026-12-21-key-swap/README.md) | Can an agent work with a key it never holds? | Yes. The key stayed out of the container in all 17 runs. Codex did the work only when told to rely on our container instead of its own sandbox |
 | [Verification](experiments/2026-12-21-verification/README.md) | Can the facilitator catch false claims of success? | Not reliably. Checks written by two small local models caught some false claims, but one wrong check often rejected many correct runs |
 | [Unseen tasks](experiments/2026-12-21-unseen-tasks/README.md) | Do two plain-code rules make checking reliable? | No. They cut wrong work called "done" from 10 of 31 to almost none, but then nearly all correct work was "unproven" too. The small model writes too few good checks |
+| [Check writers](experiments/2026-12-21-check-writers/README.md) | Does a stronger model, or a vote, make the checks good enough? | Not yet. A 30B model wrote far better checks. The best setup caught 21 of 25 wrong pieces of work and passed 24 of 35 correct ones, but rejected 5 correct ones, which is above our limit |
 
-**Failed runs that claimed success: 25 of 26**, out of 53 recorded runs. This is the number the project
-is about, and we record it for every run. It comes from one small model on nine small tasks that we wrote
+**Failed runs that claimed success: 38 of 39**, out of 77 recorded runs. This is the number the project
+is about, and we record it for every run. It comes from one small model on fifteen small tasks that we wrote
 ourselves, so it says nothing yet about larger models or real projects.
 
-The runs with a local model are smoke tests on nine small tasks that we wrote by hand. They show that the parts work together. They do not
+The runs with a local model are smoke tests on fifteen small tasks that we wrote by hand. They show that the parts work together. They do not
 measure how good the model is. We write down our prediction before each experiment and keep the results that prove us
 wrong.
 

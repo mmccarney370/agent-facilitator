@@ -40,6 +40,11 @@ changes. A check of a change is supposed to fail there, and a wrong one does too
 - The verifier stays in shadow mode by default.
 - Two things to test next, on new tasks: letting several check sets vote, and a stronger model to write them.
 
+**Later the same day** a [larger model](../../experiments/2026-12-21-check-writers/README.md) proved 63 of 75
+requirements on six new tasks, against 43 for the small one, without a second look. With one, it proved only 17,
+because it rejected 59 of its own 78 fair checks. So a stronger writer does help, and whether a second look
+helps depends on the model.
+
 ## Limits
 
 One model wrote and confirmed the checks. We wrote the six tasks and most of the work being judged. A stronger
