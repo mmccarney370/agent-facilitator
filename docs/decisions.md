@@ -11,3 +11,7 @@
 | 2026-12-21 | An "unproven" step goes back once for tests, and is then committed with a mark | The build does not stall, and the owner can find every weak spot |
 | 2026-12-21 | A project's code goes only to a model on this machine unless the owner says otherwise | Sending private code to a provider cannot be undone |
 | 2026-12-21 | The verifier starts on a new project in shadow mode | It rejected about 1 in 5 correct runs in its first test. Acting on that would send good work back again and again |
+| 2026-12-21 | Every model can be replaced at any time, in every role, whether it is local or in the cloud | The tool should serve anyone who uses AI, and should gain from each new model |
+| 2026-12-21 | A model is measured on a fixed suite before it takes a role, and a new verifier model starts again in shadow mode with its count at zero | Trust was earned by the old model and says nothing about the new one |
+| 2026-12-21 | Whether cloud models may be used becomes a setting of each project, with no default in the tool | Some projects must stay on the owner's machines and others need not. Until the setting exists, the code refuses cloud models unless told otherwise |
+| 2026-12-21 | Part of the suite stays out of this repository | A task that is public, or has been tuned on, no longer gives a fair score |

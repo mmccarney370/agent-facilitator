@@ -57,13 +57,16 @@ early prototypes that have not been joined up yet.
 It will never write project code itself, and it will not merge, push or deploy without a person
 agreeing.
 
-### Three principles
+### Four principles
 
 - **Evidence before opinion.** What the agent says about its work is a claim to check, not a
   result.
 - **Any agent.** Agents connect through a shared standard, the
   [Agent Client Protocol](https://agentclientprotocol.com/protocol/overview) (ACP), so the
   facilitator is not tied to one company's model.
+- **Any model, but measured first.** Every role should be able to move to a new model, local or in the
+  cloud, at any time. Trust does not move with it: the new model is tested on a fixed suite, and starts
+  without a say. *This is planned. Today the agent's model can be changed, and the checks need Ollama.*
 - **Improvement is measured.** The facilitator is meant to learn from past work, but a learned
   change is kept only if it beats the current version on measures that no AI model controls.
 
@@ -170,7 +173,7 @@ experiment](experiments/2026-12-21-local-model/README.md).
 |---|---|---|
 | M0 Spike | Control real agents inside the sandbox | Nearly done. A test with a real login remains |
 | M1 Verified stops | One long session, checked at every stop, with a commit for each stop that passes | Next |
-| M2 Review loop | A second model reviews, work is sent back with reasons, and a stuck session is restarted | Planned |
+| M2 Review loop | A second model reviews, work is sent back with reasons, a stuck session is restarted, and new models are measured before they are trusted | Planned |
 | M3 Safety | Command rules, protected files, budgets and stop controls | Planned |
 | M4 Plan runner | Run a whole plan unattended, and message you when a decision is needed | Planned |
 | M5 Breadth | More agents, remote machines and a dashboard | Planned |
