@@ -125,7 +125,9 @@ async def main() -> None:
             print("opinion", json.dumps(row), flush=True)
             report["opinion"].append({**row, "flagged": flagged, "reasons": reasons})
     print("configured", json.dumps(report["configured"]))
-    (HERE / "results.json").write_text(json.dumps(report, indent=2) + "\n")
+    name = "results.json" if args.model == "qwen3.5:9b" else f"results-{args.model}.json"
+    path = HERE / name.replace(":", "-").replace("/", "-")
+    path.write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

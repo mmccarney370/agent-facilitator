@@ -5,10 +5,12 @@ explains the results and is not something a verifier could do.
 """
 
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-rows = json.loads((HERE / "results.json").read_text())["blind"]
+name = sys.argv[1] if len(sys.argv) > 1 else "results.json"
+rows = json.loads((HERE / name).read_text())["blind"]
 runs = json.loads((HERE.parents[1] / "data" / "false-claims" / "runs.json").read_text())
 task = {run["id"]: run["task"] for run in runs}
 for row in rows:

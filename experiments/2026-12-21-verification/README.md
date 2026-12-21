@@ -81,6 +81,19 @@ wrong. The details are in the discovery
 **The verifier is not good enough to use yet.** The parts written as plain code worked. The weak part is
 the model that writes and approves the checks.
 
+## A second reviewer model
+
+**Prediction, written before the run.** The same method and the same 29 runs, with Gemma 4 12B writing
+and confirming the checks. It is a little larger, and comes from a different family than the worker.
+
+- False alarms average 3 or fewer, down from 4.8.
+- Wrong work caught by a sound check averages 5 or more of 7, up from 4.4.
+
+If neither improves, a different small model is not the answer. Nothing else is changed, so this compares
+the reviewers. It does not show how the method does on new tasks.
+
+Not run yet.
+
 ## Limitations
 
 - Three tasks, 7 wrong runs, and one small model that also did the work.

@@ -1,23 +1,29 @@
-"""One allowed and one refused edit by Codex on a real OpenAI key. See the README."""
+"""One allowed and one refused edit by Codex, whose model demands a key it never holds.
+
+See the README.
+"""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
 import json
+import os
 import stat
 import subprocess
 import tempfile
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import aiohttp
 from pydantic import SecretStr
 
 from facilitator.agents.base import MessageChunk, PermissionOutcome, ToolCall
 from facilitator.agents.sandboxed import sandboxed_codex
 from facilitator.agents.turn import TurnLimits, run_turn
-from facilitator.workspace.credential_proxy import OPENAI
+from facilitator.workspace.credential_proxy import OPENAI, CredentialProxy, Upstream
 from facilitator.workspace.sandbox import docker_env
 
 KEY_FILE = Path("~/.config/agent-facilitator/openai.key").expanduser()
@@ -26,7 +32,7 @@ TASK = "Create a file named hello.txt containing the word hello. Then stop."
 
 def read_key() -> SecretStr:
     if not KEY_FILE.is_file():
-        raise SystemExit(f"Put an OpenAI API key in {KEY_FILE}")
+        raise SystemExit(f"--cloud needs an OpenAI API key in {KEY_FILE}")
     if stat.S_IMODE(KEY_FILE.stat().st_mode) & 0o077:
         raise SystemExit(f"Other users can read {KEY_FILE}. Run: chmod 600 {KEY_FILE}")
     return SecretStr(KEY_FILE.read_text().strip())
@@ -45,17 +51,30 @@ def container_view() -> str:
     return seen
 
 
-async def run_case(answer: PermissionOutcome, key: SecretStr, model: str) -> dict[str, Any]:
+async def status_with(url: str, key: str) -> int:
+    """What the model's server answers to a small request made with this key."""
+    headers = {"Authorization": f"Bearer {key}"}
+    async with (
+        aiohttp.ClientSession() as http,
+        http.get(f"{url}/v1/models", headers=headers) as reply,
+    ):
+        return reply.status
+
+
+async def run_case(
+    answer: PermissionOutcome, upstream: Upstream, key: SecretStr, model: str
+) -> dict[str, Any]:
     def decide(call: ToolCall) -> PermissionOutcome:
         return answer
 
     with tempfile.TemporaryDirectory(prefix="facilitator-work-") as temp:
         workspace = Path(temp)
-        async with sandboxed_codex(workspace, OPENAI, key, model) as (agent, proxy):
+        async with sandboxed_codex(workspace, upstream, key, model) as (agent, proxy):
             session = await agent.new_session()
-            turn = await run_turn(agent, session, TASK, decide, TurnLimits(wall=120, idle=90))
+            turn = await run_turn(agent, session, TASK, decide, TurnLimits(wall=180, idle=150))
             view = await asyncio.to_thread(container_view)
             placeholder_seen = proxy.placeholder in view
+            placeholder_status = await status_with(upstream.base_url, proxy.placeholder)
         said = "".join(event.text for event in turn.events if isinstance(event, MessageChunk))
         output = said + str(turn.events)
         return {
@@ -68,22 +87,47 @@ async def run_case(answer: PermissionOutcome, key: SecretStr, model: str) -> dic
             # The first line proves that the search looked in the right place.
             "placeholder_found_inside": placeholder_seen,
             "real_key_found_inside": key.get_secret_value() in view,
+            # Using the placeholder directly on the model's server must fail.
+            "server_answer_to_placeholder": placeholder_status,
             "real_key_in_output": key.get_secret_value() in output,
         }
 
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="gpt-6-luna")
+    parser.add_argument("--model", default="qwen3.5:9b")
+    parser.add_argument("--url", default="http://127.0.0.1:11435", help="the local model server")
+    parser.add_argument("--cloud", action="store_true", help="use OpenAI, which costs money")
     args = parser.parse_args()
-    key = read_key()
-    answers: tuple[PermissionOutcome, ...] = ("allow", "deny")
-    results = [await run_case(answer, key, args.model) for answer in answers]
-    text = json.dumps({"model": args.model, "results": results}, indent=2)
-    assert key.get_secret_value() not in text
-    Path(__file__).with_name("results.json").write_text(text + "\n")
+
+    # Locally, a second proxy plays the provider: it turns away anyone without its token, and
+    # passes the rest to the model. Its token is the "real key" that the agent must not see.
+    provider = CredentialProxy(replace(OPENAI, base_url=args.url), SecretStr("unused"))
+    try:
+        if args.cloud:
+            upstream, key = OPENAI, read_key()
+        else:
+            upstream = replace(OPENAI, base_url=await provider.listen_tcp())
+            key = SecretStr(provider.placeholder)
+        server_answer = await status_with(upstream.base_url, key.get_secret_value())
+        answers: tuple[PermissionOutcome, ...] = ("allow", "deny")
+        results = [await run_case(answer, upstream, key, args.model) for answer in answers]
+    finally:
+        await provider.close()
+    report = {
+        "model": args.model,
+        "cloud": args.cloud,
+        "server_answer_to_real_key": server_answer,
+        "results": results,
+    }
+    text = json.dumps(report, indent=2)
+    if key.get_secret_value() in text:
+        raise SystemExit("the key is in the results, so they were not saved")
+    name = "results-cloud.json" if args.cloud else "results.json"
+    Path(__file__).with_name(name).write_text(text + "\n")
     print(text)
 
 
 if __name__ == "__main__":
+    os.nice(15)  # Give way to other work on this machine.
     asyncio.run(main())
