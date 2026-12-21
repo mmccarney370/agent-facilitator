@@ -78,6 +78,7 @@ agreeing.
 | [Sandbox](src/facilitator/workspace/sandbox.py) | Runs the agent in a container with no network, a read-only system and access to one folder |
 | [Credential proxy](src/facilitator/workspace/credential_proxy.py) | Gives the agent a placeholder key, and swaps in the real one outside the container |
 | [Permission policy](src/facilitator/policy/permissions.py) | Allows file edits inside the project folder and refuses the other requests it receives |
+| [Reading a vision document, early](src/facilitator/core/intake.py) | Drafts what a project commits to: rules that always hold, parts to build with an example each, and beliefs that only evidence can settle. The owner signs it, and later sees only what changed. Not yet tried with a real model |
 | [Standing rules, early](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide. Not yet used in a real session |
 | [Long session, early](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back. It forces a stop at a limit and restarts a stuck session. Tested with a scripted agent only |
 | [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone |
