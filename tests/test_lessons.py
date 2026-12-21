@@ -111,3 +111,28 @@ def test_each_detector_finds_its_mistake_and_leaves_the_rest(tmp_path: Path) -> 
         ("missing_promises", "README.md:1", "check_nothing is not in the project"),
         ("missing_promises", "README.md:1", "app/gone.py is not in the project"),
     ]
+
+
+LIMITS = ("MAX_SINGLE_POSITION_PCT", "MIN_CASH_BUFFER_PCT", "MAX_SECTOR_CONCENTRATION_PCT")
+
+
+@pytest.mark.parametrize("name", LIMITS)
+@pytest.mark.parametrize("read", [False, True])
+def test_limits_that_the_detector_once_missed(tmp_path: Path, name: str, read: bool) -> None:
+    """Other code had a field of the same name, and two of them were mentioned in a docstring."""
+    field = name.lower()
+    files = {
+        ".env.example": f"{name}=0.2   # Overridable\n",
+        "app/settings.py": "class Settings(BaseSettings):\n    port: int = 1\n"
+        + (f"    {field}: float = 0.2\n" if read else ""),
+        "app/limits.py": f"class Limits(BaseModel):\n    {field}: float = 0.2\n",
+        "app/engine.py": f'"""Weights stay within {name}."""\n# See {name}.\n'
+        f"def room(settings, limits):\n    return settings.port, limits.{field}\n"
+        + (f"USED = settings.{field}\n" if read else ""),
+        "docs/risk.md": f"`{name}` is a hard limit.\n",
+    }
+    for path, text in files.items():
+        (tmp_path / path).parent.mkdir(exist_ok=True)
+        (tmp_path / path).write_text(text)
+    found = [f.what for f in detect(tmp_path, ("unread_settings",))]
+    assert found == ([] if read else [f"nothing reads {name}"])
