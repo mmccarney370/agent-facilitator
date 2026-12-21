@@ -1,0 +1,37 @@
+from pathlib import Path
+
+import pytest
+
+from facilitator.workspace.sandbox import PROXY_DIR, WORKSPACE, Sandbox
+
+
+def test_container_is_locked_down(tmp_path: Path) -> None:
+    clone, sockets = tmp_path / "clone", tmp_path / "sockets"
+    clone.mkdir()
+    sockets.mkdir()
+    args = Sandbox(clone, sockets).run_args("n", ["agent", "--acp"], {"KEY": "placeholder"})
+    line = " ".join(args)
+    for flag in (
+        "--network none", "--cap-drop ALL", "--security-opt no-new-privileges", "--read-only",
+        "--pids-limit", "--memory ",
+    ):  # fmt: skip
+        assert flag in line
+    mounts = [args[i + 1] for i, arg in enumerate(args) if arg == "--mount"]
+    assert mounts == [
+        f"type=bind,source={clone},target={WORKSPACE}",
+        f"type=bind,source={sockets},target={PROXY_DIR},readonly",
+    ]
+    assert args[-2:] == ["agent", "--acp"]
+
+
+def test_host_environment_stays_out(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SOME_API_KEY", "secret")
+    command = Sandbox(tmp_path).command(["agent"], {})
+    assert "secret" not in str(command.argv) + str(command.env)
+
+
+def test_rejects_paths_that_would_inject_mount_options(tmp_path: Path) -> None:
+    clone = tmp_path / "a,readonly=false"
+    clone.mkdir()
+    with pytest.raises(ValueError, match="comma"):
+        Sandbox(clone).run_args("n", ["agent"], {})
