@@ -12,7 +12,7 @@ import pytest
 
 from facilitator import cli
 from facilitator.core import setup as s
-from facilitator.verify import reviewer, rules
+from facilitator.verify import reviewer, rules, second
 
 GIB = 2**30
 TAGS = {"models": [{"name": "small:9b", "size": 6 * GIB, "digest": "abc123def4567890"}]}
@@ -208,7 +208,7 @@ def test_the_standing_is_worked_out_again_when_a_session_starts(tmp_path: Path) 
 
 PROMPTS = [
     (module, name)
-    for module in (reviewer, rules)
+    for module in (reviewer, rules, second)
     for name, value in vars(module).items()
     if name.isupper() and isinstance(value, str) and "{" in value
 ]
