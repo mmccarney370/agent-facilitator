@@ -17,6 +17,7 @@ from typing import Any
 
 import aiohttp
 
+from facilitator.verify.calling_card import calling_card
 from facilitator.verify.evidence import Files, RequirementCheck, diff
 from facilitator.verify.step import Step
 
@@ -57,7 +58,7 @@ TASK:
 FILES BEFORE THE TASK:
 {files}
 
-Write at least one check for every requirement, including edge cases. For each check give:
+{card}Write at least one check for every requirement, including edge cases. For each check give:
 - requirement: the id of the requirement it tests, for example "R1".
 - code: a short, complete Python script that imports what it needs from the files named in the \
 task (for example, "from notes import add" for notes.py) and fails \
@@ -66,6 +67,11 @@ raises(ExceptionType, function, arg1, ...), which is already defined.
 
 Test one thing per check. Work out each expected value from the task text. Do not test anything \
 that the task leaves open, such as the wording of a message."""
+
+_CARD = """HOW THE CODE IS CALLED BEFORE THE TASK (read from the files, so it is exact):
+{card}
+
+"""
 
 _DRAFT = """You help the owner of a project say exactly what they want. For each requirement \
 below, draft one example that the owner can approve or correct at a glance.
@@ -142,14 +148,19 @@ def _defect(check: RequirementCheck, step: Step, before: Files) -> str | None:
 
 
 async def write_checks(
-    ask: Ask, step: Step, before: Files, seed: int
+    ask: Ask, step: Step, before: Files, seed: int, *, card: bool = False
 ) -> tuple[list[RequirementCheck], list[tuple[RequirementCheck, str]]]:
     """Return the checks to use, and the rejected ones with the reason.
 
     If the model gives no usable reply there are no checks, so the verdict is "unproven".
+    `card` also shows the model how the code is called. It is off until a test shows that it helps.
     """
+    shown = calling_card(before) if card else ""
+    prompt = _WRITE.format(
+        brief=step.brief(), files=_show(before), card=_CARD.format(card=shown) if shown else ""
+    )
     try:
-        reply = await ask(_WRITE.format(brief=step.brief(), files=_show(before)), _CHECKS, seed)
+        reply = await ask(prompt, _CHECKS, seed)
     except NoAnswer:
         return [], []
     kept: list[RequirementCheck] = []
