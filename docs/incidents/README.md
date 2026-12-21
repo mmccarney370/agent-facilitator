@@ -1,0 +1,27 @@
+# Incident reports
+
+One report for each defect or mistake that taught us something: what went wrong, why, the fix, and
+the test that stops it coming back. Things we learned about how agents behave are in
+[discoveries](../discoveries/README.md).
+
+**Before changing an area, read its reports here.**
+
+Write one when a problem weakened a safety measure, could have produced a wrong result, cost real time,
+or could easily happen again somewhere else. Skip small or obvious faults: a test and a clear commit
+message are enough for those.
+
+| ID | What went wrong | Date | Status |
+|---|---|---|---|
+| [BLAMED-CHECK](BLAMED-CHECK-broken-work-was-blamed-on-the-check.md) | Broken work was blamed on the check | 2026-12-21 | Fixed before use |
+| [SELF-APPROVE](SELF-APPROVE-the-agent-approved-its-own-edits.md) | The agent approved its own edits | 2026-12-21 | Fixed |
+| [SHARED-MACHINE](SHARED-MACHINE-our-jobs-ignored-other-work-on-the-machine.md) | Our jobs ignored other work on the machine | 2026-12-21 | Fixed |
+| [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
+
+## Writing a report
+
+Name the file `ID-what-went-wrong.md` and use these headings: Problem, Root cause, Fix, Verification,
+Lesson, and Open if anything is left. Keep to what was seen and measured. Name the test that now guards
+against it, or say plainly that there is none. Add a row to the table.
+
+Include our own mistakes, not only the code's. Leave out personal details, keys and the names of private
+projects.

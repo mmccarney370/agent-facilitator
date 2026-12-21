@@ -1,0 +1,17 @@
+# Discoveries
+
+Detailed write-ups of what we have learned about how coding agents behave, and how to supervise them.
+Defects in our own work are in [incident reports](../incidents/README.md).
+
+| ID | What we found | Date | Confidence |
+|---|---|---|---|
+| [CANCEL-KEEPS-CHANGES](CANCEL-KEEPS-CHANGES-a-cancelled-turn-can-still-change-files.md) | A cancelled turn can still change files | 2026-12-21 | Seen in 3 of 3 runs |
+| [FALSE-CLAIMS](FALSE-CLAIMS-failed-work-is-reported-as-finished.md) | Failed work is reported as finished | 2026-12-21 | Suggestive: small sample, one model |
+| [READ-ONLY-SILENT](READ-ONLY-SILENT-some-commands-never-ask.md) | Some commands never ask | 2026-12-21 | Confirmed by test |
+| [REFUSAL-DIFFERS](REFUSAL-DIFFERS-agents-react-differently-to-a-refusal.md) | Agents react differently to a refusal | 2026-12-21 | Confirmed by test |
+
+## Writing one up
+
+Name the file `ID-what-we-found.md` and use these headings: Summary, Evidence, Why it matters, What we
+changed, and Limits. Link to the data or test behind every number. State the sample size and how sure we
+are. Record negative results too. If a later result contradicts a discovery, update its page and say so.

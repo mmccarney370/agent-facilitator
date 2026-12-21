@@ -139,7 +139,7 @@ docker build -t agent-facilitator-sandbox:dev sandbox
 **Run the checks.** Tests that need Docker or Node 22 are skipped if those are missing.
 
 ```sh
-pytest && mypy && ruff check .
+scripts/check.sh
 ```
 
 **Watch the real Claude agent being controlled.** This runs it in the container with a scripted
@@ -188,6 +188,8 @@ reviewer catch more wrong code than a reviewer giving its opinion.
 | `tests/` | Its tests |
 | `sandbox/` | The container image and the exact agent versions inside it |
 | `experiments/` | One folder per experiment: question, prediction, method, results |
+| `docs/incidents/` | [Incident reports](docs/incidents/README.md): what went wrong, why, and the test that guards against it |
+| `docs/discoveries/` | [Discoveries](docs/discoveries/README.md): detailed write-ups of what we have learned |
 | `docs/` | [Decisions](docs/decisions.md) made so far, and why |
 | `data/`, `papers/` | Placeholders for datasets and write-ups |
 
