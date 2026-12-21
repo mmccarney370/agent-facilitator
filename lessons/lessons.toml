@@ -1,0 +1,38 @@
+# What we have learned, without the project it came from. See lessons/README.md.
+# Every lesson here is still on trial.
+
+[[lessons]]
+id = "MODE-NOT-ENFORCED"
+mechanism = "A safety mode is declared, but one path checks only the dangerous mode and trusts the safe one."
+rule = "Check what each mode forbids in every mode, on every path that can act, right before it acts."
+traits = ["operating modes"]
+cwe = ["CWE-424: Improper Protection of Alternate Path"]
+detector = "partial_modes"
+home = "project-1"
+
+[[lessons]]
+id = "SETTING-NOT-READ"
+mechanism = "A setting is offered and documented, and no code reads it, so changing it gives false confidence."
+rule = "Every setting that is offered must change what the code does. Refuse settings that are not known."
+traits = ["settings"]
+cwe = ["CWE-447: Unimplemented or Unsupported Feature in UI"]
+detector = "unread_settings"
+home = "project-1"
+
+[[lessons]]
+id = "GUARD-FAILS-OPEN"
+mechanism = "When a check cannot get what it needs, its error handler carries on with an easier check or none."
+rule = "A guard that cannot decide refuses."
+traits = ["external services"]
+cwe = ["CWE-636: Not Failing Securely ('Failing Open')"]
+detector = "fail_open"
+home = "project-1"
+
+[[lessons]]
+id = "PROMISE-WITHOUT-CODE"
+mechanism = "A document says that a protection or feature exists, and the code does not have it."
+rule = "Turn each promise in the documents into a check that fails while the promise is not kept."
+traits = ["documents"]
+cwe = ["CWE-1068: Inconsistency Between Implementation and Documented Design"]
+detector = "missing_promises"
+home = "project-1"

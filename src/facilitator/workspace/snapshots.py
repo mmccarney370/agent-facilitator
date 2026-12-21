@@ -44,6 +44,10 @@ def _files(root: Path, skip: Collection[str]) -> Iterator[Path]:
                 yield path.relative_to(root)
 
 
+def all_files(root: Path) -> Iterator[Path]:
+    return _files(root, SKIP)
+
+
 def same_file(a: Path, b: Path) -> bool:
     if a.is_symlink() or b.is_symlink():
         return a.is_symlink() and b.is_symlink() and a.readlink() == b.readlink()
