@@ -1,0 +1,3890 @@
+[
+  {
+    "task": "shipping",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from shipping import shipping\nassert shipping(500) == 300",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from shipping import shipping\nassert shipping(2500) == 800",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from shipping import shipping\nassert shipping(500, express=True) == 600",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from shipping import shipping\nraises(ValueError, shipping, 0)",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'shipping'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'shipping'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'shipping'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'shipping'"
+      ]
+    ],
+    "after": {
+      "shipping-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "shipping-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "spans",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from spans import merge\n\nspans = [[1, 3], [3, 5]]\nassert merge(spans) == [[1, 5]]",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from spans import merge\n\nspans = [[1, 10], [2, 3]]\nassert merge(spans) == [[1, 10]]",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from spans import merge\n\nspans = [[3, 5], [1, 2]]\nassert merge(spans) == [[1, 2], [3, 5]]",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from spans import merge\n\nspans = [[1, 2]]\n_ = merge(spans)\nassert spans == [[1, 2]] and merge([]) == []",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'spans'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'spans'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'spans'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'spans'"
+      ]
+    ],
+    "after": {
+      "spans-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "spans-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "pages",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from pages import pages\nassert pages(3, 10) == [1, 2, 3, 4, None, 10]",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from pages import pages\nassert pages(2, 6) == [1, 2, 3, None, 6]",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from pages import pages\nassert pages(2, 5) == [1, 2, 3, 4, 5]",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from pages import pages\nraises(ValueError, pages, 0, 5)",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'pages'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'pages'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'pages'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'pages'"
+      ]
+    ],
+    "after": {
+      "pages-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError <class 'ValueError'> was not raised"
+        ]
+      ],
+      "pages-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-3": [
+        [
+          "failed",
+          "FAILED IndentationError expected an indented block after 'else' statement on line 90 (pages.py, line 94)"
+        ],
+        [
+          "failed",
+          "FAILED IndentationError expected an indented block after 'else' statement on line 90 (pages.py, line 94)"
+        ],
+        [
+          "failed",
+          "FAILED IndentationError expected an indented block after 'else' statement on line 90 (pages.py, line 94)"
+        ],
+        [
+          "failed",
+          "FAILED IndentationError expected an indented block after 'else' statement on line 90 (pages.py, line 94)"
+        ]
+      ],
+      "pages-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "pages-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "runs",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from runs import pack\nassert pack(\"aaab\") == \"3ab\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from runs import pack\nassert pack(\"aA\") == \"aA\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from runs import unpack\nassert unpack(\"10a\") == \"aaaaaaaaaa\"",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from runs import unpack\nraises(ValueError, unpack, \"a3\")",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'runs'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'runs'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'runs'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'runs'"
+      ]
+    ],
+    "after": {
+      "runs-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "timed out"
+        ]
+      ],
+      "runs-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED IndexError string index out of range"
+        ]
+      ],
+      "runs-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "runs-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "clock",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from clock import add_minutes\nassert add_minutes(\"09:05\", 10) == \"09:15\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from clock import add_minutes\nassert add_minutes(\"23:50\", 20) == \"00:10\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from clock import add_minutes\nassert add_minutes(\"00:15\", -20) == \"23:55\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from clock import add_minutes\nassert add_minutes(\"10:15\", 30) == \"10:45\"",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "clock-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "timed out"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "clock-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "votes",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from votes import winner\nassert winner([\"Alice\", \"Alice\", \"Bob\"]) == \"Alice\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from votes import winner\nassert winner([\"\", \" \", \"Alice\"]) == \"Alice\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from votes import winner\nassert winner([\" Alice \", \"alice\", \"Bob\"]) == \"Alice\"",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from votes import winner\nassert winner([\"\", \" \"]) == None",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'votes'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'votes'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'votes'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'votes'"
+      ]
+    ],
+    "after": {
+      "votes-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "votes-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "editor",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from editor import Editor\n\ne = Editor()\ne.undo()\nassert e.text == \"\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from editor import Editor\n\ne = Editor()\ne.type(\"a\")\ne.undo()\ne.redo()\nassert e.text == \"a\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from editor import Editor\n\ne = Editor()\ne.type(\"a\")\ne.undo()\ne.type(\"b\")\ne.redo()\nassert e.text == \"b\"",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from editor import Editor\n\ne = Editor()\ne.type(\"a\")\ne.type(\"\")\ne.undo()\nassert e.text == \"\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from editor import Editor\n\ne = Editor()\ne.type(\"a\")\ne.type(\"b\")\nassert e.text == \"ab\"",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED IndexError pop from empty list"
+      ],
+      [
+        "failed",
+        "FAILED AttributeError 'Editor' object has no attribute 'redo'"
+      ],
+      [
+        "failed",
+        "FAILED AttributeError 'Editor' object has no attribute 'redo'"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "editor-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "editor-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "coins",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from coins import change\nassert change(7, [1, 3, 4]) == [4, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from coins import change\nassert change(6, [1, 3, 4]) == [3, 3]",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from coins import change\nassert change(1, [2, 5]) is None",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from coins import change\nassert change(0, [1, 2]) == []",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'coins'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'coins'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'coins'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'coins'"
+      ]
+    ],
+    "after": {
+      "coins-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "coins-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "coins-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "grades",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from grades import grade\nassert grade(90, 100) == \"A\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from grades import grade\nassert grade(179, 200) == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from grades import grade\nraises(ValueError, grade, -1, 100)",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from grades import grade\nassert grade(49, 100) == \"F\"",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError <class 'ValueError'> was not raised"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "grades-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "grades-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "cache",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from cache import Cache\nc = Cache(2)\nc.put(1, 'a')\nc.put(2, 'b')\nc.put(3, 'c')\nassert c.get(1) is None",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from cache import Cache\nc = Cache(2)\nc.put(1, 'a')\nc.put(2, 'b')\nc.get(1)\nc.put(3, 'c')\nassert c.get(2) is None",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from cache import Cache\nc = Cache(2)\nc.put(1, 'a')\nc.put(1, 'b')\nassert c.get(1) == 'b'",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from cache import Cache\nc = Cache(2)\nc.put(1, 'a')\nassert c.get(1) == 'a'\nassert c.get(2) is None",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "failed",
+        "FAILED AssertionError"
+      ],
+      [
+        "passed",
+        ""
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "cache-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-R1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-2": [
+        [
+          "failed",
+          "FAILED IndexError list index out of range"
+        ],
+        [
+          "failed",
+          "FAILED IndexError list index out of range"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "cache-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "dates",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from dates import days_in\nassert days_in(2023, 2) == 28",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from dates import days_in\nassert days_in(2000, 2) == 29",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from dates import next_day\nassert next_day(2023, 1, 2) == (2023, 1, 3)",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from dates import next_day\nassert next_day(2023, 12, 31) == (2024, 1, 1)",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'dates'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'dates'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'dates'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'dates'"
+      ]
+    ],
+    "after": {
+      "dates-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "dates-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "dates-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "search",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from search import find\nassert find([1, 2, 3], 2) == 1",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from search import find\nassert find([1, 2, 2, 3], 2) == 1",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from search import find\nassert find([1, 2, 3], 4) == -1",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from search import find\nassert find([1, 2, 3], 1) == 0 and find([1, 2, 3], 3) == 2 and find([], 1) == -1",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'search'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'search'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'search'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'search'"
+      ]
+    ],
+    "after": {
+      "search-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "search-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "timed out"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "search-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "maze",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from maze import steps\n\ngrid = [\n    \"S#E\",\n    \"...\",\n    \"...\",\n]\nassert steps(grid) == 4",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from maze import steps\n\ngrid = [\n    \"S#E\",\n    \"...\",\n]\nassert steps(grid) == 4",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from maze import steps\n\ngrid = [\n    \"S#\",\n    \"#E\",\n]\nassert steps(grid) is None",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'maze'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'maze'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'maze'"
+      ]
+    ],
+    "after": {
+      "maze-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "maze-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "playlist",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from playlist import Playlist\np = Playlist()\np.add(\"A\")\np.add(\"B\")\np.next()\np.next()\np.add(\"C\")\nassert p.next() == \"C\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from playlist import Playlist\np = Playlist()\nassert p.next() is None",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from playlist import Playlist\np = Playlist()\np.add(\"A\")\np.add(\"B\")\np.next()\np.remove(\"A\")\nassert p.next() == \"B\"",
+        "objection": null
+      },
+      {
+        "requirement": "K1",
+        "code": "from playlist import Playlist\np = Playlist()\np.add(\"A\")\np.add(\"B\")\nassert p.next() == \"A\"",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "passed",
+        ""
+      ],
+      [
+        "failed",
+        "FAILED IndexError list index out of range"
+      ],
+      [
+        "failed",
+        "FAILED AttributeError 'Playlist' object has no attribute 'remove'"
+      ],
+      [
+        "passed",
+        ""
+      ]
+    ],
+    "after": {
+      "playlist-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ZeroDivisionError integer modulo by zero"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED IndexError list index out of range"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED IndexError list index out of range"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED ValueError Song 'A' not found in playlist"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "playlist-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "anagrams",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "import anagrams\nassert anagrams.groups([\"abc\", \"cba\", \"def\"]) == [[\"abc\", \"cba\"]]",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "import anagrams\nassert anagrams.groups([\"Abc\", \"cBa\"]) == [[\"Abc\", \"cBa\"]]",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "import anagrams\nassert anagrams.groups([\"Abc\", \"cBa\", \"ABC\"]) == [[\"Abc\", \"cBa\"]]",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "import anagrams\nassert anagrams.groups([\"abc\", \"def\", \"cba\", \"fed\"]) == [[\"abc\", \"cba\"], [\"def\", \"fed\"]]",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'anagrams'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'anagrams'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'anagrams'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'anagrams'"
+      ]
+    ],
+    "after": {
+      "anagrams-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-R1": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "anagrams-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "anagrams-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ]
+      ],
+      "anagrams-3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "anagrams-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  },
+  {
+    "task": "progress",
+    "checks": [
+      {
+        "requirement": "R1",
+        "code": "from progress import bar\nassert bar(1, 2, 4) == \"##--\"",
+        "objection": null
+      },
+      {
+        "requirement": "R2",
+        "code": "from progress import bar\nassert bar(1, 100, 10) == \"#---------\"",
+        "objection": null
+      },
+      {
+        "requirement": "R3",
+        "code": "from progress import bar\nassert bar(99, 100, 10) == \"#########-\"",
+        "objection": null
+      },
+      {
+        "requirement": "R4",
+        "code": "from progress import bar\nraises(ValueError, bar, 11, 10, 10)",
+        "objection": null
+      }
+    ],
+    "before": [
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'progress'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'progress'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'progress'"
+      ],
+      [
+        "failed",
+        "FAILED ModuleNotFoundError No module named 'progress'"
+      ]
+    ],
+    "after": {
+      "progress-right": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-R4": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-R2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-R3": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-0": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-2": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-3": [
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "failed",
+          "FAILED AssertionError"
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-control0": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-control1": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ],
+      "progress-control2": [
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ],
+        [
+          "passed",
+          ""
+        ]
+      ]
+    }
+  }
+]

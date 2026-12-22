@@ -250,6 +250,19 @@ were.
 4. **The score counts as the fourth amendment says:** a row for tasks where nothing was usable, the bar under both ways of
    counting, and the reason for each rejected reply.
 
+### The work and the examples of the scored run
+
+- **The work:** 128 pieces, 64 written by us and 64 by Qwen3.5 9B. 47 are correct and 81 wrong.
+- **The drafts:** we corrected 15 of the 64, by the rule of the approved examples experiment: only a draft that rejects
+  correct work, does not test its requirement, or is missing. All 64 were there.
+  - The 12 for `runs`, `coins` and `search` were right but lacked the import.
+  - `pages` R1 and R2 put one None for each page left out, instead of one for the gap.
+  - `maze` R2 had a wall that was not in the way, so walking through it changed nothing.
+- **Some drafts test only half of their requirement,** such as `spans` R4, `playlist` R1 and `editor` R1. We left them,
+  because the rule does not allow more. We wrote the faults ourselves and know them, so we must not aim an example at one.
+
+Written before any check or second solution existed.
+
 ### What the smoke test showed
 
 It ran to the end on the eight tasks and 88 pieces of the approved examples experiment, whose results we knew. **It is not
