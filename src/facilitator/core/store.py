@@ -24,6 +24,7 @@ from facilitator.core.record import (
     Sources,
     check,
     derive,
+    in_order,
     read_commits,
 )
 from facilitator.policy.charter import Charter
@@ -285,6 +286,7 @@ class Store:
             rules_kept=kept,
             tests=tests,
             steps=tuple(steps),
+            after=(in_order(sources.passes, last.name)[0] or [""])[-1],
         )
         self.keep(whole)
         return whole

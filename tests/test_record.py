@@ -246,7 +246,8 @@ SMALL = Sources(
 
 
 def full(
-    at: Commit = TWO, *, rules: bool = True, charter: str = CHARTER, **states: Any,
+    at: Commit = TWO, *, rules: bool = True, charter: str = CHARTER,
+    after: dict[str, FullPass] | None = None, **states: Any,
 ) -> dict[str, FullPass]:  # fmt: skip
     states = {"S1": "done", "S2": "done"} | states
     steps = [
@@ -262,6 +263,7 @@ def full(
         rules_kept=rules,
         tests="passed",
         steps=tuple(steps),
+        after=next(iter(after or {}), ""),
     )
     return {one.name(): one}
 
@@ -302,7 +304,7 @@ def test_later_work_can_break_an_earlier_step() -> None:
     broken = full(DONE_TWO, S1="not_done")
     assert comes_next(replace(SMALL, passes=broken)) == "fix S1"
     # A second pass on the same files cannot wipe that out.
-    assert comes_next(replace(SMALL, passes=broken | full(DONE_TWO))) == "fix S1"
+    assert comes_next(replace(SMALL, passes=broken | full(DONE_TWO, after=broken))) == "fix S1"
     rules = full(DONE_TWO, rules=False)
     assert comes_next(replace(SMALL, passes=rules)) == "fix what breaks the charter"
     result = work("S1", "3")
@@ -321,10 +323,11 @@ def test_a_changed_charter_makes_finished_steps_outdated() -> None:
     changed = replace(changed, decisions=[*SMALL.decisions, yes("charter", new)])
     assert derive(changed)[0].steps[0].status == "outdated"
     assert comes_next(changed) == "check everything on the last commit"
-    again = full(DONE_TWO, charter=new)
-    assert comes_next(replace(changed, passes=full(DONE_TWO) | again)) == "finished"
-    failed = full(DONE_TWO, charter=new, S2="not_done")
-    assert comes_next(replace(changed, passes=full(DONE_TWO) | failed)) == "fix S2"
+    old = full(DONE_TWO)
+    again = full(DONE_TWO, charter=new, after=old)
+    assert comes_next(replace(changed, passes=old | again)) == "finished"
+    failed = full(DONE_TWO, charter=new, S2="not_done", after=old)
+    assert comes_next(replace(changed, passes=old | failed)) == "fix S2"
 
 
 @pytest.mark.parametrize("reworded", [False, True])
@@ -379,7 +382,7 @@ def test_an_unproven_step_needs_the_owner_for_exactly_this_pass() -> None:
     # What the owner accepted under one charter says nothing about the next, on the same files.
     new = CHARTER + " Or buy."
     decisions = [*SMALL.decisions, accept(seen), yes("charter", new)]
-    again = full(DONE_TWO, S2="unproven", charter=new)
+    again = full(DONE_TWO, S2="unproven", charter=new, after=seen)
     changed = replace(unproven, charter=new, decisions=decisions, passes=seen | again)
     assert comes_next(changed) == ask
 
@@ -662,3 +665,21 @@ def test_git_finds_the_lines_that_a_removal_left(tmp_path: Path) -> None:
     assert snapshots.left_of([mine], at) == ["a.py:2: tax = compute(20)"]
     (folder / "a.py").write_text("one = 1\ntwo = 2\nthree = 3\n")
     assert snapshots.left_of([mine], snapshots.accept(folder, "remove the rest")) == []
+
+
+def test_the_newest_full_pass_counts_whatever_its_name() -> None:
+    first = full(DONE_TWO)
+    second = full(DONE_TWO, S2="unproven", after=first)
+    third = full(DONE_TWO, after=second)
+    for passes in (first, first | second, first | second | third):
+        shuffled = dict(sorted(passes.items()))
+        record, problems = derive(replace(SMALL, passes=shuffled))
+        assert (record.full_pass, problems) == (list(passes)[-1], [])
+
+
+def test_the_order_of_full_passes_cannot_be_unclear() -> None:
+    first = full(DONE_TWO)
+    second = full(DONE_TWO, S2="unproven", after=first)
+    rival = full(DONE_TWO, S2="unproven")
+    assert "claim the same place" in derive(replace(SMALL, passes=first | rival))[1][0]
+    assert "is gone" in derive(replace(SMALL, passes=second))[1][0]

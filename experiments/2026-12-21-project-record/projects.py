@@ -120,6 +120,7 @@ class Project:
         self.tried: Counter[tuple[str, str, int]] = Counter()
         self.covered: tuple[str, str, frozenset[str]] | None = None  # By the last full pass.
         self.rules_broken = False
+        self.passed: dict[str, str] = {}  # The newest full pass on each commit.
 
     def apply(self, event: str) -> None:
         self.number += 1
@@ -235,7 +236,9 @@ class Project:
             commit=last.name, tree=last.tree, charter=charter, rules_kept=not self.rules_broken,
             tests="passed",
             steps=tuple(steps),
+            after=self.passed.get(last.name, ""),
         )  # fmt: skip
+        self.passed[last.name] = one.name()
         self.now = replace(now, passes=dict(now.passes) | {one.name(): one})
         covers = frozenset() if self.rules_broken else frozenset(self._live())
         self.covered = None if self.rules_broken else (one.name(), charter, covers)

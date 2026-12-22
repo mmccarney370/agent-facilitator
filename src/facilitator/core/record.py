@@ -109,6 +109,7 @@ class FullPass(_Part):
     rules_kept: bool
     tests: Literal["passed", "failed", "none"]  # The project's own. "none" if it has none.
     steps: tuple[Recheck, ...]
+    after: str = ""  # The full pass on the same commit before this one. It gives their order.
 
     def name(self) -> str:
         return digest(self.model_dump_json())
@@ -169,7 +170,7 @@ class Record(_Part):
     last_commit: str
     rules_broken: bool  # In a full pass over the last commit.
     tests_broken: bool  # The project's own, in the same.
-    full_pass: str  # The one that covers the last commit, or nothing.
+    full_pass: str  # The newest one that covers the last commit, or nothing.
 
 
 def read_commits(snapshots: Snapshots, results: Mapping[str, Result]) -> list[Commit]:
@@ -304,6 +305,19 @@ def tree_before(sources: Sources, id: str) -> str:
     return sources.commits[first.at - 1].tree
 
 
+def in_order(passes: Mapping[str, FullPass], commit: str) -> tuple[list[str], str]:
+    """The full passes on one commit, the oldest first, and what is wrong with their order."""
+    here = {name: one.after for name, one in passes.items() if one.commit == commit}
+    found: list[str] = []
+    while following := [name for name, after in here.items() if after == (found or [""])[-1]]:
+        if len(following) > 1:
+            return found, f"{len(following)} full passes on {commit[:10]} claim the same place"
+        found += following
+    if len(found) < len(here):
+        return found, f"a full pass on {commit[:10]} is gone, and a later one names it"
+    return found, ""
+
+
 def answers(sources: Sources, id: str, full_pass: str) -> list[Decision]:
     """What the owner said about a step that this full pass shows as unproven, in order."""
     return [
@@ -415,6 +429,10 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         else:
             look(place[one.commit], what, name, one, one.steps)
 
+    for checked in dict.fromkeys(one.commit for one in sources.passes.values()):
+        if wrong := in_order(sources.passes, checked)[1]:
+            problems.append(wrong)
+
     def failed(id: str, one: _Seen) -> bool:
         step = one.steps.get(id)
         return bool(
@@ -489,7 +507,8 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
     ]
     rules_broken = any(not one.rules_kept for one in final)
     tests_broken = any(one.tests_failed for one in final)
-    full_pass = min(full) if full and not rules_broken and not tests_broken else ""
+    newest = [name for name in in_order(sources.passes, last)[0] if name in full]
+    full_pass = newest[-1] if newest and not rules_broken and not tests_broken else ""
 
     def answered(step: StepRecord) -> StepRecord:
         """With what the owner last said about it being unproven, for exactly this full pass."""
