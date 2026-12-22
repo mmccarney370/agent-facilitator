@@ -1,0 +1,79 @@
+149 perfect tasks, and one with a single wrong piece that is missed:
+- draft, lost task takes all: 0.0
+- draft, lost task takes 95%: 71.8
+- new: 691.7. It takes 20 to pass.
+
+120 tasks. Passes: by piece / draft, all / draft, 95% / new by task / new, both
+- all with 3, 0% in clumps, 1%: 99.9% / 96.8% / 96.3% / 96.3% / 96.3%
+- all with 3, 0% in clumps, 2%: 89.2% / 56.9% / 55.2% / 55.2% / 55.2%
+- all with 3, 0% in clumps, 3%: 49.8% / 15.6% / 15.0% / 15.0% / 15.0%
+- all with 3, 0% in clumps, 5%: 2.5% / 0.3% / 0.2% / 0.2% / 0.2%
+- all with 3, 50% in clumps, 1%: 98.2% / 55.3% / 55.3% / 60.8% / 60.8%
+- all with 3, 50% in clumps, 2%: 81.7% / 29.2% / 29.0% / 30.1% / 30.1%
+- all with 3, 50% in clumps, 3%: 50.8% / 13.8% / 13.5% / 13.5% / 13.5%
+- all with 3, 50% in clumps, 5%: 8.6% / 1.6% / 1.6% / 1.6% / 1.6%
+- all with 3, 100% in clumps, 1%: 96.9% / 31.2% / 31.2% / 65.8% / 65.8%
+- all with 3, 100% in clumps, 2%: 78.3% / 7.7% / 7.7% / 31.5% / 31.5%
+- all with 3, 100% in clumps, 3%: 52.0% / 2.8% / 2.8% / 12.2% / 12.2%
+- all with 3, 100% in clumps, 5%: 15.3% / 0.3% / 0.3% / 1.7% / 1.7%
+- mixed, 0% in clumps, 1%: 99.5% / 81.2% / 80.8% / 78.5% / 78.5%
+- mixed, 0% in clumps, 2%: 84.0% / 49.9% / 47.0% / 26.4% / 26.4%
+- mixed, 0% in clumps, 3%: 46.9% / 19.1% / 16.4% / 5.0% / 5.0%
+- mixed, 0% in clumps, 5%: 4.0% / 1.0% / 0.7% / 0.1% / 0.1%
+- mixed, 50% in clumps, 1%: 97.3% / 49.7% / 49.7% / 63.0% / 63.0%
+- mixed, 50% in clumps, 2%: 79.1% / 24.4% / 24.2% / 30.1% / 30.1%
+- mixed, 50% in clumps, 3%: 49.2% / 11.2% / 11.0% / 10.0% / 10.0%
+- mixed, 50% in clumps, 5%: 9.9% / 1.6% / 1.4% / 0.7% / 0.7%
+- mixed, 100% in clumps, 1%: 95.2% / 30.8% / 30.8% / 45.7% / 45.7%
+- mixed, 100% in clumps, 2%: 75.1% / 8.9% / 8.9% / 20.5% / 20.5%
+- mixed, 100% in clumps, 3%: 49.7% / 2.5% / 2.5% / 7.9% / 7.9%
+- mixed, 100% in clumps, 5%: 15.0% / 0.1% / 0.1% / 1.3% / 1.3%
+- many small, 0% in clumps, 1%: 97.5% / 60.2% / 60.2% / 32.9% / 32.9%
+- many small, 0% in clumps, 2%: 73.2% / 32.8% / 32.8% / 6.3% / 6.3%
+- many small, 0% in clumps, 3%: 34.6% / 14.0% / 13.6% / 0.9% / 0.9%
+- many small, 0% in clumps, 5%: 3.5% / 1.2% / 1.2% / 0.0% / 0.0%
+- many small, 50% in clumps, 1%: 94.3% / 43.5% / 43.5% / 41.8% / 41.8%
+- many small, 50% in clumps, 2%: 70.4% / 18.3% / 18.3% / 11.1% / 11.1%
+- many small, 50% in clumps, 3%: 41.8% / 7.3% / 7.2% / 2.5% / 2.5%
+- many small, 50% in clumps, 5%: 7.9% / 1.1% / 1.1% / 0.1% / 0.1%
+- many small, 100% in clumps, 1%: 91.9% / 30.8% / 30.8% / 43.8% / 43.8%
+- many small, 100% in clumps, 2%: 67.7% / 8.4% / 8.4% / 16.2% / 16.2%
+- many small, 100% in clumps, 3%: 42.5% / 2.8% / 2.8% / 6.3% / 6.3%
+- many small, 100% in clumps, 5%: 12.5% / 0.2% / 0.2% / 0.7% / 0.7%
+150 tasks. Passes: by piece / draft, all / draft, 95% / new by task / new, both
+- all with 3, 0% in clumps, 1%: 100.0% / 99.7% / 99.7% / 99.4% / 99.4%
+- all with 3, 0% in clumps, 2%: 96.2% / 79.2% / 79.2% / 71.8% / 71.8%
+- all with 3, 0% in clumps, 3%: 62.7% / 27.7% / 27.7% / 20.1% / 20.1%
+- all with 3, 0% in clumps, 5%: 3.6% / 0.5% / 0.5% / 0.2% / 0.2%
+- all with 3, 50% in clumps, 1%: 99.6% / 46.9% / 75.6% / 79.8% / 79.8%
+- all with 3, 50% in clumps, 2%: 89.8% / 21.8% / 32.4% / 39.2% / 39.2%
+- all with 3, 50% in clumps, 3%: 61.3% / 10.0% / 12.2% / 14.0% / 14.0%
+- all with 3, 50% in clumps, 5%: 9.4% / 1.0% / 1.0% / 0.8% / 0.8%
+- all with 3, 100% in clumps, 1%: 98.0% / 22.7% / 57.5% / 57.5% / 57.5%
+- all with 3, 100% in clumps, 2%: 81.5% / 4.9% / 19.8% / 19.8% / 19.8%
+- all with 3, 100% in clumps, 3%: 52.9% / 0.9% / 5.1% / 5.1% / 5.1%
+- all with 3, 100% in clumps, 5%: 12.8% / 0.0% / 0.2% / 0.2% / 0.2%
+- mixed, 0% in clumps, 1%: 100.0% / 79.0% / 87.4% / 96.3% / 96.3%
+- mixed, 0% in clumps, 2%: 92.3% / 54.9% / 55.0% / 53.8% / 53.8%
+- mixed, 0% in clumps, 3%: 55.1% / 23.4% / 21.8% / 13.1% / 13.1%
+- mixed, 0% in clumps, 5%: 3.9% / 0.9% / 0.7% / 0.1% / 0.1%
+- mixed, 50% in clumps, 1%: 99.1% / 41.8% / 71.7% / 68.6% / 68.6%
+- mixed, 50% in clumps, 2%: 85.9% / 17.1% / 30.0% / 35.5% / 35.5%
+- mixed, 50% in clumps, 3%: 56.0% / 8.1% / 10.8% / 14.6% / 14.6%
+- mixed, 50% in clumps, 5%: 9.7% / 0.9% / 0.9% / 1.2% / 1.2%
+- mixed, 100% in clumps, 1%: 97.8% / 21.8% / 56.2% / 62.5% / 62.5%
+- mixed, 100% in clumps, 2%: 82.9% / 5.0% / 20.4% / 26.9% / 26.9%
+- mixed, 100% in clumps, 3%: 54.8% / 1.0% / 6.0% / 9.2% / 9.2%
+- mixed, 100% in clumps, 5%: 15.4% / 0.1% / 0.4% / 1.0% / 1.0%
+- many small, 0% in clumps, 1%: 99.6% / 54.3% / 75.1% / 74.2% / 74.2%
+- many small, 0% in clumps, 2%: 84.2% / 29.1% / 36.1% / 23.9% / 23.9%
+- many small, 0% in clumps, 3%: 44.4% / 13.0% / 13.8% / 4.3% / 4.3%
+- many small, 0% in clumps, 5%: 3.7% / 1.0% / 0.9% / 0.1% / 0.1%
+- many small, 50% in clumps, 1%: 97.2% / 33.3% / 67.0% / 64.4% / 64.4%
+- many small, 50% in clumps, 2%: 78.2% / 11.6% / 28.2% / 27.3% / 27.3%
+- many small, 50% in clumps, 3%: 47.7% / 3.3% / 7.9% / 6.9% / 6.9%
+- many small, 50% in clumps, 5%: 8.1% / 0.5% / 0.7% / 0.4% / 0.4%
+- many small, 100% in clumps, 1%: 95.4% / 23.1% / 55.4% / 55.0% / 55.0%
+- many small, 100% in clumps, 2%: 75.5% / 4.6% / 20.1% / 24.8% / 24.8%
+- many small, 100% in clumps, 3%: 48.8% / 1.0% / 5.4% / 9.1% / 9.1%
+- many small, 100% in clumps, 5%: 12.0% / 0.1% / 0.4% / 0.9% / 0.9%

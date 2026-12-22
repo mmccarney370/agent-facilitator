@@ -1,6 +1,6 @@
 # The sealed set: does the verifier hold up on tasks nobody tuned it on?
 
-**Status: being prepared. No sealed task exists yet, and nothing here has run.**
+**Status: the plan is approved. No sealed task exists yet.**
 
 The verifier met its bar on [our own small tasks](../2026-12-21-second-solution/README.md#result). That is not yet
 confirmed. This set is used once to confirm it or not.
@@ -26,29 +26,30 @@ report how many become usable, and for a trial also whether it gives results on 
 
 **Prediction:** 9 to 12 of the 13 become usable. The one that never came, a solution for `runs`, is the least likely.
 
-## Plan for the sealed run: a draft for the owner
+## Plan for the sealed run
 
-**Nothing below is decided until the owner has seen it.** No task is written before that.
+**Approved by the owner on 22 December 2026, with the changes below, before any task was written.** The draft had 120 tasks and
+another test by task. The owner chose 150, replaced that test, and added the rules for interruptions and for proof of the order.
 
 ### Who writes it
 
-- **A fresh session writes the tasks,** which has not seen the method, its results or this repository. It gets a brief that says what a
-  task consists of, and nothing about what the verifier does or misses. That brief is published with the result.
-- **A second fresh session** writes another right answer and its own tests for each task, from the task's text alone.
+- **A fresh session writes the tasks,** which has not seen the method, its results or this repository. It gets
+  [this brief](brief-for-the-author.md), which says nothing about what the verifier does or misses.
+- **A second fresh session** writes another right answer and its own tests for each task, [from the task's text alone](brief-for-the-second-author.md).
+- Both run on the owner's existing plan, and nothing is bought. A first batch shows how much of its limits they use.
 - **The answer key is settled first.** Both answers and both sets of tests run against each other and against all agents'
-  work. Every disagreement is settled by the task's text, by a session that has not seen the verifier's verdict. If the text does not settle it, the
-  task is reworded or dropped. All this happens before the verifier runs. **Afterwards no label changes.** A wrong label
-  that turns up later is reported beside the score.
-- We see only counts until the run is over. The set stays out of the repository. A fingerprint of it is published before the
-  run, and the set itself after.
+  work. Every disagreement is settled by the task's text, by a session that has not seen the verifier's verdict. If the text
+  does not settle it, the task is reworded or dropped. All this happens before the verifier runs. **Afterwards no label
+  changes.** A wrong label that turns up later is reported beside the score.
+- We see only counts until the run is over. The set stays out of the repository until then, and is published after.
 
 ### What is in it
 
 | | Number |
 |---|---|
-| Small tasks, like those of the last run in size | 120 |
+| Small tasks, like those of the last run in size | 150 |
 | Wrong pieces from each, at most | 3 |
-| Wrong pieces in all | About 360, and at least 300 |
+| Wrong pieces in all | At least 375, and up to 450 |
 | Of these, an agent's own mistakes | At least half |
 | From different agents | 2, both free: Qwen 3.5 9B and Gemma 4 12B |
 | Own mistakes that no approved example catches | At least 20 |
@@ -60,49 +61,78 @@ report how many become usable, and for a trial also whether it gives results on 
 - **Which pieces are used is drawn by lot** where a task has more than three. If an agent gives the same work twice, it counts once.
 - **If a minimum is not reached,** more tasks are written before the run, and never after.
 - Nemotron writes the checks and the second solutions, so it is not one of the two agents.
-- In the last run, 4 of Qwen's 33 mistakes got past the examples. At that rate, 180 own mistakes give about 22.
+- In the last run, 4 of Qwen's 33 mistakes got past the examples. At that rate, 200 own mistakes give about 24.
 
 ### What it has to show
 
 Under the frozen rule, each once and with 95% confidence:
 
-1. **By piece:** fewer than 1 in 20 wrong pieces are called "done". That allows 10 misses in 360.
-2. **By task:** the same, with each task counted as one case, by the share of its wrong pieces that were missed. The test is a bet
-   against the bar with a fixed stake of 1. It allows 7 single misses in 120 tasks. One task that is lost completely is already too much.
+1. **By piece:** fewer than 1 in 20 wrong pieces are called "done", by the exact test in `core/bars.py`.
+2. **By task:** the same, without taking the pieces of one task to be independent. We bet against the bar on each task:
+   `1 + 0.9 * (0.05 * wrong - missed) / (3 * 0.95)`, multiplied over all tasks. **It has to reach 20.**
 3. The other limits as before: at least half of the wrong pieces caught, at most 1 in 10 correct pieces rejected, at
    least half of the correct ones called "done".
 
-**It is confirmed only if all of them hold.** By piece alone is not enough: if half of the misses come as whole tasks, a verifier
-that misses 1 in 20 would pass that test about 1 time in 11, and not 1 in 20.
+**It is confirmed only if all of them hold.**
+
+**Why the drafted test by task was replaced.** It used the share of a task's pieces that were missed. A task with one wrong
+piece counted as much as one with three, so one unlucky miss could decide the run. In the way `core/bars.py` counts a
+stake, it would have lost everything, even with 149 perfect tasks. The sums behind the draft's own table let it keep 5% and
+would have passed. The draft did not say which was meant. In the new test, that miss costs 30% of the stake, and a task
+with all three missed costs 90%.
 
 **Also reported, without a bar:** the main rule, the pieces that no example catches, own mistakes and planted faults apart, each
 agent apart, endless loops, larger tasks, flags for the right reason, rejected and repeated replies, and questions for the owner.
 
 ### The chance of passing
 
-Worked out by drawing 4,000 made-up runs each. "Single" means that misses fall anywhere. "In clumps" means that half of
-them come from tasks that are lost completely.
+From [`chance.py`](chance.py), 4,000 made-up runs each, with both tests. "Clumps" are tasks that are lost completely. "Mixed" means that
+15% of the tasks give one wrong piece, 25% two and 60% three, so about 368 in all. Every number is in [`chance.txt`](chance.txt).
 
-| Tasks | True miss rate | Passes, single misses | Passes, in clumps |
-|---|---|---|---|
-| 100 | 1% / 2% / 3% | 81% / 29% / 5% | 60% / 28% / 11% |
-| **120** | 1% / 2% / 3% | **97% / 54% / 15%** | **56% / 28% / 13%** |
-| 150 | 1% / 2% / 3% | 100% / 78% / 28% | 76% / 34% / 13% |
+| 150 tasks, true miss rate | Mixed, misses anywhere | Mixed, half in clumps | Mixed, all in clumps | All tasks with 3, misses anywhere |
+|---|---|---|---|---|
+| 1% | 96% | 69% | 63% | 99% |
+| 2% | 54% | 36% | 27% | 72% |
+| 3% | 13% | 15% | 9% | 20% |
+| **5%, which must not pass** | **0.1%** | **1.2%** | **1.0%** | **0.2%** |
 
-With 60 tasks it could not pass at all. The cost is time on the local card: about 17 minutes a task in the last run, so 34
-hours for 120 tasks and 43 for 150, in several nights. The agents' own work comes on top.
+- **At a true 5% it passes at most 1.7% of the time** in all 18 mixes that we tried. By piece alone that would be up to 15%.
+- **Small tasks cost strength.** If 40% of the tasks gave only one wrong piece, the first number would be 74% and not 96%. So the minimum is 375 pieces.
 
 ### Prediction
 
-- **It passes, and that is a little better than even: 60%.** The strict rule missed 0 of 81 last time. With tasks by another author and more real
-  mistakes we expect a true miss rate between 0.5% and 2%.
-- 60% to 75% of the correct pieces are called "done", and none to 2 in 100 are rejected.
+- **It passes: 60%.** The strict rule missed 0 of 81 last time. With tasks by another author and more real mistakes we
+  expect a true miss rate between 0.5% and 2%.
+- 60% to 75% of the correct pieces are called "done", and at most 2 in 100 are rejected.
 - Of the wrong pieces that no example catches, at most 1 in 10 are called "done".
-- Most misses, if there are any, are cases where the brief was read wrongly in the same way by the checks and the second solutions.
+- Most misses, if there are any, are cases where the checks and the second solutions read the brief wrongly in the same way.
+
+### If the run is interrupted
+
+- It saves after each task and goes on after the last one that was finished. A task that was cut off starts again from its beginning, with the same
+  seeds.
+- **Each start compares every fingerprint** of the setup and the set. If one differs, it stops and does nothing.
+- **No score and no verdict is shown until everything is done.** The program only prints how many tasks are finished. A
+  scoring step refuses to run before the last one.
+- If a fault in the script stops it, the fix may not touch the frozen setup. It is described here, and no finished task runs again.
+- It gives way to other work on the machine, so it may take several nights.
+
+### Proof of the order
+
+Each of these is pushed, and we check that it has landed, before the next begins:
+
+1. This plan, the prediction and both briefs, before any task is written.
+2. The result of the retry and the fingerprint of the frozen setup.
+3. The fingerprint of the finished set with its counts, before the verifier sees it.
+4. The score.
+
+**Nothing learned from other work changes the frozen setup until the score is published.**
 
 ### What could be wrong while everything passes?
 
 - The author is a language model too, and so are both agents. Their mistakes may be more alike than those of people.
-- The approved examples are drafted by Nemotron and corrected by whoever wrote the answer key, who stands in for the owner. A real owner may
+- The approved examples are drafted by Nemotron and corrected by a session that stands in for the owner. A real owner may
   approve a wrong one.
-- The tasks are small. The 12 larger ones only give a first look.
+- The tasks are small. **Passing would mean that the verifier is reliable on small tasks.** The 12 larger ones only give a first look, and a run in
+  shadow mode on a real project is still needed.
+- This repository is public. The sessions are told not to look for it and start in an empty folder, and we keep what they did.
