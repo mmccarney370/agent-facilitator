@@ -1,0 +1,37 @@
+Chance that the study shows it, by true gain, spread between projects, and projects
+gain spread      6     9    11    15    20    30    40    60
+   0      5     0%    0%    0%    0%    0%    0%    0%    0%
+   0     10     2%    2%    2%    2%    1%    0%    0%    0%
+   0     15     2%    2%    3%    2%    3%    2%    2%    1%
+   5      5    40%   49%   50%   50%   50%   50%   50%   50%
+   5     10    17%   26%   31%   41%   48%   50%   50%   50%
+   5     15    10%   14%   17%   23%   29%   41%   48%   50%
+   8      5    86%   96%   98%   99%  100%  100%  100%  100%
+   8     10    36%   56%   66%   80%   90%   95%   97%   99%
+   8     15    19%   29%   36%   48%   62%   80%   89%   94%
+  10      5    97%  100%  100%  100%  100%  100%  100%  100%
+  10     10    50%   74%   85%   95%   98%  100%  100%  100%
+  10     15    27%   42%   52%   67%   81%   94%   98%  100%
+
+Projects for a chance of 80%
+gain  8, spread  5: 6
+gain  8, spread 10: 15
+gain  8, spread 15: 30
+gain 10, spread  5: 5
+gain 10, spread 10: 10
+gain 10, spread 15: 20
+
+The spread that a pilot finds, with 3 projects of the first test against all fresh
+level   -1, between 0.8: passes  83%, 8 projects 1.009 times, 6 projects 1.012 times
+level   -1, between 1.5: passes  76%, 8 projects 1.017 times, 6 projects 1.023 times
+level    0, between 0.8: passes 100%, 8 projects 1.001 times, 6 projects 0.998 times
+level    0, between 1.5: passes  95%, 8 projects 1.003 times, 6 projects 1.007 times
+level    1, between 0.8: passes  95%, 8 projects 1.002 times, 6 projects 1.005 times
+level    1, between 1.5: passes  89%, 8 projects 1.015 times, 6 projects 1.016 times
+level  1.5, between 0.8: passes  77%, 8 projects 1.021 times, 6 projects 1.031 times
+level  1.5, between 1.5: passes  76%, 8 projects 1.027 times, 6 projects 1.037 times
+
+How far off that is in 8 of 10 pilots, and the safe factor on the study's projects
+ 6: 0.57 to 1.36, 2.13
+ 8: 0.64 to 1.31, 1.83
+11: 0.70 to 1.26, 1.62

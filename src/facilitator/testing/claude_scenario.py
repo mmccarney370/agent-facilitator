@@ -22,6 +22,7 @@ from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.testing.fake_model import FakeModel, SeenRequest
 from facilitator.workspace.credential_proxy import ANTHROPIC, CredentialProxy, ProxyRecord
 from facilitator.workspace.sandbox import PROXY_SOCKET, PROXY_URL, WORKSPACE, Sandbox
+from facilitator.workspace.spending import Spending
 
 REAL_KEY = "sk-ant-pretend-real-key"
 CONTENT = "written by the real agent\n"
@@ -39,7 +40,9 @@ class Outcome:
     agent_config: str  # The command line and environment the agent was started with.
 
 
-async def run_claude(case: Case, *, host_argv: Sequence[str] | None = None) -> Outcome:
+async def run_claude(
+    case: Case, *, host_argv: Sequence[str] | None = None, spending: Spending | None = None
+) -> Outcome:
     """Run one case: in the sandbox, or on the host with `host_argv` to start the adapter."""
     with tempfile.TemporaryDirectory(prefix="facilitator-") as temp:
         workspace, home, sockets = (Path(temp, name) for name in ("workspace", "home", "sockets"))
@@ -54,7 +57,7 @@ async def run_claude(case: Case, *, host_argv: Sequence[str] | None = None) -> O
             stall=case == "cancel",
         )
         proxy = CredentialProxy(
-            replace(ANTHROPIC, base_url=await model.start()), SecretStr(REAL_KEY)
+            replace(ANTHROPIC, base_url=await model.start()), SecretStr(REAL_KEY), spending=spending
         )
         env = {
             "ANTHROPIC_API_KEY": proxy.placeholder,

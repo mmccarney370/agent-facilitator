@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
-from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
+from facilitator.agents.sandboxed import CodeWouldLeave, NoLimit, sandboxed_claude, sandboxed_codex
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
 from facilitator.workspace.fresh_copy import SecretsFound, find_secrets, fresh_copy
 
@@ -73,4 +73,13 @@ async def test_code_goes_to_a_cloud_model_only_if_allowed(tmp_path: Path) -> Non
             pass
     with pytest.raises(CodeWouldLeave, match=r"api\.openai\.com"):
         async with sandboxed_codex(tmp_path, OPENAI, SecretStr("x"), "m"):
+            pass
+
+
+async def test_a_cloud_model_needs_a_spending_limit(tmp_path: Path) -> None:
+    with pytest.raises(NoLimit, match=r"api\.anthropic\.com may cost money"):
+        async with sandboxed_claude(tmp_path, ANTHROPIC, SecretStr("x"), cloud=True):
+            pass
+    with pytest.raises(NoLimit, match=r"api\.openai\.com may cost money"):
+        async with sandboxed_codex(tmp_path, OPENAI, SecretStr("x"), "m", cloud=True):
             pass

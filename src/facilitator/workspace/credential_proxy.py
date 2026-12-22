@@ -20,6 +20,8 @@ from aiohttp import web
 from pydantic import SecretStr
 from yarl import URL
 
+from facilitator.workspace.spending import Refused, Reply, Spending
+
 _log = logging.getLogger(__name__)
 
 # Hop-by-hop headers, plus Host and Content-Length, which are set again for each side.
@@ -29,6 +31,7 @@ _NOT_FORWARDED = frozenset(
         "proxy-authorization", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade",
     }
 )  # fmt: skip
+_FREE = frozenset({"/v1/messages/count_tokens", "/v1/models"})
 _CREDENTIAL_HEADERS = frozenset({"authorization", "x-api-key", "cookie"})
 
 
@@ -73,6 +76,8 @@ class CredentialProxy:
     max_request_bytes: int = 64 * 1024 * 1024
     # How long closing waits for open streams. aiohttp would wait a minute.
     close_timeout: float = 1.0
+    # Needed for a model that is paid by use. Only the requests that cost money count.
+    spending: Spending | None = None
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
     _http: aiohttp.ClientSession | None = field(default=None, init=False, repr=False)
@@ -141,6 +146,15 @@ class CredentialProxy:
         key = self.upstream.auth_prefix + self.api_key.get_secret_value()
         headers.append((self.upstream.auth_header, key))
         body = await request.read()
+        paid: Reply | None = None
+        if self.spending is not None and request.rel_url.raw_path not in _FREE:
+            try:
+                paid = self.spending.ask(body)
+            except Refused as why:
+                return self._refuse(request, 403, f"not sent, to keep to the spending limit: {why}")
+            # The reply has to be readable, to learn what it cost.
+            headers = [(k, v) for k, v in headers if k.lower() != "accept-encoding"]
+            headers.append(("Accept-Encoding", "identity"))
         url = URL(self.upstream.base_url + request.rel_url.raw_path, encoded=True).with_query(None)
         if request.rel_url.raw_query_string:
             url = URL(f"{url}?{request.rel_url.raw_query_string}", encoded=True)
@@ -159,7 +173,11 @@ class CredentialProxy:
                         response.headers.add(name, value)
                 await response.prepare(request)
                 async for chunk in reply.content.iter_any():
+                    if paid is not None:
+                        paid.see(chunk)
                     await response.write(chunk)
+                if paid is not None:
+                    paid.done(reply.status)
                 await response.write_eof()
                 return response
         except (aiohttp.ClientError, TimeoutError) as exc:

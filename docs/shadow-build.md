@@ -16,7 +16,7 @@ only been run with a scripted agent. Until today, nothing turned the measured ve
 | 4 | **An approved example for each requirement.** The verifier met its bar with them, and did not without | Drafting works in experiments. No page where the owner corrects and approves |
 | 5 | ~~Hard blocks, budgets and a stop button~~ **Built** ([#18](https://github.com/mmccarney370/agent-facilitator/issues/18)): the button and the time budgets in [`control.py`](../src/facilitator/core/control.py), and [the three rules below](#what-the-agent-may-run-add-and-change) | Tested with scripted agents. A new dependency can be allowed, and the tool cannot install it yet |
 | 6 | **One small build with a real agent, watched by someone** ([#11](https://github.com/mmccarney370/agent-facilitator/issues/11)), on a throwaway project | A scripted agent |
-| 7 | **An agent that is good enough.** The free one is [too weak for large projects](../experiments/2026-12-22-agent-alone/README.md): 11.4% of the tests passed. A paid one, or a login on a plan, has never been tried in our container ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Claude Code and Codex, each with Qwen |
+| 7 | **An agent that is good enough.** The free one is [too weak for large projects](../experiments/2026-12-22-agent-alone/README.md): 11.4% of the tests passed. A build still refuses every model that is not on this machine. The hard spending limit for one is built, but the command to use it is not. A paid one, or a login on a plan, has never been tried in our container ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Claude Code and Codex, each with Qwen |
 
 ## What the agent may run, add and change
 

@@ -11,6 +11,7 @@ import pytest
 from facilitator.testing.claude_scenario import CONTENT, REAL_KEY, Case, run_claude
 from facilitator.testing.needs import image_exists
 from facilitator.workspace.sandbox import IMAGE
+from facilitator.workspace.spending import Spending
 
 ADAPTER = (
     Path(__file__)
@@ -66,3 +67,19 @@ async def test_claude(case: Case, host_argv: Sequence[str] | None) -> None:
     else:
         assert out.turn.stopped_by == "idle_timeout"
         assert (answers, out.written, out.turn.ended.reason) == ([], None, "cancelled")
+
+
+@pytest.mark.parametrize("host_argv", MODES)
+@pytest.mark.parametrize("dollars", [5, 0.5])
+async def test_a_spending_limit_holds_for_the_real_agent(
+    dollars: float, host_argv: Sequence[str] | None, tmp_path: Path
+) -> None:
+    spending = Spending(tmp_path / "month.json", dollars)
+    out = await run_claude("allow", host_argv=host_argv, spending=spending)
+    if dollars == 5:
+        assert out.written == CONTENT and 0 < spending.spent < 0.01
+        # The provider sees a run of the Agent SDK. The monthly credits of a plan cover only that.
+        assert all("sdk-ts" in request.headers["user-agent"] for request in out.model_saw)
+    else:
+        assert (out.written, out.model_saw, spending.spent) == (None, [], 0)
+        assert "limit of $0.50 is reached" in out.turn.ended.detail

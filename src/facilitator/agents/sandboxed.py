@@ -15,8 +15,13 @@ from yarl import URL
 from facilitator.agents.acp_client import AcpAgentAdapter
 from facilitator.workspace.credential_proxy import CredentialProxy, Upstream
 from facilitator.workspace.sandbox import PROXY_SOCKET, PROXY_URL, Sandbox
+from facilitator.workspace.spending import Spending
 
 Started = tuple[AcpAgentAdapter, CredentialProxy]
+
+
+class NoLimit(Exception):
+    """The model may cost money, and nobody set a limit."""
 
 
 class CodeWouldLeave(Exception):
@@ -36,6 +41,8 @@ async def _started(
     host = URL(proxy.upstream.base_url).host
     if not cloud and host not in ("127.0.0.1", "::1", "localhost"):
         raise CodeWouldLeave(f"the owner has not allowed code to be sent to {host}")
+    if proxy.spending is None and host not in ("127.0.0.1", "::1", "localhost"):
+        raise NoLimit(f"{host} may cost money, so it needs a spending limit")
     with tempfile.TemporaryDirectory(prefix="facilitator-proxy-") as sockets:
         await proxy.listen_unix(Path(sockets, PROXY_SOCKET))
         sandbox = replace(base or Sandbox(workspace), clone=workspace, proxy_dir=Path(sockets))
@@ -58,18 +65,23 @@ async def sandboxed_claude(
     *,
     cloud: bool = False,
     base: Sandbox | None = None,
+    spending: Spending | None = None,
 ) -> AsyncIterator[Started]:
     """Yields a started Claude. `model` is needed when the upstream is not Anthropic's.
 
     `cloud` is the owner's permission to send the project's code to a model elsewhere. `base`
-    holds the image and tools that the project needs.
+    holds the image and tools that the project needs. A model elsewhere also needs `spending`.
     """
-    proxy = CredentialProxy(upstream, api_key)
+    proxy = CredentialProxy(upstream, api_key, spending=spending)
     env = {
         "ANTHROPIC_API_KEY": proxy.placeholder,
         "ANTHROPIC_BASE_URL": PROXY_URL,
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
     }
+    if spending is not None:
+        # The longest possible reply is set aside each time. The usual 128,000 tokens would stop
+        # the work while there is still money left.
+        env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = "32000"
     if model is not None:
         # Claude also uses smaller models for side tasks, so name the same one for all.
         for name in ("MODEL", "DEFAULT_OPUS_MODEL", "DEFAULT_SONNET_MODEL", "DEFAULT_HAIKU_MODEL"):
@@ -90,6 +102,7 @@ async def sandboxed_codex(
     ask: bool = True,
     cloud: bool = False,
     base: Sandbox | None = None,
+    spending: Spending | None = None,
 ) -> AsyncIterator[Started]:
     """Yields a started Codex.
 
@@ -98,7 +111,7 @@ async def sandboxed_codex(
     Without `ask` everything runs and nothing is asked: only the container holds it back.
     """
     mode = "read-only" if ask else "agent-full-access"
-    proxy = CredentialProxy(upstream, api_key)
+    proxy = CredentialProxy(upstream, api_key, spending=spending)
     provider = {
         "name": "facilitator",
         "base_url": f"{PROXY_URL}/v1",

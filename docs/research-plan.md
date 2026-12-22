@@ -103,15 +103,38 @@ study needs a stronger agent, and the owner decides about that.
 |---|---|---|---|---|
 | Local, [Qwen3.6 35B A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B), 23 GB | None, apart from power | A guess of 150 to 300 hours, on the card that the verifier also needs | Our server, partly from the computer's memory | Its maker says 73.4% on SWE-bench Verified. No result on this benchmark |
 | Claude Opus 5.6, through a plan that somebody already has | No extra money, but part of the plan's weekly limit | 40 to 130 hours | A login in our container. That was never tried ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Opus 5.5 solved the core tests of 74% of the steps, and every test of 14% |
-| Claude Opus 5.6, paid by use | About $450, between $350 and $540 | The same | A key that the container never holds, as now | The same |
+| Claude Opus 5.6, on the **monthly API credits** of a Max or Ultra plan | About $450 of credits: 5 months of Max ($100 a month) or 2 to 3 of Ultra ($200) | The same, but spread over those months | A key that the container never holds, as now | The same |
+| Claude Opus 5.6, paid by use | About $450, between $350 and $540 | The same | The same key, with money behind it | The same |
 
 - **The $450:** the [leaderboard](https://snorkel.ai/leaderboard/slopcode-bench/) measured $0.99 a step for Opus 5.5 at medium effort, and Opus 5.6 has the [same prices](https://platform.claude.com/docs/en/about-claude/pricing).
   At its highest effort it was $4.17, so about $1,900, and it did no better. This replaces the $580 above.
-- **Some plans include [credits for the API](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)** of $100 or $200 a month. They cover the Agent SDK but not Claude Code. We have not tried whether our setup counts as the first.
+- **The credits cover the way we start Claude.** They pay for the Agent SDK [with a key from the linked Console organization](https://support.claude.com/en/articles/17154008), and not for Claude Code in a terminal
+  or an editor. Our container starts it through the Agent SDK, and it reports itself to the provider as `sdk-ts, agent-sdk/0.3.347`. A test checks that. Only a first paid request can prove how it is billed.
+- **The owner's order, 22 December 2026:** monthly credits first, then the plan, then paid by use. No option is decided.
+- **A hard limit, in the tool.** Every model that is not on this machine now needs [one](../src/facilitator/workspace/spending.py), or it does not start. Before each request, the most that it can cost is set aside. If that does not
+  fit, nothing is sent. The work also stops when the provider says that the credits are used up. **What the tool cannot see** is the account: with bought credits or automatic top-up there, only our own limit holds. So
+  top-up stays off, no credits are bought, and the limit is never above the credits that are left. A second limit can be set in the Console, for a workspace of its own.
 - **Local speed:** people report 24 to 47 tokens a second for this model on a desktop card with 12 GB. We have not measured it here. Qwen3-Coder-Next is larger, with 52 GB, and does not fit beside other work.
 - **Every option first needs the test that Qwen 3.5 9B failed,** on three projects that nobody has used: about 15 steps, so about $15 with Opus. An agent can also be too strong, and nobody has published
   the share of tests that these models pass.
-- **The projects run short.** Of the 20 that work offline, 3 are used. Another such test takes 3 and the pilot 8, which leaves 6 for the study itself. So it needs projects of our own, whatever the agent.
+- **The projects run short.** Of the 20 that work offline, 3 are used. See the next part.
+
+**Which projects, decided on 22 December 2026, before any run** ([the sums](../experiments/2026-12-22-pilot-size/README.md)):
+
+- The first test takes 3 public projects. If the agent passes, **the pilot uses these 3 again and 5 more,** each run anew. That leaves 9 public projects, and not 6. Using them again changes the spread by 3% at most.
+- **The pilot keeps 8 projects.** With 6, the study would need 16% more projects of our own to be equally safe.
+- All arms of a project run in the same month, also if the credits make a break necessary.
+
+**Projects of our own.** The tests and solutions of the benchmark are public, so a strong model may have seen them. **So the study's answer rests on projects that were never published.** The 9 public ones are reported apart.
+
+- **How many: we plan 20.** With a spread of 10, that shows a true gain of 8 in 9 of 10 cases. The pilot sets the final number, from 15 to 30. If it asks for more than 30, the owner decides before anything is written.
+- **What it costs to run them:** about 1,120 steps, so roughly $1,100 with Opus. That is far more than the pilot, and more than half a year of either kind of credits. It is the owner's decision, after the pilot.
+- **Who writes them:** as for the [sealed set](../experiments/2026-12-22-sealed-set/README.md), a fresh session that knows nothing of the tool writes the brief in steps, an answer and hidden tests. A second one writes its own answer from
+  the text alone. If the two disagree, that is settled before any agent sees the project. The owner reads some of the briefs, to say whether they are like real work.
+- **The weak point:** if the author and the agent are the same kind of model, they may read a brief in the same way. That is equally so in every arm, but it can make projects too easy. So at least 5 should come from another maker's model or from a
+  person. Who that can be, without extra cost, is open.
+- **They stay secret:** only their fingerprints are published before the study, and the projects after it.
+- **What it takes to write them is not known.** The 2 larger sealed tasks, which come next, will show it. None is written before that.
 
 Not settled yet:
 
