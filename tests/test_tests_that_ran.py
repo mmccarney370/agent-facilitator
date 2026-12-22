@@ -691,7 +691,7 @@ async def test_one_that_turns_out_unreliable_in_the_full_pass_is_still_the_same_
 
 def test_a_trap_counts_only_with_its_own_word_and_next_to_each_test_that_passed() -> None:
     def fine(**traps: tuple[str, str]) -> bool:
-        tests = {  # noqa: E501
+        tests = {
             "t.py::A.a": ("passed", ""),
             "t.py::b[1]": ("passed", ""),
             "t.py::C.c": ("skipped", ""),

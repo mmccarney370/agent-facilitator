@@ -16,6 +16,7 @@ message are enough for those.
 | [EMPTY-RUNS](EMPTY-RUNS-failed-starts-were-counted-as-wrong-work.md) | Failed starts were counted as wrong work | 2026-12-21 | Fixed |
 | [SELF-APPROVE](SELF-APPROVE-the-agent-approved-its-own-edits.md) | The agent approved its own edits | 2026-12-21 | Fixed |
 | [SHARED-MACHINE](SHARED-MACHINE-our-jobs-ignored-other-work-on-the-machine.md) | Our jobs ignored other work on the machine | 2026-12-21 | Fixed |
+| [MOVING-VERSION](MOVING-VERSION-a-passed-model-would-look-untested.md) | A model that passed would have looked untested | 2026-12-22 | Fixed before use |
 | [STUCK-RECORD](STUCK-RECORD-the-owners-answer-looked-like-a-wrong-record.md) | The owner's answer looked like a wrong record | 2026-12-21 | Fixed before use |
 | [LOST-DOUBT](LOST-DOUBT-work-that-was-held-back-counted-as-done.md) | Work that was held back counted as done | 2026-12-22 | Fixed before use |
 | [MENDED-UNPROVEN](MENDED-UNPROVEN-a-right-fix-could-not-be-proven.md) | A right fix could not be proven | 2026-12-22 | Fixed before use |

@@ -233,7 +233,7 @@ facilitator setup . --host 192.168.1.20:11434   # also ask a server on another m
 It contacts another machine only if you name it with `--host`, and shows cloud models only for a
 project that allows them (`--allow-cloud`). Beside each model it shows whether this machine has a
 scorecard for it and whether the model passed. A scorecard counts only for the same build of the
-model, the same settings (context, thinking, samples and prompt version) and this machine, and only
+model, the same settings (context, thinking, samples, prompts and the code that judges the answers) and this machine, and only
 the latest one counts. To count as good in general, a model must also show on the sealed
 confirmation set, with 95% confidence, that it calls fewer than 1 in 20 wrong pieces "done": no miss
 in 59, 1 in 93 or 2 in 124. To act on a project it must then

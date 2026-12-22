@@ -11,11 +11,9 @@ shadow mode only: its verdicts are recorded and change nothing.
 from __future__ import annotations
 
 import hashlib
-import importlib
 import itertools
 import json
 import os
-import pkgutil
 import shutil
 import subprocess
 import tomllib
@@ -27,6 +25,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
+from facilitator.core import fingerprint
 from facilitator.core.bars import surely_below
 
 ROLES = ("check_writer", "reviewer", "proofreader")
@@ -277,25 +276,6 @@ MIN_WRONG = MIN_CORRECT = 20
 MAX_MISS_RATE = 1 / 20
 
 
-def prompt_version() -> str:
-    """Changes whenever any prompt or reply format of the reviewing roles changes.
-
-    It takes every constant in `facilitator.verify` that is text or a format, so a new prompt there
-    is covered without being listed. That takes in a little too much, which only costs a new test.
-    """
-    from facilitator import verify
-
-    found = []
-    for item in sorted(pkgutil.iter_modules(verify.__path__), key=lambda item: item.name):
-        module = importlib.import_module(f"{verify.__name__}.{item.name}")
-        for name, value in sorted(vars(module).items()):
-            # A table of functions is no text, and it looks different each time Python starts.
-            table = isinstance(value, dict) and any(map(callable, value.values()))
-            if name.isupper() and isinstance(value, str | dict) and not table:
-                found.append(f"{item.name}.{name}={value!r}")
-    return hashlib.sha256("\n".join(found).encode()).hexdigest()[:12]
-
-
 def machine() -> str:
     """This machine, without saying which it is."""
     try:
@@ -313,11 +293,12 @@ class Serving:
     context: int = 32768
     thinking: bool = True
     samples: int = 1
-    prompt: str = ""  # prompt_version() when it was scored.
+    prompt: str = ""  # What the model was sent when it was scored: see fingerprint.py.
+    checking: str = ""  # The code that ran and judged its answers then.
 
     def now(self) -> Serving:
-        """These settings with the prompts in use now, whatever they were when it was saved."""
-        return replace(self, prompt=prompt_version())
+        """These settings with the prompts and code in use now, whatever they were before."""
+        return replace(self, prompt=fingerprint.prompts(), checking=fingerprint.checking())
 
 
 @dataclass(frozen=True)
@@ -370,6 +351,35 @@ def scorecards(folder: Path | None = None) -> tuple[Scorecard, ...]:
     return tuple(cards)
 
 
+def _outdated(
+    model: Model, role: str, cards: Sequence[Scorecard], serving: Serving, here: str
+) -> str:
+    """Why the latest scorecard for this model no longer counts, if only the tool has changed."""
+
+    def settings(one: Serving) -> Serving:
+        return replace(one, prompt="", checking="")
+
+    old = [
+        card
+        for card in cards
+        if (card.role, card.model, card.machine) == (role, model.key, here)
+        and settings(card.serving) == settings(serving)
+    ]
+    if not old:
+        return ""
+    then = max(old, key=lambda card: card.date).serving
+    changed = [
+        what
+        for what, same in (
+            ("the prompts", then.prompt == serving.prompt),
+            ("the code that judges the answers", then.checking == serving.checking),
+        )
+        if not same
+    ]
+    verb = "have" if changed[0] == "the prompts" or len(changed) > 1 else "has"
+    return f"needs a new test: {' and '.join(changed)} {verb} changed since its scorecard"
+
+
 def standing(
     model: Model, role: str, cards: Sequence[Scorecard], serving: Serving, here: str
 ) -> str:
@@ -389,7 +399,7 @@ def standing(
         and card.serving == serving
     ]
     if not mine:
-        return "no scorecard"
+        return _outdated(model, role, cards, serving, here) or "no scorecard"
     if role == "worker":
         return "scorecard, no bar for workers"
     latest = max(mine, key=lambda card: card.date)
@@ -527,6 +537,7 @@ def save(setup: Setup, path: Path) -> None:
             f"thinking = {str(chosen.serving.thinking).lower()}",
             f"samples = {chosen.serving.samples}",
             f"prompt = {_string(chosen.serving.prompt)}",
+            f"checking = {_string(chosen.serving.checking)}",
         ]
     text = "\n".join(lines) + "\n"
     tomllib.loads(text)  # Never write a file that cannot be read back.

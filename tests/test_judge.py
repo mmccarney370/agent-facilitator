@@ -6,8 +6,9 @@ from typing import Any
 import pytest
 
 from facilitator.testing.needs import image_exists
-from facilitator.verify.judge import Judge, explain, relevant
+from facilitator.verify.judge import Judge, explain
 from facilitator.verify.reviewer import NoAnswer
+from facilitator.verify.shown import relevant
 from facilitator.verify.step import Requirement, Step, digest
 from facilitator.verify.stop import Judged
 from facilitator.verify.suite import Suite

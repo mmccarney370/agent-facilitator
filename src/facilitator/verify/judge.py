@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import re
 from base64 import b64decode, b64encode
 from collections import Counter
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
@@ -30,6 +29,7 @@ from facilitator.verify.older import changed_settings, changes, put_in
 from facilitator.verify.opinion import compare, pack, texts
 from facilitator.verify.reviewer import Ask, write_checks
 from facilitator.verify.second import meets_examples, write_solution, write_trial
+from facilitator.verify.shown import relevant
 from facilitator.verify.step import Step, digest
 from facilitator.verify.stop import Evidence, Judged, OlderTests, Second, conclude, held_back
 from facilitator.verify.suite import (
@@ -72,35 +72,6 @@ class Written:
     solutions: tuple[Mapping[str, str] | None, ...]
     trials: tuple[str | None, ...]
     left_out: tuple[str, ...]  # Files that did not fit into what the model was shown.
-
-
-def _imports(text: str) -> set[str]:
-    names = re.findall(r"^\s*(?:from|import)\s+([\w.]+)", text, re.MULTILINE)
-    return {name.replace(".", "/") for name in names}
-
-
-def relevant(step: Step, files: Mapping[str, str], room: int) -> tuple[dict[str, str], list[str]]:
-    """The files to show the model, in at most `room` characters, and those that did not fit.
-
-    First those that the step names, then what these import, then the rest, small ones first.
-    """
-    brief = step.brief()
-    named = [name for name in files if name in brief]
-    near = {module for name in named for module in _imports(files[name])}
-
-    def order(name: str) -> tuple[int, int, str]:
-        path = name.removesuffix(".py").removesuffix("/__init__")
-        rank = 0 if name in named else 1 if any(one.endswith(path) for one in near) else 2
-        return rank, len(files[name]), name
-
-    shown, left = dict[str, str](), []
-    for name in sorted(files, key=order):
-        if len(files[name]) <= room:
-            shown[name] = files[name]
-            room -= len(files[name])
-        else:
-            left.append(name)
-    return {name: shown[name] for name in files if name in shown}, left
 
 
 def _examples(step: Step) -> list[RequirementCheck]:

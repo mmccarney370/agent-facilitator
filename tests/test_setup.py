@@ -1,6 +1,4 @@
 import json
-import subprocess
-import sys
 import threading
 import tomllib
 from collections.abc import Iterator
@@ -13,6 +11,7 @@ from typing import Any, Literal
 import pytest
 
 from facilitator import cli
+from facilitator.core import fingerprint
 from facilitator.core import setup as s
 from facilitator.verify import reviewer, rules, second
 
@@ -165,11 +164,25 @@ def test_a_card_counts_only_for_the_same_build_of_the_model() -> None:
         {"serving": s.Serving(thinking=False).now()},
         {"serving": s.Serving(context=8192).now()},
         {"serving": s.Serving(samples=3).now()},
-        {"serving": s.Serving(prompt="an-older-prompt")},
     ],
 )
 def test_another_machine_or_setting_has_no_scorecard(change: dict[str, object]) -> None:
     assert stands(card(**change)) == "no scorecard"
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"prompt": "older"}, "the prompts have changed"),
+        ({"checking": "older"}, "the code that judges the answers has changed"),
+        ({"prompt": "older", "checking": "older"}, "the prompts and the code that judges"),
+        ({"checking": ""}, "the code that judges the answers has changed"),  # Before it was kept.
+    ],
+)
+def test_it_says_which_change_makes_a_new_test_necessary(change: dict[str, Any], why: str) -> None:
+    old = card(serving=replace(s.Serving().now(), **change))
+    assert why in stands(old) and "needs a new test" in stands(old)
+    assert stands(old, card(date="2026-12-02")) == stands(card())
 
 
 def test_only_the_latest_card_counts() -> None:
@@ -284,7 +297,8 @@ def test_the_choice_is_saved_where_the_project_is_not_touched(tmp_path: Path) ->
     assert saved["project"] == str(project)
     assert saved["roles"]["proofreader"]["model"] == "big:30b"
     assert saved["roles"]["proofreader"]["shadow"] is True
-    assert saved["roles"]["proofreader"]["serving"]["prompt"] == s.prompt_version()
+    assert saved["roles"]["proofreader"]["serving"]["prompt"] == fingerprint.prompts()
+    assert saved["roles"]["proofreader"]["serving"]["checking"] == fingerprint.checking()
 
 
 def test_the_list_shows_hardware_agents_and_models() -> None:
@@ -379,12 +393,3 @@ def test_nothing_is_saved_when_a_chosen_model_does_not_answer(
     monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
     assert cli.main(["setup", str(tmp_path)]) == 1
     assert not s.config_path(tmp_path).exists()
-
-
-def test_the_prompt_version_is_the_same_each_time_python_starts() -> None:
-    code = "from facilitator.core.setup import prompt_version; print(prompt_version())"
-    found = [
-        subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-        for _ in range(2)
-    ]
-    assert {one.stdout.strip() for one in found} == {s.prompt_version()}
