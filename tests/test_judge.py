@@ -9,7 +9,8 @@ from facilitator.testing.needs import image_exists
 from facilitator.verify.judge import Judge, Suite, explain, relevant
 from facilitator.verify.reviewer import NoAnswer
 from facilitator.verify.step import Requirement, Step, digest
-from facilitator.verify.verdict import Ran, Verdict
+from facilitator.verify.stop import Judged
+from facilitator.verify.verdict import Ran
 
 pytestmark = [
     pytest.mark.docker,
@@ -69,7 +70,7 @@ def folder(path: Path, files: dict[str, str]) -> Path:
     return path
 
 
-async def judged(tmp_path: Path, change: dict[str, str], claimed: bool = True, **o: Any) -> Verdict:
+async def judged(tmp_path: Path, change: dict[str, str], claimed: bool = True, **o: Any) -> Judged:
     before = folder(tmp_path / "before", BEFORE)
     after = folder(tmp_path / "after", {**BEFORE, **change})
     ask, _ = scripted(**o)
@@ -133,6 +134,29 @@ async def test_the_model_writes_once_for_a_step_however_often_it_stops(tmp_path:
         after = folder(tmp_path / f"after{number}", BEFORE)
         await judge(STEP, before, after, False)
     assert len(asked) == 9
+
+
+async def test_the_full_pass_asks_the_same_solutions_again(tmp_path: Path) -> None:
+    before = folder(tmp_path / "before", BEFORE)
+    then = folder(tmp_path / "then", {**BEFORE, "game/units.py": RIGHT})
+    judge = Judge(scripted()[0], SUITE, cases=30)
+    stop = await judge(STEP, before, then, True)
+    assert stop.state == "done"
+    later = {
+        # Another step added to the same file, and to one that nothing here loads.
+        "agrees": {"game/units.py": RIGHT + "\ndef more():\n    return 1\n", "game/new.py": ""},
+        "differs": {"game/units.py": SLY},
+        # The package that the solutions are in is not as it was.
+        "no second opinion": {"game/units.py": RIGHT, "game/__init__.py": "size = 1\n"},
+    }
+    for state, change in later.items():
+        now = folder(tmp_path / state, {**BEFORE, **change})
+        found = await judge.again(STEP, stop.evidence, then, now)
+        assert found.second and stop.evidence.second
+        assert (found.second.state, found.older) == (state, stop.evidence.older)
+        assert found.second.made_with == stop.evidence.second.made_with
+        why = found.second.why
+    assert "game/__init__.py" in why
 
 
 def test_the_model_is_shown_what_the_step_names_first() -> None:

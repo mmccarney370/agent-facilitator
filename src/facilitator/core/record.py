@@ -30,7 +30,8 @@ from pydantic import BaseModel, ConfigDict
 
 from facilitator.core.message import read
 from facilitator.verify.step import Step, digest
-from facilitator.verify.verdict import Ran, State, settle
+from facilitator.verify.stop import OlderTests, Second, conclude
+from facilitator.verify.verdict import Ran, State
 from facilitator.workspace.snapshots import Snapshots
 
 
@@ -71,17 +72,23 @@ class Tried(_Part):
 
 
 class Recheck(_Part):
-    """One finished step, checked again with the same checks as when it was committed."""
+    """One finished step, checked again with the same checks as when it was committed.
+
+    The same goes for its second solutions and its older tests. Without them it is unproven.
+    """
 
     step: str
     text: str
     ran: tuple[Ran, ...]
+    second: Second | None = None
+    older: OlderTests | None = None
 
 
 class Result(_Part):
     """What was checked before a commit was made, about exactly the files in it.
 
-    There is no field for the state. It is worked out from the checks, so it cannot differ.
+    There is no field for the state. It is worked out from the evidence by the very function that
+    the judge used, so the two cannot differ.
     """
 
     kind: Literal["work", "undo", "removal"] = "work"
@@ -91,12 +98,14 @@ class Result(_Part):
     rules_kept: bool
     tree: str  # Git's name for the files that were checked.
     ran: tuple[Ran, ...] = ()
+    second: Second | None = None  # None: there was no second opinion, so it is not "done".
+    older: OlderTests | None = None  # The same.
     undoes: str = ""  # The commit that an undo takes back.
     # The steps that stay after an undo or a removal, because either can break them.
     others: tuple[Recheck, ...] = ()
 
     def name(self) -> str:
-        return digest(self.model_dump_json())
+        return digest(self.model_dump_json(exclude_none=True))
 
 
 class FullPass(_Part):
@@ -112,7 +121,7 @@ class FullPass(_Part):
     after: str = ""  # The full pass on the same commit before this one. It gives their order.
 
     def name(self) -> str:
-        return digest(self.model_dump_json())
+        return digest(self.model_dump_json(exclude_none=True))
 
 
 @dataclass(frozen=True)
@@ -204,6 +213,10 @@ class _Row:
     result: Result
 
 
+def state_of(step: Step, one: Result | Recheck) -> State:
+    return conclude(step, one.ran, one.second, one.older)
+
+
 def _wrong(
     commit: Commit, last: Commit, sources: Sources, before: Collection[str], allowed: Any
 ) -> str:
@@ -227,15 +240,17 @@ def _wrong(
         return f"is for a version of {step} that was never approved"
     if ("charter", "approve", result.charter) not in allowed:
         return "was checked against a charter that was never approved"
-    if (result.kind != "work" and result.ran) or (result.kind != "undo" and result.undoes):
+    if (result.kind != "work" and (result.ran or result.second or result.older)) or (
+        result.kind != "undo" and result.undoes
+    ):
         return f"has a check result that does not fit its kind, {result.kind!r}"
     if result.kind == "work":
         if not result.rules_kept:
             return "was made although it breaks the charter"
         # The checks of an older text cannot be read any more, and show nothing about this one.
         now = sources.plan[step]
-        if result.text == digest(now.text()) and settle(now, result.ran) == "not_done":
-            return "was made although the checks failed"
+        if result.text == digest(now.text()) and state_of(now, result) == "not_done":
+            return "was made although the checks or the older tests failed"
     if result.kind == "undo":
         if result.undoes not in before:
             return f"undoes {result.undoes[:10]}, which does not come before it"
@@ -253,6 +268,18 @@ def _wrong(
 
 def _which(ran: Sequence[Ran]) -> list[Any]:
     return sorted(one.which for one in ran)
+
+
+def _other_evidence(old: Result, new: Recheck) -> str:
+    """What a recheck used that the commit's result does not have. Leaving it out is allowed,
+    because evidence that is missing never counts as done."""
+    if _which(new.ran) != _which(old.ran):
+        return "checks"
+    if new.second and (not old.second or new.second.made_with != old.second.made_with):
+        return "second solutions"
+    if new.older and (not old.older or new.older.files != old.older.files):
+        return "older tests"
+    return ""
 
 
 @dataclass(frozen=True)
@@ -395,13 +422,10 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         now = current(at)
         # A recheck about an older text has no meaning any more.
         for id, step in by_id.items():
-            if (
-                id in now
-                and step.text == texts[id]
-                and _which(step.ran) != _which(now[id].result.ran)
-            ):
-                problems.append(f"{what} did not run the same checks for {id}")
-                return
+            if id in now and step.text == texts[id]:
+                if other := _other_evidence(now[id].result, step):
+                    problems.append(f"{what} did not run the same {other} for {id}")
+                    return
         if len(by_id) != len(steps):
             problems.append(f"{what} has a step twice")
         elif ("charter", "approve", one.charter) not in allowed:
@@ -436,7 +460,7 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
     def failed(id: str, one: _Seen) -> bool:
         step = one.steps.get(id)
         return bool(
-            step and step.text == texts[id] and settle(sources.plan[id], step.ran) == "not_done"
+            step and step.text == texts[id] and state_of(sources.plan[id], step) == "not_done"
         )
 
     code = _in_place(good, sources.plan)
@@ -447,7 +471,7 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
                 continue
             if not any((id, "retry", one.name) in allowed for one in between if one.name):
                 problems.append(f"{id} was committed twice without a failed check between")
-            elif settle(sources.plan[id], new.result.ran) != "done":
+            elif state_of(sources.plan[id], new.result) != "done":
                 problems.append(f"{id} was tried again and committed without being proven")
             elif new.commit.tree == sources.commits[new.at - 1].tree:
                 problems.append(f"{id} was tried again and committed without a change")
@@ -455,11 +479,11 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
     def standing(id: str, row: _Row) -> Status:
         """What the newest evidence says. On the same files, the worst answer counts."""
         step = sources.plan[id]
-        found = [(row.at, row.result.charter, settle(step, row.result.ran))]
+        found = [(row.at, row.result.charter, state_of(step, row.result))]
         for one in seen:
             again = one.steps.get(id)
             if one.at >= row.at and again and again.text == texts[id]:
-                found.append((one.at, one.charter, settle(step, again.ran)))
+                found.append((one.at, one.charter, state_of(step, again)))
         newest = max(at for at, _, _ in found)
         states = [state for at, by, state in found if at == newest and by == charter]
         if not states:

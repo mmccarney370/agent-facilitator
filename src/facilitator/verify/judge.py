@@ -11,7 +11,9 @@ mode.
 from __future__ import annotations
 
 import asyncio
+import json
 import re
+from base64 import b64decode, b64encode
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from fnmatch import fnmatch
@@ -20,12 +22,14 @@ from tempfile import TemporaryDirectory
 
 from facilitator.verify import trials
 from facilitator.verify.evidence import CheckResult, RequirementCheck, _run, run_requirement_checks
+from facilitator.verify.opinion import compare, pack, texts
 from facilitator.verify.reviewer import Ask, write_checks
-from facilitator.verify.second import meets_examples, with_opinion, write_solution, write_trial
+from facilitator.verify.second import meets_examples, write_solution, write_trial
 from facilitator.verify.step import Step, digest
-from facilitator.verify.verdict import Checked, Ran, State, Verdict, ending, settle
+from facilitator.verify.stop import Evidence, Judged, OlderTests, Second, conclude, held_back
+from facilitator.verify.verdict import Checked, Ran, State, ending, settle
 from facilitator.workspace.sandbox import Sandbox
-from facilitator.workspace.snapshots import replace_contents
+from facilitator.workspace.snapshots import all_files, replace_contents
 
 
 @dataclass(frozen=True)
@@ -47,18 +51,6 @@ class Written:
     solutions: tuple[Mapping[str, str] | None, ...]
     trials: tuple[str | None, ...]
     left_out: tuple[str, ...]  # Files that did not fit into what the model was shown.
-
-
-def texts(folder: Path) -> dict[str, str]:
-    """Every file that is text."""
-    found = {}
-    for path in sorted(folder.rglob("*")):
-        if path.is_file() and not path.is_symlink():
-            try:
-                found[str(path.relative_to(folder))] = path.read_text()
-            except UnicodeDecodeError:
-                continue
-    return found
 
 
 def _imports(text: str) -> set[str]:
@@ -94,18 +86,31 @@ def _examples(step: Step) -> list[RequirementCheck]:
     return [RequirementCheck(one.id, one.example) for one in step.requirements if one.example]
 
 
-def _put_back(tests: Sequence[str], before: Path, to: Path) -> None:
-    """Make the tests in `to` those that were there before the step, and no others."""
-    for folder in (to, before):
-        for path in sorted(folder.rglob("*")):
-            name = str(path.relative_to(folder))
-            if path.is_dir() or not any(fnmatch(name, one) for one in tests):
-                continue
-            if folder == to:
-                path.unlink()
-            else:
-                (to / name).parent.mkdir(parents=True, exist_ok=True)
-                (to / name).write_bytes(path.read_bytes())
+def _tests_in(folder: Path, patterns: Sequence[str]) -> dict[str, bytes]:
+    names = [str(path) for path in all_files(folder)]
+    return {
+        name: (folder / name).read_bytes()
+        for name in sorted(names)
+        if any(fnmatch(name, one) for one in patterns) and not (folder / name).is_symlink()
+    }
+
+
+def _put_back(tests: Mapping[str, bytes], patterns: Sequence[str], folder: Path) -> None:
+    """Make these the only tests in a copy of the work."""
+    for path in list(all_files(folder)):
+        if any(fnmatch(str(path), one) for one in patterns):
+            (folder / path).unlink()
+    for name, content in tests.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(content)
+
+
+def _as_text(tests: Mapping[str, bytes]) -> str:
+    return json.dumps({name: b64encode(content).decode() for name, content in tests.items()})
+
+
+def _from_text(text: str) -> dict[str, bytes]:
+    return {name: b64decode(content) for name, content in json.loads(text).items()}
 
 
 class Judge:
@@ -120,7 +125,7 @@ class Judge:
         seeds: Sequence[int] = (1, 2, 3),
         room: int = 48_000,  # Characters of code in one question, about 12,000 tokens.
         parallel: int = 3,
-        cases: int = trials.SEEDS,  # Made up for each trial.
+        cases: int = trials.SEEDS,  # Made up by each script.
     ) -> None:
         self._ask, self._suite, self._base = ask, suite, base
         self._seeds, self._room, self._cases = tuple(seeds), room, cases
@@ -148,33 +153,89 @@ class Judge:
             )
         return self._written[key]
 
-    async def __call__(self, step: Step, before: Path, after: Path, claimed: bool) -> Verdict:
+    async def __call__(self, step: Step, before: Path, after: Path, claimed: bool) -> Judged:
         written = await self.prepare(step, before)
-        broke = await self._suite_broke(before, after)
-        ran, details = await self._checks(step, before, after, written)
-        state, reasons = explain(step, [one.ran for one in ran], details)
-        verdict = Verdict(state, reasons, false_claim=False, checks=tuple(ran))
-        if state == "done" and not broke:
-            verdict = with_opinion(verdict, await self._opinion(step, after, written), strict=True)
-        if broke is None:
-            verdict = _unproven(verdict, "the project's own tests failed before this step already")
-        elif broke:
-            verdict = replace(verdict, state="not_done", reasons=(broke, *verdict.reasons))
-        return replace(verdict, false_claim=claimed and verdict.state == "not_done")
+        older, kept = await self._older(before, after)
+        found, details = await self._checks(step, before, after, written)
+        ran = [one.ran for one in found]
+        by_checks, reasons = explain(step, ran, details)
+        second = None
+        # Also if the checks alone leave it unproven: a full pass may find that they hold by then,
+        # and it can only ask solutions that were kept.
+        if conclude(step, ran, None, older) != "not_done":
+            second, more = await self._opinion(step, before, after, written)
+            kept |= more
+        state = conclude(step, ran, second, older)
+        if by_checks == "done":
+            reasons = tuple(held_back(second, older)) if state != "done" else ()
+        elif older.state in ("failed", "failed before"):
+            reasons = (held_back(second, older)[0], *reasons)
+        if older.state == "failed":
+            reasons = reasons[:1] if by_checks == "done" else reasons
+        return Judged(
+            state,
+            reasons,
+            false_claim=claimed and state == "not_done",
+            checks=tuple(found),
+            evidence=Evidence(second, older, kept),
+        )
 
-    async def _suite_broke(self, before: Path, after: Path) -> str | None:
-        """What the older tests say about the work. Empty if they pass, None if they say nothing."""
-        if self._suite is None:
-            return ""
-        with TemporaryDirectory(prefix="facilitator-suite-") as temp:
-            replace_contents(after, Path(temp))
-            _put_back(self._suite.files, before, Path(temp))
-            code, output = await self._run_suite(self._suite, Path(temp))
-        if code == 0:
-            return ""
-        if (await self._run_suite(self._suite, before))[0] != 0:
+    async def again(self, step: Step, kept: Evidence, then: Path, now: Path) -> Evidence:
+        """Ask the same second solutions and older tests about the files as they are now.
+
+        `then` holds the files as they were when the step was committed. What was not kept is not
+        made up here, so a step without a second opinion stays without one.
+        """
+        second = kept.second
+        if second is not None:
+            second = await compare(
+                step, second.solutions, second.trials, kept.texts, now, cases=second.cases,
+                then=then, gate=self._gate, base=self._base,
+            )  # fmt: skip
+        return Evidence(second, await self._older_again(kept, now))
+
+    async def _older_again(self, kept: Evidence, now: Path) -> OlderTests | None:
+        was = kept.older
+        if was is None or (was.files and self._suite is None):
             return None
-        return f"the project's older tests fail: {output.strip()[-600:]}"
+        if self._suite is None or not was.files:
+            return was
+        code, output = await self._run_with(self._suite, _from_text(kept.texts[was.files]), now)
+        if code == 0:
+            return was.model_copy(update={"state": "passed", "why": ""})
+        if was.state in ("failed before", "none"):  # They never passed, so nothing broke them.
+            return was
+        return was.model_copy(update={"state": "failed", "why": output})
+
+    async def _older(self, before: Path, after: Path) -> tuple[OlderTests, dict[str, str]]:
+        """What the tests from before the step say about the work, and their text."""
+        if self._suite is None:
+            return OlderTests(state="none"), {}
+        tests = _tests_in(before, self._suite.files)
+        text = _as_text(tests)
+        now = _tests_in(after, self._suite.files)
+        found = OlderTests(
+            state="passed",
+            files=digest(text),
+            changed=tuple(name for name in tests if now.get(name) != tests[name]),
+        )
+        code, output = await self._run_with(self._suite, tests, after)
+        if code != 0:
+            found = found.model_copy(update={"state": "failed", "why": output})
+            if (await self._run_suite(self._suite, before))[0] != 0:
+                # Without any tests, most commands fail. A new project starts like that.
+                state = "failed before" if tests else "none"
+                found = found.model_copy(update={"state": state, "why": ""})
+        return found, {digest(text): text}
+
+    async def _run_with(
+        self, suite: Suite, tests: Mapping[str, bytes], work: Path
+    ) -> tuple[int, str]:
+        with TemporaryDirectory(prefix="facilitator-suite-") as temp:
+            replace_contents(work, Path(temp))
+            _put_back(tests, suite.files, Path(temp))
+            code, output = await self._run_suite(suite, Path(temp))
+        return code, output.strip()[-600:]
 
     async def _run_suite(self, suite: Suite, files: Path) -> tuple[int, str]:
         async with self._gate:
@@ -209,36 +270,25 @@ class Judge:
                 details.append(now.detail)
         return ran, details
 
-    async def _opinion(self, step: Step, after: Path, written: Written) -> trials.Opinion:
-        examples = _examples(step)
-        usable = [
-            files
-            for files in written.solutions
-            if files and await meets_examples(files, examples, base=self._base)
-        ]
+    async def _opinion(
+        self, step: Step, before: Path, after: Path, written: Written
+    ) -> tuple[Second, dict[str, str]]:
+        """What the second solutions say, and the texts to ask them again."""
+        files, examples = texts(before), _examples(step)
+        kept: dict[str, str] = {}
+        usable = []
+        for solution in written.solutions:
+            if solution and await meets_examples(solution, examples, base=self._base):
+                name, more = pack(files, solution)
+                usable.append(name)
+                kept |= more
         scripts = [code for code in written.trials if code]
-        if not scripts:
-            return trials.Opinion(0)
-        changed = [code for files in usable for name, code in files.items() if name in step.brief()]
-        numbers = trials.numbers_in(step.brief(), changed)
-
-        async def run(files: Mapping[str, str]) -> trials.Runs:
-            async with self._gate:
-                return await trials.run_trials(
-                    files, scripts, numbers, seeds=self._cases, base=self._base
-                )
-
-        others = await asyncio.gather(*map(run, usable))
-        async with self._gate:
-            found, _ = await trials.judge(
-                texts(after), scripts, numbers, others, seeds=self._cases, base=self._base
-            )
-        return found
-
-
-def _unproven(verdict: Verdict, why: str) -> Verdict:
-    state: State = "unproven" if verdict.state == "done" else verdict.state
-    return replace(verdict, state=state, reasons=(why, *verdict.reasons))
+        kept |= {digest(code): code for code in scripts}
+        second = await compare(
+            step, usable, [digest(code) for code in scripts], kept, after, cases=self._cases,
+            gate=self._gate, base=self._base,
+        )  # fmt: skip
+        return second, kept
 
 
 def explain(

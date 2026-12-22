@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from test_session import Scripted, Turn
-from test_whole_run import ONE, PLAN, TWO, Run, plainly
+from test_whole_run import ONE, PLAN, TWO, Run, plainly, still
 
 from facilitator.agents.base import AgentEvent
 from facilitator.core.coordinator import ASK, Ended, run_project
@@ -19,6 +19,7 @@ from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Charter, Forbidden
 from facilitator.verify.evidence import CheckResult, RequirementCheck
 from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.stop import Again
 from facilitator.workspace.snapshots import Snapshots
 
 BOTH = ONE + TWO
@@ -37,6 +38,7 @@ class Project(Run):
     def __init__(self, tmp_path: Path, plan: Mapping[str, Step] = PLAN) -> None:
         super().__init__(tmp_path, plainly)
         self.suites: list[bool] = []
+        self.again: Again | None = still
         self.plan = plan
         for id, step in plan.items():
             if step != PLAN[id]:
@@ -56,7 +58,8 @@ class Project(Run):
 
         ended = await run_project(
             self.plan, self.work, self.snapshots, agent.open, self.verify, lambda call: "allow",
-            self.store, self.run, suite=suite, shadow=shadow, charter=self.charter,
+            self.store, self.run, suite=suite, again=self.again, shadow=shadow,
+            charter=self.charter,
         )  # fmt: skip
         assert agent.turns == []
         return ended, agent

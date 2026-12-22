@@ -45,6 +45,7 @@ from facilitator.core.session import (
 from facilitator.core.store import RunChecks, Store, Suite
 from facilitator.policy.charter import Charter
 from facilitator.verify.step import Step
+from facilitator.verify.stop import Again, held_back
 from facilitator.verify.verdict import settle
 from facilitator.workspace.snapshots import Snapshots
 
@@ -68,16 +69,23 @@ def _broken(sources: Sources, id: str) -> str:
     """For the session: which requirements of a finished step the last full pass found broken."""
     last = sources.commits[-1].name
     step = sources.plan[id]
-    failed = {
-        ran.requirement
+    seen = [
+        again
         for one in sources.passes.values()
         if one.commit == last
         for again in one.steps
         if again.step == id
-        for ran in again.ran
-        if ran.after in ("failed", "crashed")
+    ]
+    failed = {
+        ran.requirement for one in seen for ran in one.ran if ran.after in ("failed", "crashed")
     }
     lines = [f"- {item.id}: {item.text}" for item in step.requirements if item.id in failed]
+    # The tests from before the step, even if a session has changed them since.
+    lines += [
+        f"- {held_back(one.second, one.older)[0]}"
+        for one in seen
+        if one.older and one.older.state == "failed"
+    ]
     return (
         "\n\nThis step was finished before, and something later broke it. Mend it without breaking "
         "the later work. These no longer hold:\n" + "\n".join(lines)
@@ -88,12 +96,13 @@ def _again(sources: Sources, record: Record, id: str) -> tuple[Tried, str]:
     """The try that the owner asked for, and what the session is told about it."""
     said = answers(sources, id, record.full_pass)
     step = sources.plan[id]
-    ran = next(one.ran for one in sources.passes[record.full_pass].steps if one.step == id)
+    seen = next(one for one in sources.passes[record.full_pass].steps if one.step == id)
     open_ = [
         f"- {item.id}: {item.text}"
         for item in step.requirements
-        if settle(replace(step, requirements=(item,)), ran) != "done"
+        if settle(replace(step, requirements=(item,)), seen.ran) != "done"
     ]
+    open_ += [f"- {why}" for why in held_back(seen.second, seen.older)]
     note = f"\n\nThe owner adds:\n{said[-1].note}" if said[-1].note else ""
     return Tried(step=id, digest=record.full_pass, answer=retries(said)), (
         "\n\nThis step was done before, and the files hold that work. Nothing showed it to be "
@@ -157,6 +166,7 @@ async def run_project(
     limits: SessionLimits | None = None,
     *,
     suite: Suite | None,
+    again: Again | None,
     shadow: bool = True,
     charter: Charter | None = None,
     review: Review | None = None,
@@ -164,7 +174,8 @@ async def run_project(
 ) -> Ended:
     """Go on with a project until it is finished or needs the owner. `snapshots` must be started.
 
-    `suite` runs the project's own tests in a full pass. Pass None only if it has none.
+    `suite` runs the project's own tests in a full pass. Pass None only if it has none. `again` asks
+    the second solutions and older tests of each step in a full pass. Without it nothing is done.
 
     In shadow mode the steps are done in the plan's order, whatever the record says. What it would
     have chosen after each one goes into the history, marked as not acted on.
@@ -222,7 +233,14 @@ async def run_project(
                 checked = record.last_commit
                 with TemporaryDirectory(prefix="facilitator-start-") as temp:
                     await store.check_everything(
-                        charter, plan, snapshots, Path(temp, "start"), run, prove, suite=suite
+                        charter,
+                        plan,
+                        snapshots,
+                        Path(temp, "start"),
+                        run,
+                        prove,
+                        suite=suite,
+                        again=again,
                     )
             elif do == "work on":
                 # One long session takes as many steps as the record allows, one after the other.

@@ -16,7 +16,7 @@ from fourth_projects import HISTORIES as FOURTH_PROJECTS  # noqa: E402
 from fourth_projects import STARTS as FOURTH  # noqa: E402
 from more_projects import HISTORIES as MORE  # noqa: E402
 from orders import PRACTICE_STARTS, can_follow, orders  # noqa: E402
-from projects import HISTORIES, Project, stops  # noqa: E402
+from projects import HISTORIES, SHOWN_BY, Project, stops  # noqa: E402
 from third_projects import HISTORIES as THIRD  # noqa: E402
 from third_projects import STARTS  # noqa: E402
 
@@ -37,8 +37,12 @@ def beginnings() -> list[str]:
     return found
 
 
+@pytest.mark.parametrize("shown_by", ["checks", "opinion"])
 @pytest.mark.parametrize("beginning", beginnings())
-def test_every_order_gives_the_true_record(beginning: str) -> None:
+def test_every_order_gives_the_true_record(
+    beginning: str, shown_by: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(SHOWN_BY, "now", shown_by)
     found = orders(beginning, MOST - 1)
     assert found.wrong == []
     assert found.right.total() > 50

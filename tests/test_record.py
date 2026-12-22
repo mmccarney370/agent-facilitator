@@ -23,6 +23,7 @@ from facilitator.core.record import (
     read_commits,
 )
 from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.stop import OlderTests, Second
 from facilitator.verify.verdict import Ending, Ran
 from facilitator.workspace.snapshots import Snapshots
 
@@ -64,6 +65,10 @@ def ran(state: str = "done") -> tuple[Ran, ...]:
     )
 
 
+AGREES = Second(state="agrees", solutions=("d" * 16, "e" * 16), trials=("f" * 16,), cases=300)
+OPINION: dict[str, Any] = {"second": AGREES, "older": OlderTests(state="passed", files="a" * 16)}
+
+
 def named(text: str | Step) -> str:
     return digest(text.text() if isinstance(text, Step) else text)
 
@@ -79,6 +84,8 @@ def hexed(sign: str) -> str:
 def work(step: str, sign: str, state: Any = "done", **more: Any) -> Result:
     base: dict[str, Any] = {"text": named(PLAN[step]), "charter": digest(CHARTER)}
     base |= {"rules_kept": True, "ran": ran(state) if state else ()}
+    if state and more.get("kind", "work") == "work":
+        base |= OPINION
     return Result(step=step, tree=hexed(sign), **(base | more))
 
 
@@ -189,7 +196,7 @@ BROKEN_SOURCES: dict[str, tuple[Sources, str]] = {
             commits=[*SOURCES.commits[:2], replace(TWO, message=commit_message("x", FAILED))],
             results=with_results((FAILED.name(), FAILED)),
         ),
-        "although the checks failed",
+        "although the checks or the older tests failed",
     ),
     "result of another step": (
         replace(
@@ -251,7 +258,7 @@ def full(
 ) -> dict[str, FullPass]:  # fmt: skip
     states = {"S1": "done", "S2": "done"} | states
     steps = [
-        Recheck(step=id, text=named(PLAN[id]), ran=ran(state))
+        Recheck(step=id, text=named(PLAN[id]), ran=ran(state), **OPINION)
         for id, state in states.items()
         if state
     ]
@@ -276,7 +283,7 @@ def comes_next(sources: Sources) -> str:
 
 
 def again(*ids: str, state: str = "done") -> tuple[Recheck, ...]:
-    return tuple(Recheck(step=id, text=named(PLAN[id]), ran=ran(state)) for id in ids)
+    return tuple(Recheck(step=id, text=named(PLAN[id]), ran=ran(state), **OPINION) for id in ids)
 
 
 def says(what: Any, about: str, subject: str | Step) -> Decision:
@@ -525,7 +532,16 @@ def test_it_works_out_a_real_undo_and_finds_one_with_other_files(tmp_path: Path)
     # The same message on a commit that holds something else.
     snapshots.restore(folder)
     (folder / "extra.py").write_text("surprise")
-    accept("Undo", step="S2", text=named(PLAN["S2"]), kind="undo", undoes=names[1], ran=())
+    accept(
+        "Undo",
+        step="S2",
+        text=named(PLAN["S2"]),
+        kind="undo",
+        undoes=names[1],
+        ran=(),
+        second=None,
+        older=None,
+    )
     assert "holds other files" in derive(sources())[1][0]
 
 
@@ -597,7 +613,7 @@ def test_a_crash_in_the_check_is_a_problem(left: Any) -> None:
 def test_a_full_pass_has_to_run_the_very_same_checks() -> None:
     other = ran()[1].model_copy(update={"check": "d" * 16})
     for checks in ((), ran()[:2], (*ran(), other), (*ran()[:2], other)):
-        steps = (*again("S1"), Recheck(step="S2", text=named(PLAN["S2"]), ran=checks))
+        steps = (*again("S1"), Recheck(step="S2", text=named(PLAN["S2"]), ran=checks, **OPINION))
         one = FullPass(
             start=hexed("0"), commit=DONE_TWO.name, tree=DONE_TWO.tree,
             charter=digest(CHARTER), rules_kept=True, tests="none", steps=steps,

@@ -14,7 +14,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
 
@@ -35,6 +35,7 @@ from facilitator.core.record import Result
 from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Charter, Findings
 from facilitator.verify.step import Step, digest, named
+from facilitator.verify.stop import Evidence, Judged, conclude
 from facilitator.verify.verdict import State, Verdict
 from facilitator.workspace.snapshots import (
     Snapshots,
@@ -175,6 +176,15 @@ def _feedback(stop: Stop) -> str:
     )
 
 
+def _as_state(stop: Stop) -> dict[str, Any]:
+    """A stop for the history, without the texts of its evidence. Those are in the store."""
+    if isinstance(stop.verdict, Judged):
+        evidence = replace(stop.verdict.evidence, texts={})
+        stop = replace(stop, verdict=replace(stop.verdict, evidence=evidence))
+    found: dict[str, Any] = json.loads(json.dumps(asdict(stop), default=_plain))
+    return found
+
+
 def _ask_for_tests(verdict: Verdict) -> str:
     return (
         "Nothing failed, but these requirements could not be shown to hold:\n"
@@ -312,6 +322,13 @@ async def run_plan(
     def accept(files: Path, step: Step, message: str, stopped: Verdict, kept: bool) -> str:
         """Commit the work together with the evidence for it."""
 
+        evidence = stopped.evidence if isinstance(stopped, Judged) else Evidence()
+        ran = store.keep_checks(stopped.checks)
+        state = conclude(step, ran, evidence.second, evidence.older)
+        if stopped.state != "done" and state == "done":
+            # The record would call it done. Whatever held it back has to be kept as evidence.
+            raise RuntimeError(f"{step.id} was held back, and the kept evidence does not show why")
+
         def signed(tree: str) -> str:
             result = Result(
                 step=step.id,
@@ -319,7 +336,9 @@ async def run_plan(
                 charter=digest(charter_text(charter)),
                 rules_kept=kept,
                 tree=tree,
-                ran=store.keep_checks(stopped.checks),
+                ran=ran,
+                second=evidence.second,
+                older=evidence.older,
             )
             return write(message, Lines(step.id, store.keep(result), store.history.head()))
 
@@ -365,6 +384,8 @@ async def run_plan(
                         start = judged_from if judged_from and number == 0 else snapshots.verified
                         verdict = await verify(plan[number], start, copy, _claims_done(turn))
                         checked = time.monotonic()
+                        if isinstance(verdict, Judged):  # The history only names these texts.
+                            store.keep_evidence(verdict.evidence)
                         found = Findings()
                         if charter is not None:
                             found = charter.inspect(snapshots.verified, copy, plan[number].approved)
@@ -418,8 +439,7 @@ async def run_plan(
                     chose = _choose(stop, ending, asked, gone, recent, limits, restarts)
                     store.history.add(
                         Choice(
-                            state={"brief": plan[number].brief(), "told": told}
-                            | json.loads(json.dumps(asdict(stop), default=_plain)),
+                            state={"brief": plan[number].brief(), "told": told} | _as_state(stop),
                             options=OPTIONS,
                             chose=chose,
                             by="rules",

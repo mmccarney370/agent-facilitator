@@ -29,7 +29,9 @@ from facilitator.core.record import (
 )
 from facilitator.policy.charter import Charter
 from facilitator.verify.evidence import CheckResult, Files, RequirementCheck
+from facilitator.verify.opinion import base_of
 from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.stop import Again, Evidence, checked
 from facilitator.verify.verdict import Checked, Ran, ending
 from facilitator.workspace.snapshots import Snapshots
 
@@ -109,9 +111,36 @@ class Store:
             self._keep("checks", one.ran.check, one.code)
         return tuple(one.ran for one in checks)
 
+    def keep_evidence(self, evidence: Evidence) -> Evidence:
+        """Keep the second solutions, their scripts and the older tests, for the full pass."""
+        if missing := evidence.named() - {*evidence.texts}:
+            raise ValueError(f"the evidence names a text that it does not have: {min(missing)}")
+        for name, text in checked(evidence.texts).items():
+            self._keep("evidence", name, text)
+        return evidence
+
+    def evidence(self, id: str, result: Result) -> Evidence:
+        """What was kept for a commit. It fails if a text is gone or was changed."""
+        found = Evidence(result.second, result.older)
+        texts: dict[str, str] = {}
+
+        def read_in(name: str) -> str:
+            path = self._folder / "evidence" / name
+            text = path.read_text() if path.is_file() else ""
+            if digest(text) != name:
+                raise Broken(f"a second solution or older test of {id} is gone or was changed")
+            texts[name] = text
+            return text
+
+        for name in found.named():
+            read_in(name)
+        for name in result.second.solutions if result.second else ():
+            read_in(base_of(texts[name]))
+        return Evidence(result.second, result.older, texts)
+
     def keep(self, one: Result | FullPass) -> str:
         kind = "results" if isinstance(one, Result) else "passes"
-        return self._keep(kind, one.name(), one.model_dump_json())
+        return self._keep(kind, one.name(), one.model_dump_json(exclude_none=True))
 
     @contextmanager
     def only_run(self) -> Iterator[None]:
@@ -239,9 +268,13 @@ class Store:
         prove: Prove | None = None,
         *,
         suite: Suite | None,
+        again: Again | None,
     ) -> FullPass:
         """Run every finished step's checks, the charter's rules and the project's own tests on the
         last commit, and keep it. Without a `suite` it says that the project has no tests.
+
+        `again` asks each step's second solutions and older tests once more. Without it no step can
+        be done.
 
         `start` is an empty folder, for the files as they were before any step.
         """
@@ -254,7 +287,8 @@ class Store:
         for step in record.steps:
             if step.status not in ("done", "unproven", "outdated", "failing"):
                 continue
-            before = sources.results[step.result].ran
+            result = sources.results[step.result]
+            before = result.ran
             for one in before:
                 if digest(codes.get(one.check, "")) != one.check:
                     raise Broken(f"the code of a check of {step.id} is gone or was changed")
@@ -264,7 +298,15 @@ class Store:
                 one.model_copy(update={"after": ending(result)})
                 for one, result in zip(before, found, strict=True)
             )
-            steps.append(Recheck(step=step.id, text=step.text, ran=ran))
+            new = Evidence()
+            evidence = self.evidence(step.id, result)
+            if again is not None:
+                with TemporaryDirectory(prefix="facilitator-then-") as temp:
+                    snapshots.write_tree(result.tree, Path(temp))
+                    new = await again(plan[step.id], evidence, Path(temp), snapshots.verified)
+            steps.append(
+                Recheck(step=step.id, text=step.text, ran=ran, second=new.second, older=new.older)
+            )
         kept = True
         if charter is not None:
             snapshots.write_tree(sources.commits[0].tree, start)

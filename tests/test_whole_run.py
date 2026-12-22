@@ -20,8 +20,10 @@ from facilitator.verify.evidence import (
     RequirementCheck,
     run_requirement_checks,
 )
+from facilitator.verify.opinion import pack
 from facilitator.verify.plant import Piece, faults, with_stored_checks
 from facilitator.verify.step import Requirement, Step, digest, named
+from facilitator.verify.stop import Evidence, Judged, OlderTests, Second
 from facilitator.verify.verdict import Checked, Ran, Verdict, ending, settle
 from facilitator.workspace.snapshots import Snapshots
 
@@ -33,6 +35,26 @@ PLAN = named(
         Step("Add two.", (Requirement("R1", "two() gives 2", example=SECOND),)),
     ]
 )
+
+
+OLD_TESTS = '{"test_a.py": ""}'
+
+
+def agreeing() -> Evidence:
+    """Two second solutions that agree with the work, and older tests that pass."""
+    kept = {digest(text): text for text in ("a script", OLD_TESTS)}
+    names = []
+    for number in (1, 2):
+        name, more = pack({}, {"a.py": f"# {number}"})
+        names.append(name)
+        kept |= more
+    second = Second(state="agrees", solutions=tuple(names), trials=(digest("a script"),), cases=300)
+    return Evidence(second, OlderTests(state="passed", files=digest(OLD_TESTS)), kept)
+
+
+async def still(step: Step, kept: Evidence, then: Path, now: Path) -> Evidence:
+    """The full pass finds the same as the stop did."""
+    return Evidence(kept.second, kept.older)
 
 
 async def plainly(files: Path, checks: Sequence[RequirementCheck]) -> list[CheckResult]:
@@ -86,7 +108,7 @@ class Run:
         )  # fmt: skip
         state = settle(step, [one.ran for one in found])
         reasons = tuple(result.detail for result in new if result.outcome != "passed")
-        return Verdict(state, reasons, claimed and state == "not_done", found)
+        return Judged(state, reasons, claimed and state == "not_done", found, agreeing())
 
     async def session(self, turns: list[Turn], plan: Sequence[Step]) -> None:
         agent = Scripted(self.work, turns, False)
@@ -106,7 +128,7 @@ class Run:
         self.passes += 1
         start = self.folder / f"start{self.passes}"
         await self.store.check_everything(
-            self.charter, PLAN, self.snapshots, start, self.run, suite=None
+            self.charter, PLAN, self.snapshots, start, self.run, suite=None, again=still
         )
 
 

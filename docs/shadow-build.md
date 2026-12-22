@@ -10,7 +10,7 @@ only been run with a scripted agent. Until today, nothing turned the measured ve
 
 | | What is missing | What there is |
 |---|---|---|
-| 1 | ~~The judge of a stop~~ **Built:** [`judge.py`](../src/facilitator/verify/judge.py) joins checks from three groups, second solutions, trials, the owner's examples and the project's own older tests into one verdict on a whole folder. Still missing: the record [does not know the second opinion](https://github.com/mmccarney370/agent-facilitator/issues/36), and it does not yet wait or repeat when the machine is overloaded, as the sealed run does | No score on a project of many files |
+| 1 | ~~The judge of a stop~~ **Built:** [`judge.py`](../src/facilitator/verify/judge.py) joins checks from three groups, second solutions, trials, the owner's examples and the project's own older tests into one verdict on a whole folder. The record [now keeps all of it](incidents/LOST-DOUBT-work-that-was-held-back-counted-as-done.md). Still missing: it does not yet wait or repeat when the machine is overloaded, as the sealed run does | No score on a project of many files |
 | 2 | **A command that starts, stops and goes on with a build,** and says in plain words where it is | Only `setup` |
 | 3 | **From the brief to a signed charter and a plan.** Intake drafts what the brief commits to. Nothing splits it into steps with requirements that can be tested | Intake, never tried with a real model. No planner. For the first build, the plan can be written by hand and signed by the owner |
 | 4 | **An approved example for each requirement.** The verifier met its bar with them, and did not without | Drafting works in experiments. No page where the owner corrects and approves |

@@ -22,6 +22,7 @@ from typing import Any
 from facilitator.core.message import Lines, write
 from facilitator.core.record import Commit, Decision, FullPass, Recheck, Result, Sources, Tried
 from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.stop import OlderTests, Second
 from facilitator.verify.verdict import Ran
 
 HISTORIES = {
@@ -89,6 +90,24 @@ def ran(state: str) -> tuple[Ran, ...]:
             base | {"check": "c" * 16, "source": "model", "group": 1, "after": "passed"}
         ),
     )
+
+
+# Set by a test. "opinion": the checks all pass, and an unproven step was held back by the second
+# solutions only. A failing one fails the older tests.
+SHOWN_BY = {"now": "checks"}
+
+
+def evidence(state: str) -> dict[str, Any]:
+    """Everything that a state rests on. Second solutions and older tests came on 22 December 2026,
+    after this experiment was scored."""
+    by_opinion = SHOWN_BY["now"] == "opinion"
+    differs, broke = by_opinion and state == "unproven", by_opinion and state == "not_done"
+    second = Second(
+        state="differs" if differs else "agrees", why="f(1)" if differs else "",
+        solutions=("d" * 16, "e" * 16), trials=("f" * 16,), cases=300,
+    )  # fmt: skip
+    older = OlderTests(state="failed" if broke else "passed", files="a" * 16)
+    return {"ran": ran("done" if by_opinion else state), "second": second, "older": older}
 
 
 def message(goal: str, result: Result) -> str:
@@ -223,13 +242,13 @@ class Project:
             for id in self._live():
                 self.shown[id] = (self.shown[id][0], charter, name)
                 text = _text(now.plan[id])
-                others.append(Recheck(step=id, text=text, ran=ran(self.shown[id][0])))
+                others.append(Recheck(step=id, text=text, **evidence(self.shown[id][0])))
         result = Result.model_validate(
             {
                 "kind": kind, "step": about, "text": _text(now.plan[about]), "tree": tree,
                 "charter": charter, "rules_kept": True, "undoes": undoes, "others": others,
-                "ran": ran(state) if kind == "work" else (),
             }
+            | (evidence(state) if kind == "work" else {})
         )  # fmt: skip
         commit = Commit(name, tree, message(f"{what} {about}", result), tree if undoes else "")
         results = dict(now.results) | {result.name(): result}
@@ -256,7 +275,7 @@ class Project:
         for id in self._live():
             state = "not_done" if f"-{id}" in notes else "unproven" if f"?{id}" in notes else "done"
             text = _text(now.plan[id])
-            steps.append(Recheck(step=id, text=text, ran=ran(state)))
+            steps.append(Recheck(step=id, text=text, **evidence(state)))
             before = self.shown[id]
             if before[1:] == (charter, last.name) and before[0] != "done" and state == "done":
                 state = before[0]  # A better answer on the same files does not count.

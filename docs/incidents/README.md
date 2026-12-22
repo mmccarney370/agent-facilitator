@@ -17,6 +17,7 @@ message are enough for those.
 | [SELF-APPROVE](SELF-APPROVE-the-agent-approved-its-own-edits.md) | The agent approved its own edits | 2026-12-21 | Fixed |
 | [SHARED-MACHINE](SHARED-MACHINE-our-jobs-ignored-other-work-on-the-machine.md) | Our jobs ignored other work on the machine | 2026-12-21 | Fixed |
 | [STUCK-RECORD](STUCK-RECORD-the-owners-answer-looked-like-a-wrong-record.md) | The owner's answer looked like a wrong record | 2026-12-21 | Fixed before use |
+| [LOST-DOUBT](LOST-DOUBT-work-that-was-held-back-counted-as-done.md) | Work that was held back counted as done | 2026-12-22 | Fixed before use |
 | [MENDED-UNPROVEN](MENDED-UNPROVEN-a-right-fix-could-not-be-proven.md) | A right fix could not be proven | 2026-12-22 | Fixed before use |
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
 

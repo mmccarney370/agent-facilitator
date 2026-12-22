@@ -10,13 +10,14 @@ from typing import Any
 import pytest
 from test_coordinator import PARTS, Killed, Project, cut, quickly
 from test_session import Turn
-from test_whole_run import FIRST, ONE, PLAN, SECOND, TWO
+from test_whole_run import FIRST, ONE, PLAN, SECOND, TWO, agreeing
 
 from facilitator.core.history import OwnerSaid, TryEnded
 from facilitator.core.record import MAX_TRIES, Decision
 from facilitator.core.store import Store
 from facilitator.verify.evidence import RequirementCheck
 from facilitator.verify.step import Requirement, Step, digest
+from facilitator.verify.stop import Judged
 from facilitator.verify.verdict import Checked, Ran, Verdict, ending, settle
 from facilitator.workspace.snapshots import Snapshots
 
@@ -46,7 +47,8 @@ class Mended(Project):
                 )  # fmt: skip
                 found.append(Checked(ran, code))
         state = settle(step, [one.ran for one in found])
-        return Verdict(state, () if state == "done" else ("not shown",), False, tuple(found))
+        reasons = () if state == "done" else ("not shown",)
+        return Judged(state, reasons, False, tuple(found), agreeing())
 
     def answer(self, says: str = "retry", note: str = "") -> None:
         said = Decision.model_validate(
@@ -199,5 +201,6 @@ async def go_on(project: Mended, turns: list[Turn]) -> Any:
     allow: Callable[..., Any] = lambda call: "allow"  # noqa: E731
     return await run_project(
         project.plan, project.work, project.snapshots, agent.open, project.verify, allow,
-        project.store, project.run, suite=suite, shadow=False, charter=project.charter,
+        project.store, project.run, suite=suite, again=project.again, shadow=False,
+        charter=project.charter,
     )  # fmt: skip

@@ -293,3 +293,7 @@ python run_record.py again      # the second version
 python run_record.py third      # the third version
 python run_record.py fourth     # the fourth version
 ```
+
+**After the experiment, 22 December 2026:** a step's state now also rests on [second solutions and older tests](../../docs/incidents/LOST-DOUBT-work-that-was-held-back-counted-as-done.md).
+So [`projects.py`](projects.py) gives each made-up result that evidence too, for the tests that still use it. The scores above are from
+the commits named with them and stay as they are.
