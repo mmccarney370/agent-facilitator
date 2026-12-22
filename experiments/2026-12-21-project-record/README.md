@@ -143,6 +143,31 @@ confidence. Scored once. Random changes to the sources are again only reported.
 projects go through these events. Cut-off runs are not in here: they are tested with the real coordinator in
 `tests/test_coordinator.py`. And part 3 knows only changes to the past that we thought of.
 
+### Second version: result
+
+**Missed, on all three parts.** Scored once, at commit `71cf13b`, with the code under test as it was at `6faeeef`. Our
+prediction was wrong. The full output is in [`results-second.txt`](results-second.txt).
+
+| Part | Result | Why |
+|---|---|---|
+| 1. The record matches its sources | 1,849 of 1,849 planned and 600 of 600 random errors found, but **2 false alarms** in 139 | One project |
+| 2. The sources support the claim | 482 of 504, and **11 of 12** finished projects allowed to say so | The same project |
+| 3. A project goes on | All 480 went on. **571 of 590** changes to the past were noticed | A fault in the test |
+
+**Parts 1 and 2: a gap in the tool.** In the project "unproven, then proven", a step was committed as "unproven", worked on
+again and then proven. The record calls that a mistake, because it only expects a second commit of a step after a check
+that failed. Every miss in both parts comes from this one project. It also shows something missing in the tool: when it
+asks whether to accept unproven work, the owner can say yes, but has no way to say "try again".
+
+**Part 3: 19 of the 60 cases with an added decision were not what they claimed.** The added decision landed right after the
+kept point. There it is simply a newer decision, and going on is right. In the other 41 the past really changed, and all
+were noticed. The rule was no miss, so this part is missed too, and we do not correct the cases and score them again.
+
+**Random changes to the sources**, not judged: 560 of 600 were noticed.
+
+**What next:** the owner decides what may follow an "unproven" step. Then the code and the faulty case are fixed, and a third
+version is scored on projects that are new again.
+
 ## How to run
 
 ```sh

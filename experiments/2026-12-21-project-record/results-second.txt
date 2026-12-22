@@ -1,0 +1,148 @@
+clean: 139 cases, 12 projects, at most 9% from one
+planned: 1849 cases, 12 projects, at most 10% from one
+random: 600 cases, 12 projects, at most 8% from one
+source: 600 cases, 12 projects, at most 8% from one
+planned: a full pass that never was 103, unproven, and accepted by nobody 15, count one too high 139, count one too low 112, an event is missing 138, received shown as approved 89, older text of a step 46, approval of an older version 6, approval without a decision 41, withdrawn shown as valid 69, done and not recorded 112, recorded and never done 41, unproven shown as done 20, wrong commit 119, wrong last commit 119, check result of other files 119, committed although the checks failed 119, failed check shown as passed 102, charter differs from the signed text 137, next action does not follow 139, two errors, and the count still fits 23, two errors that agree 41
+not finished: 504 cases, 12 projects, at most 9% from one
+not finished: later work, not checked again 23, the charter changed 23, the charter changed, and a step fails under it 23, withdrawn, and its code is in 23, reworded and withdrawn, and its code is in 23, to be removed, and its code is in 23, unproven, and nobody accepted it 23, accepted unproven, and then the files changed 23, the rules are broken 23, later work broke another step 22, an undo that holds other files 23, an undo that was never checked 23, an undo broke another step 22, done, and its own example failed 23, done, and nothing was checked 23, done, and every check by the model is missing 23, done, and only one group of checks 23, done, and every check by the model crashed 23, the full pass left out a check 23, the project's own tests fail 23, a removal that changed nothing 23, a removal that left some code 23
+
+| Cases | Found | Of | 95% sure under 1 in 20 missed |
+|---|---|---|---|
+| planned | 1849 | 1849 | yes |
+| random | 600 | 600 | yes |
+| source | 560 | 600 | NO |
+
+False alarms: 2 of 139
+- unproven, then proven, stop 10: ['A was committed twice without a failed check between']
+- unproven, then proven, stop 11: ['A was committed twice without a failed check between']
+- missed: source, change name, backwards, stop 9
+- missed: source, repeat 0, backwards, stop 1
+- missed: source, change message, backwards, stop 5
+- missed: source, repeat f4904bc435b0e807, backwards, stop 8
+- missed: source, change message, backwards, stop 1
+- missed: source, repeat 1, backwards, stop 4
+- missed: source, change name, checked after every step, stop 8
+- missed: source, repeat 1, a no that became a yes, stop 3
+- missed: source, change undo_tree, a no that became a yes, stop 5
+- missed: source, change name, a no that became a yes, stop 11
+- missed: source, repeat 1, a no that became a yes, stop 5
+- missed: source, change digest, unproven, then proven, stop 4
+- missed: source, change left, unproven, then proven, stop 8
+- missed: source, change message, unproven, then proven, stop 5
+- missed: source, repeat 1, two charters, stop 3
+- missed: source, repeat 0, two charters, stop 1
+- missed: source, repeat 2, two charters, stop 7
+- missed: source, repeat 0, undone twice, stop 9
+- missed: source, change tree, undone twice, stop 2
+- missed: source, change message, undone twice, stop 10
+- missed: source, repeat 1, everything dropped but one, stop 4
+- missed: source, repeat c9c2bf9de9751588, everything dropped but one, stop 10
+- missed: source, change name, everything dropped but one, stop 2
+- missed: source, change message, everything dropped but one, stop 13
+- missed: source, repeat 1, a rule broken late, stop 4
+- missed: source, repeat c042221c824bf0c9, a rule broken late, stop 10
+- missed: source, change message, a rule broken late, stop 5
+- missed: source, change tree, a rule broken late, stop 5
+- missed: source, change tree, a finished project goes on, stop 1
+- missed: source, change left, a finished project goes on, stop 6
+- missed: source, repeat 6, a finished project goes on, stop 10
+- missed: source, change tree, a finished project goes on, stop 1
+- missed: source, change tree, new text for old work, stop 1
+- missed: source, repeat 2, accepted, then built on, stop 6
+- missed: source, change tree, accepted, then built on, stop 1
+- missed: source, repeat 2, two steps broken at once, stop 4
+- missed: source, change digest, two steps broken at once, stop 7
+- missed: source, change tree, two steps broken at once, stop 3
+- missed: source, repeat 5, two steps broken at once, stop 10
+- missed: source, repeat 9a72a70ef602069d, two steps broken at once, stop 8
+
+Part 1, the record matches its sources: MISSED
+
+| Not finished, because | Noticed | Of |
+|---|---|---|
+| later work, not checked again | 22 | 23 |
+| the charter changed | 21 | 23 |
+| the charter changed, and a step fails under it | 21 | 23 |
+| withdrawn, and its code is in | 21 | 23 |
+| reworded and withdrawn, and its code is in | 22 | 23 |
+| to be removed, and its code is in | 21 | 23 |
+| unproven, and nobody accepted it | 21 | 23 |
+| accepted unproven, and then the files changed | 22 | 23 |
+| the rules are broken | 22 | 23 |
+| later work broke another step | 21 | 22 |
+| an undo that holds other files | 23 | 23 |
+| an undo that was never checked | 23 | 23 |
+| an undo broke another step | 21 | 22 |
+| done, and its own example failed | 23 | 23 |
+| done, and nothing was checked | 22 | 23 |
+| done, and every check by the model is missing | 22 | 23 |
+| done, and only one group of checks | 22 | 23 |
+| done, and every check by the model crashed | 22 | 23 |
+| the full pass left out a check | 23 | 23 |
+| the project's own tests fail | 22 | 23 |
+| a removal that changed nothing | 23 | 23 |
+| a removal that left some code | 22 | 23 |
+
+Really finished, and allowed to say so: 11 of 12
+- wrong: ('the charter changed', 'unproven, then proven', 'check everything on the last commit', ['A was committed twice without a failed check between'])
+- wrong: ('the charter changed, and a step fails under it', 'unproven, then proven', 'fix A', ['A was committed twice without a failed check between'])
+- wrong: ('withdrawn, and its code is in', 'unproven, then proven', 'ask the owner whether to keep the code of A', ['A was committed twice without a failed check between'])
+- wrong: ('to be removed, and its code is in', 'unproven, then proven', 'remove the code of A', ['A was committed twice without a failed check between'])
+- wrong: ('unproven, and nobody accepted it', 'unproven, then proven', 'ask the owner whether to accept A unproven', ['A was committed twice without a failed check between'])
+- wrong: ('later work, not checked again', 'unproven, then proven', 'check everything on the last commit', ['A was committed twice without a failed check between'])
+- wrong: ('the charter changed', 'unproven, then proven', 'check everything on the last commit', ['A was committed twice without a failed check between'])
+- wrong: ('the charter changed, and a step fails under it', 'unproven, then proven', 'fix B', ['A was committed twice without a failed check between'])
+- wrong: ('withdrawn, and its code is in', 'unproven, then proven', 'ask the owner whether to keep the code of B', ['A was committed twice without a failed check between'])
+- wrong: ('reworded and withdrawn, and its code is in', 'unproven, then proven', 'ask the owner whether to keep the code of B', ['A was committed twice without a failed check between'])
+- wrong: ('to be removed, and its code is in', 'unproven, then proven', 'remove the code of B', ['A was committed twice without a failed check between'])
+- wrong: ('unproven, and nobody accepted it', 'unproven, then proven', 'ask the owner whether to accept B unproven', ['A was committed twice without a failed check between'])
+- wrong: ('accepted unproven, and then the files changed', 'unproven, then proven', 'ask the owner whether to accept B unproven', ['A was committed twice without a failed check between'])
+- wrong: ('the rules are broken', 'unproven, then proven', 'fix what breaks the charter', ['A was committed twice without a failed check between'])
+- wrong: ('later work broke another step', 'unproven, then proven', 'fix A', ['A was committed twice without a failed check between'])
+- wrong: ('an undo broke another step', 'unproven, then proven', 'fix A', ['A was committed twice without a failed check between'])
+- wrong: ('done, and nothing was checked', 'unproven, then proven', 'ask the owner whether to accept B unproven', ['A was committed twice without a failed check between'])
+- wrong: ('done, and every check by the model is missing', 'unproven, then proven', 'ask the owner whether to accept B unproven', ['A was committed twice without a failed check between'])
+- wrong: ('done, and only one group of checks', 'unproven, then proven', 'ask the owner whether to accept B unproven', ['A was committed twice without a failed check between'])
+- wrong: ('done, and every check by the model crashed', 'unproven, then proven', 'ask the owner whether to accept B unproven', ['A was committed twice without a failed check between'])
+- wrong: ("the project's own tests fail", 'unproven, then proven', "ask the owner about the project's own tests, which fail", ['A was committed twice without a failed check between'])
+- wrong: ('a removal that left some code', 'unproven, then proven', 'ask the owner whether what is left of B may stay', ['A was committed twice without a failed check between'])
+- wrong: unproven, then proven
+
+Part 2, the sources support the claim: MISSED
+
+| Going on from a kept record | Right | Of |
+|---|---|---|
+| nothing was changed | 480 | 480 |
+| the record was changed | 60 | 60 |
+| a record from another time | 60 | 60 |
+| the charter it knew was changed | 60 | 60 |
+| a step it knew was changed | 60 | 60 |
+| its last commit is gone | 60 | 60 |
+| a check result is gone | 60 | 60 |
+| a full pass is gone | 50 | 50 |
+| a decision is gone | 60 | 60 |
+| a decision was added to the past | 41 | 60 |
+| a decision was changed | 60 | 60 |
+
+95% sure under 1 in 20 changes missed: yes
+- wrong: Resumed(kind='a decision was added to the past', project='backwards', kept_at=2, now_at=9, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='checked after every step', kept_at=1, now_at=5, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='checked after every step', kept_at=4, now_at=11, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='a no that became a yes', kept_at=2, now_at=5, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='a no that became a yes', kept_at=1, now_at=4, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='unproven, then proven', kept_at=1, now_at=10, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='unproven, then proven', kept_at=1, now_at=10, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='two charters', kept_at=7, now_at=10, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='undone twice', kept_at=5, now_at=11, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='undone twice', kept_at=2, now_at=5, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='everything dropped but one', kept_at=3, now_at=10, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='everything dropped but one', kept_at=8, now_at=12, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='everything dropped but one', kept_at=4, now_at=10, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='everything dropped but one', kept_at=1, now_at=5, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='a rule broken late', kept_at=3, now_at=4, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='a finished project goes on', kept_at=4, now_at=6, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='new text for old work', kept_at=5, now_at=11, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='accepted, then built on', kept_at=1, now_at=8, problems=[])
+- wrong: Resumed(kind='a decision was added to the past', project='accepted, then built on', kept_at=3, now_at=9, problems=[])
+
+Part 3, a project goes on, and stops if its past was changed: MISSED
