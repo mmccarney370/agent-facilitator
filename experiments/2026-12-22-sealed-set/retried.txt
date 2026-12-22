@@ -1,0 +1,14 @@
+- solution runs 1: usable
+- trial votes 1: not usable, cannot be read: unterminated string literal (detected at line 34) (<unknown>, line 34)
+- solution cache 1: usable
+- trial dates 1: usable, 300 of 300 cases give a result on our right answer
+- trial maze 1: usable, 300 of 300 cases give a result on our right answer
+- trial cache 2: usable, 300 of 300 cases give a result on our right answer
+- trial maze 2: not usable, cannot be read: unmatched '}' (<unknown>, line 48)
+- trial playlist 2: not usable, cannot be read: unmatched '}' (<unknown>, line 42)
+- trial anagrams 2: usable, 0 of 300 cases give a result on our right answer
+- trial cache 3: usable, 300 of 300 cases give a result on our right answer
+- trial maze 3: not usable, cannot be read: expected an indented block after 'elif' statement on line 29 (<unknown>, line 31)
+- trial anagrams 3: usable, 300 of 300 cases give a result on our right answer
+- trial progress 3: usable, 300 of 300 cases give a result on our right answer
+Usable: 9 of 13

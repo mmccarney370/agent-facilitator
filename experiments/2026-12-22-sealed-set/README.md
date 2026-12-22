@@ -26,6 +26,17 @@ report how many become usable, and for a trial also whether it gives results on 
 
 **Prediction:** 9 to 12 of the 13 become usable. The one that never came, a solution for `runs`, is the least likely.
 
+**Outcome: 9 of the 13 became usable,** both solutions and 7 of the 11 trials. That is the low end of the prediction. The one for
+`runs`, which we thought least likely, was among them. Every line is in [`retried.txt`](retried.txt), with the replies in
+[`retried.json`](retried.json).
+
+- **One of the nine is no help.** A trial for `anagrams` can be read, but gives no result on any of its 300 cases. The
+  other six trials give one on all 300. So 8 of the 13 were really gained.
+- **All four that failed again are trials that cannot be read.** One is cut off, one is garbled, and two end in stray signs
+  that our tidying does not know.
+- `maze`, whose three unusable trials caused the only miss, would now have one that works.
+- The retry code did what it should. So it is frozen as it is, by the owner's rule, and we do not tune the tidying.
+
 ## Plan for the sealed run
 
 **Approved by the owner on 22 December 2026, with the changes below, before any task was written.** The draft had 120 tasks and
