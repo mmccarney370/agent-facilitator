@@ -22,6 +22,7 @@ Notable changes to this project are listed here.
   shows. `run_plan` now needs one, and records what it chose at every stop, also in shadow mode.
 - `core/bars.py` says whether a score proves a bar or could be luck.
 - `scripts/pre-push` runs every check before a push.
+- "Predict, then run" was tested and is not kept. It stays switched off.
 - `core/commands.py` checks a command before a person is asked to run it.
 
 ## 0.1.0 (21 December 2026)

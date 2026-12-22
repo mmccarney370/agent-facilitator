@@ -312,7 +312,8 @@ than half of its reports on untouched projects are false.
 
 ## Order
 
-1. Finish "[predict, then run](../experiments/2026-12-21-predict-then-run/README.md)", then the second solution.
+1. "[Predict, then run](../experiments/2026-12-21-predict-then-run/README.md)" is done and not kept. Now the second
+   solution.
 2. The project record, because it is mostly plain code.
 3. Understanding the brief.
 4. Planning and instructing, then finding gaps.

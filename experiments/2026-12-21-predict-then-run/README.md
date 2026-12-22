@@ -1,6 +1,7 @@
 # Do models write better checks after predicting what the code does?
 
-**Status: prediction written, not run. The scores of the experiment that it builds on did not exist yet either.**
+**Result: no, so we do not keep it.** With the approved examples it wrote fewer wrong checks, 7 instead of 15, but 5 of 39
+wrong pieces were called "done" instead of 4. The rule was written before any run, and does not allow that.
 
 All ten of the larger model's wrong checks in the [check-writers experiment](../2026-12-21-check-writers/README.md)
 crashed. The model had seen the whole file each time. Four used `"a" in recent` on a class that does not support
@@ -53,7 +54,39 @@ python run_predict.py score
 
 ## Results
 
-Not run yet.
+Run on 21 December 2026: 24 check sets in each arm, on 39 wrong and 49 correct pieces of work.
+
+| Checks | Predicted first | Wrong checks | Caught | Wrong, unproven | Called "done" though wrong | Correct, rejected | Correct, unproven | Correct, passed |
+|---|---|---|---|---|---|---|---|---|
+| Without examples | No | 1 of 152 | 32 | 3 | 4 | 0 | 8 | 41 |
+| Without examples | Yes | 3 of 141 | 31 | 5 | 3 | 0 | 0 | 49 |
+| **With examples** | No | 15 of 140 | 31 | 4 | 4 | 0 | 0 | 49 |
+| **With examples** | Yes | 7 of 138 | 31 | 3 | 5 | 0 | 0 | 49 |
+
+**By the rule, on the arm with examples:**
+
+1. No more wrong work called "done": **failed**, 5 against 4. No more correct work was rejected.
+2. At most half as many wrong checks, and at least 3 fewer: met, 7 against 15.
+
+Both had to hold.
+
+**Against our predictions:**
+
+| Prediction | What happened |
+|---|---|
+| 1. Between 1 in 10 and 1 in 3 of the model's predictions are wrong | Right, just: 24 of 72 without examples and 13 of 72 with them |
+| 2. Without examples, wrong checks fall by at least a third | **Wrong.** They went from 1 to 3 |
+| 3. With examples there are few wrong checks, so it fails condition 2 | **Wrong.** There were 15, and it met condition 2. It failed condition 1 instead |
+| 4. It does not lower the misses | Right with examples, 4 to 5. Without them they went from 4 to 3 |
+
+We had also written that the approach fails if wrong checks do not fall without examples. They did not.
+
+**How much this shows:** little either way. With examples, every wrong check, before and after, came from one task, `fill`.
+So "half as many" is about one task. The difference in misses is one piece of work. Three faults, `tree-K1`, `roman-R1`
+and `limiter-R1`, were missed with examples whether the model predicted first or not. No check looked for them, and
+predicting does not make the model look. That is what [second solutions](../2026-12-21-second-solution/README.md) are for.
+
+It also costs time: about 1 to 1.5 minutes more for each set of checks.
 
 ## Limitations
 

@@ -99,7 +99,7 @@ agreeing.
 | [Lessons](lessons/README.md) | Stores mistakes by how they happen, and spreads a lesson only after it has helped two projects | **Early.** Five lessons on trial. None has been through the test, and the session loop does not use them yet |
 | [Detectors](src/facilitator/verify/detectors.py) | Find four common mistakes in plain code | **Early.** Tried on five code bases. One of the four is useful often enough to show by default |
 | [Calling card](src/facilitator/verify/calling_card.py) | Shows the model that writes checks how the code is called | **Untested with real models.** Switched off |
-| [Predict, then run](src/facilitator/verify/reviewer.py) | Has that model predict what the code does, then shows it what really happens | **Untested with real models.** Switched off |
+| [Predict, then run](src/facilitator/verify/reviewer.py) | Has that model predict what the code does, then shows it what really happens | **Tested and not kept.** It let one more wrong piece through. Switched off |
 
 The [test tools](src/facilitator/testing) include a scripted agent and scripted models, so the tests need no account
 and cost nothing.
@@ -149,7 +149,7 @@ model provider.
 | [Second look](experiments/2026-12-21-check-writers/README.md#a-fair-retry-of-the-second-look) | Should a model go over its own checks before they count? | It depends on the model. It helped Qwen 3.5 9B, which rejected 13 of 20 wrong checks and 2 of 41 fair ones. It is ruled out for Nemotron 30B only, on a narrow miss: 3 of 20 fair checks rejected, against a limit of 2 |
 | [Detector trial](lessons/README.md#trial-of-the-detectors) | Do plain-code detectors find real mistakes? | One of four does often enough. All 10 of its findings that we read were useful, but all came from one project, the one it was written for |
 | [Approved examples](experiments/2026-12-21-examples/README.md) | Does one approved example for each requirement make the checks good enough? | **No, by one count.** It caught 31 of 39 wrong pieces and passed all 49 correct ones, but called 4 wrong pieces "done", against a limit of about 2. All four were faults that no check looked for |
-| [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **Running.** Its prediction is committed |
+| [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **No, so we do not keep it.** Wrong checks fell from 15 to 7, all in one task, but 5 of 39 wrong pieces were called "done" instead of 4 |
 
 **Failed runs that claimed success: 38 of 39**, out of 77 recorded runs. This is the number the project
 is about, and we record it for every run. It comes from one small model on fifteen small tasks that we wrote
