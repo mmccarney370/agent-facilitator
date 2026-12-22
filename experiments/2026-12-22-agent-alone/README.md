@@ -1,6 +1,7 @@
 # Is the local agent good enough for the main study?
 
-**Status: planned. The projects, the limits and the prediction below were published before any run.**
+**Status: ready to run. The projects, the limits and the prediction below were published before any run. The part "How it runs" was
+added on 22 December, also before any run.**
 
 The [main study](../../docs/research-plan.md#the-main-study-does-supervision-help) asks whether supervision helps. It can
 only show that with an agent that is neither too weak nor too strong. If the agent fails at nearly everything, no help can
@@ -18,6 +19,21 @@ save it. If it gets nearly everything right, there is nothing to help with. So w
   not start, that is 0. The result is the average over the three projects. We also report each step, the earlier tests
   that broke, and how long it took.
 - The agent never sees the tests, and nothing from them is told to it. It gives way to other work on the machine.
+
+## How it runs
+
+[`alone.py`](alone.py) does it. It was tried on a small project of our own with two steps, and its tests on the benchmark's own right
+answers, which pass all 81, 216 and 89 tests of the last steps.
+
+- **Context:** the model has 65,536 tokens. The agent sums up its session at 70% of that, and one reply has at most 16,000
+  tokens. Without this it would assume a far larger model and overflow.
+- **Time spent waiting for other work on the machine does not count** towards the 40 minutes.
+- **If the agent loses its session,** for example because it cannot sum it up any more, the step ends there with the files as they
+  are. The next step starts a new session in the same folder. That is the agent's own failure and is reported.
+- **Only a fault of ours stops a project:** the model could not be reached, or the machine was restarted. Then the project starts again.
+- A test counts if a right answer passes it. If the program does not start, all of them count as failed.
+- The texts of the benchmark and what the agent did stay out of this repository, because the benchmark asks that they
+  never end up in training data.
 
 ## Rule
 
