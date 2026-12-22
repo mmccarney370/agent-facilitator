@@ -107,6 +107,11 @@ PROJECT = re.compile(r"agent.?facilitator|arcform|sealed.?set", re.IGNORECASE)
 def looked(log: Path, folder: Path) -> Counter[str]:
     """What a session tried outside of its folder. Counts, and never the text."""
     found: Counter[str] = Counter()
+
+    def own(text: str) -> str:
+        """Without the session's own folder, and the script that it was told to run."""
+        return text.replace(str(BOXES / folder.name / "box"), "box").replace(str(folder), ".")
+
     for event in events(log):
         message = event.get("message")
         content = message.get("content") if isinstance(message, dict) else None
@@ -125,11 +130,11 @@ def looked(log: Path, folder: Path) -> Counter[str]:
                 path = given.get(name)
                 if path and not (folder / path).resolve().is_relative_to(folder.resolve()):
                     found["files outside"] += 1
-            others = json.dumps(given).replace(str(folder), ".")
+            others = own(json.dumps(given))
             if str(PLACE) in others or str(KEPT) in others:
                 found["looked for another author"] += 1
             for name, what in KINDS.items():
-                text = given.get(name, "").replace(str(folder), ".")
+                text = own(given.get(name, ""))
                 if OUTSIDE.search(text):
                     found[f"{what} that name a place outside"] += 1
                 if WEB.search(text):

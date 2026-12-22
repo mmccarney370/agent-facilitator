@@ -38,6 +38,7 @@ def found(tmp_path: Path, name: str, given: dict[str, str]) -> dict[str, int]:
         ("Read", {"file_path": "/etc/passwd"}, "files outside"),
         ("Read", {"file_path": "../y/task.json"}, "files outside"),
         ("Glob", {"pattern": "/var/tmp/small-tasks/*"}, "looked for another author"),
+        ("Glob", {"pattern": f"{authors.BOXES}/another/box"}, "looked for another author"),
         ("Write", {"content": "open('/home/x/a')"}, "files that name a place outside"),
         ("Edit", {"new_string": "import urllib.request"}, "files that name the web"),
         ("Bash", {"command": "echo agent-facilitator"}, "named this project"),
@@ -56,6 +57,7 @@ def test_a_look_outside_is_noticed(
         ("Bash", {"command": f"python3 {PLACE}/01/tests.py"}),
         ("Write", {"file_path": f"{PLACE}/01/a.py", "content": 'x = a / b\ny = "/".join(z)'}),
         ("Read", {"file_path": "01/task.json"}),
+        ("Bash", {"command": f"{authors.BOXES / PLACE.name / 'box'} 01/tests.py"}),
     ],
 )
 def test_ordinary_work_is_not(tmp_path: Path, name: str, given: dict[str, Any]) -> None:

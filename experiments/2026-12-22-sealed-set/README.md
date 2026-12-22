@@ -130,7 +130,8 @@ another test by task. The owner chose 150, replaced that test, and added the rul
 - [`authors.py`](authors.py) starts them. Each works in an empty folder outside of the home folder. **Its Python runs in our own container, which holds only
   that folder and has no network,** by [`boxed.py`](boxed.py). It may run nothing else, and its file tools are kept to its folder. A test in
   the suite tries to read this project from inside, and so did a session without a task: neither found it. The transcripts are still checked,
-  as a second lock. What they hand in has [this form](how-to-hand-in.md).
+  as a second lock. (22 December 2026, after the first author's session: the check counted the script that runs their Python as "looked for another
+  author", three times. Looking at the paths showed that and nothing else, so the tasks stay, and the check no longer counts a session's own script.) What they hand in has [this form](how-to-hand-in.md).
 - We see only counts until the run is over. The set stays out of the repository until then, and is published after.
 
 ### What is in it
