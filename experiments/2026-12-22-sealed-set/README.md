@@ -217,6 +217,15 @@ authors' tests ran a second time after any failure, but the examples did not. So
 - We report how many timeouts there were of each kind, and how many of the wrong pieces a time limit ended.
 - What this cannot see: a test that measures time itself and does not say so when it fails.
 
+**The agents' own time limit is another matter, and we say so before any work was graded.** The 3 minutes cut off 18 of Gemma's 20 tries and 10 of
+Qwen's 20. From 14:00 to 15:20 the machine was mostly busy, up to 99%. All of Qwen's tries and Gemma's first few fell into that time. From 15:20 to 16:03 it was calm, less than a third in use, and Gemma was still cut off every time.
+So most of Gemma's are its own slowness on this card, but some of Qwen's and of Gemma's first ones may not be. By the published rule this work counts, and it stays: it is an agent's own unfinished work. But these
+tries say little about how good either agent is with enough time.
+
+**The sealed run at the lowest priority, tried on 22 December 2026** with a made-up comparison, while other work used all processors. It did not start the comparison once. Without that first wait, it stopped the comparison both times
+within the minute and accepted no result. So its rules for waiting and repeating hold at this priority. The other half, on a calm machine, is still to be tried. The priority does not reach our containers: Docker starts them at the normal one,
+with 2 processors each at most. So it is a busy machine that can slow the checks, and not our priority.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
