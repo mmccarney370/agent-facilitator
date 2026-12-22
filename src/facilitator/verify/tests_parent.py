@@ -57,4 +57,5 @@ def main() -> None:
     print("\n" + job["secret"] + json.dumps(found))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -289,7 +289,9 @@ def prompt_version() -> str:
     for item in sorted(pkgutil.iter_modules(verify.__path__), key=lambda item: item.name):
         module = importlib.import_module(f"{verify.__name__}.{item.name}")
         for name, value in sorted(vars(module).items()):
-            if name.isupper() and isinstance(value, str | dict):
+            # A table of functions is no text, and it looks different each time Python starts.
+            table = isinstance(value, dict) and any(map(callable, value.values()))
+            if name.isupper() and isinstance(value, str | dict) and not table:
                 found.append(f"{item.name}.{name}={value!r}")
     return hashlib.sha256("\n".join(found).encode()).hexdigest()[:12]
 

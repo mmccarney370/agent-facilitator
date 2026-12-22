@@ -140,4 +140,5 @@ def _main() -> None:
     os._exit(0)  # Nothing that the project left behind runs after this.
 
 
-_main()
+if __name__ == "__main__":  # "facilitator setup" loads each module of this folder.
+    _main()

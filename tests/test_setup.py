@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import threading
 import tomllib
 from collections.abc import Iterator
@@ -377,3 +379,12 @@ def test_nothing_is_saved_when_a_chosen_model_does_not_answer(
     monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
     assert cli.main(["setup", str(tmp_path)]) == 1
     assert not s.config_path(tmp_path).exists()
+
+
+def test_the_prompt_version_is_the_same_each_time_python_starts() -> None:
+    code = "from facilitator.core.setup import prompt_version; print(prompt_version())"
+    found = [
+        subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+        for _ in range(2)
+    ]
+    assert {one.stdout.strip() for one in found} == {s.prompt_version()}
