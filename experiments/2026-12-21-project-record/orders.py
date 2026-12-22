@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 
 from projects import Project
 
-from facilitator.core.record import check, derive, next_action
+from facilitator.core.record import check, derive
 
 # Step A is unproven in each of them. They differ in what stands around it.
 PRACTICE_STARTS = {"alone": "yes A, unproven A, no B, no C, no D, pass ?A"}
@@ -109,5 +109,4 @@ def orders(start: str, most: int) -> Orders:
             go_on(after, [*events, event])
 
     go_on(first, [])
-    assert next_action  # The comparison is inside `check`.
     return found

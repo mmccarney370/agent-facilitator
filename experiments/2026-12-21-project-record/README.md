@@ -168,6 +168,39 @@ were noticed. The rule was no miss, so this part is missed too, and we do not co
 **What next:** the owner decides what may follow an "unproven" step. Then the code and the faulty case are fixed, and a third
 version is scored on projects that are new again.
 
+## Third version, 22 December 2026, before its score
+
+**What is new in the code under test:** the owner can answer "try again" about an unproven step. The answer names the full
+pass, allows two tries, and a second commit then needs that answer, changed files and proof. The code is frozen at commit
+`c257eff`. Nothing under `src/` has changed since.
+
+**What is new in the test:**
+
+- **Twelve projects and three starts that are new,** in [third_projects.py](third_projects.py), written after the freeze. Ten of the projects have tries in them.
+  Until the score, only our own bookkeeping has run on them. To have enough cases of each kind, a few text changes were
+  moved between them.
+- **A changed past is proven to be one.** Each case of part 3 is compared entry by entry with what the kept point knew, and
+  only counts if that differs. An unchanged one has to be the same. One more kind of change: a try that is gone.
+- **Part 4: every order.** An order nobody had thought of made the second version miss. So code now writes every order of
+  up to 7 events, from three starts: the owner accepts, asks for another try, withdraws, approves, rewrites the step or changes the
+  charter, and the tool tries, commits and checks. The bookkeeping decides what can happen, and not the code under test. After
+  each one the record must raise no problem and give the right next action. Then a commit is added that nobody asked
+  for, or a try that proves nothing, and that must be a problem.
+
+**Can part 4 fail?** We put eight faults into the code, one at a time, on the practice project. Each was noticed, and one of
+them was the gap of the second version.
+
+**Prediction:** all four parts are met. We said so last time too, and were wrong.
+
+**Rule:** as before. No miss among the judged cases, no false alarm, enough cases, scored once. Part 4 allows no wrong order.
+
+**What could be wrong while everything passes?**
+
+- The orders are about one step, up to 7 events. Two steps that are both tried again are only in the twelve projects.
+- The bookkeeping and the code come from the same people, so both can share a mistake about what *should* happen.
+- After the owner's answer "try again" was replaced by "accept", a proven commit would still be taken. The record cannot tell which
+  came first. The coordinator does not make one. This is known and not tested.
+
 ## How to run
 
 ```sh
@@ -176,4 +209,5 @@ python run_record.py practice
 python run_record.py count      # how many cases, without running the check
 python run_record.py score      # the first version's projects
 python run_record.py again      # the second version
+python run_record.py third      # the third version
 ```

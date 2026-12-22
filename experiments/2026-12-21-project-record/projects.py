@@ -242,7 +242,7 @@ class Project:
 
     def _accepted(self, id: str) -> bool:
         said = self.answers.get((id, self.covered[0])) if self.covered else None
-        return bool(said) and said[-1] == "accept"
+        return said is not None and said[-1] == "accept"
 
     def _left(self, id: str) -> int:
         """Tries that the owner's last answer still allows. One answer allows two."""
@@ -284,10 +284,10 @@ class Project:
             })  # fmt: skip
         covered = self.covered
         fits = covered and covered[1] == digest(self.now.charter) and counted <= covered[2]
-        for step in steps:
-            step["accepted"] &= bool(fits)
-            if step["status"] == "unproven" and fits:
-                step["tries_left"] = self._left(step["id"])
+        for one in steps:
+            one["accepted"] &= bool(fits)
+            if one["status"] == "unproven" and fits:
+                one["tries_left"] = self._left(one["id"])
         return {
             "charter": digest(self.now.charter), "charter_approved": self.signed, "steps": steps,
             "finished": len(counted), "last_commit": self.now.commits[-1].name,
