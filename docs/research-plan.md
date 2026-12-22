@@ -10,9 +10,9 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Job | Measured? | Latest result | Bar |
 |---|---|---|---|
 | Understand the brief | No | None | Below |
-| Keep track of the project | **First question** | **Met, on made-up projects.** No miss in 2,099 wrong records and 392 false "finished". The second question, changed requirements, is not measured | Below |
+| Keep track of the project | **First question** | **Missed.** Met on the first made-up projects, but on twelve new ones 2 false alarms in 139 clean stops. The cause is mended, and a third version comes on new projects | Below |
 | Plan and instruct | No | None | Below |
-| Verify the work | **Yes** | **Missed.** 4 of 39 wrong pieces called "done" | [The four limits](../README.md#roadmap), then the sealed set |
+| Verify the work | **Yes** | **Met on our own tasks, not confirmed.** 1 of 81 wrong pieces called "done", 76 of 95 correct ones pass | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
 
 ## The main study: does supervision help?
@@ -91,7 +91,8 @@ worth of work, and between 360 and 540 if C needs 1.5 to 2.5 times as much.
 - **Verifier:** 8 minutes for each stop with three sets of checks, and 20 to 26 with second solutions too, measured on small
   tasks. Larger projects may take longer.
 
-**To make the guesses smaller first:** run arm A once on three projects, about 17 steps. That is free with the local agent
+**To make the guesses smaller first**, the owner has agreed to the free one ([plan and
+limits](../experiments/2026-12-22-agent-alone/README.md)): run arm A once on three projects, about 17 steps. That is free with the local agent
 and takes 4 to 11 hours. With a stronger one it costs $15 to $30. It shows whether the agent is good enough for the study to mean
 anything, and those projects are not used again.
 
@@ -144,7 +145,7 @@ run passes or fails.
   group of cases, a number we report, or a stated limit. Added on 21 December 2026, before any score for the four new
   jobs.
 
-## 1. Verify the work (now)
+## 1. Verify the work (the sealed set comes next)
 
 **Question:** do second solutions find the wrong work that no check catches? The [plan, predictions and
 rule](../experiments/2026-12-21-second-solution/README.md) are committed.
@@ -172,6 +173,27 @@ sealed set has at least 124 wrong pieces from at least 30 tasks, which leaves ro
 **Next to it: second solutions from different models.** Added on 21 December 2026, before any score. The committed run
 stays as it is. The [plan and rule](../experiments/2026-12-21-second-solution/README.md) of this arm are in its README.
 
+The result of 22 December 2026 makes it inconclusive by its own rule before it starts, so it is not run.
+
+**Next idea: one short question where the brief is silent.** Asked for by the owner on 22 December 2026. **It is not built.**
+
+- **Why:** second solutions held back 9 correct pieces only because the brief left a case open. Those were 149 different
+  cases, but [only 7 questions](../experiments/2026-12-21-second-solution/README.md#how-many-questions-the-owner-would-have-had).
+- **What the owner sees:** the shortest case, what the work gives and what the other solutions give. The answers are "this
+  one", "the other one", "either is fine" and "this never happens".
+- **What the tool does with it:** "this one" and "the other one" become an approved example. The last two cannot be an
+  example, because there is no single right result. They become a line in the brief that the owner approves.
+- **The hard part is the kind.** An answer about one case settles only that case. Only 1 of the 9 pieces would have been
+  released by it. So the question has to name the kind, such as "a letter followed by 0". A model may propose the
+  wording. Code then sorts the cases that differ by it, and the owner sees one that fits and one that does not.
+- **First ask the brief.** 4 of the 7 questions were already answered in it. Such cases should be dropped before the owner
+  hears of them, and only on a line of the brief that is shown with it. A wrong drop would hide a real fault, so
+  dropped cases are kept and counted.
+- **Test before use:** the same trials with 71 real faults and 9 silent cases. **It must not drop or release one of the 71
+  faults.** Prediction: at most one question for each two tasks, and at least 7 of the 9 released.
+- **What could be wrong while every check passes?** The owner says "either is fine" to a case that hides a real fault of
+  another kind. So after each answer the rest of the cases are compared again.
+
 **Does sending work back help?** Added on 21 December 2026, before any run.
 
 - **Question:** after a send-back, how often is the work fixed, unchanged, or worse?
@@ -191,8 +213,8 @@ stays as it is. The [plan and rule](../experiments/2026-12-21-second-solution/RE
   recovered within two rounds, and half of the replies changed nothing. So the harm is possible and not shown for real
   failing checks. Keeping the best version was the safest rule in that study when the judge was poor.
 
-**Next idea: a doubt tree.** Designed by the owner on 21 December 2026. **It is not built, and will not be before the
-second-solution test is scored.**
+**Next idea: a doubt tree.** Designed by the owner on 21 December 2026. **It is not built.** The
+second-solution test had to be scored first.
 
 Today every stop gets the same checks. A doubt tree puts the effort where the work is most likely to be wrong.
 

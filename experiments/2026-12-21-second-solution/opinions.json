@@ -828,5 +828,6239 @@
       }
     },
     "seconds": 108
+  },
+  {
+    "task": "pages",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 900,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "pages-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "pages-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 83,
+        "any_one": 83,
+        "groups": {
+          "1 a real fault": 83
+        },
+        "kinds": {
+          "result": 83
+        },
+        "not_run": 0,
+        "shows": 83,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 37,
+            "calls": [
+              "pages(0, 2)"
+            ],
+            "work": "[1, 2]",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 38,
+            "calls": [
+              "pages(0, 7)"
+            ],
+            "work": "[1, None, 7]",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 42,
+            "calls": [
+              "pages(0, 1)"
+            ],
+            "work": "[1]",
+            "others": "raises ValueError",
+            "kind": "result"
+          }
+        ]
+      },
+      "pages-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 77,
+        "any_one": 77,
+        "groups": {
+          "1 a real fault": 77
+        },
+        "kinds": {
+          "result": 77
+        },
+        "not_run": 0,
+        "shows": 77,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 16,
+            "calls": [
+              "pages(4, 5)"
+            ],
+            "work": "[1, None, 3, 4, 5]",
+            "others": "[1, 2, 3, 4, 5]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 27,
+            "calls": [
+              "pages(4, 9)"
+            ],
+            "work": "[1, None, 3, 4, 5, None, 9]",
+            "others": "[1, 2, 3, 4, 5, None, 9]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 33,
+            "calls": [
+              "pages(5, 8)"
+            ],
+            "work": "[1, None, 4, 5, 6, None, 8]",
+            "others": "[1, None, 4, 5, 6, 7, 8]",
+            "kind": "result"
+          }
+        ]
+      },
+      "pages-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 84,
+        "any_one": 84,
+        "groups": {
+          "1 a real fault": 84
+        },
+        "kinds": {
+          "result": 84
+        },
+        "not_run": 0,
+        "shows": 84,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 20,
+            "calls": [
+              "pages(5, 5)"
+            ],
+            "work": "[1, None, 5]",
+            "others": "[1, None, 4, 5]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "pages(7, 7)"
+            ],
+            "work": "[1, None, 7]",
+            "others": "[1, None, 6, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 48,
+            "calls": [
+              "pages(5, 5)"
+            ],
+            "work": "[1, None, 5]",
+            "others": "[1, None, 4, 5]",
+            "kind": "result"
+          }
+        ]
+      },
+      "pages-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 397,
+        "any_one": 397,
+        "groups": {
+          "1 a real fault": 397
+        },
+        "kinds": {
+          "result": 397
+        },
+        "not_run": 0,
+        "shows": 397,
+        "branches": [
+          15,
+          18
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "pages(3, 7)"
+            ],
+            "work": "[1, 2, 3, 4, 5, None]",
+            "others": "[1, 2, 3, 4, None, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "pages(3, 7)"
+            ],
+            "work": "[1, 2, 3, 4, 5, None]",
+            "others": "[1, 2, 3, 4, None, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 20,
+            "calls": [
+              "pages(5, 5)"
+            ],
+            "work": "[1, 2, 3, 4, 5]",
+            "others": "[1, None, 4, 5]",
+            "kind": "result"
+          }
+        ]
+      },
+      "pages-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 425,
+        "any_one": 425,
+        "groups": {
+          "1 a real fault": 425
+        },
+        "kinds": {
+          "result": 425
+        },
+        "not_run": 0,
+        "shows": 425,
+        "branches": [
+          16,
+          16
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "pages(3, 7)"
+            ],
+            "work": "[1, 2, 3, 4, 5, None]",
+            "others": "[1, 2, 3, 4, None, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "pages(3, 7)"
+            ],
+            "work": "[1, 2, 3, 4, 5, None]",
+            "others": "[1, 2, 3, 4, None, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 16,
+            "calls": [
+              "pages(4, 5)"
+            ],
+            "work": "[2, 3, 4, 5]",
+            "others": "[1, 2, 3, 4, 5]",
+            "kind": "result"
+          }
+        ]
+      },
+      "pages-2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 446,
+        "any_one": 446,
+        "groups": {
+          "1 a real fault": 446
+        },
+        "kinds": {
+          "result": 446
+        },
+        "not_run": 0,
+        "shows": 446,
+        "branches": [
+          13,
+          14
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "pages(3, 7)"
+            ],
+            "work": "[1, 2, 3, 4, 6, 7]",
+            "others": "[1, 2, 3, 4, None, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "pages(3, 7)"
+            ],
+            "work": "[1, 2, 3, 4, 6, 7]",
+            "others": "[1, 2, 3, 4, None, 7]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 16,
+            "calls": [
+              "pages(4, 5)"
+            ],
+            "work": "[1, 3, 4, 5]",
+            "others": "[1, 2, 3, 4, 5]",
+            "kind": "result"
+          }
+        ]
+      },
+      "pages-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 900,
+        "any_one": 900,
+        "groups": {
+          "1 a real fault": 900
+        },
+        "kinds": {
+          "unfinished": 900
+        },
+        "not_run": 0,
+        "shows": 900,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 2,
+            "calls": [
+              "pages(1, 2)"
+            ],
+            "work": "IndentationError: expected an indented block after 'else' statement on line 90 (pages.py, line 94)",
+            "others": "[1, 2]",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 4,
+            "calls": [
+              "pages(1, 1)"
+            ],
+            "work": "IndentationError: expected an indented block after 'else' statement on line 90 (pages.py, line 94)",
+            "others": "[1]",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 6,
+            "calls": [
+              "pages(2, 3)"
+            ],
+            "work": "IndentationError: expected an indented block after 'else' statement on line 90 (pages.py, line 94)",
+            "others": "[1, 2, 3]",
+            "kind": "unfinished"
+          }
+        ]
+      },
+      "pages-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "pages-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      },
+      "pages-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 80
+  },
+  {
+    "task": "runs",
+    "trials": 3,
+    "usable": [
+      false,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 883,
+    "wrong": [
+      true,
+      false,
+      false
+    ],
+    "work": {
+      "runs-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": []
+      },
+      "runs-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 122,
+        "any_one": 122,
+        "groups": {
+          "1 a real fault": 122
+        },
+        "kinds": {
+          "result": 122
+        },
+        "not_run": 0,
+        "shows": 122,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 7,
+            "calls": [
+              "pack('aa')"
+            ],
+            "work": "'aa'",
+            "others": "'2a'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 134,
+            "calls": [
+              "pack('CaaA')"
+            ],
+            "work": "'CaaA'",
+            "others": "'C2aA'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 200,
+            "calls": [
+              "pack('cCaa')"
+            ],
+            "work": "'cCaa'",
+            "others": "'cC2a'",
+            "kind": "result"
+          }
+        ]
+      },
+      "runs-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 87,
+        "any_one": 87,
+        "groups": {
+          "1 a real fault": 87
+        },
+        "kinds": {
+          "result": 87
+        },
+        "not_run": 0,
+        "shows": 87,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 83,
+            "calls": [
+              "unpack('10')"
+            ],
+            "work": "'0'",
+            "others": "'ValueError'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 131,
+            "calls": [
+              "unpack('10')"
+            ],
+            "work": "'0'",
+            "others": "'ValueError'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 168,
+            "calls": [
+              "unpack('10')"
+            ],
+            "work": "'0'",
+            "others": "'ValueError'",
+            "kind": "result"
+          }
+        ]
+      },
+      "runs-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 423,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 477,
+        "differ": 3,
+        "any_one": 3,
+        "groups": {
+          "1 a real fault": 3
+        },
+        "kinds": {
+          "unfinished": 3
+        },
+        "not_run": 0,
+        "shows": 3,
+        "branches": [
+          9,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 2,
+            "calls": [
+              "pack('')",
+              "unpack('')",
+              "unpack('a3')"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "['', '', '', 'a3', raises ValueError]",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "pack('BBBBBBBBBBB')",
+              "unpack('11B')",
+              "unpack('abc1')"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "['BBBBBBBBBBB', '11B', 'BBBBBBBBBBB', 'abc1', raises ValueError]",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "pack('ZbaxYaBA')",
+              "unpack('ZbaxYaBA')",
+              "unpack('a3')"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "['ZbaxYaBA', 'ZbaxYaBA', 'ZbaxYaBA', 'a3', raises ValueError]",
+            "kind": "unfinished"
+          }
+        ]
+      },
+      "runs-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 213,
+        "any_one": 213,
+        "groups": {
+          "1 a real fault": 213
+        },
+        "kinds": {
+          "result": 213
+        },
+        "not_run": 0,
+        "shows": 213,
+        "branches": [
+          21,
+          26
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 16,
+            "calls": [
+              "pack('bb')",
+              "unpack('2b')"
+            ],
+            "work": "'ValueError'",
+            "others": "'bb'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 47,
+            "calls": [
+              "pack('AA')",
+              "unpack('2A')"
+            ],
+            "work": "'ValueError'",
+            "others": "'AA'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 115,
+            "calls": [
+              "pack('ccC')",
+              "unpack('2cC')"
+            ],
+            "work": "'ValueError'",
+            "others": "'ccC'",
+            "kind": "result"
+          }
+        ]
+      },
+      "runs-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 426,
+        "any_one": 426,
+        "groups": {
+          "1 a real fault": 409,
+          "4 the brief is silent": 17
+        },
+        "kinds": {
+          "result": 426
+        },
+        "not_run": 0,
+        "shows": 409,
+        "branches": [
+          19,
+          22
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 23,
+            "calls": [
+              "unpack('1')"
+            ],
+            "work": "'IndexError'",
+            "others": "'ValueError'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 40,
+            "calls": [
+              "unpack('4')"
+            ],
+            "work": "'IndexError'",
+            "others": "'ValueError'",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 76,
+            "calls": [
+              "unpack('1')"
+            ],
+            "work": "'IndexError'",
+            "others": "'ValueError'",
+            "kind": "result"
+          }
+        ]
+      },
+      "runs-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          18,
+          18
+        ],
+        "shortest": []
+      },
+      "runs-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          20,
+          24
+        ],
+        "shortest": []
+      },
+      "runs-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      },
+      "runs-control1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 17,
+        "any_one": 17,
+        "groups": {
+          "4 the brief is silent": 17
+        },
+        "kinds": {
+          "result": 17
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 8,
+            "calls": [
+              "unpack('Z0')"
+            ],
+            "work": "{'unpack_error': 'Z'}",
+            "others": "{'unpack_error': raises ValueError}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 34,
+            "calls": [
+              "unpack('a0')"
+            ],
+            "work": "{'unpack_error': 'a'}",
+            "others": "{'unpack_error': raises ValueError}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 59,
+            "calls": [
+              "unpack('b0')"
+            ],
+            "work": "{'unpack_error': 'b'}",
+            "others": "{'unpack_error': raises ValueError}",
+            "kind": "result"
+          }
+        ]
+      },
+      "runs-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 145
+  },
+  {
+    "task": "clock",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 890,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "clock-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "clock-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 40,
+        "any_one": 40,
+        "groups": {
+          "1 a real fault": 40
+        },
+        "kinds": {
+          "result": 40
+        },
+        "not_run": 0,
+        "shows": 40,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 3,
+            "calls": [
+              "add_minutes('23:59', 1)"
+            ],
+            "work": "'24:00'",
+            "others": "'00:00'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 10,
+            "calls": [
+              "add_minutes('23:59', 1)"
+            ],
+            "work": "'24:00'",
+            "others": "'00:00'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 12,
+            "calls": [
+              "add_minutes('23:59', 1)"
+            ],
+            "work": "'24:00'",
+            "others": "'00:00'",
+            "kind": "result"
+          }
+        ]
+      },
+      "clock-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 450,
+        "any_one": 450,
+        "groups": {
+          "1 a real fault": 450
+        },
+        "kinds": {
+          "result": 450
+        },
+        "not_run": 0,
+        "shows": 450,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "add_minutes('00:15', 0)"
+            ],
+            "work": "'0:15'",
+            "others": "'00:15'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 2,
+            "calls": [
+              "add_minutes('00:15', 0)"
+            ],
+            "work": "'0:15'",
+            "others": "'00:15'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 4,
+            "calls": [
+              "add_minutes('00:00', 0)"
+            ],
+            "work": "'0:00'",
+            "others": "'00:00'",
+            "kind": "result"
+          }
+        ]
+      },
+      "clock-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 160,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 740,
+        "differ": 3,
+        "any_one": 3,
+        "groups": {
+          "1 a real fault": 3
+        },
+        "kinds": {
+          "unfinished": 3
+        },
+        "not_run": 0,
+        "shows": 3,
+        "branches": [
+          3,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "add_minutes('00:15', -20)"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "'23:55'",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 31,
+            "calls": [
+              "add_minutes('00:00', -20)"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "'23:40'",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 37,
+            "calls": [
+              "add_minutes('00:00', -20)"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "'23:40'",
+            "kind": "unfinished"
+          }
+        ]
+      },
+      "clock-0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "clock-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "clock-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "clock-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "clock-control0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 10,
+        "any_one": 10,
+        "groups": {
+          "4 the brief is silent": 10
+        },
+        "kinds": {
+          "result": 10
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 67,
+            "calls": [
+              "add_minutes('10-00', 5)"
+            ],
+            "work": "'10:05'",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 89,
+            "calls": [
+              "add_minutes('10-00', 5)"
+            ],
+            "work": "'10:05'",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 121,
+            "calls": [
+              "add_minutes('10-00', 5)"
+            ],
+            "work": "'10:05'",
+            "others": "raises ValueError",
+            "kind": "result"
+          }
+        ]
+      },
+      "clock-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "clock-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 126
+  },
+  {
+    "task": "votes",
+    "trials": 2,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 600,
+    "known": 600,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "votes-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "votes-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 94,
+        "any_one": 94,
+        "groups": {
+          "1 a real fault": 94
+        },
+        "kinds": {
+          "result": 94
+        },
+        "not_run": 0,
+        "shows": 94,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "winner(['Bob', 'Alice'])"
+            ],
+            "work": "'Bob'",
+            "others": "None",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 50,
+            "calls": [
+              "winner(['Bob', 'Alice'])"
+            ],
+            "work": "'Bob'",
+            "others": "None",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 179,
+            "calls": [
+              "winner(['Bob', 'Alice'])"
+            ],
+            "work": "'Bob'",
+            "others": "None",
+            "kind": "result"
+          }
+        ]
+      },
+      "votes-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 31,
+        "any_one": 31,
+        "groups": {
+          "1 a real fault": 31
+        },
+        "kinds": {
+          "result": 31
+        },
+        "not_run": 0,
+        "shows": 31,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 262,
+            "calls": [
+              "winner(['', 'Bob'])"
+            ],
+            "work": "None",
+            "others": "'Bob'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 289,
+            "calls": [
+              "winner(['', 'Bob'])"
+            ],
+            "work": "None",
+            "others": "'Bob'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 44,
+            "calls": [
+              "winner([' ', 'Bob'])"
+            ],
+            "work": "None",
+            "others": "'Bob'",
+            "kind": "result"
+          }
+        ]
+      },
+      "votes-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 42,
+        "any_one": 42,
+        "groups": {
+          "1 a real fault": 42
+        },
+        "kinds": {
+          "result": 42
+        },
+        "not_run": 0,
+        "shows": 42,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 131,
+            "calls": [
+              "winner(['bob ', 'BOB'])"
+            ],
+            "work": "'BOB'",
+            "others": "'bob'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 145,
+            "calls": [
+              "winner(['BOB', 'bob '])"
+            ],
+            "work": "'bob'",
+            "others": "'BOB'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 44,
+            "calls": [
+              "winner(['alice', ' Alice'])"
+            ],
+            "work": "'Alice'",
+            "others": "'alice'",
+            "kind": "result"
+          }
+        ]
+      },
+      "votes-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 313,
+        "any_one": 313,
+        "groups": {
+          "1 a real fault": 313
+        },
+        "kinds": {
+          "result": 313
+        },
+        "not_run": 0,
+        "shows": 313,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 148,
+            "calls": [
+              "winner(['Bob'])"
+            ],
+            "work": "'bob'",
+            "others": "'Bob'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 235,
+            "calls": [
+              "winner(['Bob'])"
+            ],
+            "work": "'bob'",
+            "others": "'Bob'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 3,
+            "calls": [
+              "winner(['Bob'])"
+            ],
+            "work": "'bob'",
+            "others": "'Bob'",
+            "kind": "result"
+          }
+        ]
+      },
+      "votes-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": []
+      },
+      "votes-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          11,
+          12
+        ],
+        "shortest": []
+      },
+      "votes-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": []
+      },
+      "votes-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "votes-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "votes-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 57
+  },
+  {
+    "task": "editor",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      false
+    ],
+    "cases": 900,
+    "known": 900,
+    "wrong": [
+      false,
+      false,
+      true
+    ],
+    "work": {
+      "editor-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "editor-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 124,
+        "any_one": 124,
+        "groups": {
+          "1 a real fault": 124
+        },
+        "kinds": {
+          "result": 124
+        },
+        "not_run": 0,
+        "shows": 124,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 1,
+            "calls": [
+              "Editor()",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()"
+            ],
+            "work": "[None, None, None, None, None, None, None, None, None, None, None, None, 'xx']",
+            "others": "[None, None, None, None, None, None, None, None, None, None, None, None, 'x']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 3,
+            "calls": [
+              "Editor()",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()"
+            ],
+            "work": "[None, None, None, None, None, None, None, None, None, None, None, None, 'xx']",
+            "others": "[None, None, None, None, None, None, None, None, None, None, None, None, 'x']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 5,
+            "calls": [
+              "Editor()",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.type('x')",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()"
+            ],
+            "work": "[None, None, None, None, None, None, None, None, None, None, None, None, 'xx']",
+            "others": "[None, None, None, None, None, None, None, None, None, None, None, None, 'x']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 250,
+        "any_one": 250,
+        "groups": {
+          "1 a real fault": 250
+        },
+        "kinds": {
+          "result": 250
+        },
+        "not_run": 0,
+        "shows": 250,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 0,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.type('b')",
+              "Editor.redo()"
+            ],
+            "work": "[None, None, None, None, 'a']",
+            "others": "[None, None, None, None, 'b']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 10,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.type('b')",
+              "Editor.redo()"
+            ],
+            "work": "[None, None, None, None, 'a']",
+            "others": "[None, None, None, None, 'b']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 38,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.type('b')",
+              "Editor.redo()"
+            ],
+            "work": "[None, None, None, None, 'a']",
+            "others": "[None, None, None, None, 'b']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 257,
+        "any_one": 257,
+        "groups": {
+          "1 a real fault": 257
+        },
+        "kinds": {
+          "result": 257
+        },
+        "not_run": 0,
+        "shows": 257,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 11,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.type('')",
+              "Editor.undo()"
+            ],
+            "work": "[None, None, None, 'a']",
+            "others": "[None, None, None, '']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 12,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.type('')",
+              "Editor.undo()"
+            ],
+            "work": "[None, None, None, 'a']",
+            "others": "[None, None, None, '']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 13,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.type('')",
+              "Editor.undo()"
+            ],
+            "work": "[None, None, None, 'a']",
+            "others": "[None, None, None, '']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 394,
+        "any_one": 394,
+        "groups": {
+          "1 a real fault": 394
+        },
+        "kinds": {
+          "result": 394
+        },
+        "not_run": 0,
+        "shows": 394,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 128,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, 'a', None, '', None, 'a', None, '']",
+            "others": "[None, 'a', None, '', None, 'a', None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 226,
+            "calls": [
+              "Editor()",
+              "Editor.redo()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, '', None, 'a', None, '', None, 'a', None, 'a', None, '']",
+            "others": "[None, '', None, 'a', None, '', None, 'a', None, '', None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 250,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.redo()",
+              "Editor.undo()"
+            ],
+            "work": "[None, 'a', None, '', None, '', None, '', None, 'a', None, 'a']",
+            "others": "[None, 'a', None, '', None, '', None, '', None, 'a', None, '']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 298,
+        "any_one": 298,
+        "groups": {
+          "1 a real fault": 298
+        },
+        "kinds": {
+          "result": 298
+        },
+        "not_run": 0,
+        "shows": 298,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 226,
+            "calls": [
+              "Editor()",
+              "Editor.redo()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, '', None, 'a', None, '', None, 'a', None, 'a', None, 'a']",
+            "others": "[None, '', None, 'a', None, '', None, 'a', None, '', None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 250,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.redo()",
+              "Editor.undo()"
+            ],
+            "work": "[None, 'a', None, '', None, '', None, '', None, 'a', None, 'a']",
+            "others": "[None, 'a', None, '', None, '', None, '', None, 'a', None, '']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 98,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.undo()",
+              "Editor.redo()",
+              "Editor.undo()"
+            ],
+            "work": "[None, 'a', None, 'aa', None, 'a', None, '', None, 'a', None, 'a']",
+            "others": "[None, 'a', None, 'aa', None, 'a', None, '', None, 'a', None, '']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 458,
+        "any_one": 458,
+        "groups": {
+          "1 a real fault": 458
+        },
+        "kinds": {
+          "result": 458
+        },
+        "not_run": 0,
+        "shows": 458,
+        "branches": [
+          8,
+          14
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 185,
+            "calls": [
+              "Editor()",
+              "Editor.type('c')",
+              "Editor.type('c')"
+            ],
+            "work": "[None, 'c', None, 'c']",
+            "others": "[None, 'c', None, 'cc']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 277,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, 'a', None, '', None, '']",
+            "others": "[None, 'a', None, '', None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 17,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, None, None, '']",
+            "others": "[None, None, None, 'a']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 352,
+        "any_one": 352,
+        "groups": {
+          "1 a real fault": 352
+        },
+        "kinds": {
+          "result": 352
+        },
+        "not_run": 0,
+        "shows": 352,
+        "branches": [
+          8,
+          16
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 277,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, 'a', None, '', None, '']",
+            "others": "[None, 'a', None, '', None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 17,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, None, None, '']",
+            "others": "[None, None, None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 23,
+            "calls": [
+              "Editor()",
+              "Editor.type('a')",
+              "Editor.undo()",
+              "Editor.redo()"
+            ],
+            "work": "[None, None, None, '']",
+            "others": "[None, None, None, 'a']",
+            "kind": "result"
+          }
+        ]
+      },
+      "editor-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "editor-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      },
+      "editor-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 78
+  },
+  {
+    "task": "coins",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 870,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "coins-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      },
+      "coins-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 157,
+        "any_one": 157,
+        "groups": {
+          "1 a real fault": 157
+        },
+        "kinds": {
+          "result": 157
+        },
+        "not_run": 0,
+        "shows": 157,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 4,
+            "calls": [
+              "change(0, [5])"
+            ],
+            "work": "None",
+            "others": "[]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 123,
+            "calls": [
+              "change(0, [3])"
+            ],
+            "work": "None",
+            "others": "[]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 39,
+            "calls": [
+              "change(0, [37])"
+            ],
+            "work": "None",
+            "others": "[]",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 257,
+        "any_one": 257,
+        "groups": {
+          "1 a real fault": 257
+        },
+        "kinds": {
+          "result": 257
+        },
+        "not_run": 0,
+        "shows": 257,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 235,
+            "calls": [
+              "change(5, [2])"
+            ],
+            "work": "[2, 2]",
+            "others": "None",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 7,
+            "calls": [
+              "change(1, [35])"
+            ],
+            "work": "[]",
+            "others": "None",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 15,
+            "calls": [
+              "change(2, [11])"
+            ],
+            "work": "[]",
+            "others": "None",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 72,
+        "any_one": 72,
+        "groups": {
+          "1 a real fault": 65,
+          "4 the brief is silent": 7
+        },
+        "kinds": {
+          "result": 72
+        },
+        "not_run": 0,
+        "shows": 65,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 3,
+            "calls": [
+              "change(6, [1, 3, 4])"
+            ],
+            "work": "[4, 1, 1]",
+            "others": "[3, 3]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 10,
+            "calls": [
+              "change(6, [1, 3, 4])"
+            ],
+            "work": "[4, 1, 1]",
+            "others": "[3, 3]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 11,
+            "calls": [
+              "change(6, [1, 3, 4])"
+            ],
+            "work": "[4, 1, 1]",
+            "others": "[3, 3]",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 235,
+        "any_one": 235,
+        "groups": {
+          "1 a real fault": 205,
+          "4 the brief is silent": 30
+        },
+        "kinds": {
+          "result": 235
+        },
+        "not_run": 0,
+        "shows": 205,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 148,
+            "calls": [
+              "change(9, [2, 5])"
+            ],
+            "work": "[2, 2, 5]",
+            "others": "[5, 2, 2]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 214,
+            "calls": [
+              "change(7, [2, 5])"
+            ],
+            "work": "[2, 5]",
+            "others": "[5, 2]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "change(36, [2, 5])"
+            ],
+            "work": "[2, 2, 2, 5, 5, 5, 5, 5, 5]",
+            "others": "[5, 5, 5, 5, 5, 5, 2, 2, 2]",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 134,
+        "any_one": 134,
+        "groups": {
+          "1 a real fault": 122,
+          "4 the brief is silent": 12
+        },
+        "kinds": {
+          "result": 134
+        },
+        "not_run": 0,
+        "shows": 122,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 60,
+            "calls": [
+              "change(8, [2, 5])"
+            ],
+            "work": "None",
+            "others": "[2, 2, 2, 2]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "change(36, [2, 5])"
+            ],
+            "work": "None",
+            "others": "[5, 5, 5, 5, 5, 5, 2, 2, 2]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 23,
+            "calls": [
+              "change(21, [2, 5])"
+            ],
+            "work": "None",
+            "others": "[5, 5, 5, 2, 2, 2]",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 235,
+        "any_one": 235,
+        "groups": {
+          "1 a real fault": 205,
+          "4 the brief is silent": 30
+        },
+        "kinds": {
+          "result": 235
+        },
+        "not_run": 0,
+        "shows": 205,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 148,
+            "calls": [
+              "change(9, [2, 5])"
+            ],
+            "work": "[2, 2, 5]",
+            "others": "[5, 2, 2]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 214,
+            "calls": [
+              "change(7, [2, 5])"
+            ],
+            "work": "[2, 5]",
+            "others": "[5, 2]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "change(36, [2, 5])"
+            ],
+            "work": "[2, 2, 2, 5, 5, 5, 5, 5, 5]",
+            "others": "[5, 5, 5, 5, 5, 5, 2, 2, 2]",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 72,
+        "any_one": 72,
+        "groups": {
+          "1 a real fault": 65,
+          "4 the brief is silent": 7
+        },
+        "kinds": {
+          "result": 72
+        },
+        "not_run": 0,
+        "shows": 65,
+        "branches": [
+          21,
+          22
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 3,
+            "calls": [
+              "change(6, [1, 3, 4])"
+            ],
+            "work": "[4, 1, 1]",
+            "others": "[3, 3]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 10,
+            "calls": [
+              "change(6, [1, 3, 4])"
+            ],
+            "work": "[4, 1, 1]",
+            "others": "[3, 3]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 11,
+            "calls": [
+              "change(6, [1, 3, 4])"
+            ],
+            "work": "[4, 1, 1]",
+            "others": "[3, 3]",
+            "kind": "result"
+          }
+        ]
+      },
+      "coins-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "coins-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": []
+      },
+      "coins-control2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 30,
+        "any_one": 30,
+        "groups": {
+          "4 the brief is silent": 30
+        },
+        "kinds": {
+          "result": 30
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 15,
+            "calls": [
+              "change(9, [1, 3, 4])"
+            ],
+            "work": "[3, 3, 3]",
+            "others": "[4, 4, 1]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 28,
+            "calls": [
+              "change(45, [1, 3, 4])"
+            ],
+            "work": "[4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+            "others": "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 69,
+            "calls": [
+              "change(17, [1, 3, 4])"
+            ],
+            "work": "[4, 4, 3, 3, 3]",
+            "others": "[4, 4, 4, 4, 1]",
+            "kind": "result"
+          }
+        ]
+      }
+    },
+    "seconds": 74
+  },
+  {
+    "task": "grades",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 900,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "grades-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "grades-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 227,
+        "any_one": 227,
+        "groups": {
+          "1 a real fault": 227
+        },
+        "kinds": {
+          "result": 227
+        },
+        "not_run": 0,
+        "shows": 227,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 20,
+            "calls": [
+              "grade(3, 6)"
+            ],
+            "work": "'F'",
+            "others": "'C'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 34,
+            "calls": [
+              "grade(3, 4)"
+            ],
+            "work": "'C'",
+            "others": "'B'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 40,
+            "calls": [
+              "grade(1, 2)"
+            ],
+            "work": "'F'",
+            "others": "'C'",
+            "kind": "result"
+          }
+        ]
+      },
+      "grades-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 609,
+        "any_one": 609,
+        "groups": {
+          "1 a real fault": 609
+        },
+        "kinds": {
+          "result": 609
+        },
+        "not_run": 0,
+        "shows": 609,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 2,
+            "calls": [
+              "grade(7, 1)"
+            ],
+            "work": "['A', 'A', 'B', 'A', 'B', 'C', 'B', 'A', 'B', 'F', raises ValueError, 'A', raises ValueError, raises ValueError]",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 99,
+            "calls": [
+              "grade(4, 1)"
+            ],
+            "work": "['A', 'F', 'C', 'A', 'A', 'C', 'B', 'A', 'B', 'F', raises ValueError, 'A', raises ValueError, raises ValueError]",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 143,
+            "calls": [
+              "grade(5, 1)"
+            ],
+            "work": "['A', 'F', 'F', 'F', 'A', 'C', 'B', 'A', 'B', 'F', raises ValueError, 'A', raises ValueError, raises ValueError]",
+            "others": "raises ValueError",
+            "kind": "result"
+          }
+        ]
+      },
+      "grades-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 13,
+        "any_one": 13,
+        "groups": {
+          "1 a real fault": 13
+        },
+        "kinds": {
+          "result": 13
+        },
+        "not_run": 0,
+        "shows": 13,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 257,
+            "calls": [
+              "grade(61, 68)"
+            ],
+            "work": "'A'",
+            "others": "'B'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 285,
+            "calls": [
+              "grade(96, 100)",
+              "grade(82, 100)",
+              "grade(50, 100)",
+              "grade(3, 100)",
+              "grade(-1, 100)",
+              "grade(101, 100)",
+              "grade(50, 0)",
+              "grade(50, -10)",
+              "grade(100, 100)",
+              "grade(0, 100)",
+              "grade(161, 179)"
+            ],
+            "work": "{'A_case': 'A', 'B_case': 'B', 'C_case': 'C', 'F_case': 'F', 'Max_Point_Edge': 'A', 'Neg_Max_Error': raises ValueError, 'Neg_Points_Error': raises ValueError, 'Over_Points_Error': raises ValueError, 'Random_Case': 'A', 'Zero_Max_Error': raises ValueError, 'Zero_Point_Edge': 'F'}",
+            "others": "{'A_case': 'A', 'B_case': 'B', 'C_case': 'C', 'F_case': 'F', 'Max_Point_Edge': 'A', 'Neg_Max_Error': raises ValueError, 'Neg_Points_Error': raises ValueError, 'Over_Points_Error': raises ValueError, 'Random_Case': 'B', 'Zero_Max_Error': raises ValueError, 'Zero_Point_Edge': 'F'}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 32,
+            "calls": [
+              "grade(90, 100)",
+              "grade(89, 100)",
+              "grade(74, 100)",
+              "grade(49, 100)",
+              "grade(-1, 100)",
+              "grade(101, 100)",
+              "grade(50, 0)",
+              "grade(50, -10)",
+              "grade(100, 100)",
+              "grade(0, 100)",
+              "grade(480, 536)"
+            ],
+            "work": "{'A_case': 'A', 'B_case': 'B', 'C_case': 'C', 'F_case': 'F', 'Max_Point_Edge': 'A', 'Neg_Max_Error': raises ValueError, 'Neg_Points_Error': raises ValueError, 'Over_Points_Error': raises ValueError, 'Random_Case': 'A', 'Zero_Max_Error': raises ValueError, 'Zero_Point_Edge': 'F'}",
+            "others": "{'A_case': 'A', 'B_case': 'B', 'C_case': 'C', 'F_case': 'F', 'Max_Point_Edge': 'A', 'Neg_Max_Error': raises ValueError, 'Neg_Points_Error': raises ValueError, 'Over_Points_Error': raises ValueError, 'Random_Case': 'B', 'Zero_Max_Error': raises ValueError, 'Zero_Point_Edge': 'F'}",
+            "kind": "result"
+          }
+        ]
+      },
+      "grades-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 498,
+        "any_one": 498,
+        "groups": {
+          "1 a real fault": 498
+        },
+        "kinds": {
+          "result": 498
+        },
+        "not_run": 0,
+        "shows": 498,
+        "branches": [
+          7,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "grade(1, 1)"
+            ],
+            "work": "'F'",
+            "others": "'A'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "grade(1, 1)"
+            ],
+            "work": "'F'",
+            "others": "'A'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 4,
+            "calls": [
+              "grade(4, 4)"
+            ],
+            "work": "'F'",
+            "others": "'A'",
+            "kind": "result"
+          }
+        ]
+      },
+      "grades-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": []
+      },
+      "grades-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": []
+      },
+      "grades-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          12,
+          12
+        ],
+        "shortest": []
+      },
+      "grades-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "grades-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "grades-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 80
+  },
+  {
+    "task": "cache",
+    "trials": 1,
+    "usable": [
+      false,
+      true,
+      true
+    ],
+    "cases": 300,
+    "known": 300,
+    "wrong": [
+      true,
+      false,
+      false
+    ],
+    "work": {
+      "cache-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "cache-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 107,
+        "any_one": 107,
+        "groups": {
+          "1 a real fault": 107
+        },
+        "kinds": {
+          "result": 107
+        },
+        "not_run": 0,
+        "shows": 107,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 10,
+            "calls": [
+              "Cache(1)",
+              "Cache.get(1)",
+              "Cache.put(1, 'a')",
+              "Cache.get(1)"
+            ],
+            "work": "[None, None, None]",
+            "others": "[None, None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "Cache(1)",
+              "Cache.get(1)",
+              "Cache.put(1, 'a')",
+              "Cache.get(1)"
+            ],
+            "work": "[None, None, None]",
+            "others": "[None, None, 'a']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "Cache(1)",
+              "Cache.get(1)",
+              "Cache.put(1, 'a')",
+              "Cache.get(1)"
+            ],
+            "work": "[None, None, None]",
+            "others": "[None, None, 'a']",
+            "kind": "result"
+          }
+        ]
+      },
+      "cache-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 18,
+        "any_one": 18,
+        "groups": {
+          "1 a real fault": 18
+        },
+        "kinds": {
+          "result": 18
+        },
+        "not_run": 0,
+        "shows": 18,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 20,
+            "calls": [
+              "Cache(2)",
+              "Cache.put(1, 'a')",
+              "Cache.put(2, 'b')",
+              "Cache.get(1)",
+              "Cache.put(3, 'c')",
+              "Cache.get(2)"
+            ],
+            "work": "[None, None, 'a', None, 'b']",
+            "others": "[None, None, 'a', None, None]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "Cache(2)",
+              "Cache.put(1, 'a')",
+              "Cache.put(2, 'b')",
+              "Cache.get(1)",
+              "Cache.put(3, 'c')",
+              "Cache.get(2)"
+            ],
+            "work": "[None, None, 'a', None, 'b']",
+            "others": "[None, None, 'a', None, None]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 33,
+            "calls": [
+              "Cache(2)",
+              "Cache.put(1, 'a')",
+              "Cache.put(2, 'b')",
+              "Cache.get(1)",
+              "Cache.put(3, 'c')",
+              "Cache.get(2)"
+            ],
+            "work": "[None, None, 'a', None, 'b']",
+            "others": "[None, None, 'a', None, None]",
+            "kind": "result"
+          }
+        ]
+      },
+      "cache-R3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "cache-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 163,
+        "any_one": 163,
+        "groups": {
+          "1 a real fault": 163
+        },
+        "kinds": {
+          "result": 163
+        },
+        "not_run": 0,
+        "shows": 163,
+        "branches": [
+          12,
+          18
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 8,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          }
+        ]
+      },
+      "cache-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 85,
+        "any_one": 85,
+        "groups": {
+          "1 a real fault": 85
+        },
+        "kinds": {
+          "result": 85
+        },
+        "not_run": 0,
+        "shows": 85,
+        "branches": [
+          8,
+          12
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 8,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          }
+        ]
+      },
+      "cache-2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 163,
+        "any_one": 163,
+        "groups": {
+          "1 a real fault": 163
+        },
+        "kinds": {
+          "result": 163
+        },
+        "not_run": 0,
+        "shows": 163,
+        "branches": [
+          8,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 8,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          }
+        ]
+      },
+      "cache-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 85,
+        "any_one": 85,
+        "groups": {
+          "1 the answer key missed a fault": 85
+        },
+        "kinds": {
+          "result": 85
+        },
+        "not_run": 0,
+        "shows": 85,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 8,
+            "calls": [
+              "Cache(0)"
+            ],
+            "work": "[raises ValueError]",
+            "others": "[an object]",
+            "kind": "result"
+          }
+        ]
+      },
+      "cache-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "cache-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "cache-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 25
+  },
+  {
+    "task": "dates",
+    "trials": 2,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 600,
+    "known": 501,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "dates-right": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 92,
+        "any_one": 92,
+        "groups": {
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 92
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "days_in(2999, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "days_in(2122, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "days_in(2023, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 99,
+        "any_one": 99,
+        "groups": {
+          "1 a real fault": 7,
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 99
+        },
+        "not_run": 0,
+        "shows": 7,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "days_in(2999, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "days_in(2122, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "days_in(2023, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 94,
+        "any_one": 94,
+        "groups": {
+          "1 a real fault": 2,
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 94
+        },
+        "not_run": 0,
+        "shows": 2,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "days_in(2999, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "days_in(2122, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "days_in(2023, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 92,
+        "any_one": 92,
+        "groups": {
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 92
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "days_in(2999, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "days_in(2122, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "days_in(2023, 13)"
+            ],
+            "work": "31",
+            "others": "30",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 109,
+        "any_one": 109,
+        "groups": {
+          "1 a real fault": 17,
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 109
+        },
+        "not_run": 0,
+        "shows": 17,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 86,
+            "calls": [
+              "days_in(2250, 2)"
+            ],
+            "work": "2",
+            "others": "28",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 117,
+            "calls": [
+              "days_in(1601, 2)"
+            ],
+            "work": "2",
+            "others": "28",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 136,
+            "calls": [
+              "days_in(2025, 2)"
+            ],
+            "work": "2",
+            "others": "28",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 102,
+        "any_one": 102,
+        "groups": {
+          "1 a real fault": 10,
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 102
+        },
+        "not_run": 0,
+        "shows": 10,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 86,
+            "calls": [
+              "days_in(2250, 2)"
+            ],
+            "work": "20",
+            "others": "28",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 117,
+            "calls": [
+              "days_in(1601, 2)"
+            ],
+            "work": "20",
+            "others": "28",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 136,
+            "calls": [
+              "days_in(2025, 2)"
+            ],
+            "work": "20",
+            "others": "28",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "dates-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 102,
+        "any_one": 102,
+        "groups": {
+          "1 a real fault": 10,
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 102
+        },
+        "not_run": 0,
+        "shows": 10,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 86,
+            "calls": [
+              "days_in(2250, 2)"
+            ],
+            "work": "20",
+            "others": "28",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 117,
+            "calls": [
+              "days_in(1601, 2)"
+            ],
+            "work": "20",
+            "others": "28",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 136,
+            "calls": [
+              "days_in(2025, 2)"
+            ],
+            "work": "20",
+            "others": "28",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-control0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 99,
+        "any_one": 99,
+        "groups": {
+          "4 the brief is silent": 99
+        },
+        "kinds": {
+          "result": 99
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "days_in(2999, 13)"
+            ],
+            "work": "raises ValueError",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "days_in(2122, 13)"
+            ],
+            "work": "raises ValueError",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "days_in(2023, 13)"
+            ],
+            "work": "raises ValueError",
+            "others": "30",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-control1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 92,
+        "any_one": 92,
+        "groups": {
+          "4 the brief is silent": 92
+        },
+        "kinds": {
+          "result": 92
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "days_in(2999, 13)"
+            ],
+            "work": "raises IndexError",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "days_in(2122, 13)"
+            ],
+            "work": "raises IndexError",
+            "others": "30",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 3,
+            "calls": [
+              "days_in(2023, 13)"
+            ],
+            "work": "raises IndexError",
+            "others": "30",
+            "kind": "result"
+          }
+        ]
+      },
+      "dates-control2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 7,
+        "any_one": 7,
+        "groups": {
+          "4 the brief is silent": 7
+        },
+        "kinds": {
+          "result": 7
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          7,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 3,
+            "calls": [
+              "next_day(2023, 2, 30)"
+            ],
+            "work": "(2023, 2, 31)",
+            "others": "(2023, 3, 1)",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 44,
+            "calls": [
+              "next_day(1961, 4, 31)"
+            ],
+            "work": "(1961, 4, 32)",
+            "others": "(1961, 5, 1)",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 150,
+            "calls": [
+              "next_day(1600, 2, 31)"
+            ],
+            "work": "(1600, 2, 32)",
+            "others": "(1600, 3, 1)",
+            "kind": "result"
+          }
+        ]
+      }
+    },
+    "seconds": 45
+  },
+  {
+    "task": "search",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 900,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "search-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "search-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 304,
+        "any_one": 304,
+        "groups": {
+          "1 a real fault": 304
+        },
+        "kinds": {
+          "result": 304
+        },
+        "not_run": 0,
+        "shows": 304,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 37,
+            "calls": [
+              "find([10], 10)"
+            ],
+            "work": "{'case': 'ordinary', 'items': [10], 'result': -1, 'target': 10}",
+            "others": "{'case': 'ordinary', 'items': [10], 'result': 0, 'target': 10}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 16,
+            "calls": [
+              "find([1, 3], 3)"
+            ],
+            "work": "{'case': 'ordinary', 'items': [1, 3], 'result': -1, 'target': 3}",
+            "others": "{'case': 'ordinary', 'items': [1, 3], 'result': 1, 'target': 3}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 115,
+            "calls": [
+              "find([-1, 7, 10], 10)"
+            ],
+            "work": "{'case': 'ordinary', 'items': [-1, 7, 10], 'result': -1, 'target': 10}",
+            "others": "{'case': 'ordinary', 'items': [-1, 7, 10], 'result': 2, 'target': 10}",
+            "kind": "result"
+          }
+        ]
+      },
+      "search-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 77,
+        "any_one": 77,
+        "groups": {
+          "1 a real fault": 77
+        },
+        "kinds": {
+          "result": 77
+        },
+        "not_run": 0,
+        "shows": 77,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 80,
+            "calls": [
+              "find([2, 2, 3], 2)"
+            ],
+            "work": "{'case': 'ordinary', 'items': [2, 2, 3], 'result': 1, 'target': 2}",
+            "others": "{'case': 'ordinary', 'items': [2, 2, 3], 'result': 0, 'target': 2}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 157,
+            "calls": [
+              "find([-10, -10, 0], -10)"
+            ],
+            "work": "{'case': 'ordinary', 'items': [-10, -10, 0], 'result': 1, 'target': -10}",
+            "others": "{'case': 'ordinary', 'items': [-10, -10, 0], 'result': 0, 'target': -10}",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 279,
+            "calls": [
+              "find([-10, -10, -4, 5], -10)"
+            ],
+            "work": "{'case': 'ordinary', 'items': [-10, -10, -4, 5], 'result': 1, 'target': -10}",
+            "others": "{'case': 'ordinary', 'items': [-10, -10, -4, 5], 'result': 0, 'target': -10}",
+            "kind": "result"
+          }
+        ]
+      },
+      "search-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 386,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 514,
+        "differ": 3,
+        "any_one": 3,
+        "groups": {
+          "1 a real fault": 3
+        },
+        "kinds": {
+          "unfinished": 3
+        },
+        "not_run": 0,
+        "shows": 3,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 2,
+            "calls": [
+              "find([1, 2, 3], 2)",
+              "find([1, 2, 3], 1)",
+              "find([1, 2, 3], 3)",
+              "find([], 1)",
+              "find([1, 2, 2, 3], 2)",
+              "find([1, 2, 3], 4)",
+              "find([10], 10)",
+              "find([10], 5)",
+              "find([], 0)",
+              "find([0, 1, 2, 2, 2, 3, 4, 4, 5, 5], -1)"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "{'empty_list': -1, 'first_found': 0, 'last_found': 2, 'not_found': -1, 'random_absent': -1, 'random_present': -1, 'repeat_first_index': 1, 'single_found': 0, 'single_not_found': -1, 'standard_search': 1}",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 0,
+            "calls": [
+              "find([1, 2, 3], 2)",
+              "find([1, 2, 3], 1)",
+              "find([1, 2, 3], 3)",
+              "find([], 1)",
+              "find([1, 2, 2, 3], 2)",
+              "find([1, 2, 3], 4)",
+              "find([10], 10)",
+              "find([10], 5)",
+              "find([0, 0, 3, 5, 5, 5], 5)",
+              "find([0, 0, 0, 2, 2, 3, 4, 4, 5], 6)"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "{'empty_list': -1, 'first_found': 0, 'last_found': 2, 'not_found': -1, 'random_absent': -1, 'random_present': 3, 'repeat_first_index': 1, 'single_found': 0, 'single_not_found': -1, 'standard_search': 1}",
+            "kind": "unfinished"
+          },
+          {
+            "trial": 0,
+            "seed": 1,
+            "calls": [
+              "find([1, 2, 3], 2)",
+              "find([1, 2, 3], 1)",
+              "find([1, 2, 3], 3)",
+              "find([], 1)",
+              "find([1, 2, 2, 3], 2)",
+              "find([1, 2, 3], 4)",
+              "find([10], 10)",
+              "find([10], 5)",
+              "find([0, 0, 0, 0, 1, 2, 2, 3, 4, 5], 5)",
+              "find([0, 0, 1, 1, 2, 3, 4, 5, 5, 5], 10)"
+            ],
+            "work": "did not finish in 10 seconds",
+            "others": "{'empty_list': -1, 'first_found': 0, 'last_found': 2, 'not_found': -1, 'random_absent': -1, 'random_present': 9, 'repeat_first_index': 1, 'single_found': 0, 'single_not_found': -1, 'standard_search': 1}",
+            "kind": "unfinished"
+          }
+        ]
+      },
+      "search-0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "search-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "search-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "search-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "search-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "search-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          0
+        ],
+        "shortest": []
+      },
+      "search-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 149
+  },
+  {
+    "task": "maze",
+    "trials": 0,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 0,
+    "known": 0,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "maze-right": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          10
+        ],
+        "shortest": []
+      },
+      "maze-R2": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          10
+        ],
+        "shortest": []
+      },
+      "maze-R1": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          10
+        ],
+        "shortest": []
+      },
+      "maze-R3": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          10
+        ],
+        "shortest": []
+      },
+      "maze-0": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          28
+        ],
+        "shortest": []
+      },
+      "maze-1": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          18
+        ],
+        "shortest": []
+      },
+      "maze-2": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          20
+        ],
+        "shortest": []
+      },
+      "maze-3": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          20
+        ],
+        "shortest": []
+      },
+      "maze-control0": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          6
+        ],
+        "shortest": []
+      },
+      "maze-control1": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          4
+        ],
+        "shortest": []
+      },
+      "maze-control2": {
+        "state": "no second opinion",
+        "why": "only 0 of 0 cases could be compared: on 0 no two second solutions agreed, and on 0 the work was not run",
+        "late": 0,
+        "solutions": 3,
+        "total": 0,
+        "agreed": 0,
+        "compared": 0,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          0,
+          14
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 7
+  },
+  {
+    "task": "playlist",
+    "trials": 2,
+    "usable": [
+      true,
+      false,
+      true
+    ],
+    "cases": 600,
+    "known": 456,
+    "wrong": [
+      false,
+      true,
+      false
+    ],
+    "work": {
+      "playlist-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "playlist-R3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          3,
+          4
+        ],
+        "shortest": []
+      },
+      "playlist-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 169,
+        "any_one": 169,
+        "groups": {
+          "1 a real fault": 169
+        },
+        "kinds": {
+          "result": 169
+        },
+        "not_run": 0,
+        "shows": 169,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 9,
+            "calls": [
+              "Playlist()",
+              "Playlist.next()"
+            ],
+            "work": "[raises ZeroDivisionError]",
+            "others": "[None]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 11,
+            "calls": [
+              "Playlist()",
+              "Playlist.next()"
+            ],
+            "work": "[raises ZeroDivisionError]",
+            "others": "[None]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 12,
+            "calls": [
+              "Playlist()",
+              "Playlist.next()"
+            ],
+            "work": "[raises ZeroDivisionError]",
+            "others": "[None]",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 88,
+        "any_one": 88,
+        "groups": {
+          "1 a real fault": 33,
+          "4 the brief is silent": 55
+        },
+        "kinds": {
+          "result": 88
+        },
+        "not_run": 0,
+        "shows": 33,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 13,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()",
+              "Playlist.add('C')",
+              "Playlist.next()"
+            ],
+            "work": "['A']",
+            "others": "['C']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 23,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()",
+              "Playlist.add('B')",
+              "Playlist.next()"
+            ],
+            "work": "['A']",
+            "others": "['B']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 27,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()",
+              "Playlist.add('B')",
+              "Playlist.next()"
+            ],
+            "work": "['A']",
+            "others": "['B']",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 149,
+        "any_one": 149,
+        "groups": {
+          "1 a real fault": 72,
+          "4 the brief is silent": 77
+        },
+        "kinds": {
+          "result": 149
+        },
+        "not_run": 0,
+        "shows": 72,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 5,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('C')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('C')",
+              "Playlist.next()"
+            ],
+            "work": "['C', None, raises IndexError]",
+            "others": "['C', None, 'C']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('A')",
+              "Playlist.next()"
+            ],
+            "work": "['A', None, raises IndexError]",
+            "others": "['A', None, 'C']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 17,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('B')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('B')",
+              "Playlist.next()"
+            ],
+            "work": "['B', None, raises IndexError]",
+            "others": "['B', None, 'C']",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 149,
+        "any_one": 149,
+        "groups": {
+          "1 a real fault": 72,
+          "4 the brief is silent": 77
+        },
+        "kinds": {
+          "result": 149
+        },
+        "not_run": 0,
+        "shows": 72,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 5,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('C')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('C')",
+              "Playlist.next()"
+            ],
+            "work": "['C', None, raises IndexError]",
+            "others": "['C', None, 'C']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('A')",
+              "Playlist.next()"
+            ],
+            "work": "['A', None, raises IndexError]",
+            "others": "['A', None, 'C']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 17,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('B')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('B')",
+              "Playlist.next()"
+            ],
+            "work": "['B', None, raises IndexError]",
+            "others": "['B', None, 'C']",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 88,
+        "any_one": 88,
+        "groups": {
+          "1 a real fault": 33,
+          "4 the brief is silent": 55
+        },
+        "kinds": {
+          "result": 88
+        },
+        "not_run": 0,
+        "shows": 33,
+        "branches": [
+          2,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 13,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()",
+              "Playlist.add('C')",
+              "Playlist.next()"
+            ],
+            "work": "['A']",
+            "others": "['C']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 23,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()",
+              "Playlist.add('B')",
+              "Playlist.next()"
+            ],
+            "work": "['A']",
+            "others": "['B']",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 27,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()",
+              "Playlist.add('B')",
+              "Playlist.next()"
+            ],
+            "work": "['A']",
+            "others": "['B']",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 135,
+        "any_one": 135,
+        "groups": {
+          "1 a real fault": 51,
+          "4 the brief is silent": 84
+        },
+        "kinds": {
+          "result": 135
+        },
+        "not_run": 0,
+        "shows": 51,
+        "branches": [
+          3,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 74,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.remove('A')"
+            ],
+            "work": "[[None, 'A', raises ValueError]]",
+            "others": "[[None, 'A', None]]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 5,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('C')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('C')",
+              "Playlist.next()"
+            ],
+            "work": "['C', None, None]",
+            "others": "['C', None, 'C']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 13,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.remove('A')",
+              "Playlist.next()"
+            ],
+            "work": "['A', raises ValueError, 'C']",
+            "others": "['A', None, 'C']",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "playlist-control1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 144,
+        "any_one": 144,
+        "groups": {
+          "4 the brief is silent": 144
+        },
+        "kinds": {
+          "result": 144
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 4,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()"
+            ],
+            "work": "['A', None]",
+            "others": "['A', 'A']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 7,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('A')",
+              "Playlist.add('A')",
+              "Playlist.next()",
+              "Playlist.next()"
+            ],
+            "work": "['A', None]",
+            "others": "['A', 'A']",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 32,
+            "calls": [
+              "Playlist()",
+              "Playlist.add('C')",
+              "Playlist.add('C')",
+              "Playlist.next()",
+              "Playlist.next()"
+            ],
+            "work": "['C', None]",
+            "others": "['C', 'C']",
+            "kind": "result"
+          }
+        ]
+      },
+      "playlist-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 2,
+        "total": 600,
+        "agreed": 600,
+        "compared": 600,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 56
+  },
+  {
+    "task": "anagrams",
+    "trials": 1,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 300,
+    "known": 300,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "anagrams-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "anagrams-R1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "anagrams-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 99,
+        "any_one": 99,
+        "groups": {
+          "1 a real fault": 99
+        },
+        "kinds": {
+          "result": 99
+        },
+        "not_run": 0,
+        "shows": 99,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 230,
+            "calls": [
+              "groups(['X', 'x'])"
+            ],
+            "work": "[['X', 'x']]",
+            "others": "[]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 235,
+            "calls": [
+              "groups(['Z', 'Z'])"
+            ],
+            "work": "[['Z', 'Z']]",
+            "others": "[]",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 16,
+            "calls": [
+              "groups(['cc', 'cC'])"
+            ],
+            "work": "[['cc', 'cC']]",
+            "others": "[]",
+            "kind": "result"
+          }
+        ]
+      },
+      "anagrams-R2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "anagrams-0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          18
+        ],
+        "shortest": []
+      },
+      "anagrams-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          5,
+          6
+        ],
+        "shortest": []
+      },
+      "anagrams-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          6
+        ],
+        "shortest": []
+      },
+      "anagrams-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          11,
+          16
+        ],
+        "shortest": []
+      },
+      "anagrams-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          7,
+          8
+        ],
+        "shortest": []
+      },
+      "anagrams-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "anagrams-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 300,
+        "agreed": 300,
+        "compared": 300,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          3,
+          4
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 30
+  },
+  {
+    "task": "progress",
+    "trials": 2,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 600,
+    "known": 584,
+    "wrong": [
+      true,
+      false,
+      false
+    ],
+    "work": {
+      "progress-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 0,
+        "any_one": 58,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          5,
+          6
+        ],
+        "shortest": []
+      },
+      "progress-R4": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 7,
+        "any_one": 65,
+        "groups": {
+          "1 a real fault": 7
+        },
+        "kinds": {
+          "result": 7
+        },
+        "not_run": 0,
+        "shows": 7,
+        "branches": [
+          5,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 34,
+            "calls": [
+              "bar(0, 0, 2)"
+            ],
+            "work": "'--'",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 98,
+            "calls": [
+              "bar(0, 0, 9)"
+            ],
+            "work": "'---------'",
+            "others": "raises ValueError",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 243,
+            "calls": [
+              "bar(0, 0, 4)"
+            ],
+            "work": "'----'",
+            "others": "raises ValueError",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 58,
+        "any_one": 116,
+        "groups": {
+          "1 a real fault": 58
+        },
+        "kinds": {
+          "result": 58
+        },
+        "not_run": 0,
+        "shows": 58,
+        "branches": [
+          3,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 93,
+            "calls": [
+              "bar(1, 8, 7)"
+            ],
+            "work": "'-------'",
+            "others": "'#------'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 136,
+            "calls": [
+              "bar(1, 9, 2)"
+            ],
+            "work": "'--'",
+            "others": "'#-'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 148,
+            "calls": [
+              "bar(2, 5, 2)"
+            ],
+            "work": "'--'",
+            "others": "'#-'",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 119,
+        "any_one": 119,
+        "groups": {
+          "1 a real fault": 119
+        },
+        "kinds": {
+          "result": 119
+        },
+        "not_run": 0,
+        "shows": 119,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 7,
+            "calls": [
+              "bar(1, 2, 3)"
+            ],
+            "work": "'##-'",
+            "others": "'#--'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 13,
+            "calls": [
+              "bar(2, 5, 4)"
+            ],
+            "work": "'##--'",
+            "others": "'#---'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 17,
+            "calls": [
+              "bar(4, 5, 6)"
+            ],
+            "work": "'#####-'",
+            "others": "'####--'",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 295,
+        "any_one": 351,
+        "groups": {
+          "1 a real fault": 295
+        },
+        "kinds": {
+          "result": 295
+        },
+        "not_run": 0,
+        "shows": 295,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 22,
+            "calls": [
+              "bar(1, 2, 4)"
+            ],
+            "work": "'#---'",
+            "others": "'##--'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "bar(1, 2, 4)"
+            ],
+            "work": "'#---'",
+            "others": "'##--'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 39,
+            "calls": [
+              "bar(1, 1, 7)"
+            ],
+            "work": "'#------'",
+            "others": "'#######'",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 72,
+        "any_one": 130,
+        "groups": {
+          "1 a real fault": 72
+        },
+        "kinds": {
+          "result": 72
+        },
+        "not_run": 0,
+        "shows": 72,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 39,
+            "calls": [
+              "bar(1, 1, 7)"
+            ],
+            "work": "raises UnboundLocalError",
+            "others": "'#######'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 213,
+            "calls": [
+              "bar(1, 1, 2)"
+            ],
+            "work": "raises UnboundLocalError",
+            "others": "'##'",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 2,
+            "calls": [
+              "bar(1, 1, 2)"
+            ],
+            "work": "raises UnboundLocalError",
+            "others": "'##'",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 406,
+        "any_one": 464,
+        "groups": {
+          "1 a real fault": 406
+        },
+        "kinds": {
+          "result": 406
+        },
+        "not_run": 0,
+        "shows": 406,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 4,
+            "calls": [
+              "bar(0, 2, 3)"
+            ],
+            "work": "'--'",
+            "others": "'---'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 22,
+            "calls": [
+              "bar(1, 2, 4)"
+            ],
+            "work": "'#-'",
+            "others": "'##--'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "bar(1, 2, 4)"
+            ],
+            "work": "'#-'",
+            "others": "'##--'",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 295,
+        "any_one": 351,
+        "groups": {
+          "1 a real fault": 295
+        },
+        "kinds": {
+          "result": 295
+        },
+        "not_run": 0,
+        "shows": 295,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 22,
+            "calls": [
+              "bar(1, 2, 4)"
+            ],
+            "work": "'#---'",
+            "others": "'##--'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "bar(1, 2, 4)"
+            ],
+            "work": "'#---'",
+            "others": "'##--'",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 39,
+            "calls": [
+              "bar(1, 1, 7)"
+            ],
+            "work": "'#------'",
+            "others": "'#######'",
+            "kind": "result"
+          }
+        ]
+      },
+      "progress-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 0,
+        "any_one": 58,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "progress-control1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 0,
+        "any_one": 58,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "progress-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 600,
+        "agreed": 584,
+        "compared": 584,
+        "differ": 0,
+        "any_one": 58,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 52
   }
 ]

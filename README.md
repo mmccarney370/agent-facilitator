@@ -8,8 +8,8 @@
 An open source research project, published by Arcform LLC.
 
 > **Status: early research prototype, not ready to use on a project.** Running an agent in a locked-down container
-> works and is tested. The parts that plan, check and learn exist in an early form. **No setup of the verifier has met
-> our bar yet, and that is what we are working on now.** See [what exists](#what-exists-today) and the
+> works and is tested. The parts that plan, check and learn exist in an early form. **One setup of the verifier has met
+> our bar on small tasks of our own. It is not confirmed yet, and that is what we are working on now.** See [what exists](#what-exists-today) and the
 > [roadmap](#roadmap).
 
 ## The problem
@@ -92,9 +92,9 @@ agreeing.
 
 | Part | What it does | State |
 |---|---|---|
-| [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. The checks they write are not reliable enough yet |
+| [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. One setup met the bar on 16 small tasks, and is not confirmed on a sealed set |
 | [Session loop](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back | **Untested with real models.** Scripted agent only |
-| [Coordinator](src/facilitator/core/coordinator.py) | Follows the project's record: it picks the next step, has a step fixed that later work broke, runs a full check, and asks you for the rest | **Untested with real models.** Scripted agent only. In shadow mode it only notes what it would have chosen |
+| [Coordinator](src/facilitator/core/coordinator.py) | Follows the project's record: it picks the next step, has a step fixed that later work broke or tried again when you ask, runs a full check, and asks you for the rest | **Untested with real models.** Scripted agent only. In shadow mode it only notes what it would have chosen |
 | [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone | **Early.** Used by the session loop |
 | [Charter and standing rules](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide | **Early.** The checks have run on a private project of ours, but never during a real session |
 | [Intake](src/facilitator/core/intake.py) | Drafts what a project commits to from its vision document. The owner signs it, and later sees only what changed | **Untested with real models** |
@@ -144,6 +144,7 @@ model provider.
 | [Detector trial](lessons/README.md#trial-of-the-detectors) | Do plain-code detectors find real mistakes? | One of four does often enough. All 10 of its findings that we read were useful, but all came from one project, the one it was written for |
 | [Approved examples](experiments/2026-12-21-examples/README.md) | Does one approved example for each requirement make the checks good enough? | **No, by one count.** It caught 31 of 39 wrong pieces and passed all 49 correct ones, but called 4 wrong pieces "done", against a limit of about 2. All four were faults that no check looked for |
 | [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **Not shown to help, so we do not keep it.** Wrong checks fell from 15 to 7, all in one task, but 5 of 39 wrong pieces were called "done" instead of 4 |
+| [Second solution](experiments/2026-12-21-second-solution/README.md) | Does a second solution, written without seeing the work, find the faults that no check tried? | **Yes, on small tasks of our own.** Of 81 wrong pieces it left 1 called "done", where the checks alone left 6. 76 of 95 correct ones pass, and none is rejected. A sealed set has to confirm it |
 | [Project record](experiments/2026-12-21-project-record/README.md) | Does plain code notice a wrong project record, and a project that is called finished too early? | **The first version did, on cases we made ourselves.** It found all 2,099 wrong records and all 392 false "finished", with no false alarm in 116 clean stops. Not used on a real project yet **The second version missed its bar** on twelve new projects: it takes a second try at an "unproven" step for a mistake |
 
 **Failed runs that claimed success: 38 of 39**, out of 77 recorded runs. This is the number the project
@@ -243,18 +244,18 @@ comes after the [verifier gate](#roadmap).
 
 ## Roadmap
 
-**The current blocker is the verifier gate.** Until a setup passes it, the verifier has no say in what gets committed,
+**The current blocker is the verifier gate.** One setup met the four limits, and a sealed set has to confirm it. Until then the verifier has no say in what gets committed,
 and the later milestones wait.
 
 | To pass, one setup must | Limit | Best so far |
 |---|---|---|
-| Call little wrong work "done" | at most 1 in 20 | 4 of 39 |
-| Catch wrong work | at least 1 in 2 | 31 of 39 |
-| Reject little correct work | at most 1 in 10 | 0 of 49 |
-| Pass correct work | at least 1 in 2 | 49 of 49 |
+| Call little wrong work "done" | at most 1 in 20 | 1 of 81 |
+| Catch wrong work | at least 1 in 2 | 65 of 81 |
+| Reject little correct work | at most 1 in 10 | 0 of 95 |
+| Pass correct work | at least 1 in 2 | 76 of 95 |
 
-*"Best so far" is the setup tested in the [approved examples](experiments/2026-12-21-examples/README.md) experiment,
-on eight small tasks that we wrote. It fails on the first line only.*
+*"Best so far" is the setup of the [second solution](experiments/2026-12-21-second-solution/README.md) experiment, on
+sixteen small tasks that we wrote. 1 of 81 does not yet prove 1 in 20: that takes at most 1 miss in 93.*
 
 Verifying is one of five reasoning jobs. Of the others, only the first question on tracking a project is measured so far. The [research plan](docs/research-plan.md)
 sets a question, a prediction and a bar for each. Leaving shadow mode takes two things:
@@ -267,7 +268,7 @@ sets a question, a prediction and a bar for each. Leaving shadow mode takes two 
 
 | Milestone | What it adds | State |
 |---|---|---|
-| **Verifier gate** | A setup that meets the four limits, confirmed on tasks it has never seen | **In progress. No setup has passed** |
+| **Verifier gate** | A setup that meets the four limits, confirmed on tasks it has never seen | **In progress.** One setup met the limits, and the sealed set is next |
 | M0 Spike | Control real agents inside the sandbox | Nearly done. A test with a real login remains |
 | M1 Verified stops | One long session, checked at every stop, with a commit for each stop that passes | Early version built. Next, a real agent in shadow mode |
 | M2 Review loop | A second model reviews, work is sent back with reasons, a stuck session is restarted, and new models are measured before they are trusted | Partly built. The second reviewer is not |

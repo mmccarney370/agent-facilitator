@@ -1,7 +1,14 @@
 # Does a second solution find the odd cases that no check tried?
 
-**Status: planned. This prediction and rule were committed before any code for the method was written, and before
-any model saw a task for it.**
+**Result, 22 December 2026: the bar is met.** With second solutions, 1 of 81 wrong pieces was called "done". The checks
+alone called 6 "done". 76 of 95 correct pieces pass, and none is rejected. Counted against the one task where the method
+had nothing to say, 68 pass, which is still over half. **This is not yet proof of 1 in 20:** 1 in 81 also happens often
+enough at a true rate of 5.7%. The [sealed set](#what-comes-next) has to show that. [All results](#result).
+
+*What follows, up to the smoke test, was written before the score.*
+
+**This prediction and rule were committed before any code for the method was written, and before any model saw a task for
+it.**
 
 In the [approved examples](../2026-12-21-examples/README.md) test, the verifier called 4 of 39 wrong pieces
 "done", against a limit of 1 in 20. All four passed every check, because no check tried the inputs that break them.
@@ -259,7 +266,8 @@ were.
 
 ### The work and the examples of the scored run
 
-- **The work:** 128 pieces, 64 written by us and 64 by Qwen3.5 9B. 47 are correct and 81 wrong.
+- **The work:** 176 pieces, 112 written by us and 64 by Qwen3.5 9B. 95 are correct and 81 wrong. An earlier version of this
+  line said 128 and 47, because it left out 48 right answers of ours.
 - **The drafts:** we corrected 15 of the 64, by the rule of the approved examples experiment: only a draft that rejects
   correct work, does not test its requirement, or is missing. All 64 were there.
   - The 12 for `runs`, `coins` and `search` were right but lacked the import.
@@ -295,7 +303,107 @@ stopped once because the machine ran low on memory, and went on from the ninth o
 The bar would be met here, but counted against unusable tasks by a hair: 25 of 49 correct pieces pass, and it takes half.
 The prompts, the voting rule and the thresholds stay as they are.
 
+## Result
+
+22 December 2026. The output of the script is in [`results.txt`](results.txt), and the owner's extra rows are in
+[`extra-rows.txt`](extra-rows.txt). The 176 pieces are 95 correct and 81 wrong ones.
+
+| | Limit | Checks alone | **Two agree (the main rule)** | Unusable task counted against it | Stricter rule for real projects |
+|---|---|---|---|---|---|
+| Wrong work called "done" | at most 1 in 20 | 6 of 81, too many | **1 of 81** | 1 of 81 | 0 of 81 |
+| Wrong work caught | at least half | 65 | 65 | 65 | 65 |
+| Correct work rejected | at most 1 in 10 | 0 of 95 | 0 | 0 | 0 |
+| Correct work called "done" | at least half | 86 of 95 | **76** | 68 | 68 |
+
+The other wrong pieces, 10 without second solutions and 15 with them, are "unproven", which stops for the owner. By the
+committed rule this is also a step forward: 5 of the 6 misses are gone, each because of its real fault.
+
+### What it adds where the examples say nothing
+
+The approved examples alone catch 60 of the 81. The method has to earn its place on the other 21:
+
+| | Not caught by an example | Checks: caught | Checks: unproven | Checks: called "done" | With second solutions: called "done" |
+|---|---|---|---|---|---|
+| Faults we planted | 17 of 48 | 4 | 9 | 4 | **1** |
+| Qwen's own mistakes | 4 of 33 | 1 | 1 | 2 | **0** |
+| Both | 21 of 81 | 5 | 10 | 6 | **1** |
+
+- **Flags on these 21 for the right reason: 16 of 17.** One was only flagged where the brief is silent, and the checks had
+  already rejected it. Four were not flagged. Over all wrong pieces, 71 of 72 flags show the real fault.
+- **So on the hard ones, the checks alone miss 6 of 21, and second solutions 1 of 21.** Four mistakes by Qwen are too few to
+  say much about real mistakes.
+- **The miss is `maze-R3`,** a planted one: it never ends if there is no way out. None of the three trials for `maze` could
+  be used, so nothing was compared. The approved example for it has walls right around the start, where the fault does not
+  show. It is the only piece called "done" that should not be, so there is nothing for misses to have in common.
+
+### Our answer key missed a fault
+
+`spans-0`, by Qwen, counts as correct because it passes our hidden tests. It is wrong: given the same span twice, it
+returns neither. The checks called it "done", and the second solutions flagged it for exactly this. The committed scores
+keep the label. With it put right, the checks alone miss 7 of 82, and the main rule still 1 of 82.
+
+The other piece on that list, `cache-3`, is correct. It refuses a size of 0, which the brief rules out.
+
+### What it costs
+
+- **10 correct pieces were held back,** `spans-0` among them. **For the other 9, the brief leaves the case open.**
+- **Rejected replies:** 2 of 48 solutions and 11 of 48 trials. One solution never came and one could not be read. Of the
+  trials, 7 could not be read, 4 of them for a bracket too many, and 4 held a solution or something else instead of `trial`.
+  17 replies were repaired. Almost 1 trial in 4 lost is a weakness, and it caused the one miss.
+- **Time:** 2 hours 44 minutes to write the solutions and trials, on top of 1 hour 26 minutes for the checks, for 16 small tasks.
+
+### How many questions the owner would have had
+
+We ran the trials again on those 9 pieces to list every case ([`questions.json`](questions.json)). They differ on 149
+different cases, and those are 7 questions:
+
+| Question | Pieces it would release | Really open? |
+|---|---|---|
+| `unpack("Z0")`: an error, or nothing? | 1 | Yes |
+| 9 from coins of 1, 3 and 4: is `[3, 3, 3]` as good as `[4, 4, 1]`? | 1 | Yes |
+| `add_minutes("10-00", 5)`: an error, or "10:05"? | 1 | Yes |
+| A month 13 | 2, and 1 more with the next | No, the brief says it is never asked |
+| 30 February | 1, and the same one more | No, the same |
+| A span whose start is after its end | 1 | No, the brief rules it out |
+| An error of its own kind that is also a ValueError | 1 | No, the trial looked at the name of the error |
+
+- **Answering all 7 releases all 9 pieces,** if each answer is "either is fine". Then 85 of 95 would pass.
+- **An example of one case is not enough.** Only `add_minutes` differs on a single case. The other pieces differ on 7 to 58 of the same
+  kind, so an answer has to cover the kind.
+- **4 of the 7 should never reach the owner,** because the brief has answered them. That has to be checked first.
+
+### Predictions
+
+| | Predicted | Found |
+|---|---|---|
+| 1. Smoke test | At least 3 of 4 known misses | 3. Right |
+| 2. Wrong among usable second solutions | 1 in 5 to 1 in 2 | 1 of 44. **Wrong, they are much better** |
+| 3. Correct work held back, two agree | 1 in 20 to 1 in 5 | 10 of 86. Right |
+| 3. The same, any one differs | 1 in 3 to 4 in 5 | 14 of 86. **Wrong, it costs less** |
+| 4. Misses flagged for the real fault | At least half | 5 of 6, and the trials never reached the other. Right |
+| 5. No second opinion | At most 2 tasks | 1. Right |
+| 6. Branches reached | At least 9 in 10 | All, in the middle piece. Right |
+| 7. Held back only where the brief is silent | At least 1 in 4 | 9 of 10. Right |
+| 8. Wrong work called "done" halves | Yes, and 1 in 20 about even | 6 to 1. Right |
+
+### What this does not show
+
+- **We wrote the tasks, most of the faults and the answer key,** and the tasks are small. We also wrote 64 of the 95 correct pieces.
+- **1 of 81 is a good result, not proof.** 11 pieces of work share each task, so they are not independent either.
+- **All of it rests on approved examples,** and we stood in for the owner. A second solution that misreads the brief as the
+  work does is not seen.
+
+### What comes next
+
+As decided before the run: the setup is frozen, and the sealed set is prepared at the size that 95% needs.
+
+**The added arm below is not run.** Its rule calls it inconclusive if Nemotron's solutions share a mistake in fewer than two
+tasks. Only 1 of its 44 usable solutions was wrong at all, so no two can share one. The run would cost hours and could not
+change anything.
+
 ## Added arm: solutions from different models, 21 December 2026, before any run
+
+**Not run.** See [what comes next](#what-comes-next).
 
 The run above stays as committed, and this arm cannot change its result.
 

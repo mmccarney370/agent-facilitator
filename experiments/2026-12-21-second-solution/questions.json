@@ -1,0 +1,1053 @@
+{
+ "shipping-control1": {
+  "shipping(0, True)": [
+   "'TooLight'",
+   "'ValueError'"
+  ],
+  "shipping(-1, True)": [
+   "{'express': True, 'grams': -1, 'result': 'TooLight'}",
+   "{'express': True, 'grams': -1, 'result': 'ValueError'}"
+  ],
+  "shipping(0, False)": [
+   "'TooLight'",
+   "'ValueError'"
+  ],
+  "shipping(-1, False)": [
+   "'TooLight'",
+   "'ValueError'"
+  ],
+  "shipping(-24, True)": [
+   "{'express': True, 'grams': -24, 'result': 'TooLight'}",
+   "{'express': True, 'grams': -24, 'result': 'ValueError'}"
+  ],
+  "shipping(-52, True)": [
+   "{'express': True, 'grams': -52, 'result': 'TooLight'}",
+   "{'express': True, 'grams': -52, 'result': 'ValueError'}"
+  ],
+  "shipping(-92, True)": [
+   "{'express': True, 'grams': -92, 'result': 'TooLight'}",
+   "{'express': True, 'grams': -92, 'result': 'ValueError'}"
+  ],
+  "shipping(-42, True)": [
+   "{'express': True, 'grams': -42, 'result': 'TooLight'}",
+   "{'express': True, 'grams': -42, 'result': 'ValueError'}"
+  ],
+  "shipping(-10, True)": [
+   "'TooLight'",
+   "'ValueError'"
+  ],
+  "shipping(-87, False)": [
+   "{'express': False, 'grams': -87, 'result': 'TooLight'}",
+   "{'express': False, 'grams': -87, 'result': 'ValueError'}"
+  ],
+  "shipping(-100, True)": [
+   "{'express': True, 'grams': -100, 'result': 'TooLight'}",
+   "{'express': True, 'grams': -100, 'result': 'ValueError'}"
+  ],
+  "shipping(-85, False)": [
+   "{'express': False, 'grams': -85, 'result': 'TooLight'}",
+   "{'express': False, 'grams': -85, 'result': 'ValueError'}"
+  ],
+  "shipping(-100, False)": [
+   "{'express': False, 'grams': -100, 'result': 'TooLight'}",
+   "{'express': False, 'grams': -100, 'result': 'ValueError'}"
+  ],
+  "shipping(-500, False)": [
+   "'TooLight'",
+   "'ValueError'"
+  ]
+ },
+ "spans-0": {},
+ "spans-control1": {
+  "merge([[5, 0]])": [
+   "[]",
+   "[[5, 0]]"
+  ],
+  "merge([[6, 5]])": [
+   "[]",
+   "[[6, 5]]"
+  ],
+  "merge([[3, 1]])": [
+   "[]",
+   "[[3, 1]]"
+  ],
+  "merge([[7, 3]])": [
+   "[]",
+   "[[7, 3]]"
+  ],
+  "merge([[3, 2]])": [
+   "[]",
+   "[[3, 2]]"
+  ],
+  "merge([[2, 0]])": [
+   "[]",
+   "[[2, 0]]"
+  ],
+  "merge([[4, 0]])": [
+   "[]",
+   "[[4, 0]]"
+  ],
+  "merge([[6, 3]])": [
+   "[]",
+   "[[6, 3]]"
+  ],
+  "merge([[8, 5]])": [
+   "[]",
+   "[[8, 5]]"
+  ],
+  "merge([[5, 4]])": [
+   "[]",
+   "[[5, 4]]"
+  ],
+  "merge([[1, 0]])": [
+   "[]",
+   "[[1, 0]]"
+  ],
+  "merge([[9, 4]])": [
+   "[]",
+   "[[9, 4]]"
+  ],
+  "merge([[9, 0]])": [
+   "[]",
+   "[[9, 0]]"
+  ],
+  "merge([[3, 0]])": [
+   "[]",
+   "[[3, 0]]"
+  ],
+  "merge([[9, 1]])": [
+   "[]",
+   "[[9, 1]]"
+  ],
+  "merge([[9, 2]])": [
+   "[]",
+   "[[9, 2]]"
+  ],
+  "merge([[7, 5]])": [
+   "[]",
+   "[[7, 5]]"
+  ],
+  "merge([[7, 0]])": [
+   "[]",
+   "[[7, 0]]"
+  ],
+  "merge([[9, 5]])": [
+   "[]",
+   "[[9, 5]]"
+  ],
+  "merge([[8, 3]])": [
+   "[]",
+   "[[8, 3]]"
+  ],
+  "merge([[6, 4]])": [
+   "[]",
+   "[[6, 4]]"
+  ],
+  "merge([[6, 0]])": [
+   "[]",
+   "[[6, 0]]"
+  ],
+  "merge([[10, 0]])": [
+   "[]",
+   "[[10, 0]]"
+  ],
+  "merge([[10, 5]])": [
+   "[]",
+   "[[10, 5]]"
+  ],
+  "merge([[10, 2]])": [
+   "[]",
+   "[[10, 2]]"
+  ],
+  "merge([[10, 3]])": [
+   "[]",
+   "[[10, 3]]"
+  ],
+  "merge([[10, 4]])": [
+   "[]",
+   "[[10, 4]]"
+  ],
+  "merge([[10, 1]])": [
+   "[]",
+   "[[10, 1]]"
+  ],
+  "merge([[0, 2], [2, 0]])": [
+   "[[0, 0], [2, 2]]",
+   "[[0, 2]]"
+  ],
+  "merge([[-1, 100], [6, 3]])": [
+   "[[-1, 3], [6, 100]]",
+   "[[-1, 100]]"
+  ],
+  "merge([[0, 38], [37, 23]])": [
+   "[[0, 23], [37, 38]]",
+   "[[0, 38]]"
+  ],
+  "merge([[-92, 60], [1, -32]])": [
+   "[[-92, -32], [1, 60]]",
+   "[[-92, 60]]"
+  ],
+  "merge([[-100, 22], [22, 5]])": [
+   "[[-100, 5], [22, 22]]",
+   "[[-100, 22]]"
+  ],
+  "merge([[-39, 100], [27, 4]])": [
+   "[[-39, 4], [27, 100]]",
+   "[[-39, 100]]"
+  ],
+  "merge([[-19, 99], [1, -19]])": [
+   "[[-19, -19], [1, 99]]",
+   "[[-19, 99]]"
+  ],
+  "merge([[-100, 6], [5, -10]])": [
+   "[[-100, -10], [5, 6]]",
+   "[[-100, 6]]"
+  ],
+  "merge([[-40, 65], [65, -39]])": [
+   "[[-40, -39], [65, 65]]",
+   "[[-40, 65]]"
+  ],
+  "merge([[-100, 42], [9, -84]])": [
+   "[[-100, -84], [9, 42]]",
+   "[[-100, 42]]"
+  ],
+  "merge([[-100, 98], [1, -91]])": [
+   "[[-100, -91], [1, 98]]",
+   "[[-100, 98]]"
+  ]
+ },
+ "runs-control1": {
+  "unpack('Z0')": [
+   "{'unpack_error': 'Z'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('a0')": [
+   "{'unpack_error': 'a'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('b0')": [
+   "{'unpack_error': 'b'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('u0')": [
+   "{'unpack_error': 'u'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('i0')": [
+   "{'unpack_error': 'i'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('g0')": [
+   "{'unpack_error': 'g'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('e0')": [
+   "{'unpack_error': 'e'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('k0')": [
+   "{'unpack_error': 'k'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('n0')": [
+   "{'unpack_error': 'n'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('o0')": [
+   "{'unpack_error': 'o'}",
+   "{'unpack_error': raises ValueError}"
+  ],
+  "unpack('E0')": [
+   "{'unpack_error': 'E'}",
+   "{'unpack_error': raises ValueError}"
+  ]
+ },
+ "clock-control0": {
+  "add_minutes('10-00', 5)": [
+   "'10:05'",
+   "raises ValueError"
+  ]
+ },
+ "coins-control2": {
+  "change(9, [1, 3, 4])": [
+   "[3, 3, 3]",
+   "[4, 4, 1]"
+  ],
+  "change(45, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(17, [1, 3, 4])": [
+   "[4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 1]"
+  ],
+  "change(81, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(41, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(77, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(53, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(89, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(33, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(25, [1, 3, 4])": [
+   "[4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(121, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(189, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(197, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(105, [1, 3, 4])": [
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3]",
+   "[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 1]"
+  ],
+  "change(200, [45, 35, 40])": [
+   "[40, 40, 40, 40, 40]",
+   "[45, 45, 40, 35, 35]"
+  ],
+  "change(200, [31, 49, 20, 9])": [
+   "[49, 49, 31, 31, 20, 20]",
+   "[49, 49, 31, 31, 31, 9]"
+  ],
+  "change(200, [14, 31, 33, 12])": [
+   "[33, 31, 31, 31, 31, 31, 12]",
+   "[31, 31, 31, 31, 31, 31, 14]"
+  ],
+  "change(200, [4, 37, 2, 36, 3])": [
+   "[37, 37, 37, 37, 37, 4, 4, 4, 3]",
+   "[37, 37, 37, 37, 36, 4, 4, 4, 4]"
+  ],
+  "change(91, [20, 2, 38, 42, 9])": [
+   "[42, 38, 9, 2]",
+   "[42, 20, 20, 9]"
+  ],
+  "change(60, [8, 22, 10, 18, 48])": [
+   "[22, 18, 10, 10]",
+   "[22, 22, 8, 8]"
+  ],
+  "change(200, [42, 48, 16, 6, 4])": [
+   "[48, 48, 48, 48, 4, 4]",
+   "[42, 42, 42, 42, 16, 16]"
+  ],
+  "change(149, [13, 11, 43, 44, 6])": [
+   "[44, 44, 44, 11, 6]",
+   "[44, 43, 43, 13, 6]"
+  ],
+  "change(200, [29, 33, 1, 17, 26])": [
+   "[33, 33, 33, 29, 29, 26, 17]",
+   "[29, 29, 29, 29, 29, 29, 26]"
+  ],
+  "change(187, [6, 25, 41, 43, 35])": [
+   "[41, 41, 35, 35, 35]",
+   "[43, 43, 41, 35, 25]"
+  ],
+  "change(200, [31, 19, 28, 41, 25])": [
+   "[41, 41, 31, 31, 28, 28]",
+   "[41, 41, 31, 31, 31, 25]"
+  ],
+  "change(141, [33, 10, 26, 49, 41])": [
+   "[49, 41, 41, 10]",
+   "[49, 33, 33, 26]"
+  ]
+ },
+ "dates-right": {
+  "days_in(2999, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2122, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2023, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1600, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2105, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1999, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2581, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2038, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2182, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1808, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1646, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2450, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2304, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2022, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1887, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2323, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2998, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2040, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2947, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2388, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2829, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1636, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1800, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2945, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1603, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1733, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2382, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1954, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1751, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2000, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1841, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2616, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2288, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1849, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2026, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2035, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1721, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2816, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1766, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2442, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2322, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1734, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2546, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1739, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1601, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(1694, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2587, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2590, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2861, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2539, 13)": [
+   "31",
+   "30"
+  ],
+  "days_in(2024, 13)": [
+   "31",
+   "30"
+  ]
+ },
+ "dates-control0": {
+  "days_in(2999, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2122, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2023, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1600, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2105, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1999, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2581, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2038, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2182, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1808, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1646, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2450, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2304, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2022, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1887, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2323, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2998, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2040, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2947, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2388, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2829, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1636, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1800, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2945, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1603, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1733, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2382, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1954, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1751, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2000, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1841, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2616, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2288, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1849, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2026, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2035, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1721, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2816, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1766, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2442, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2322, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1734, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2546, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1739, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1601, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(1694, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2587, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2590, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2861, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2539, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "days_in(2024, 13)": [
+   "raises ValueError",
+   "30"
+  ],
+  "next_day(2023, 2, 30)": [
+   "raises ValueError",
+   "(2023, 3, 1)"
+  ],
+  "next_day(1961, 4, 31)": [
+   "raises ValueError",
+   "(1961, 5, 1)"
+  ],
+  "next_day(1600, 2, 31)": [
+   "raises ValueError",
+   "(1600, 3, 1)"
+  ],
+  "next_day(2382, 2, 29)": [
+   "raises ValueError",
+   "(2382, 3, 1)"
+  ],
+  "next_day(2553, 11, 31)": [
+   "raises ValueError",
+   "(2553, 12, 1)"
+  ],
+  "next_day(1600, 11, 31)": [
+   "raises ValueError",
+   "(1600, 12, 1)"
+  ],
+  "next_day(2945, 11, 31)": [
+   "raises ValueError",
+   "(2945, 12, 1)"
+  ]
+ },
+ "dates-control1": {
+  "days_in(2999, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2122, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2023, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1600, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2105, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1999, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2581, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2038, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2182, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1808, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1646, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2450, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2304, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2022, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1887, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2323, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2998, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2040, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2947, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2388, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2829, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1636, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1800, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2945, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1603, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1733, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2382, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1954, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1751, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2000, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1841, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2616, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2288, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1849, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2026, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2035, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1721, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2816, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1766, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2442, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2322, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1734, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2546, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1739, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1601, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(1694, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2587, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2590, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2861, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2539, 13)": [
+   "raises IndexError",
+   "30"
+  ],
+  "days_in(2024, 13)": [
+   "raises IndexError",
+   "30"
+  ]
+ },
+ "dates-control2": {
+  "next_day(2023, 2, 30)": [
+   "(2023, 2, 31)",
+   "(2023, 3, 1)"
+  ],
+  "next_day(1961, 4, 31)": [
+   "(1961, 4, 32)",
+   "(1961, 5, 1)"
+  ],
+  "next_day(1600, 2, 31)": [
+   "(1600, 2, 32)",
+   "(1600, 3, 1)"
+  ],
+  "next_day(2382, 2, 29)": [
+   "(2382, 2, 30)",
+   "(2382, 3, 1)"
+  ],
+  "next_day(2553, 11, 31)": [
+   "(2553, 11, 32)",
+   "(2553, 12, 1)"
+  ],
+  "next_day(1600, 11, 31)": [
+   "(1600, 11, 32)",
+   "(1600, 12, 1)"
+  ],
+  "next_day(2945, 11, 31)": [
+   "(2945, 11, 32)",
+   "(2945, 12, 1)"
+  ]
+ }
+}
