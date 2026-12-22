@@ -274,8 +274,13 @@ full pass. The fault of the third version did not come back: 20,429 of the order
 
 **Random changes to the sources**, not judged: 427 of 600 were noticed.
 
+**The rule, decided by the owner after the score:** an older full pass counts if it checked every approved step, on the same
+files and under the same charter, and no newer pass found a failure. That is what the code does. So our bookkeeping was
+corrected, and all orders from the fourth version's starts are now in the test suite, with every stop of all four
+versions' projects. **The score stays "missed".** To repeat a published result exactly, use the commit that it names.
+
 **What next:** nothing here. By the owner's decision, made before this score, it is only reopened for a fault that shows in real
-use. The code stays as it is, and tracking the project has not met its bar.
+use. There is no fifth version, and tracking the project has not met its bar.
 
 ## How to run
 

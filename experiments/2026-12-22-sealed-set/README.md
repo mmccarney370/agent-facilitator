@@ -1,6 +1,7 @@
 # The sealed set: does the verifier hold up on tasks nobody tuned it on?
 
-**Status: the plan is approved. No sealed task exists yet.**
+**Status: the plan is approved. The runner and its scoring are up for the owner's review, and nothing is frozen. No sealed task
+exists yet.**
 
 The verifier met its bar on [our own small tasks](../2026-12-21-second-solution/README.md#result). That is not yet
 confirmed. This set is used once to confirm it or not.
@@ -37,6 +38,46 @@ report how many become usable, and for a trial also whether it gives results on 
 - `maze`, whose three unusable trials caused the only miss, would now have one that works.
 - The retry code did what it should. So it is frozen as it is, by the owner's rule, and we do not tune the tidying.
 
+## The setup that gets frozen
+
+[`sealed_run.py`](sealed_run.py) runs the verifier on the set. When it is frozen, `setup.json` holds the fingerprint of everything that can
+change a verdict: the model's digest, the server's version and settings, the prompts, seeds and thresholds, the code, the
+container image, Python and two packages. Each start compares them all, and refuses if one differs.
+
+- **It uses the verdict rule of a real session,** `settle` in `verify/verdict.py` and `with_opinion` in `verify/second.py`. The last
+  run had its own copy of the rule.
+- **It gives the same verdicts as the last run.** [`replay.py`](replay.py) sends the replies that were saved then through it.
+  All the counts match: 65 caught, 16 unproven and none called "done" of the 81 wrong pieces, and 68 of the 95
+  correct ones passed. The full table, and a comparison piece by piece, will be in
+  `replay.txt`. This is a check of the script and not a new score.
+- **The verifier never sees which pieces are wrong.** The answer key is a file of its own. The run only compares its fingerprint.
+- **The set is sealed by code.** It counts the pieces and refuses a set with less than the plan asks for. Then it writes down
+  the fingerprints of the tasks and the key. A changed label is refused at every start and at the score.
+- **The score is tested on made-up verdicts,** in [`test_sealed_run.py`](../../tests/test_sealed_run.py), without a model. See below.
+- **It waits while the machine is busy.** The verifier stops code that takes too long, so other work could change a verdict. It
+  starts only when the load is under three quarters of the processors. If the load goes above all of them meanwhile, the comparison is done
+  again, up to five times. The load alone decides that, before anybody has seen a verdict.
+- We rehearsed it on two old tasks with the real model: it was killed midway, went on, and refused a changed file and an early score.
+- It runs from a separate copy of the repository at the frozen commit, so that other work can go on.
+
+**What the score says about made-up verifiers,** with 380 wrong and 450 correct pieces in 150 tasks:
+
+| Made-up verifier | Has to be | Is |
+|---|---|---|
+| Perfect | Confirmed | Confirmed |
+| Misses 4 of 380, each in another task | Confirmed | Confirmed |
+| Misses 19 of 380, so 1 in 20 | Not confirmed | Not confirmed |
+| Loses one whole task of three | Confirmed, the stake falls to a tenth and still reaches 20 | Confirmed |
+| Loses two whole tasks | Not confirmed, although it passes by piece | Not confirmed |
+| Misses the only wrong piece of a task | Confirmed | Confirmed |
+| Perfect, but the set has 300 wrong pieces | Refused when sealed, and not confirmed | Both |
+| Calls 224 of the 450 correct pieces "done" | Not confirmed. With 225 it is | Both |
+| Calls everything "unproven" | Not confirmed | Not confirmed |
+
+**The locks,** tested the same way: a killed run goes on after the last finished task. A changed prompt, setting, task, label or
+scoring code is refused, and so is a score before the end. We put 16 faults into the scoring and the locks, one at a time, and the
+tests noticed each.
+
 ## Plan for the sealed run
 
 **Approved by the owner on 22 December 2026, with the changes below, before any task was written.** The draft had 120 tasks and
@@ -52,6 +93,10 @@ another test by task. The owner chose 150, replaced that test, and added the rul
   work. Every disagreement is settled by the task's text, by a session that has not seen the verifier's verdict. If the text
   does not settle it, the task is reworded or dropped. All this happens before the verifier runs. **Afterwards no label
   changes.** A wrong label that turns up later is reported beside the score.
+- **We start with 10 tasks,** and report how much of the plan's limits they used, how many were reworded or dropped, and how many
+  wrong pieces the agents gave. Counts only, and nobody opens the tasks.
+- **Code reads the transcripts of the sessions,** for any use of files or the web outside their folder. If a session looked at this project, its tasks
+  are thrown out.
 - We see only counts until the run is over. The set stays out of the repository until then, and is published after.
 
 ### What is in it
@@ -144,6 +189,8 @@ Each of these is pushed, and we check that it has landed, before the next begins
 - The author is a language model too, and so are both agents. Their mistakes may be more alike than those of people.
 - The approved examples are drafted by Nemotron and corrected by a session that stands in for the owner. A real owner may
   approve a wrong one.
+- **The claim covers clear briefs only.** Tasks whose text does not decide something are reworded or dropped, and real briefs often leave
+  things open. How many were reworded or dropped is published with the result.
 - The tasks are small. **Passing would mean that the verifier is reliable on small tasks.** The 12 larger ones only give a first look, and a run in
   shadow mode on a real project is still needed.
 - This repository is public. The sessions are told not to look for it and start in an empty folder, and we keep what they did.

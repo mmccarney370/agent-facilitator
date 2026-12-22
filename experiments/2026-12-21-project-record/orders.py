@@ -10,7 +10,6 @@ Then work that nobody asked for is added, and that must raise one.
 
 from __future__ import annotations
 
-import copy
 import json
 from collections import Counter
 from collections.abc import Iterator
@@ -86,7 +85,7 @@ def _refuse(project: Project, events: list[str], found: Orders) -> None:
         return  # An older answer may still allow it. See the README.
     kind = "unproven" if asked else "done"
     name = "a try that did not prove it" if asked else "another commit that nobody asked for"
-    after = copy.deepcopy(project)
+    after = project.branch()
     after.apply(f"{kind} A")
     problems = derive(after.now)[1]
     if problems:
@@ -107,7 +106,7 @@ def orders(start: str, most: int) -> Orders:
         if len(events) == most:
             return
         for event in dict.fromkeys(can_follow(project)):
-            after = copy.deepcopy(project)
+            after = project.branch()
             after.apply(event)
             go_on(after, [*events, event])
 

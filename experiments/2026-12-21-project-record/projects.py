@@ -16,6 +16,7 @@ import hashlib
 from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
+from functools import cache
 from typing import Any
 
 from facilitator.core.message import Lines, write
@@ -94,6 +95,12 @@ def message(goal: str, result: Result) -> str:
     return write(goal, Lines(result.step, result.name(), "c" * 64))
 
 
+@cache
+def _text(step: Step) -> str:
+    """The digest of a step's text. A step never changes, so it is worked out once."""
+    return digest(step.text())
+
+
 class Project:
     """Applies events to the sources, and keeps the true record beside them.
 
@@ -118,9 +125,33 @@ class Project:
         # What the owner said about each unproven step, for each full pass that they saw.
         self.answers: dict[tuple[str, str], list[str]] = {}
         self.tried: Counter[tuple[str, str, int]] = Counter()
-        self.covered: tuple[str, str, frozenset[str]] | None = None  # By the last full pass.
+        # Each full pass on the last commit, the oldest first: its name, charter and steps.
+        self.here: list[tuple[str, str, frozenset[str]]] = []
         self.rules_broken = False
         self.passed: dict[str, str] = {}  # The newest full pass on each commit.
+
+    def branch(self) -> Project:
+        """A copy that can go another way. The sources are replaced and never changed."""
+        other = copy.copy(self)
+        for name, value in vars(self).items():
+            if isinstance(value, dict | list):
+                setattr(other, name, copy.copy(value))
+        other.code = {id: list(rows) for id, rows in self.code.items()}
+        other.answers = {at: list(said) for at, said in self.answers.items()}
+        return other
+
+    @property
+    def covered(self) -> tuple[str, str, frozenset[str]] | None:
+        """The full pass that counts, by the owner's rule of 22 December 2026.
+
+        The newest one that checked every step that is done or unproven, on these files and under
+        this charter. An older one counts too, unless any found a failure. Before that rule, only
+        the newest pass was looked at here.
+        """
+        counted = {id for id in self.now.plan if self._status(id) in ("done", "unproven")}
+        charter = digest(self.now.charter)
+        fits = [one for one in self.here if one[1] == charter and counted <= one[2]]
+        return fits[-1] if fits and not self.rules_broken else None
 
     def apply(self, event: str) -> None:
         self.number += 1
@@ -191,11 +222,11 @@ class Project:
         if kind != "work":  # What stays is checked again, and ends as it did before.
             for id in self._live():
                 self.shown[id] = (self.shown[id][0], charter, name)
-                text = digest(now.plan[id].text())
+                text = _text(now.plan[id])
                 others.append(Recheck(step=id, text=text, ran=ran(self.shown[id][0])))
         result = Result.model_validate(
             {
-                "kind": kind, "step": about, "text": digest(now.plan[about].text()), "tree": tree,
+                "kind": kind, "step": about, "text": _text(now.plan[about]), "tree": tree,
                 "charter": charter, "rules_kept": True, "undoes": undoes, "others": others,
                 "ran": ran(state) if kind == "work" else (),
             }
@@ -203,7 +234,7 @@ class Project:
         commit = Commit(name, tree, message(f"{what} {about}", result), tree if undoes else "")
         results = dict(now.results) | {result.name(): result}
         self.now = replace(now, commits=[*now.commits, commit], results=results)
-        self.covered, self.rules_broken = None, False
+        self.here, self.rules_broken = [], False
         if kind == "work":
             self.code[about].append((name, result.name(), result.text))
             self.shown[about] = (state, charter, name)
@@ -216,7 +247,7 @@ class Project:
         return [
             id
             for id, rows in self.code.items()
-            if rows and self.said[id] == "yes" and rows[-1][2] == digest(self.now.plan[id].text())
+            if rows and self.said[id] == "yes" and rows[-1][2] == _text(self.now.plan[id])
         ]
 
     def _pass(self, notes: list[str]) -> None:
@@ -224,24 +255,24 @@ class Project:
         steps: list[Recheck] = []
         for id in self._live():
             state = "not_done" if f"-{id}" in notes else "unproven" if f"?{id}" in notes else "done"
-            text = digest(now.plan[id].text())
+            text = _text(now.plan[id])
             steps.append(Recheck(step=id, text=text, ran=ran(state)))
             before = self.shown[id]
             if before[1:] == (charter, last.name) and before[0] != "done" and state == "done":
                 state = before[0]  # A better answer on the same files does not count.
             self.shown[id] = (state, charter, last.name)
-        self.rules_broken = "rules" in notes
+        broken = "rules" in notes
+        self.rules_broken |= broken  # A second pass on the same files cannot wipe that out.
         one = FullPass(
             start=now.commits[0].tree,
-            commit=last.name, tree=last.tree, charter=charter, rules_kept=not self.rules_broken,
+            commit=last.name, tree=last.tree, charter=charter, rules_kept=not broken,
             tests="passed",
             steps=tuple(steps),
             after=self.passed.get(last.name, ""),
         )  # fmt: skip
         self.passed[last.name] = one.name()
         self.now = replace(now, passes=dict(now.passes) | {one.name(): one})
-        covers = frozenset() if self.rules_broken else frozenset(self._live())
-        self.covered = None if self.rules_broken else (one.name(), charter, covers)
+        self.here.append((one.name(), charter, frozenset(self._live())))
 
     def _accepted(self, id: str) -> bool:
         said = self.answers.get((id, self.covered[0])) if self.covered else None
@@ -271,31 +302,29 @@ class Project:
 
     def record(self) -> dict[str, Any]:
         steps: list[dict[str, Any]] = []
-        counted = set()
+        counted = 0
         for id, step in self.now.plan.items():
             status = self._status(id)
             if status in ("done", "unproven"):
-                counted.add(id)
+                counted += 1
             code: Any = self.code[id][-1] if self.code[id] else self.removed.get(id)
             if code and not status.startswith("withdrawn") and id not in self._live():
                 code = None
             steps.append({
-                "id": id, "text": digest(step.text()), "status": status,
+                "id": id, "text": _text(step), "status": status,
                 "commit": code[0] if code else "", "result": code[1] if code else "",
                 "left": [], "accepted": status == "unproven" and self._accepted(id),
                 "tries_left": 0,
             })  # fmt: skip
         covered = self.covered
-        fits = covered and covered[1] == digest(self.now.charter) and counted <= covered[2]
         for one in steps:
-            one["accepted"] &= bool(fits)
-            if one["status"] == "unproven" and fits:
+            if one["status"] == "unproven" and covered:
                 one["tries_left"] = self._left(one["id"])
         return {
             "charter": digest(self.now.charter), "charter_approved": self.signed, "steps": steps,
-            "finished": len(counted), "last_commit": self.now.commits[-1].name,
+            "finished": counted, "last_commit": self.now.commits[-1].name,
             "rules_broken": self.rules_broken, "tests_broken": False,
-            "full_pass": covered[0] if covered and fits else "",
+            "full_pass": covered[0] if covered else "",
         }  # fmt: skip
 
     def action(self) -> str:
