@@ -249,6 +249,19 @@ def held_back(state: str, item: Row, rule: str) -> State:
     return with_opinion(verdict, opinion, strict=rule == "strict").state
 
 
+def why_rejected(reply: Any, kind: str) -> str:
+    """Why a reply could not be used, for the report."""
+    if reply is None:
+        return "no answer"
+    codes = [item["code"] for item in reply["files"]] if "files" in reply else [reply["code"]]
+    for code in codes:
+        try:
+            ast.parse(code)
+        except (SyntaxError, ValueError) as error:
+            return f"cannot be read: {error}"
+    return "no `trial` function" if kind == "trial" else "none of the files that the task names"
+
+
 def score() -> None:
     folder = FIRST if smoke else HERE
     checks: list[Row] = json.loads((folder / "checks-examples.json").read_text())
@@ -268,7 +281,9 @@ def score() -> None:
                 sum(first.opinion(one, name, need, False, False) != "nothing" for one in sets) < 2
                 for need in needed
             )
-            pieces.append(item | {"name": name, "checks": state, "thin": thin} | {
+            nothing = item["solutions"] < 2 or not row["trials"]
+            extra = {"name": name, "checks": state, "thin": thin, "nothing": nothing}
+            pieces.append(item | extra | {
                 key: known[key] for key in ("correct", "source")
             })  # fmt: skip
     right = [piece for piece in pieces if piece["correct"]]
@@ -280,6 +295,7 @@ def score() -> None:
     rules = {
         "checks alone": "Checks alone",
         "two agree": "**Two agree (the main rule)**",
+        "against": "Two agree, and a task without usable replies counts against it",
         "strict": 'Two agree, and no second opinion is "unproven"',
         "any one differs": "Any one differs (cannot win)",
         "two groups": "Two agree, and usable checks from two groups (cannot win)",
@@ -294,6 +310,14 @@ def score() -> None:
                     "unproven" if state == "done" and piece["thin"] else state
                     for piece, state in zip(part, states, strict=True)
                 ]
+            elif rule == "against":
+                # Its wrong pieces keep the verdict of the checks. Its correct ones are held back.
+                states = [
+                    "unproven"
+                    if piece["nothing"] and piece["correct"] and piece["checks"] == "done"
+                    else held_back(piece["checks"], piece, "two agree")
+                    for piece in part
+                ]
             else:
                 states = [held_back(piece["checks"], piece, rule) for piece in part]
             cells += [states.count(state) for state in ("not_done", "unproven", "done")]
@@ -306,14 +330,22 @@ def score() -> None:
         print(f"| {title} | {' | '.join(map(str, cells))} |")
         if rule == "two agree":
             main = cells
+        if rule == "against":
+            against = cells
     for rule, names in missed.items():
         print(f"\nMissed, {rule}: {', '.join(names) or 'none'}")
 
     before, after = len(missed["checks alone"]), len(missed["two agree"])
     caught, _, done, rejected, _, passed = main
-    bar = done * 20 <= len(wrong) and caught * 2 >= len(wrong)
-    bar = bar and rejected * 10 <= len(right) and passed * 2 >= len(right)
-    print(f"\nThe bar: {'met' if bar else 'MISSED'}")
+    bars = []
+    for counted in (main, against):
+        caught, _, done, rejected, _, passed = counted
+        bar = done * 20 <= len(wrong) and caught * 2 >= len(wrong)
+        bars.append(bar and rejected * 10 <= len(right) and passed * 2 >= len(right))
+    print(f"\nThe bar, main rule: {'met' if bars[0] else 'MISSED'}")
+    print(f"The bar, with unusable tasks counted against it: {'met' if bars[1] else 'MISSED'}")
+    print(f"The bar: {'met' if all(bars) else 'MISSED'}")
+    caught, _, done, rejected, _, passed = main
     step = before - after >= 2 and after * 2 <= before and passed * 2 >= len(right)
     result = "inconclusive" if before < 2 else "yes" if step else "NO"
     print(f"A step forward: {result} ({before} misses before, {after} after)")
@@ -331,6 +363,13 @@ def score() -> None:
             f"\nReplies, {kind}: {len(written)}, rejected {sum(not r[kind] for r in written)}, "
             f"repaired {sum(repaired) if repaired else 'not recorded'}"
         )
+
+    for row in written:
+        lost = [kind for kind in ("solution", "trial") if not row[kind]]
+        for kind, reply in zip(lost, row.get("rejected", []), strict=True):
+            print(f"- rejected {kind}, {row['task']} {row['seed']}: {why_rejected(reply, kind)}")
+    unusable = [r["task"] for r in opinions if sum(r["usable"]) < 2 or not r["trials"]]
+    print(f"Tasks where the method had nothing to say: {unusable or 'none'}")
 
     print("\nFlagged pieces by what they show, whatever the checks said:")
     for label, part in (("wrong", wrong), ("correct", right)):
@@ -367,7 +406,7 @@ def score() -> None:
     )
     print(f"{sum(b for _, ok, b in count if ok)} of {sum(ok for _, ok, _ in count)} usable ones")
     passing = [piece for piece in right if piece["checks"] == "done"]
-    for rule in list(rules)[1:]:
+    for rule in ("two agree", "strict", "any one differs"):
         cost = sum(held_back("done", piece, rule) != "done" for piece in passing)
         print(f"3. correct work held back, {rule}: {cost} of {len(passing)}")
     few = [row["task"] for row in opinions if sum(row["usable"]) < 2]
@@ -377,8 +416,8 @@ def score() -> None:
     print(f"6. branches reached, middle piece: {statistics.median(shares):.0%}")
     silent = [piece for piece in held if min(piece["groups"], default="").startswith("4")]
     print(f"7. of the {len(held)} held back, only where the brief is silent: {len(silent)}")
-    lost = sum(piece["not_run"] for piece in pieces)
-    print(f"Cases not run for lack of time: {lost}")
+    not_run = sum(piece["not_run"] for piece in pieces)
+    print(f"Cases not run for lack of time: {not_run}")
 
 
 async def main() -> None:

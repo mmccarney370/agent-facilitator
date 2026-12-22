@@ -85,12 +85,15 @@ the task leaves open, such as the wording of a message.
 
 
 def _tidy(code: str) -> str:
-    """The code without what the reply's wrapping left after its end: lone brackets or a fence.
+    """The code without what the reply's wrapping left around it: a code fence, or lone brackets
+    after its end.
 
-    It only touches code that does not parse, and never anything but such lines at the end.
-    Raises if it still does not parse.
+    It only touches code that does not parse, and never anything but a fence on the first line and
+    such lines at the end. Raises if it still does not parse.
     """
     lines = code.split("\n")
+    if lines[0].strip() in ("```", "```python", "```py"):
+        del lines[0]
     while True:
         try:
             ast.parse("\n".join(lines))

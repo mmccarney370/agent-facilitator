@@ -361,3 +361,15 @@ async def test_counting_branches_does_not_make_slow_code_look_stuck() -> None:
     trial = "from f import f\ndef trial(rng):\n    return f(rng.randint(0, 9))\n"
     found = await t.run_trials({"f.py": code}, [trial], seeds=4, seconds=1.5, cover=True)
     assert {cell.how for cell in found.cells[0]} == {"ok"}
+
+
+def test_a_code_fence_around_the_whole_reply_is_dropped() -> None:
+    from facilitator.verify.second import _tidy
+
+    code = "def one():\n    return 1"
+    for fence in ("```", "```python"):
+        assert _tidy(f"{fence}\n{code}\n```") == code
+    # Nothing else in front is taken away.
+    for front in ("Here it is:", "{", "```python x"):
+        with pytest.raises(SyntaxError):
+            _tidy(f"{front}\n{code}\n```")

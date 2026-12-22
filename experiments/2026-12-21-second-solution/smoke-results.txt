@@ -1,0 +1,64 @@
+8 tasks, 49 correct and 39 wrong pieces
+
+| Rule | Caught | Wrong, unproven | Missed | Rejected | Correct, unproven | Passed |
+|---|---|---|---|---|---|---|
+| Checks alone | 31 | 4 | 4 | 0 | 0 | 49 |
+| **Two agree (the main rule)** | 31 | 7 | 1 | 0 | 13 | 36 |
+| Two agree, and a task without usable replies counts against it | 31 | 7 | 1 | 0 | 24 | 25 |
+| Two agree, and no second opinion is "unproven" | 31 | 7 | 1 | 0 | 24 | 25 |
+| Any one differs (cannot win) | 31 | 7 | 1 | 0 | 13 | 36 |
+| Two agree, and usable checks from two groups (cannot win) | 31 | 7 | 1 | 0 | 13 | 36 |
+
+Missed, checks alone: split-R2 (written), tree-K1 (written), limiter-R1 (written), roman-R1 (written)
+
+Missed, two agree: tree-K1 (written)
+
+Missed, against: tree-K1 (written)
+
+Missed, strict: tree-K1 (written)
+
+Missed, any one differs: tree-K1 (written)
+
+Missed, two groups: tree-K1 (written)
+
+The bar, main rule: met
+The bar, with unusable tasks counted against it: met
+The bar: met
+A step forward: yes (4 misses before, 1 after)
+The method: holds (2 of 4 for a fault)
+
+Replies, solution: 24, rejected 3, repaired 0
+
+Replies, trial: 24, rejected 3, repaired 6
+- rejected trial, tree 1: cannot be read: unmatched '}' (<unknown>, line 52)
+- rejected solution, fill 1: cannot be read: unterminated string literal (detected at line 12) (<unknown>, line 12)
+- rejected trial, fill 1: no `trial` function
+- rejected solution, overlay 2: cannot be read: invalid syntax (<unknown>, line 3)
+- rejected solution, jobs 3: cannot be read: invalid syntax (<unknown>, line 1)
+- rejected trial, limiter 3: cannot be read: unmatched '}' (<unknown>, line 59)
+Tasks where the method had nothing to say: ['jobs', 'fill']
+
+Flagged pieces by what they show, whatever the checks said:
+- wrong: {'1 a real fault': 26, '4 the brief is silent': 1}
+- correct: {'1 the answer key missed a fault': 1, '4 the brief is silent': 12}
+- to read by hand, called correct but unlike all our right answers: ['overlay-0']
+- missed by both: [('tree-K1', 'shown by 0 cases')]
+- unsteady: none
+
+The wrong pieces, by source and by how many cases show the fault:
+- written, all: 17 of 24
+- written, under 1 in 4 cases: 11 of 18
+- written, never reached: ['tree-K1', 'limiter-R1']
+- worker, all: 10 of 15
+- worker, under 1 in 4 cases: 5 of 10
+- worker, never reached: none
+
+Predictions:
+2. second solutions wrong: 9 of 24 in all, 0 of 15 usable ones
+3. correct work held back, two agree: 13 of 49
+3. correct work held back, strict: 24 of 49
+3. correct work held back, any one differs: 13 of 49
+5. fewer than two usable: ['jobs', 'fill']; pieces with no opinion: {'0 second solutions could be used, and it takes two': 22}
+6. branches reached, middle piece: 100%
+7. of the 13 held back, only where the brief is silent: 12
+Cases not run for lack of time: 0

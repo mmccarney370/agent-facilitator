@@ -244,6 +244,37 @@ scored. The models that write checks have their own reader, which is as it was.
 The smoke test started again from the beginning after these. The prompts, the voting rule and the thresholds are as they
 were.
 
+3. **A code fence on the first line is dropped too,** under the same condition. The reader only dropped the closing one, and
+   so rejected a `jobs` solution that was good code inside a normal fence. Found when the smoke test was over. It would
+   not have changed its result: the task would have had one usable solution, and it takes two.
+4. **The score counts as the fourth amendment says:** a row for tasks where nothing was usable, the bar under both ways of
+   counting, and the reason for each rejected reply.
+
+### What the smoke test showed
+
+It ran to the end on the eight tasks and 88 pieces of the approved examples experiment, whose results we knew. **It is not
+the score, and proves nothing about new tasks.** The full output is in [`smoke-results.txt`](smoke-results.txt). It was
+stopped once because the machine ran low on memory, and went on from the ninth of 24 rounds.
+
+| | Wrong pieces called "done", of 39 | Correct pieces that pass, of 49 |
+|---|---|---|
+| Checks alone | 4 | 49 |
+| Two agree (the main rule) | 1 | 36 |
+| With unusable tasks counted against it | 1 | 25 |
+
+- **It flagged 3 of the 4 known misses, as predicted, and only 2 for the right reason.** `limiter-R1` was flagged where the
+  brief is silent, and no case showed its real fault. `tree-K1` was missed: no case reached its fault either.
+- **It holds back a lot of correct work:** 13 of 49, and 12 of those only because the brief leaves a case open. An example
+  is what to raise for an input that makes no sense.
+- **For two of the eight tasks it had nothing to say.** No solution for `jobs` or `fill` could be used. Four were wrong and
+  the approved examples caught them. One could not be read, and one only because of fix 3.
+- No usable second solution was wrong: 0 of 15.
+- Of 24 solutions and 24 scripts of trials, 3 each were rejected. Six scripts were repaired, in the last 16 rounds. The
+  first eight did not count repairs, because they had started before the counter was added.
+
+The bar would be met here, but counted against unusable tasks by a hair: 25 of 49 correct pieces pass, and it takes half.
+The prompts, the voting rule and the thresholds stay as they are.
+
 ## Added arm: solutions from different models, 21 December 2026, before any run
 
 The run above stays as committed, and this arm cannot change its result.

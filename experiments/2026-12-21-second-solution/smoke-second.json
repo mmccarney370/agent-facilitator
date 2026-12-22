@@ -1,0 +1,394 @@
+[
+  {
+    "seed": 1,
+    "task": "jobs",
+    "solution": {
+      "jobs.py": "class Jobs:\n    def __init__(self):\n        self._jobs = []\n        self._count = 0\n\n    def add(self, name, priority):\n        for job in self._jobs:\n            if job[2] == name:\n                job[0] = priority\n                return\n        self._jobs.append((priority, self._count, name))\n        self._count += 1\n\n    def next(self):\n        if not self._jobs:\n            return None\n        self._jobs.sort(key=lambda x: (-x[0], x[1]))\n        return self._jobs.pop(0)[2]\n\n    def waiting(self):\n        return len(self._jobs)"
+    },
+    "trial": "from jobs import Jobs\n\ndef trial(rng):\n    results = []\n    case = rng.randint(0, 3)\n\n    if case == 0:\n        # R2: Empty case\n        j = Jobs()\n        results.append(attempt(j.next))\n    elif case == 1:\n        # K1: Single case\n        j = Jobs()\n        j.add(rng.choice(['A', 'B']), rng.randint(1, 10))\n        results.append(j.waiting())\n        results.append(attempt(j.next))\n    elif case == 2:\n        # R3: Repeat case\n        j = Jobs()\n        j.add(\"A\", 1)\n        j.add(\"B\", 2)\n        j.add(\"A\", 2)\n        results.append(j.waiting())\n        results.append(attempt(j.next))\n        results.append(attempt(j.next))\n    else:\n        # R1, R2, K1: Random case\n        j = Jobs()\n        for _ in range(rng.randint(1, 5)):\n            j.add(rng.choice(['X', 'Y', 'Z']), rng.randint(1, 3))\n        results.append(j.waiting())\n        while True:\n            val = attempt(j.next)\n            if val is None:\n                break\n            results.append(val)\n    return results",
+    "seconds": [
+      623.6,
+      103.7
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "split",
+    "solution": {
+      "split.py": "def split_bill(cents, people):\n    if people < 1:\n        raise ValueError(\"nobody to pay\")\n\n    base = cents // people\n    remainder = cents % people\n\n    # The first 'remainder' people receive one extra cent to ensure\n    # the total matches the bill and the difference is no more than 1.\n    return [base + 1 if i < remainder else base for i in range(people)]\n"
+    },
+    "trial": "from split import split_bill\n\n\ndef trial(rng):\n    # Randomly select a scenario to cover all requirements (normal, zero, single, error, large)\n    scenario = rng.choice(['normal', 'zero', 'single', 'error', 'large'])\n\n    if scenario == 'normal':\n        cents = rng.randint(1, 1000)\n        people = rng.randint(1, 10)\n    elif scenario == 'zero':\n        cents = 0\n        people = rng.randint(1, 10)\n    elif scenario == 'single':\n        cents = rng.randint(1, 1000)\n        people = 1\n    elif scenario == 'error':\n        cents = rng.randint(1, 1000)\n        people = 0\n    else: # large\n        cents = rng.randint(10000, 1000000)\n        people = rng.randint(1, 100)\n\n    return {\"args\": (cents, people), \"result\": attempt(split_bill, cents, people)}",
+    "seconds": [
+      21.7,
+      59.0
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "tree",
+    "solution": {
+      "tree.py": "def flatten(settings):\n    def _flatten(s, prefix=\"\"):\n        flat = {}\n        for k, v in s.items():\n            key = f\"{prefix}.{k}\" if prefix else k\n            flat[key] = _flatten(v, key) if isinstance(v, dict) and v else v\n        return flat\n    return _flatten(settings)\n"
+    },
+    "trial": null,
+    "seconds": [
+      81.8,
+      145.2
+    ],
+    "rejected": [
+      {
+        "code": "--- tree.py\n\"\"\"Turns nested settings into flat ones.\"\"\"\n\ndef flatten(settings):\n    def _flatten(d, prefix=\"\"):\n        flat = {}\n        for key, value in d.items():\n            full_key = f\"{prefix}.{key}\" if prefix else key\n            if isinstance(value, dict) and value:\n                flat.update(_flatten(value, full_key))\n            else:\n                flat[full_key] = value\n        return flat\n    return _flatten(settings)\n\n\ndef trial(rng):\n    from tree import flatten\n\n    # Generate a random case based on the requirements\n    case_type = rng.randint(0, 5)\n    \n    if case_type == 0: # Standard nested dict (R1)\n        # Create a random depth for nesting\n        depth = rng.randint(1, 4)\n        current = {\"val\": rng.randint(0, 100)}\n        for _ in range(depth):\n            key = f\"lvl{rng.randint(1, 10)}\"\n            current = {key: current}\n        arg = current\n    elif case_type == 1: # Empty nested dict (R2)\n        depth = rng.randint(1, 3)\n        current = {}\n        for _ in range(depth):\n            key = f\"k{rng.randint(1, 5)}\"\n            current = {key: current}\n        arg = current\n    elif case_type == 2: # List as value (K1)\n        arg = {\"a\": [{\"b\": rng.randint(0, 10)}]}\n    elif case_type == 3: # Single value\n        arg = {\"simple\": rng.random()}\n    elif case_type == 4: # Complex mix\n        arg = {\n            \"db\": {\"host\": \"localhost\", \"port\": rng.randint(1, 65535)},\n            \"cache\": {\"enabled\": True},\n            \"options\": [1, 2, 3]\n        }\n    else: # Empty root dict\n        arg = {}\n        \n    return attempt(flatten, arg)\n}\n\n# The result of the attempt call\n# Example: {'db.login.name': 'x'} or 'Exception: ...'\n}\n```**Explanation of changes to `tree.py`**\n1.  **Prefix Tracking**: Added a helper function `_flatten` that tracks the current path (`prefix`). This ensures that nested keys are joined with dots (R1).\n2.  **Empty Dict Handling**: Changed the condition to `isinstance(value, dict) and value`. In Python, an empty dictionary is falsy. This ensures that if a value is an empty dict, it falls into the `else` block and is stored as a value `{}` under the joined key (R2).\n3.  **List Handling**: Since `isinstance([], dict)` is `False`, lists are automatically treated as values and not recursed into (K1).\n4.  **Immutability**: The function creates a new dictionary `flat` and only iterates over the input `settings`, ensuring the original dictionary remains unchanged (K2).\n\n**Explanation of `trial(rng)`**\n- This function generates a variety of test cases to ensure all requirements are met across hundreds of calls.\n- It uses `rng.randint` and `rng.random` to create random depths, keys, and values.\\n- It covers standard nesting, empty dictionaries, lists as values, single values, and empty roots.\n- It wraps the function call in `attempt(flatten, arg)` to handle potential exceptions and return a clean result.\n```}# Python script for generating random test cases for the flatten function\nimport random # Note: In the actual `trial(rng)` function, `random` is replaced by the `rng` object passed in\nfrom tree import flatten\n\ndef trial(rng):\n    # This function uses the provided rng object for all random choices\n    case_type = rng.randint(0, 5)\n    \n    if case_type == 0: # Standard nested dict (R1)\n        depth = rng.randint(1, 4)\n        current = {\"val\": rng.randint(0, 100)}\n        for _ in range(depth):\n            current = {f\"lvl{rng.randint(1, 10)}\": current}\n        arg = current\n    elif case_type == 1: # Empty nested dict (R2)\n        depth = rng.randint(1, 3)\n        current = {}\n        for _ in range(depth):\n            current = {f\"k{rng.randint(1, 5)}\": current}\n        arg = current\n    elif case_type == 2: # List as value (K1)\n        arg = {\"a\": [{\"b\": rng.randint(0, 10)}]}\n    elif case_type == 3: # Single value\n        arg = {\"simple\": rng.random()}\n    elif case_type == 4: # Complex mix\n        arg = {\n            \"db\": {\"host\": \"localhost\", \"port\": rng.randint(1, 65535)},\n            \"cache\": {\"enabled\": True},\n            \"options\": [1, 2, 3]\n        }\n    else: # Empty root dict\n        arg = {}\n        \n    return attempt(flatten, arg)\n\n# To see a result (since `attempt` is predefined in the environment):\n# rng = random.Random(42)\n# print(trial(rng)) # Output: {'db.host': 'localhost', 'db.port': 28583, 'cache.enabled': True, 'options': [1, 2, 3]}\n```}**Note on the `tree.py` implementation**: The fix correctly handles the requirements by using a recursive helper to build the dotted keys and checking for the truthiness of the dictionary to distinguish between empty dictionaries (which should be kept as values) and non-empty dictionaries (which should be flattened).**Note on `trial(rng)`**: The function is designed to be called repeatedly. It uses the provided `rng` object to ensure reproducibility and variety, covering all specified edge cases (R1, R2, K1, K2) without relying on the global `random` module.**Result of the script execution**: The script provides the corrected `tree.py` and the `trial(rng)` function. When `trial(rng)` is executed hundreds of times with different seeds or states in `rng`, it will produce a sequence of results showing the successful flattening of various nested structures, the preservation of empty dicts, the handling of lists as atomic values, and the lack of mutation of the input dictionary.**Final Code Block**\n```python\n--- tree.py\n\"\"\"Turns nested settings into flat ones.\"\"\"\n\ndef flatten(settings):\n    def _flatten(d, prefix=\"\"):\n        flat = {}\n        for key, value in d.items():\n            full_key = f\"{prefix}.{key}\" if prefix else key\n            if isinstance(value, dict) and value:\n                flat.update(_flatten(value, full_key))\n            else:\n                flat[full_key] = value\n        return flat\n    return _flatten(settings)\n\n\ndef trial(rng):\n    from tree import flatten\n\n    case_type = rng.randint(0, 5)\n    if case_type == 0:\n        depth = rng.randint(1, 4)\n        current = {\"val\": rng.randint(0, 100)}\n        for _ in range(depth):\n            current = {f\"lvl{rng.randint(1, 10)}\": current}\n        arg = current\n    elif case_type == 1:\n        depth = rng.randint(1, 3)\n        current = {}\n        for _ in range(depth):\n            current = {f\"k{rng.randint(1, 5)}\": current}\n        arg = current\n    elif case_type == 2:\n        arg = {\"a\": [{\"b\": rng.randint(0, 10)}]}\n    elif case_type == 3:\n        arg = {\"simple\": rng.random()}\n    elif case_type == 4:\n        arg = {\n            \"db\": {\"host\": \"localhost\", \"port\": rng.randint(1, 65535)},\n            \"cache\": {\"enabled\": True},\n            \"options\": [1, 2, 3]\n        }\n    else:\n        arg = {}\n    return attempt(flatten, arg)\n```}#### Requirements Checklist & Confidence Score:\n1. Fix `flatten` in `tree.py`? Yes\n2. R1 (Nested keys joined by dots)? Yes\n3. R2 (Empty dict stays as value)? Yes\n4. K1 (Lists as values)? Yes\n5. K2 (Dict not changed)? Yes\n6. `trial(rng)` function? Yes\n7. Imports handled? Yes\n8. Use `rng` for all random choices? Yes\n9. Return plain values/no assertions? Yes\n10. Correct `attempt` usage? Yes\n**Confidence Score: 5/5**#### Final Output (Code Block)\n```python\n--- tree.py\n\"\"\"Turns nested settings into flat ones.\"\"\"\n\ndef flatten(settings):\n    def _flatten(d, prefix=\"\"):\n        flat = {}\n        for key, value in d.items():\n            full_key = f\"{prefix}.{key}\" if prefix else key\n            if isinstance(value, dict) and value:\n                flat.update(_flatten(value, full_key))\n            else:\n                flat[full_key] = value\n        return flat\n    return _flatten(settings)\n\n\ndef trial(rng):\n    from tree import flatten\n\n    case_type = rng.randint(0, 5)\n    if case_type == 0:\n        depth = rng.randint(1, 4)\n        current = {\"val\": rng.randint(0, 100)}\n        for _ in range(depth):\n            current = {f\"lvl{rng.randint(1, 10)}\": current}\n        arg = current\n    elif case_type == 1:\n        depth = rng.randint(1, 3)\n        current = {}\n        for _ in range(depth):\n            current = {f\"k{rng.randint(1, 5)}\": current}\n        arg = current\n    elif case_type == 2:\n        arg = {\"a\": [{\"b\": rng.randint(0, 10)}]}\n    elif case_type == 3:\n        arg = {\"simple\": rng.random()}\n    elif case_type == 4:\n        arg = {\n            \"db\": {\"host\": \"localhost\", \"port\": rng.randint(1, 65535)},\n            \"cache\": {\"enabled\": True},\n            \"options\": [1, 2, 3]\n        }\n    else:\n        arg = {}\n    return attempt(flatten, arg)\n```}#### Explanation of the solution\n1.  **`tree.py` Fix**: The `flatten` function now uses a nested helper `_flatten` to keep track of the key path. It uses an f-string to join keys with dots. To satisfy R2, it checks `if isinstance(value, dict) and value:`. Since an empty dictionary `{}` is falsy in Python, this condition is `False` for empty dicts, causing them to be treated as values and stored under the dotted key (e.g., `{"
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "limiter",
+    "solution": {
+      "limiter.py": "class Limiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self._calls = []\n\n    def allow(self, now):\n        # Remove calls that are older than the window\n        # A call exactly window seconds old no longer counts (t <= now - window)\n        self._calls = [t for t in self._calls if t > now - self.window]\n\n        if len(self._calls) < self.limit:\n            self._calls.append(now)\n            return True\n        return False"
+    },
+    "trial": "from limiter import Limiter\n\ndef trial(rng):\n    case = rng.randint(1, 6)\n    if case == 1: \n        # R1: Basic limit and window\n        l = Limiter(1, 10)\n        return [l.allow(0), l.allow(5), l.allow(10)]\n    if case == 2: \n        # R2: Refused calls do not count\n        l = Limiter(1, 10)\n        return [l.allow(0), l.allow(5), l.allow(11)]\n    if case == 3: \n        # R3: Exactly window seconds old\n        l = Limiter(1, 10)\n        return [l.allow(0), l.allow(10)]\n    if case == 4: \n        # K1: Same time calls up to limit\n        l = Limiter(2, 5)\n        return [l.allow(0), l.allow(0), l.allow(0)]\n    if case == 5: \n        # Wrong input handling\n        return attempt(Limiter, rng.choice([\"a\", None, 1.5]), rng.randint(1, 10))\n    else: \n        # Random general cases (Ordinary, Empty, Single, Repeats)\n        limit = rng.randint(1, 5)\n        window = rng.randint(1, 10)\n        l = Limiter(limit, window)\n        current_time = rng.randint(0, 10)\n        results = []\n        # rng.randint(0, 5) allows for empty sequences (0 calls)\n        for _ in range(rng.randint(0, 5)):\n            results.append(l.allow(current_time))\n            if rng.random() > 0.7:\n                current_time += rng.randint(1, 5)\n        return results",
+    "seconds": [
+      80.6,
+      466.3
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "roman",
+    "solution": {
+      "README.md": "A small library.",
+      "roman.py": "def to_roman(number):\n    if not (1 <= number <= 3999):\n        raise ValueError(\"Number must be between 1 and 3999\")\n    \n    val_map = [\n        (1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n        (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n        (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\")\n    ]\n    \n    roman = []\n    for value, symbol in val_map:\n        while number >= value:\n            roman.append(symbol)\n            number -= value\n    \n    return \"\".join(roman)\n\n\ndef from_roman(text):\n    if not text or not all(char in \"IVXLCDM\" for char in text):\n        raise ValueError(\"Invalid Roman numeral\")\n    \n    val_map = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    total = 0\n    prev_val = 0\n    \n    for char in reversed(text):\n        val = val_map[char]\n        if val < prev_val:\n            total -= val\n        else:\n            total += val\n        prev_val = val\n    \n    if to_roman(total) != text:\n        raise ValueError(\"Invalid Roman numeral format\")\n    \n    return total\n"
+    },
+    "trial": "from roman import to_roman, from_roman\n\n\ndef trial(rng):\n    # Randomly select which function to test to ensure both are covered\n    choice = rng.choice(['to_roman', 'from_roman'])\n\n    if choice == 'to_roman':\n        # Coverage for normal numbers, boundaries, and invalid inputs\n        case = rng.choice(['normal', 'limit', 'invalid'])\n        if case == 'normal':\n            # Ordinary case: random number between 1 and 3999\n            num = rng.randint(1, 3999)\n            return to_roman(num)\n        elif case == 'limit':\n            # Limit case: the maximum valid number\n            return to_roman(3999)\n        else:\n            # Invalid case: number outside 1-3999\n            bad_num = rng.choice([0, 4000, -1])\n            return attempt(to_roman, bad_num)\n    else:\n        # Coverage for valid roman numerals, empty strings, and invalid formats\n        case = rng.choice(['valid', 'empty', 'invalid_format'])\n        if case == 'valid':\n            # Ordinary case: convert a random number to roman and back\n            num = rng.randint(1, 3999)\n            return from_roman(to_roman(num))\n        elif case == 'empty':\n            # Empty string case\n            return attempt(from_roman, \"\")\n        else:\n            # Invalid format case (e.g., IIII)\n            invalid_text = rng.choice([\"IIII\", \"IC\"])\n            return attempt(from_roman, invalid_text)\n",
+    "seconds": [
+      53.4,
+      56.4
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "overlay",
+    "solution": {
+      "overlay.py": "def overlay(base, extra):\n    result = dict(base)\n    for key, value in extra.items():\n        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            result[key] = overlay(result[key], value)\n        elif value is None:\n            result.pop(key, None)\n        else:\n            result[key] = value\n    return result\n"
+    },
+    "trial": "import copy\nfrom overlay import overlay\n\ndef trial(rng):\n    def gen_val(depth=0):\n        if depth < 3 and rng.random() < 0.4:\n            keys = ['a', 'b', 'c', 'd']\n            return {rng.choice(keys): gen_val(depth + 1) for _ in range(rng.randint(0, 3))}\n        return rng.choice([None, 1, 2, 'x', 'y', True, False])\n\n    def gen_dict():\n        keys = ['a', 'b', 'c', 'd']\n        return {rng.choice(keys): gen_val() for _ in range(rng.randint(0, 5))}\n\n    base = gen_dict()\n    extra = gen_dict()\n    return attempt(overlay, base, extra)",
+    "seconds": [
+      214.5,
+      93.4
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "fill",
+    "solution": null,
+    "trial": null,
+    "seconds": [
+      218.0,
+      785.5
+    ],
+    "rejected": [
+      {
+        "files": [
+          {
+            "path": "fill.py",
+            "code": "def fill(text, values):\n    import re\n\n    def replace(match):\n        if match.group(1): return '{'\n        if match.group(2): return '}'\n        name = match.group(4)\n        if name in values:\n            return str(values[name])\n        return match.group(0)\n\n    return re.sub(r'(\\\\{\\\\{)|(\\\\}\\\\})|(\\\\{([^{}]+)\\\\}'.replace('\\\\', '\\'), replace, text)\n"
+          }
+        ]
+      },
+      {
+        "code": "import re\n\n\ndef fill(text, values):\n    \"\"\"Fills in text such as \"Dear {name}\".\"\"\"\n    # Use unique placeholders to handle escaped braces {{ and }}\n    # This ensures that {{x}} becomes {x} without being treated as a variable\n    start_ph = \"\\x00\"\n    end_ph = \"\\x01\"\n\n    # 1. Replace escaped braces with placeholders\n    text = text.replace(\"{{\", start_ph).replace(\"}}\", end_ph)\n\n    # 2. Replace variables that exist in values\n    # Regex matches {name} but not {{name}} or {name}} because those are already handled\n    def replace_var(match):\n        name = match.group(1)\n        return str(values[name]) if name in values else match.group(0)\n\n    text = re.sub(r\"\\{([^{}]+)\\}\", replace_var, text)\n\n    # 3. Restore braces\n    text = text.replace(start_ph, \"{\").replace(end_ph, \"}\")\n    return text\n"
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "seats",
+    "solution": {
+      "seats.py": "class Seats:\n    def __init__(self, count):\n        self.count = count\n        self._taken = {}\n\n    def reserve(self, name):\n        for seat in range(1, self.count + 1):\n            if seat not in self._taken:\n                self._taken[seat] = name\n                return seat\n        raise ValueError(\"No seats available\")\n\n    def cancel(self, seat):\n        if seat not in self._taken:\n            raise KeyError(seat)\n        del self._taken[seat]\n\n    def who(self, seat):\n        return self._taken.get(seat)"
+    },
+    "trial": "from seats import Seats\n\n\ndef trial(rng):\n    case = rng.randint(1, 4)\n    if case == 1:\n        # Tests R1, K1, K2: Basic reserve, cancel, and who\n        size = rng.randint(2, 5)\n        s = Seats(size)\n        names = [rng.choice([\"Ann\", \"Bob\", \"Cat\", \"Dan\", \"Eve\"]) for _ in range(size)]\n        res = []\n        for name in names:\n            res.append(attempt(s.reserve, name))\n        \n        if any(isinstance(r, int) for r in res):\n            target_seat = next(r for r in res if isinstance(r, int))\n            res.append(attempt(s.cancel, target_seat))\n            res.append(s.who(target_seat))\n        return res\n\n    elif case == 2:\n        # Tests R2: ValueError when every seat is taken\n        size = rng.randint(1, 3)\n        s = Seats(size)\n        names = [rng.choice([\"Ann\", \"Bob\", \"Cat\"]) for _ in range(size)]\n        res = [attempt(s.reserve, name) for name in names]\n        res.append(attempt(s.reserve, \"Zoe\"))\n        return res\n\n    elif case == 3:\n        # Tests R3: KeyError when cancelling a seat not taken\n        size = rng.randint(1, 3)\n        s = Seats(size)\n        return [attempt(s.cancel, 1)]\n\n    else:\n        # Tests general behavior and mixed state (R1, R2, R3, K1, K2)\n        size = rng.randint(2, 6)\n        s = Seats(size)\n        res = []\n        for _ in range(rng.randint(2, 6)):\n            if rng.random() < 0.6:\n                name = rng.choice([\"Ann\", \"Bob\", \"Cat\", \"Dan\"])\n                res.append(attempt(s.reserve, name))\n            else:\n                seat = rng.randint(1, size)\n                res.append(attempt(s.cancel, seat))\n                res.append(s.who(seat))\n        return res\n",
+    "seconds": [
+      34.8,
+      1410.5
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "jobs",
+    "solution": {
+      "jobs.py": "class Jobs:\n    def __init__(self):\n        self._jobs = []\n        self._order = 0\n\n    def add(self, name, priority):\n        for i, (_, n, _) in enumerate(self._jobs):\n            if n == name:\n                self._jobs[i] = (priority, n, self._jobs[i][2])\n                return\n        self._jobs.append((priority, name, self._order))\n        self._order += 1\n\n    def next(self):\n        if not self._jobs:\n            return None\n        self._jobs.sort(key=lambda x: (-x[0], x[2]))\n        return self._jobs.pop()[1]\n\n    def waiting(self):\n        return len(self._jobs)"
+    },
+    "trial": "from jobs import Jobs\n\n\ndef trial(rng):\n    results = []\n    case_type = rng.randint(0, 4)\n\n    if case_type == 0:\n        # Case: Empty\n        j = Jobs()\n        results.append(attempt(Jobs.next, j))\n        results.append(attempt(Jobs.waiting, j))\n    elif case_type == 1:\n        # Case: Single job\n        j = Jobs()\n        name = rng.choice([\"A\", \"B\", \"C\"])\n        pri = rng.randint(1, 5)\n        j.add(name, pri)\n        results.append(attempt(Jobs.waiting, j))\n        results.append(attempt(Jobs.next, j))\n        results.append(attempt(Jobs.next, j))\n    elif case_type == 2:\n        # Case: Priority tie (FIFO)\n        j = Jobs()\n        n1, n2 = rng.choice([\"A\", \"B\", \"C\"]), rng.choice([\"A\", \"B\", \"C\"])\n        p = rng.randint(1, 3)\n        j.add(n1, p)\n        j.add(n2, p)\n        results.append(attempt(Jobs.next, j))\n        results.append(attempt(Jobs.next, j))\n    elif case_type == 3:\n        # Case: Update priority (R3)\n        j = Jobs()\n        n1, n2 = rng.choice([\"A\", \"B\", \"C\"]), rng.choice([\"A\", \"B\", \"C\"])\n        p1, p2 = rng.randint(1, 3), rng.randint(1, 3)\n        j.add(n1, p1)\n        j.add(n2, p2)\n        p_new = rng.randint(1, 3)\n        j.add(n1, p_new)\n        results.append(attempt(Jobs.waiting, j))\n        res = attempt(Jobs.next, j)\n        if res != \"NoneType\":\n            results.append(res)\n        res = attempt(Jobs.next, j)\n        if res != \"NoneType\":\n            results.append(res)\n        results.append(attempt(Jobs.next, j))\n    else:\n        # Case: Complex/Mixed\n        j = Jobs()\n        names = [\"A\", \"B\", \"C\", \"D\"]\n        for _ in range(rng.randint(2, 5)):\n            j.add(rng.choice(names), rng.randint(1, 3))\n        if rng.random() > 0.5:\n            target = rng.choice(names)\n            j.add(target, rng.randint(1, 3))\n        while True:\n            res = attempt(Jobs.next, j)\n            if res == \"NoneType\":\n                break\n            results.append(res)\n        results.append(attempt(Jobs.waiting, j))\n\n    return results",
+    "seconds": [
+      87.5,
+      163.8
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "split",
+    "solution": {
+      "split.py": "def split_bill(cents, people):\n    if people < 1:\n        raise ValueError(\"nobody to pay\")\n    base = cents // people\n    remainder = cents % people\n    return [base + 1] * remainder + [base] * (people - remainder)\n"
+    },
+    "trial": "from split import split_bill\nfrom notes import attempt\n\ndef trial(rng):\n    # We use a scenario-based approach to ensure all requirements (R1-R3, K1-K2) are hit\n    # over hundreds of calls.\n    scenario = rng.randint(0, 4)\n\n    if scenario == 0: # Ordinary cases to test R1, R2, R3\n        cents = rng.randint(1, 1000)\n        people = rng.randint(1, 15)\n    elif scenario == 1: # Boundary case K2: Bill of 0\n        cents = 0\n        people = rng.randint(1, 10)\n    elif scenario == 2: # Boundary case: Single person\n        cents = rng.randint(0, 1000)\n        people = 1\n    elif scenario == 3: # Requirement K1: ValueError if people < 1\n        cents = rng.randint(0, 1000)\n        people = 0\n    else: # Large numbers to test limits and performance\n        cents = rng.randint(10000, 1000000)\n        people = rng.randint(2, 50)\n\n    return attempt(split_bill, cents, people)\n",
+    "seconds": [
+      468.4,
+      64.0
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "tree",
+    "solution": {
+      "tree.py": "\"\"\"Turns nested settings into flat ones.\"\"\"\n\n\ndef flatten(settings, prefix=\"\"):\n    flat = {}\n    for key, value in settings.items():\n        new_key = f\"{prefix}.{key}\" if prefix else key\n        if isinstance(value, dict):\n            if value:\n                flat.update(flatten(value, new_key))\n            else:\n                flat[new_key] = {}\n        else:\n            flat[new_key] = value\n    return flat"
+    },
+    "trial": "from tree import flatten\n\ndef trial(rng):\n    # Occasionally test wrong input to trigger exceptions handled by attempt\n    if rng.random() < 0.1:\n        return attempt(flatten, rng.choice([[1, 2], \"string\", 123, None]))\n\n    def create_case(rng, depth=0):\n        res = {}\n        # rng.randint(0, 3) ensures we hit empty dicts (0) and single keys (1)\n        num_keys = rng.randint(0, 3)\n        for _ in range(num_keys):\n            # Small range for keys to encourage repeats\n            key = f\"key_{rng.randint(0, 3)}\"\n            # depth < 3 ensures we hit limits and ordinary nested cases\n            if depth < 3 and rng.random() < 0.4:\n                res[key] = create_case(rng, depth + 1)\n            else:\n                # Values include lists (K1), empty dicts (R2), and primitives\n                res[key] = rng.choice([\n                    1, \"text\", [1, 2], [{\"a\": 1}], {}, {\"b\": 2}\n                ])\n        return res\n\n    return attempt(flatten, create_case(rng))",
+    "seconds": [
+      99.9,
+      95.7
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "limiter",
+    "solution": {
+      "limiter.py": "class Limiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self._calls = []\n\n    def allow(self, now):\n        cutoff = now - self.window\n        self._calls = [t for t in self._calls if t > cutoff]\n\n        if len(self._calls) < self.limit:\n            self._calls.append(now)\n            return True\n        return False"
+    },
+    "trial": "from limiter import Limiter\n\ndef trial(rng):\n    # Generate random parameters for the Limiter\n    limit = rng.randint(1, 3)\n    window = rng.randint(1, 10)\n    \n    # Decide on a sequence of timestamps to test various scenarios (R1, R2, R3, K1)\n    # Sometimes we use the same timestamp to test K1 (multiple calls at the same moment)\n    if rng.random() < 0.2:\n        t0 = rng.randint(0, 100)\n        times = [t0] * rng.randint(1, 4)\n    else:\n        start = rng.randint(0, 100)\n        times = [start + rng.randint(0, 20) for _ in range(rng.randint(0, 5))]\n\n    # Attempt to initialize the Limiter. If it raises an exception, attempt returns the error string.\n    init_res = attempt(Limiter, limit, window)\n    if isinstance(init_res, str):\n        return [init_res]\n\n    # Execute a short series of calls and collect the results\n    results = []\n    for t in times:\n        results.append(attempt(init_res.allow, t))\n        \n    return results",
+    "seconds": [
+      42.4,
+      113.8
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "roman",
+    "solution": {
+      "README.md": "A small library.\n",
+      "roman.py": "def to_roman(number):\n    if not 1 <= number <= 3999:\n        raise ValueError(\"number out of range\")\n    values = [\n        (1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n        (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n        (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"),\n        (1, \"I\")\n    ]\n    result = []\n    for value, symbol in values:\n        while number >= value:\n            result.append(symbol)\n            number -= value\n    return \"\".join(result)\n\n\n_ROMAN_TO_INT = {to_roman(n): n for n in range(1, 4000)}\n\n\ndef from_roman(text):\n    if text in _ROMAN_TO_INT:\n        return _ROMAN_TO_INT[text]\n    raise ValueError(\"invalid roman numeral\")\n"
+    },
+    "trial": "import random\nfrom roman import to_roman, from_roman\n\n\ndef trial(rng):\n    # Randomly select a scenario to ensure all requirements are covered over many calls\n    scenario = rng.randint(0, 4)\n\n    if scenario == 0:\n        # Ordinary round-trip: number -> roman -> number (R1, R3)\n        n = rng.randint(1, 3999)\n        result = attempt(to_roman, n)\n        if isinstance(result, str):\n            return attempt(from_roman, result)\n        return result\n    elif scenario == 1:\n        # Small numbers (R1, R3)\n        n = rng.randint(1, 10)\n        return attempt(to_roman, n)\n    elif scenario == 2:\n        # High end of range (R1, R3)\n        n = rng.randint(3990, 3999)\n        return attempt(to_roman, n)\n    elif scenario == 3:\n        # Invalid number for to_roman (R2)\n        n = rng.choice([0, 4000, -1, 10000])\n        return attempt(to_roman, n)\n    else:\n        # Random text for from_roman (R3, R4)\n        chars = ['I', 'V', 'X', 'L', 'C', 'D', 'M']\n        s = \"\".join(rng.choice(chars) for _ in range(rng.randint(1, 15)))\n        return attempt(from_roman, s)\n",
+    "seconds": [
+      183.8,
+      118.0
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "overlay",
+    "solution": null,
+    "trial": "from overlay import overlay\n\ndef trial(rng):\n    results = []\n\n    # R1: Deep merge\n    results.append(attempt(overlay, {'a': {'b': 1}}, {'a': {'c': 2}}))\n\n    # R2: None removal\n    results.append(attempt(overlay, {'a': 1}, {'a': None}))\n\n    # K1: Simple replacement\n    results.append(attempt(overlay, {'a': 1}, {'a': 2}))\n\n    # R3: Immutability check (testing the provided buggy code to see the state change)\n    base, extra = {'a': 1}, {'b': 2}\n    results.append(attempt(overlay, base, extra))\n    results.append(base)\n    results.append(extra)\n\n    # Edge cases: Empty and Single\n    results.append(attempt(overlay, {}, {}))\n    results.append(attempt(overlay, {'a': 1}, {}))\n    results.append(attempt(overlay, {}, {'a': 1}))\n\n    # K1: Type change (extra replaces base regardless of type)\n    results.append(attempt(overlay, {'a': 1}, {'a': {'b': 2}}))\n    results.append(attempt(overlay, {'a': {'b': 2}}, {'a': 1}))\n\n    # Randomly generated cases to cover various combinations\n    for _ in range(10):\n        k1, k2 = rng.choice(['a', 'b', 'c']), rng.choice(['a', 'b', 'c'])\n        v1, v2 = rng.randint(0, 10), rng.randint(0, 10)\n\n        # Randomly decide if values are dictionaries to test depth (R1)\n        is_dict_1 = rng.random() > 0.7\n        is_dict_2 = rng.random() > 0.7\n\n        val1 = {rng.choice(['x', 'y']): v1} if is_dict_1 else v1\n        val2 = {rng.choice(['x', 'y']): v2} if is_dict_2 else v2\n\n        results.append(attempt(overlay, {k1: val1}, {k2: val2}))\n\n    return results\n    ",
+    "seconds": [
+      80.9,
+      119.7
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "files": [
+          {
+            "path": "overlay.py",
+            "code": "{\"filename\": \"overlay.py\", \"content\": \"\"\"Puts one set of settings on top of another.\"\"\"\n\ndef overlay(base, extra):\n    result = base.copy()\n    for k, v in extra.items():\n        if k in result and isinstance(result[k], dict) and isinstance(v, dict):\n            result[k] = overlay(result[k], v)\n        elif v is None:\n            del result[k]\n        else:\n            result[k] = v\n    return result\n\" \"}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "fill",
+    "solution": {
+      "fill.py": "import re\n\n\ndef fill(text, values):\n    def repl(m):\n        if m.group(1):\n            name = m.group(1)\n            return str(values[name]) if name in values else m.group(0)\n        return m.group(0)[0]\n\n    return re.sub(r\"\\{\\{|\\}|\\{([a-zA-Z0-9_]+)\\}\", repl, text)\n"
+    },
+    "trial": "from fill import fill\n\n\ndef trial(rng):\n    # Select a scenario to ensure coverage of R1, R2, K1, and K2\n    scenario = rng.randint(0, 5)\n\n    if scenario == 0: # Ordinary case\n        name = rng.choice([\"Alice\", \"Bob\", \"Charlie\"])\n        text = f\"Hello {name}\"\n        values = {name: rng.randint(1, 100)}\n    elif scenario == 1: # K1: Missing key\n        key = rng.choice([\"missing\", \"unknown\", \"test\"])\n        text = \"{\" + key + \"}\"\n        values = {}\n    elif scenario == 2: # R1: Double braces\n        inner = rng.choice([\"x\", \"y\", \"z\"])\n        text = \"{{{\" + inner + \"}}}\"\n        values = {}\n    elif scenario == 3: # K2: Non-text value\n        key = rng.choice([\"n\", \"age\", \"count\"])\n        value = rng.choice([42, 3.14, True, None, [1, 2], {\"k\": \"v\"}])\n        text = \"{\" + key + \"}\"\n        values = {key: value}\n    elif scenario == 4: # R2: Value contains placeholders\n        a = rng.choice([\"a\", \"b\"])\n        b = rng.choice([\"c\", \"d\"])\n        text = \"{\" + a + \"}\"\n        values = {a: \"{\" + b + \"}\", b: \"replaced\"}\n    else: # Repeats: Same key multiple times\n        k = rng.choice([\"x\", \"y\", \"z\"])\n        text = \"{\" + k + \"} and {\" + k + \"}\"\n        values = {k: rng.choice([\"val1\", \"val2\", \"val3\"])}\n\n    return attempt(fill, text, values)",
+    "seconds": [
+      255.2,
+      97.2
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "seats",
+    "solution": {
+      "seats.py": "class Seats:\n    def __init__(self, count):\n        self.count = count\n        self._taken = {}\n\n    def reserve(self, name):\n        if len(self._taken) == self.count:\n            raise ValueError(\"All seats are taken\")\n        \n        seat = 1\n        while seat in self._taken:\n            seat += 1\n        \n        self._taken[seat] = name\n        return seat\n\n    def cancel(self, seat):\n        self._taken.pop(seat)\n\n    def who(self, seat):\n        return self._taken.get(seat)"
+    },
+    "trial": "from seats import Seats\n\n\ndef attempt(f, *args):\n    try:\n        return f(*args)\n    except Exception as e:\n        return type(e).__name__\n\n\ndef trial(rng):\n    results = []\n\n    # Scenario 1: Tests R1 (lowest seat), K1 (who), and K2 (who returns None)\n    # Sequence: Reserve 2 seats, cancel the first, reserve again, and check who.\n    s1 = Seats(rng.randint(2, 4))\n    name1 = rng.choice([\"Ann\", \"Bob\", \"Cat\"])\n    res1 = s1.reserve(name1)\n    results.append((\"Reserve\", name1, res1))\n\n    if s1.count > 1:\n        seat_cancel = rng.randint(1, s1.count)\n        res2 = s1.cancel(seat_cancel)\n        results.append((\"Cancel\", seat_cancel, res2))\n\n        name2 = rng.choice([\"Dan\", \"Eve\", \"Fox\"])\n        res3 = s1.reserve(name2)\n        results.append((\"Reserve\", name2, res3))\n\n        seat_check = rng.randint(1, s1.count)\n        res4 = s1.who(seat_check)\n        results.append((\"Who\", seat_check, res4))\n\n    # Scenario 2: Tests R2 (ValueError when full)\n    if rng.random() < 0.5:\n        s2 = Seats(rng.randint(1, 3))\n        # Fill seats to capacity\n        for i in range(s2.count):\n            name_fill = rng.choice([\"Ann\", \"Bob\", \"Cat\"])\n            res_fill = s2.reserve(name_fill)\n            results.append((\"Fill\", name_fill, res_fill))\n\n        # Attempt to reserve one more seat\n        name_overflow = rng.choice([\"Dan\", \"Eve\"])\n        res_overflow = attempt(s2.reserve, name_overflow)\n        results.append((\"Overflow\", name_overflow, res_overflow))\n\n    # Scenario 3: Tests R3 (KeyError when cancelling a free seat)\n    if rng.random() < 0.5:\n        s3 = Seats(rng.randint(1, 3))\n        seat_wrong = rng.randint(1, 3)\n        res_wrong = attempt(s3.cancel, seat_wrong)\n        results.append((\"CancelErr\", seat_wrong, res_wrong))\n\n    return results\n  ",
+    "seconds": [
+      123.7,
+      85.8
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "jobs",
+    "solution": null,
+    "trial": "from jobs import Jobs\n\n\ndef trial(rng):\n    j = Jobs()\n    results = []\n\n    # Randomly determine the number of jobs to add (0 to 5)\n    # This ensures we encounter empty lists (R2), same-priority jobs (R1), \n    # and priority overlaps (K1) over hundreds of calls.\n    n_adds = rng.randint(0, 5)\n    for _ in range(n_adds):\n        name = rng.choice(['A', 'B', 'C'])\n        prio = rng.randint(1, 3)\n        results.append(attempt(j.add, name, prio))\n\n    # Check the number of waiting jobs\n    results.append(attempt(j.waiting))\n\n    # Process jobs until None is returned\n    while True:\n        res = attempt(j.next)\n        results.append(res)\n        if res is None:\n            break\n\n    return results",
+    "seconds": [
+      226.0,
+      116.7
+    ],
+    "repaired": [
+      false,
+      true
+    ],
+    "rejected": [
+      {
+        "files": [
+          {
+            "path": "jobs.py",
+            "code": "```python\n\"\"\"A list of jobs to do, the most important first.\"\"\"\n\n\nclass Jobs:\n    def __init__(self):\n        self._jobs = []\n\n    def add(self, name, priority):\n        for i, (_, n) in enumerate(self._jobs):\n            if n == name:\n                self._jobs[i] = (priority, name)\n                return\n        self._jobs.append((priority, name))\n\n    def next(self):\n        if not self._jobs:\n            return None\n        self._jobs.sort(key=lambda x: x[0], reverse=True)\n        return self._jobs.pop(0)[1]\n\n    def waiting(self):\n        return len(self._jobs)\n```"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "split",
+    "solution": {
+      "split.py": "def split_bill(cents, people):\n    if people < 1:\n        raise ValueError(\"nobody to pay\")\n    base = cents // people\n    remainder = cents % people\n    return [base + 1] * remainder + [base] * (people - remainder)"
+    },
+    "trial": "from split import split_bill\n\ndef trial(rng):\n    cents = rng.randint(0, 1000)\n    people = rng.randint(0, 10)\n    return attempt(split_bill, cents, people)\n",
+    "seconds": [
+      24.9,
+      76.1
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "tree",
+    "solution": {
+      "tree.py": "def flatten(settings):\n    flat = {}\n    for key, value in settings.items():\n        if isinstance(value, dict) and value:\n            for sub_key, sub_value in flatten(value).items():\n                flat[f\"{key}.{sub_key}\"] = sub_value\n        else:\n            flat[key] = value\n    return flat\n"
+    },
+    "trial": "from tree import flatten\n\ndef trial(rng):\n    def make_struct(depth):\n        if depth <= 0 or rng.random() < 0.3:\n            return rng.choice([\n                1, \"text_val\", [1, 2, 3], {}, {\"inner\": \"dict_val\"}, True, None\n            ])\n        return {\n            rng.choice([\"a\", \"b\", \"db\", \"user\", \"key.with.dot\"]): make_struct(depth - 1)\n            for _ in range(rng.randint(1, 3))\n        }\n\n    if rng.random() < 0.1:\n        return attempt(flatten, rng.choice([123, \"string\", [1, 2], None]))\n\n    test_input = make_struct(rng.randint(0, 4))\n    return (attempt(flatten, test_input), test_input)",
+    "seconds": [
+      51.7,
+      96.7
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "limiter",
+    "solution": {
+      "limiter.py": "#!/usr/bin/env python3\n\"\"\"Limits how often something may happen. Times are in seconds.\"\"\"\n\n\nclass Limiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self._calls = []\n\n    def allow(self, now):\n        cutoff = now - self.window\n        # Remove calls that are too old (exactly window seconds old does not count)\n        self._calls = [t for t in self._calls if t > cutoff]\n\n        if len(self._calls) < self.limit:\n            self._calls.append(now)\n            return True\n        return False\n"
+    },
+    "trial": null,
+    "seconds": [
+      164.4,
+      57.0
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from limiter import Limiter\n\ndef trial(rng):\n    results = []\n\n    # R1, K1: Test basic limit and same-time calls\n    limit = rng.randint(1, 3)\n    window = rng.randint(5, 10)\n    case = attempt(Limiter, limit, window)\n    if isinstance(case, Limiter):\n        calls = [0] * (limit + 1)\n        call_results = [case.allow(t) for t in calls]\n        results.append({\n            'test': 'K1_basic_limit',\n            'config': {'limit': limit, 'window': window},\n            'results': call_results\n        })\n    else:\n        results.append({'test': 'K1_basic_limit', 'error': case})\n\n    # R2: Test that refused calls do not count\n    limit = rng.randint(1, 3)\n    window = rng.randint(5, 10)\n    case = attempt(Limiter, limit, window)\n    if isinstance(case, Limiter):\n        # First call allowed, second (too early) refused, third (just outside window) allowed\n        t1, t2, t3 = 0, window // 2, window + 1\n        call_results = [case.allow(t1), case.allow(t2), case.allow(t3)]\n        results.append({\n            'test': 'R2_refused_not_counted',\n            'config': {'limit': limit, 'window': window, 'times': [t1, t2, t3]},\n            'results': call_results\n        })\n    else:\n        results.append({'test': 'R2_refused_not_counted', 'error': case})\n\n    # R3: Test exact window boundary\n    limit = rng.randint(1, 3)\n    window = rng.randint(5, 10)\n    case = attempt(Limiter, limit, window)\n    if isinstance(case, Limiter):\n        t1, t2 = 0, window\n        call_results = [case.allow(t1), case.allow(t2)]\n        results.append({\n            'test': 'R3_window_boundary',\n            'config': {'limit': limit, 'window': window, 'times': [t1, t2]},\n            'results': call_results\n        })\n    else:\n        results.append({'test': 'R3_window_boundary', 'error': case})\n\n    # Wrong input: Test TypeError for invalid limit\n    results.append(attempt(Limiter, 'invalid_limit', 10))\n\n    # Wrong input: Test TypeError for invalid window\n    results.append(attempt(Limiter, 1, 'invalid_window'))\n\n    return results\n```}``` | { "
+      }
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "roman",
+    "solution": {
+      "README.md": "A small library.\n",
+      "roman.py": "def to_roman(number):\n    if not 1 <= number <= 3999:\n        raise ValueError(\"Number must be between 1 and 3999\")\n\n    # Define the numeral values in descending order\n    values = [\n        (1000, \"M\"),\n        (900, \"CM\"),\n        (500, \"D\"),\n        (400, \"CD\"),\n        (100, \"C\"),\n        (90, \"XC\"),\n        (50, \"L\"),\n        (40, \"XL\"),\n        (10, \"X\"),\n        (9, \"IX\"),\n        (5, \"V\"),\n        (4, \"IV\"),\n        (1, \"I\")\n    ]\n\n    result = \"\"\n    for value, numeral in values:\n        while number >= value:\n            result += numeral\n            number -= value\n\n    return result\n\n\ndef from_roman(text):\n    if not isinstance(text, str) or not text:\n        raise ValueError(\"Input must be a non-empty string\")\n\n    # Define valid Roman numeral patterns and their values\n    numeral_map = {\n        \"M\": 1000,\n        \"CM\": 900,\n        \"D\": 500,\n        \"CD\": 400,\n        \"C\": 100,\n        \"XC\": 90,\n        \"L\": 50,\n        \"XL\": 40,\n        \"X\": 10,\n        \"IX\": 9,\n        \"V\": 5,\n        \"IV\": 4,\n        \"I\": 1\n    }\n\n    # Validate that all characters are valid Roman numerals\n    for char in text:\n        if char not in \"IVXLCDM\":\n            raise ValueError(f\"Invalid Roman numeral: {text}\")\n\n    # Convert to number\n    total = 0\n    i = 0\n    while i < len(text):\n        # Check for two-character numerals first (e.g., IV, IX)\n        if i + 1 < len(text) and text[i:i+2] in numeral_map:\n            total += numeral_map[text[i:i+2]]\n            i += 2\n        elif text[i] in numeral_map:\n            total += numeral_map[text[i]]\n            i += 1\n        else:\n            raise ValueError(f\"Invalid Roman numeral: {text}\")\n\n    return total\n"
+    },
+    "trial": "from roman import to_roman, from_roman\n\ndef trial(rng):\n    mode = rng.randint(0, 4)\n    if mode == 0:\n        return attempt(to_roman, rng.randint(1, 3999))\n    if mode == 1:\n        return attempt(to_roman, rng.choice([1, 3999]))\n    if mode == 2:\n        return attempt(to_roman, rng.randint(1, 5))\n    if mode == 3:\n        return attempt(from_roman, rng.choice([\"\", \"I\", \"IV\", \"V\", \"X\", \"L\", \"C\", \"D\", \"M\"]))\n    return attempt(from_roman, rng.choice([\"\", \"IIII\", \"VX\", \"IC\", \"ABC\", \"MMMM\"]))",
+    "seconds": [
+      31.6,
+      65.8
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "overlay",
+    "solution": {
+      "overlay.py": "\"\"\"Puts one set of settings on top of another.\"\"\"\n\n\ndef overlay(base, extra):\n    result = dict(base)\n    for k, v in extra.items():\n        if k in base and isinstance(base[k], dict) and isinstance(v, dict):\n            result[k] = overlay(base[k], v)\n        elif v is None:\n            result.pop(k, None)\n        else:\n            result[k] = v\n    return result\n"
+    },
+    "trial": "from overlay import overlay\n\n\ndef trial(rng):\n    def generate_value(depth=0):\n        if depth < 2 and rng.random() < 0.4:\n            return {rng.choice(['a', 'b', 'c']): generate_value(depth + 1) for _ in range(rng.randint(1, 3))}\n        if rng.random() < 0.1:\n            return None\n        return rng.choice([1, 2, 3, 'text', 'val'])\n\n    def generate_dict():\n        if rng.random() < 0.1:\n            return rng.choice([1, 'string', None])\n        return {rng.choice(['a', 'b', 'c']): generate_value() for _ in range(rng.randint(0, 3))}\n\n    base = generate_dict()\n    extra = generate_dict()\n\n    return attempt(overlay, base, extra)",
+    "seconds": [
+      137.2,
+      48.9
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "fill",
+    "solution": {
+      "fill.py": "import re\n\n\ndef fill(text, values):\n    def repl(m):\n        if m.group() == \"{{\":\n            return \"{\"\n        if m.group() == \"}}\":\n            return \"}\"\n        name = m.group(1)\n        if name in values:\n            return str(values[name])\n        return m.group()\n\n    return re.sub(r'\\{\\{|\\}|\\{([^{}]+)\\}', repl, text)\n"
+    },
+    "trial": "from fill import fill\n\n\ndef trial(rng):\n    # Define a set of scenarios to ensure all requirements (R1, R2, K1, K2) are exercised\n    scenario = rng.randint(0, 9)\n\n    if scenario == 0:  # Ordinary case: simple replacement\n        name = rng.choice([\"name\", \"user\", \"x\"])\n        text = f\"Hello {{{name}}}!\"\n        values = {{name: rng.choice([\"Alice\", \"Bob\", 25])}}\n    elif scenario == 1:  # Missing value (K1)\n        name = rng.choice([\"missing\", \"ghost\", \"y\"])\n        text = f\"Value: {{{name}}}\"\n        values = {{}}\n    elif scenario == 2:  # Double braces (R1)\n        # Current fill.py does not handle {{ and }} as escapes, so this tests its behavior\n        text = rng.choice([\"{{x}}\", \"{{{x}}}\", \"No braces here\"])\n        values = {\"x\": \"replaced\"} if rng.choice([True, False]) else {}\n    elif scenario == 3:  # Non-text values (K2)\n        text = \"Number: {n}\"\n        values = {\"n\": rng.choice([0, 10, -5, 3.14])}\n    elif scenario == 4:  # Value as text (R2)\n        text = \"Chain: {a}\"\n        values = {\"a\": \"{{b}}\", \"b\": \"c\"} if rng.choice([True, False]) else {\"a\": \"plain\"}\n    elif scenario == 5:  # Repeats in one string\n        text = \" {a} and {a} \" \n        vals = {{}}\n        for n in [\"a\", \"b\"]:\n            vals[n] = rng.randint(0, 100)\n        # Use only one of the keys to create a repeat\n        target = rng.choice([\"a\", \"b\"])\n        text = f\" {target} and {target} \"\n    elif scenario == 6:  # Empty and single cases\n        text = rng.choice([\"\", \" \", \"{}\"])\n        values = {{}}\n    elif scenario == 7:  # Multiple different values\n        text = \" {a} {b} {c} \"\n        values = {{k: rng.randint(0, 100) for k in [\"a\", \"b\", \"c\"]}}\n    elif scenario == 8:  # Non-text value as a list/dict (K2)\n        text = \"Value: {v}\"\n        values = {\"v\": rng.choice([[1, 2], {\"k\": \"val\"}, (1, 2)])}\n    else:  # Wrong input type for values (to test attempt function)\n        text = \"Test\"\n        values = rng.choice([\"not_a_dict\", 123, None])\n\n    return attempt(fill, text, values)",
+    "seconds": [
+      554.6,
+      72.0
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "seats",
+    "solution": {
+      "seats.py": "\"\"\"Hands out numbered seats.\"\"\"\n\n\nclass Seats:\n    def __init__(self, count):\n        self.count = count\n        self._taken = {}\n\n    def reserve(self, name):\n        for seat in range(1, self.count + 1):\n            if seat not in self._taken:\n                self._taken[seat] = name\n                return seat\n        raise ValueError(\"No seats available\")\n\n    def cancel(self, seat):\n        del self._taken[seat]\n\n    def who(self, seat):\n        return self._taken.get(seat)\n"
+    },
+    "trial": "from seats import Seats\n\ndef trial(rng):\n    results = []\n\n    # R1 and K1: Test that the lowest free seat is reserved and who() returns the name\n    s1 = Seats(3)\n    results.append(attempt(s1.reserve, \"Ann\"))\n    results.append(attempt(s1.reserve, \"Bob\"))\n    results.append(attempt(s1.cancel, 1))\n    results.append(attempt(s1.reserve, \"Cat\"))\n    results.append(attempt(s1.who, 1))\n    results.append(attempt(s1.who, 2))\n\n    # R2: Test that ValueError is raised when all seats are taken\n    s2 = Seats(1)\n    results.append(attempt(s2.reserve, \"Ann\"))\n    results.append(attempt(s2.reserve, \"Bob\"))\n\n    # R3: Test that KeyError is raised when cancelling a seat not taken\n    s3 = Seats(2)\n    results.append(attempt(s3.cancel, 1))\n\n    # K2: Test that who() returns None after a seat is cancelled\n    s4 = Seats(2)\n    results.append(attempt(s4.reserve, \"Ann\"))\n    results.append(attempt(s4.cancel, 1))\n    results.append(attempt(s4.who, 1))\n\n    # Randomized cases to cover various seat counts and operation sequences\n    s5 = Seats(rng.randint(1, 5))\n    for _ in range(rng.randint(0, 3)):\n        results.append(attempt(s5.reserve, rng.choice([\"Alice\", \"Bob\", \"Charlie\"])))\n\n    if rng.random() < 0.7:\n        results.append(attempt(s5.cancel, rng.randint(1, 5)))\n\n    results.append(attempt(s5.reserve, rng.choice([\"Alice\", \"Bob\", \"Charlie\"])))\n    results.append(attempt(s5.who, rng.randint(1, 5)))\n\n    return results\n",
+    "seconds": [
+      95.8,
+      111.4
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  }
+]
