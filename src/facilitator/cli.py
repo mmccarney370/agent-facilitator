@@ -11,12 +11,12 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
 from textwrap import dedent, indent
-from typing import Literal
+from typing import Any, Literal
 
 import aiohttp
 from pydantic import SecretStr, ValidationError
 
-from facilitator.agents.sandboxed import sandboxed_claude, sandboxed_codex
+from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
 from facilitator.core import setup as s
 from facilitator.core.build import Build, told
 from facilitator.core.control import Halted
@@ -30,6 +30,7 @@ from facilitator.verify.step import Step
 from facilitator.verify.suite import Suite
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
+from facilitator.workspace.whereabouts import LOOPBACK, check
 
 Ask = Callable[[str], str]
 
@@ -241,7 +242,8 @@ def _local(key: str, models: Sequence[s.Model]) -> s.Model:
     model = next((one for one in models if one.key == key), None)
     if model is None:
         raise ValueError(f"the model {key or '(the default of the agent)'} is not on this machine")
-    if model.cloud or model.api != "ollama":
+    host = model.address.rsplit(":", 1)[0]
+    if model.cloud or model.api != "ollama" or host not in LOOPBACK:
         raise ValueError(f"{model.name} is not on this machine's Ollama, and only that is allowed")
     return model
 
@@ -253,10 +255,14 @@ def container(build: Build) -> Sandbox:
 
 async def _start(build: Build, project: Path) -> int:
     config = s.load(s.config_path(project))
-    agent, models = config.get("agent"), s.find().models
+    agent, models = config.get("agent"), s.find(cloud=True).models
     roles = s.recheck(config, models, s.scorecards(), s.machine())
     if not isinstance(agent, dict) or "check_writer" not in roles:
         raise ValueError("run `facilitator setup` for this project first")
+    for role, picked in roles.items():
+        # Also the roles that no build uses yet.
+        if any(model.key == picked.model and model.cloud for model in models):
+            raise ValueError(f"{picked.model} for the {role.replace('_', ' ')} runs in the cloud")
     worker, writer = (
         _local(str(agent["model"]), models),
         _local(roles["check_writer"].model, models),
@@ -280,10 +286,15 @@ async def _start(build: Build, project: Path) -> int:
     probes = build.plan().rules().probes()
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
         serving = roles["check_writer"].serving
-        write = ollama(
+        ask_writer = ollama(
             http, f"http://{writer.address}", writer.name,
             think=serving.thinking, context=serving.context,
         )  # fmt: skip
+
+        async def write(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
+            if why := await check(f"http://{writer.address}", writer.name):
+                raise CodeWouldLeave(f"{writer.name} is not used: {why}")
+            return await ask_writer(prompt, schema, seed)
 
         def judge(suite: Suite | None) -> Judge:
             return Judge(write, suite)

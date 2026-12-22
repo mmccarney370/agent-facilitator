@@ -13,6 +13,7 @@ from test_whole_run import FIRST, ONE, SECOND, TWO
 
 from facilitator import cli
 from facilitator.agents.base import AgentEvent
+from facilitator.agents.sandboxed import CodeWouldLeave
 from facilitator.core import build as b
 from facilitator.core import setup
 from facilitator.core.control import Halted
@@ -217,6 +218,62 @@ def test_a_model_elsewhere_is_refused() -> None:
     for key in ("big", "", "gone"):
         with pytest.raises(ValueError, match="this machine"):
             cli._local(key, [cloud])
+    lan = setup.Model("big", "Ollama at box.lan:1", address="box.lan:1", api="ollama")
+    with pytest.raises(ValueError, match="only that is allowed"):
+        cli._local("big", [lan])
+
+
+ROLES = ("check_writer", "reviewer", "proofreader")
+
+
+def chosen(agent: str = "here:9b", **roles: str) -> dict[str, Any]:
+    picked = {role: {"model": roles.get(role, "here:9b"), "where": ""} for role in ROLES}
+    return {"agent": {"program": "claude", "model": agent}, "roles": picked}
+
+
+@pytest.mark.parametrize("role", ["agent", *ROLES])
+async def test_no_role_may_use_a_cloud_model_behind_a_local_address(
+    role: str, project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    at = {"address": "127.0.0.1:1", "api": "ollama"}
+    here = setup.Model("here:9b", "", **at)  # type: ignore[arg-type]
+    far = setup.Model("far:cloud", "", cloud=True, **at)  # type: ignore[arg-type]
+    monkeypatch.setattr(setup, "load", lambda _: chosen(**{role: "far:cloud"}))
+    found = setup.Found((), (here, far), setup.Hardware((), 0, 0))
+    monkeypatch.setattr(setup, "find", lambda **_: found)
+    with pytest.raises(ValueError, match=r"far:cloud"):
+        await cli._start(planned(project), project)
+
+
+async def test_the_check_writer_is_looked_at_again_before_each_question(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    here = setup.Model("here:9b", "", address="127.0.0.1:1", api="ollama")
+    found = setup.Found((), (here,), setup.Hardware((), 0, 0))
+    monkeypatch.setattr(setup, "load", lambda _: chosen())
+    monkeypatch.setattr(setup, "find", lambda **_: found)
+    said, asked = ["", "it runs elsewhere"], []
+
+    async def check(url: str, model: str) -> str:
+        return said.pop(0)
+
+    def writer(*_: Any, **__: Any) -> Any:
+        async def ask(*args: Any) -> dict[str, Any]:
+            asked.append(args)
+            return {}
+
+        return ask
+
+    async def run(_: Any, __: Any, ___: Any, judge: Any, *____: Any) -> Any:
+        await judge(None)._ask("one", {}, 1)
+        await judge(None)._ask("two", {}, 1)
+
+    monkeypatch.setattr(cli, "check", check)
+    monkeypatch.setattr(cli, "ollama", writer)
+    monkeypatch.setattr(b.Build, "run", run)
+    with pytest.raises(CodeWouldLeave, match="here:9b is not used"):
+        await cli._start(planned(project), project)
+    assert asked == [("one", {}, 1)]
 
 
 def test_the_commands_say_what_is_missing(

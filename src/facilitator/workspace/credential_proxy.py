@@ -8,7 +8,9 @@ headers, bodies or query strings.
 
 from __future__ import annotations
 
+import asyncio
 import hmac
+import json
 import logging
 import secrets
 from collections.abc import Mapping
@@ -20,7 +22,8 @@ from aiohttp import web
 from pydantic import SecretStr
 from yarl import URL
 
-from facilitator.workspace.spending import Refused, Reply, Spending
+from facilitator.workspace.exact import Refused, read
+from facilitator.workspace.spending import Later, Reply, Spending, TooMuch
 
 _log = logging.getLogger(__name__)
 
@@ -32,6 +35,10 @@ _NOT_FORWARDED = frozenset(
     }
 )  # fmt: skip
 _FREE = frozenset({"/v1/messages/count_tokens", "/v1/models"})
+# What a request can say and the free count of its tokens does not take.
+_NOT_COUNTED = frozenset(
+    {"max_tokens", "metadata", "stop_sequences", "stream", "temperature", "top_k", "top_p"}
+)
 _CREDENTIAL_HEADERS = frozenset({"authorization", "x-api-key", "cookie"})
 
 
@@ -78,6 +85,9 @@ class CredentialProxy:
     close_timeout: float = 1.0
     # Needed for a model that is paid by use. Only the requests that cost money count.
     spending: Spending | None = None
+    # The only model that may be asked for. The agent writes the requests, so it could name another
+    # one, and Ollama would pass that on to its cloud.
+    model: str | None = None
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
     _http: aiohttp.ClientSession | None = field(default=None, init=False, repr=False)
@@ -146,18 +156,20 @@ class CredentialProxy:
         key = self.upstream.auth_prefix + self.api_key.get_secret_value()
         headers.append((self.upstream.auth_header, key))
         body = await request.read()
-        paid: Reply | None = None
-        if self.spending is not None and request.rel_url.raw_path not in _FREE:
-            try:
-                paid = self.spending.ask(body)
-            except Refused as why:
-                return self._refuse(request, 403, f"not sent, to keep to the spending limit: {why}")
-            # The reply has to be readable, to learn what it cost.
-            headers = [(k, v) for k, v in headers if k.lower() != "accept-encoding"]
-            headers.append(("Accept-Encoding", "identity"))
         url = URL(self.upstream.base_url + request.rel_url.raw_path, encoded=True).with_query(None)
         if request.rel_url.raw_query_string:
             url = URL(f"{url}?{request.rel_url.raw_query_string}", encoded=True)
+        paid: Reply | None = None
+        try:
+            if request.method == "POST":
+                self._exact(request, body)
+            if self.spending is not None and request.rel_url.raw_path not in _FREE:
+                # The reply has to be readable, to learn what it cost.
+                headers = [(k, v) for k, v in headers if k.lower() != "accept-encoding"]
+                headers.append(("Accept-Encoding", "identity"))
+                paid = await self._set_aside(self.spending, body, headers)
+        except Refused as why:
+            return self._refuse(request, 403, f"the request was not sent: {why}")
 
         response: web.StreamResponse | None = None
         try:
@@ -189,3 +201,45 @@ class CredentialProxy:
             if request.transport is not None:
                 request.transport.abort()
             return response
+        finally:
+            if paid is not None:
+                paid.back()
+
+    def _exact(self, request: web.Request, body: bytes) -> None:
+        """Refuse what the server could read in another way than we do."""
+        if self.model is None and self.spending is None:
+            return
+        if request.headers.get("Content-Encoding", "identity") != "identity":
+            raise Refused("it is packed, so it cannot be read")
+        named = read(body).get("model")
+        if self.model is not None and named != self.model:
+            raise Refused(f"only {self.model} may be used here, and not {named}")
+
+    async def _set_aside(
+        self, spending: Spending, body: bytes, headers: list[tuple[str, str]]
+    ) -> Reply:
+        tokens: int | None = None
+        while True:
+            try:
+                return spending.ask(body, tokens)
+            except TooMuch:
+                tokens = await self._count(spending, body, headers)
+            except Later:
+                await asyncio.sleep(0.05)
+
+    async def _count(self, spending: Spending, body: bytes, headers: list[tuple[str, str]]) -> int:
+        """How many tokens the provider counts in this request. Asking that is free."""
+        counted = {name: value for name, value in read(body).items() if name not in _NOT_COUNTED}
+        if self._http is None:
+            raise Refused("the proxy is shutting down")
+        try:
+            async with self._http.post(
+                f"{self.upstream.base_url}/v1/messages/count_tokens",
+                headers=headers, json=counted, allow_redirects=False,
+            ) as reply:  # fmt: skip
+                tokens = json.loads(await reply.read())["input_tokens"]
+                if reply.status == 200 and type(tokens) is int and tokens > 0:
+                    return tokens
+        except (aiohttp.ClientError, TimeoutError, ValueError, LookupError, TypeError):
+            pass
+        raise spending.stop("the limit may be reached, and the provider did not count the request")

@@ -21,6 +21,7 @@ message are enough for those.
 | [LOST-DOUBT](LOST-DOUBT-work-that-was-held-back-counted-as-done.md) | Work that was held back counted as done | 2026-12-22 | Fixed before use |
 | [MENDED-UNPROVEN](MENDED-UNPROVEN-a-right-fix-could-not-be-proven.md) | A right fix could not be proven | 2026-12-22 | Fixed before use |
 | [SILENT-SUITE](SILENT-SUITE-older-tests-passed-without-running.md) | Older tests passed without running | 2026-12-22 | Fixed before use |
+| [HIDDEN-CLOUD](HIDDEN-CLOUD-a-cloud-model-passed-as-a-local-one.md) | A cloud model passed as a local one | 2026-12-22 | Fixed before use |
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
 
 ## Writing a report

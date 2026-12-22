@@ -74,12 +74,14 @@ async def test_claude(case: Case, host_argv: Sequence[str] | None) -> None:
 async def test_a_spending_limit_holds_for_the_real_agent(
     dollars: float, host_argv: Sequence[str] | None, tmp_path: Path
 ) -> None:
-    spending = Spending(tmp_path / "month.json", dollars)
+    spending = Spending.create(tmp_path / "month.json", dollars)
     out = await run_claude("allow", host_argv=host_argv, spending=spending)
     if dollars == 5:
         assert out.written == CONTENT and 0 < spending.spent < 0.01
         # The provider sees a run of the Agent SDK. The monthly credits of a plan cover only that.
         assert all("sdk-ts" in request.headers["user-agent"] for request in out.model_saw)
     else:
-        assert (out.written, out.model_saw, spending.spent) == (None, [], 0)
+        # It asks for 128,000 tokens at most, which alone could cost $2.56.
+        assert (out.written, spending.spent) == (None, 0)
+        assert {request.path for request in out.model_saw} == {"/v1/messages/count_tokens"}
         assert "limit of $0.50 is reached" in out.turn.ended.detail

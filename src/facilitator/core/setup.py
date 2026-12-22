@@ -23,10 +23,11 @@ from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from facilitator.core import fingerprint
 from facilitator.core.bars import surely_below
+from facilitator.workspace.whereabouts import elsewhere
 
 ROLES = ("check_writer", "reviewer", "proofreader")
 Role = Literal["check_writer", "reviewer", "proofreader"]
@@ -143,27 +144,29 @@ def _get(url: str, seconds: float) -> object | None:
         return None
 
 
+def _model(
+    name: str, where: str, said: dict[str, Any], address: str, api: Literal["ollama", "openai"]
+) -> Model:
+    if elsewhere(name, said):
+        return Model(name, f"in the cloud, through {where}", cloud=True, address=address, api=api)
+    size, digest = int(said.get("size", 0)), said.get("digest", "")
+    return Model(name, where, size, digest, address=address, api=api)
+
+
 def _server(kind: str, address: str, seconds: float = 1.5) -> list[Model] | None:
     base = f"http://{address}"
     where = f"{kind} at {address}"
     tags = _get(f"{base}/api/tags", seconds)
     if isinstance(tags, dict) and isinstance(tags.get("models"), list):
         return [
-            Model(
-                m["name"],
-                f"Ollama at {address}",
-                int(m.get("size", 0)),
-                m.get("digest", ""),
-                address=address,
-                api="ollama",
-            )
+            _model(m["name"], f"Ollama at {address}", m, address, "ollama")
             for m in tags["models"]
             if isinstance(m, dict) and "name" in m
         ]
     listed = _get(f"{base}/v1/models", seconds)
     if isinstance(listed, dict) and isinstance(listed.get("data"), list):
         return [
-            Model(m["id"], where, address=address, api="openai")
+            _model(m["id"], where, m, address, "openai")
             for m in listed["data"]
             if isinstance(m, dict) and "id" in m
         ]
@@ -263,7 +266,7 @@ def find(*, named: Iterable[str] = (), cloud: bool = False) -> Found:
         answered, models = found_servers.result()
         return Found(
             found_agents.result(),
-            models + (cloud_models() if cloud else ()),
+            models + cloud_models() if cloud else tuple(m for m in models if not m.cloud),
             found_hardware.result(),
             answered,
         )

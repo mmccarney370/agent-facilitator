@@ -16,6 +16,7 @@ from facilitator.agents.acp_client import AcpAgentAdapter
 from facilitator.workspace.credential_proxy import CredentialProxy, Upstream
 from facilitator.workspace.sandbox import PROXY_SOCKET, PROXY_URL, Sandbox
 from facilitator.workspace.spending import Spending
+from facilitator.workspace.whereabouts import LOOPBACK, check
 
 Started = tuple[AcpAgentAdapter, CredentialProxy]
 
@@ -39,10 +40,17 @@ async def _started(
     base: Sandbox | None,
 ) -> AsyncIterator[Started]:
     host = URL(proxy.upstream.base_url).host
-    if not cloud and host not in ("127.0.0.1", "::1", "localhost"):
-        raise CodeWouldLeave(f"the owner has not allowed code to be sent to {host}")
-    if proxy.spending is None and host not in ("127.0.0.1", "::1", "localhost"):
-        raise NoLimit(f"{host} may cost money, so it needs a spending limit")
+    if host not in LOOPBACK:
+        if not cloud:
+            raise CodeWouldLeave(f"the owner has not allowed code to be sent to {host}")
+        if proxy.spending is None:
+            raise NoLimit(f"{host} may cost money, so it needs a spending limit")
+    elif why := await check(proxy.upstream.base_url, proxy.model):
+        # Asked again before every start, because a name can stand for another model by now.
+        why = f"{proxy.model or 'the model'} is not used: {why}"
+        if not cloud:
+            raise CodeWouldLeave(why)
+        raise NoLimit(f"{why}, and its price is not known")
     with tempfile.TemporaryDirectory(prefix="facilitator-proxy-") as sockets:
         await proxy.listen_unix(Path(sockets, PROXY_SOCKET))
         sandbox = replace(base or Sandbox(workspace), clone=workspace, proxy_dir=Path(sockets))
@@ -72,7 +80,7 @@ async def sandboxed_claude(
     `cloud` is the owner's permission to send the project's code to a model elsewhere. `base`
     holds the image and tools that the project needs. A model elsewhere also needs `spending`.
     """
-    proxy = CredentialProxy(upstream, api_key, spending=spending)
+    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model)
     env = {
         "ANTHROPIC_API_KEY": proxy.placeholder,
         "ANTHROPIC_BASE_URL": PROXY_URL,
@@ -111,7 +119,7 @@ async def sandboxed_codex(
     Without `ask` everything runs and nothing is asked: only the container holds it back.
     """
     mode = "read-only" if ask else "agent-full-access"
-    proxy = CredentialProxy(upstream, api_key, spending=spending)
+    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model)
     provider = {
         "name": "facilitator",
         "base_url": f"{PROXY_URL}/v1",

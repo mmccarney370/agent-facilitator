@@ -112,7 +112,11 @@ study needs a stronger agent, and the owner decides about that.
   or an editor. Our container starts it through the Agent SDK, and it reports itself to the provider as `sdk-ts, agent-sdk/0.3.347`. A test checks that. Only a first paid request can prove how it is billed.
 - **The owner's order, 22 December 2026:** monthly credits first, then the plan, then paid by use. No option is decided.
 - **A hard limit, in the tool.** Every model that is not on this machine now needs [one](../src/facilitator/workspace/spending.py), or it does not start. Before each request, the most that it can cost is set aside. If that does not
-  fit, nothing is sent. The work also stops when the provider says that the credits are used up. **What the tool cannot see** is the account: with bought credits or automatic top-up there, only our own limit holds. So
+  fit, nothing is sent. The work also stops when the provider says that the credits are used up, or when the file with the sum is gone.
+- **What stays unused of it:** at first, each byte counts as a token, which is far too much. Once that does not fit any more, the tool asks the provider for its own count, which is free, and adds a tenth. With Opus 5.6 and replies of
+  at most 32,000 tokens, about $0.90 stays unused if the last request has 50,000 tokens, $1.20 at 100,000 and $1.75 at 200,000. So of the $15 for the first test, about $1 to $2. The limit for it has to be that much higher.
+- **A run that the limit cuts off is a fault of ours.** It does not count as a failure of the agent, and it is run again.
+- **What the tool cannot see** is the account: with bought credits or automatic top-up there, only our own limit holds. So
   top-up stays off, no credits are bought, and the limit is never above the credits that are left. A second limit can be set in the Console, for a workspace of its own.
 - **Local speed:** people report 24 to 47 tokens a second for this model on a desktop card with 12 GB. We have not measured it here. Qwen3-Coder-Next is larger, with 52 GB, and does not fit beside other work.
 - **Every option first needs the test that Qwen 3.5 9B failed,** on three projects that nobody has used: about 15 steps, so about $15 with Opus. An agent can also be too strong, and nobody has published
@@ -128,7 +132,8 @@ study needs a stronger agent, and the owner decides about that.
 **Projects of our own.** The tests and solutions of the benchmark are public, so a strong model may have seen them. **So the study's answer rests on projects that were never published.** The 9 public ones are reported apart.
 
 - **How many: we plan 20.** With a spread of 10, that shows a true gain of 8 in 9 of 10 cases. The pilot sets the final number, from 15 to 30. If it asks for more than 30, the owner decides before anything is written.
-- **What it costs to run them:** about 1,120 steps, so roughly $1,100 with Opus. That is far more than the pilot, and more than half a year of either kind of credits. It is the owner's decision, after the pilot.
+- **What it costs to run them:** about 1,120 steps, so roughly $1,100 with Opus. That is far more than the pilot, and more than half a year of either kind of credits. It is the owner's decision, after the pilot. The report on the
+  pilot gives the chance of a clear answer next to the cost, and a cheaper version if there is one.
 - **Who writes them:** as for the [sealed set](../experiments/2026-12-22-sealed-set/README.md), a fresh session that knows nothing of the tool writes the brief in steps, an answer and hidden tests. A second one writes its own answer from
   the text alone. If the two disagree, that is settled before any agent sees the project. The owner reads some of the briefs, to say whether they are like real work.
 - **The weak point:** if the author and the agent are the same kind of model, they may read a brief in the same way. That is equally so in every arm, but it can make projects too easy. So at least 5 should come from another maker's model or from a

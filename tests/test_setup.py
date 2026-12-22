@@ -66,6 +66,39 @@ def test_a_server_is_contacted_only_when_named(ollama: str, openai: str) -> None
     ]
 
 
+@pytest.mark.parametrize(
+    "said",
+    [
+        {"name": "gpt-oss:120b-cloud", "size": 384}, {"name": "gemma4:cloud", "size": 6 * GIB},
+        {"name": "Big-Cloud", "size": 6 * GIB}, {"name": "x-cloud:latest", "size": 6 * GIB},
+        {"name": "mine:9b", "size": 6 * GIB, "remote_host": "https://ollama.com:443"},
+        {"name": "mine:9b", "size": 6 * GIB, "remote_model": "gpt-oss:120b"},
+        {"name": "mine:9b", "size": 384},
+    ],
+)  # fmt: skip
+def test_a_cloud_model_behind_a_local_address_is_a_cloud_model(
+    said: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for address in serve({"models": [said, *TAGS["models"]]}, "/api/tags"):
+        monkeypatch.setattr(s, "running", lambda at=address: [("Ollama", at)])
+        monkeypatch.setattr(s, "agents", tuple)
+        assert [(m.name, m.cloud) for m in s.servers()[1]] == [
+            (said["name"], True), ("small:9b", False),
+        ]  # fmt: skip
+        assert [m.name for m in s.find().models] == ["small:9b"]
+        found = s.find(cloud=True).models
+        assert [m.name for m in found] == [said["name"], "small:9b"]
+        with pytest.raises(ValueError, match="only that is allowed"):
+            cli._local(found[0].key, found)
+        assert s.answers(found[0]) == ""  # Never asked.
+
+
+def test_other_local_servers_are_judged_by_the_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    for address in serve({"data": [{"id": "a-cloud"}, {"id": "cloudy"}]}, "/v1/models"):
+        monkeypatch.setattr(s, "running", lambda at=address: [("llama.cpp", at)])
+        assert [(m.name, m.cloud) for m in s.servers()[1]] == [("a-cloud", True), ("cloudy", False)]
+
+
 def test_a_server_found_running_is_asked(monkeypatch: pytest.MonkeyPatch, ollama: str) -> None:
     monkeypatch.setattr(s, "running", lambda: [("Ollama", ollama)])
     assert [m.where for m in s.servers()[1]] == [f"Ollama at {ollama}"]
