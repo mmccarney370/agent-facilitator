@@ -374,8 +374,9 @@ We also report 5 and 20 questions, to see whether the limit or the model holds i
 
 Three conditions on the same cases: no questions, our questions, and all requirements given. The intake's result is
 frozen before it is scored. A simulated owner answers only what is asked. [SWE-Clar](https://arxiv.org/abs/2610.31854)
-has 100 tasks with 512 requirements, and its paper says that data and code are under the MIT licence. We still have to
-check in its repository that the hidden requirements are marked.
+has 100 tasks with 512 requirements under the MIT licence, and its data marks 300 of them as hidden. It is public, so models may
+know it. **The bar is judged on briefs of our own, with gaps put in on purpose.** The
+[draft of that test](../experiments/2026-12-22-understanding/README.md) is waiting for the owner.
 
 **From the literature:** there, asking questions took one weak model from 6% to 49% of tasks passed, and to 75% with
 every requirement given. Nine models fully uncovered 34% to 54% of what was hidden. They could ask as much as they
