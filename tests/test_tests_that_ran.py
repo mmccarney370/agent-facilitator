@@ -705,3 +705,28 @@ def test_a_trap_counts_only_with_its_own_word_and_next_to_each_test_that_passed(
     assert not fine(b=good)
     assert not fine(a=good, b=("failed", "AssertionError"))  # Someone else said that it failed.
     assert not fine(a=good, b=("passed", "word"))
+
+
+async def test_an_option_to_stop_early_hides_no_test(tmp_path: Path) -> None:
+    suite = Suite([*PYTEST.command, "--maxfail=1"], seconds=20)
+    test = "def test_a(): assert 0\ndef test_b(): pass\n"
+    found = await alone(suite, {"tests/test_m.py": test}, tmp_path)
+    assert {name: one[0] for name, one in found.tests.items()} == {
+        "tests/test_m.py::test_a": "failed",
+        "tests/test_m.py::test_b": "passed",
+    }
+
+
+def test_fewer_cases_than_before_are_not_enough_when_the_names_change() -> None:
+    def cases(*names: str, outcome: str = "passed") -> Report:
+        return Report({f"t.py::a[{name}]": (outcome, "") for name in names})
+
+    def shows(first: Report) -> str:
+        old = [cases("x", "y"), cases("v", "w")]
+        return judge_again("t.py::a[p]", first, [first], old)[0]
+
+    assert shows(cases("1", "2")) == "fine"
+    assert shows(cases("1", "2", "3")) == "fine"
+    assert shows(cases("1")) == "failed"
+    assert shows(Report()) == "failed"
+    assert shows(cases("1", "2", outcome="failed")) == "failed"

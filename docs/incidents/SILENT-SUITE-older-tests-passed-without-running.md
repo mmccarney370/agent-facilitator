@@ -51,6 +51,7 @@ this since the start: each has to reach its last line and show a secret. The old
   It also runs in the container. The image has no pytest, so there the test lends it the one from the host.
 - 33 faults were planted in the new code, one at a time, and the tests notice all. In the first round seven were noticed only because another
   test was failing at the time. Those got tests of their own.
+- 23 more were planted in what was added after that. The tests noticed 20 at first. Three tests were added, and now they notice all.
 - The sealed verifier uses none of this code.
 
 ## Open
