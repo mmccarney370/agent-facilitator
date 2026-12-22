@@ -30,14 +30,24 @@ The verifier's known weakness is rejecting correct work. On a new project it the
 mode: it judges and records every stop, but the session is told nothing and the verdict changes nothing.
 The default in the code is shadow mode, so acting has to be switched on.
 
-**The rule for acting, agreed with the owner before any real stop was judged** (`core/trust.py`):
+**The rule for acting, set with the owner before any real stop was judged** (`core/trust.py`). Both must hold:
 
-- At least 20 correct stops judged, with no more than 1 in 20 rejected.
-- At least 20 wrong stops judged, with at least half of them caught and no more than 1 in 20 called done.
-  "Unproven" is neither a catch nor a miss.
-- Afterwards it keeps counting. If it rejects more than 3 of the last 30 correct stops, or calls more
-  than 1 of the last 20 wrong stops done, it goes back to shadow mode and has to earn its place again from
-  zero. Twenty stops are a minimum and not proof: one miss in 20 fits a true rate well above that.
+- **The setup is good in general.** It has passed the sealed set, across many projects: with 95% confidence it calls
+  fewer than 1 in 20 wrong pieces "done".
+- **It can be trusted on this project.** This comes from the project's own work and says nothing about any other:
+  - At least 20 correct stops judged, with no more than 1 in 20 rejected.
+  - At least 10 real wrong stops judged with none called done, or at least 20 with no more than 1 in 20, and at least
+    half of them caught.
+  - Faults planted in copies of the project's own verified work: a test that holds however often one looks shows with
+    95% confidence that fewer than 1 in 20 are called done. That takes 74 without a miss, or 123 with one. At least half
+    are caught.
+
+Planted and real faults are reported apart and never added up, because planted ones may be easier. "Unproven" is
+neither a catch nor a miss.
+
+- Afterwards it keeps counting. If it rejects more than 3 of the last 30 correct stops, or calls done more than 1 of the
+  last 20 real wrong stops or of the last 20 planted faults, it goes back to shadow mode and has to earn its place again
+  from zero. Ten or 20 real stops are a minimum and not proof.
 - Changing the verifier starts the count again.
 
 **Who decides what was right** (`core/labels.py`):

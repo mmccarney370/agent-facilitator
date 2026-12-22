@@ -50,6 +50,14 @@ def ran(state: str = "done") -> tuple[Ran, ...]:
     return (
         Ran(requirement="R1", check=digest(CODE), source="owner", before="failed", after=owner),
         Ran(requirement="R1", check="b" * 16, source="model", before="failed", after=model),
+        Ran(
+            requirement="R1",
+            check="c" * 16,
+            source="model",
+            group=1,
+            before="failed",
+            after="passed",
+        ),
     )
 
 
@@ -502,7 +510,13 @@ def test_settings_among_the_files_do_not_hide_any(tmp_path: Path) -> None:
     assert (tmp_path / "out" / "bad.py").exists()
 
 
-LISTED = {"no checks": (), "a failed example": ran("not_done"), "a failed check": ran("unproven")}
+LISTED = {
+    "no checks": (),
+    "only the example": ran()[:1],
+    "one group": ran()[:2],
+    "a failed example": ran("not_done"),
+    "a failed check": ran("unproven"),
+}
 
 
 @pytest.mark.parametrize("name", LISTED)
@@ -519,7 +533,7 @@ def test_a_commit_is_worth_what_its_checks_say(name: str) -> None:
 
 def test_a_full_pass_has_to_run_the_very_same_checks() -> None:
     other = ran()[1].model_copy(update={"check": "d" * 16})
-    for checks in ((), ran()[:1], (*ran(), other), (ran()[0], other)):
+    for checks in ((), ran()[:2], (*ran(), other), (*ran()[:2], other)):
         steps = (*again("S1"), Recheck(step="S2", text=named(PLAN["S2"]), ran=checks))
         one = FullPass(
             commit=DONE_TWO.name, tree=DONE_TWO.tree, charter=digest(CHARTER), rules_kept=True,

@@ -57,11 +57,18 @@ def ending(result: CheckResult) -> Ending:
     return result.outcome
 
 
-def settle(step: Step, ran: Sequence[Ran]) -> State:
-    """The state of a step, from its checks alone. This is the rule of the examples experiment.
+# Groups of a model's checks that must say something about a requirement before it can count as met.
+MIN_GROUPS = 2
 
-    Each requirement needs the owner's approved example, and no group may say that it fails. A
-    model's check that crashes is no evidence. The owner's example failing in any way is.
+
+def settle(step: Step, ran: Sequence[Ran]) -> State:
+    """The state of a step, from its checks alone.
+
+    This is the rule of the examples experiment, and stricter in one way. Each requirement needs the
+    owner's approved example and usable checks from at least two groups, and no group may say that
+    it fails. The example is a single input, so it cannot stand alone when every check by the model
+    crashed or is missing. A model's check that crashes is no evidence. The owner's example failing
+    in any way is.
     """
     states: set[State] = set()
     for item in step.requirements:
@@ -88,7 +95,11 @@ def settle(step: Step, ran: Sequence[Ran]) -> State:
         count = Counter(votes.values())
         if example == "failed" or (count["failed"] >= 2 and count["failed"] > count["proven"]):
             states.add("not_done")
-        elif example != "proven" or count["failed"]:
+        elif (
+            example != "proven"
+            or count["failed"]
+            or sum(source == "model" for source, _ in votes) < MIN_GROUPS
+        ):
             states.add("unproven")
     if not step.requirements:
         states.add("unproven")

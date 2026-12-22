@@ -237,9 +237,10 @@ It contacts another machine only if you name it with `--host`, and shows cloud m
 project that allows them (`--allow-cloud`). Beside each model it shows whether this machine has a
 scorecard for it and whether the model passed. A scorecard counts only for the same build of the
 model, the same settings (context, thinking, samples and prompt version) and this machine, and only
-the latest one counts. To leave shadow mode a model must also show on the sealed
+the latest one counts. To count as good in general, a model must also show on the sealed
 confirmation set, with 95% confidence, that it calls fewer than 1 in 20 wrong pieces "done": no miss
-in 59, 1 in 93 or 2 in 124. You may choose a model that has not passed, but it then works in shadow mode only.
+in 59, 1 in 93 or 2 in 124. To act on a project it must then
+[earn trust there](docs/two-shapes.md#shadow-mode-comes-first) as well. You may choose a model that has not passed, but it then works in shadow mode only.
 Nothing has passed yet, so for now every choice is in shadow mode. Each chosen local model is asked
 for a word before anything is saved (`--no-check` skips this). The choices are saved in the tool's
 own folder, under the project's full path, never inside the project. A session works out the
@@ -261,9 +262,14 @@ and the later milestones wait.
 *"Best so far" is the setup tested in the [approved examples](experiments/2026-12-21-examples/README.md) experiment,
 on eight small tasks that we wrote. It fails on the first line only.*
 
-Verifying is one of five reasoning jobs, and the only one measured so far. The [research plan](docs/research-plan.md)
-sets a question, a prediction and a bar for each. To leave shadow mode, a setup must also show on a sealed set, with 95%
-confidence, that it calls fewer than 1 in 20 wrong pieces "done".
+Verifying is one of five reasoning jobs. Of the others, only the first question on tracking a project is measured so far. The [research plan](docs/research-plan.md)
+sets a question, a prediction and a bar for each. Leaving shadow mode takes two things:
+
+- **The setup is good in general:** on a sealed set across many projects, it calls fewer than 1 in 20 wrong pieces "done",
+  with 95% confidence.
+- **It can be trusted on your project:** it shows the same on faults planted in copies of your own verified work, and
+  also does well on at least 20 correct and 10 wrong real stops. The [full rule](docs/two-shapes.md#shadow-mode-comes-first)
+  is in the code. Planting the faults is not built yet.
 
 | Milestone | What it adds | State |
 |---|---|---|

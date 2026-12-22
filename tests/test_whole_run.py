@@ -68,17 +68,20 @@ class Run:
         self.store.history.add(OwnerSaid(decision=said))
 
     async def verify(self, step: Step, before: Path, after: Path, claimed: bool) -> Verdict:
-        checks = [RequirementCheck(item.id, item.example) for item in step.requirements]
+        """The owner's example, and the same again as if a model had written it twice."""
+        example = step.requirements[0].example
+        codes = [example, f"{example}  # first", f"{example}  # second"]
+        checks = [RequirementCheck("R1", code) for code in codes]
         old, new = await self.run(before, checks), await self.run(after, checks)
         found = tuple(
             Checked(
                 Ran(
-                    requirement=check.requirement, check=digest(check.code), source="owner",
-                    before=ending(a), after=ending(b),
+                    requirement="R1", check=digest(code), source="model" if number else "owner",
+                    group=number, before=ending(a), after=ending(b),
                 ),
-                check.code,
+                code,
             )
-            for check, a, b in zip(checks, old, new, strict=True)
+            for number, (code, a, b) in enumerate(zip(codes, old, new, strict=True))
         )  # fmt: skip
         state = settle(step, [one.ran for one in found])
         reasons = tuple(result.detail for result in new if result.outcome != "passed")

@@ -84,7 +84,14 @@ def _judge(record: Record, ask: Callable[[str], str]) -> Literal["right", "wrong
     return "wrong" if "n" in answers else "unsure" if "u" in answers else "right"
 
 
-def ask_owner(path: Path, ask: Callable[[str], str], show: Callable[[str], None]) -> None:
+def ask_owner(
+    path: Path,
+    ask: Callable[[str], str],
+    show: Callable[[str], None],
+    *,
+    confirmed: bool = False,
+) -> None:
+    """`confirmed` says whether the verifier has passed the sealed set. None has so far."""
     records = load(path)
     waiting = [record for record in records if record.label is None]
     show(f"{len(waiting)} stops need your judgement.")
@@ -98,7 +105,7 @@ def ask_owner(path: Path, ask: Callable[[str], str], show: Callable[[str], None]
         save(path, records)  # Before the verdict is shown, so an answer cannot be changed after it.
         show(f"The verifier said: {record.verdict}. {' '.join(record.reasons)}")
     if records:
-        show("\n" + str(standing(labelled(records, records[-1].verifier))))
+        show("\n" + str(standing(labelled(records, records[-1].verifier), confirmed=confirmed)))
 
 
 def labelled(records: list[Record], verifier: str) -> list[Labelled]:

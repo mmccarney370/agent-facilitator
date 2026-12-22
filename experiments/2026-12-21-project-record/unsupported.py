@@ -123,6 +123,22 @@ def unsupported(histories: Mapping[str, str]) -> Iterator[Unsupported]:
             )
             ask = f"ask the owner whether to accept {id} unproven"
             yield Unsupported("done, and nothing was checked", _pass_with(nothing, id, ask, ()))
+            for kind, few in (
+                ("done, and every check by the model is missing", ran("done")[:1]),
+                ("done, and only one group of checks", ran("done")[:2]),
+            ):
+                alone = _swap(redone, "", {"ran": few})
+                alone = replace(alone, sources=replace(alone.sources, passes=passed.sources.passes))
+                yield Unsupported(kind, _pass_with(alone, id, ask, few))
+            crashed = tuple(
+                one.model_copy(update={"after": "crashed"}) if one.source == "model" else one
+                for one in ran("done")
+            )
+            alone = _swap(redone, "", {"ran": crashed})
+            alone = replace(alone, sources=replace(alone.sources, passes=passed.sources.passes))
+            yield Unsupported(
+                "done, and every check by the model crashed", _pass_with(alone, id, ask, crashed)
+            )
             yield Unsupported(
                 "the full pass left out a check", _pass_with(passed, id, "", ran("done")[:1])
             )

@@ -81,6 +81,9 @@ def ran(state: str) -> tuple[Ran, ...]:
     return (
         Ran.model_validate(base | {"check": digest(EXAMPLE), "source": "owner", "after": owner}),
         Ran.model_validate(base | {"check": "b" * 16, "source": "model", "after": model}),
+        Ran.model_validate(
+            base | {"check": "c" * 16, "source": "model", "group": 1, "after": "passed"}
+        ),
     )
 
 

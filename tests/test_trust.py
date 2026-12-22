@@ -11,49 +11,81 @@ CAUGHT = Labelled("not_done", False, "owner")
 MISSED = Labelled("done", False, "owner")
 FLAGGED = Labelled("unproven", False, "owner")
 SUITE = Labelled("not_done", False, "suite")
-EARNED = [OK] * 20 + [CAUGHT] * 10 + [FLAGGED] * 9 + [MISSED]
+PLANT = Labelled("not_done", False, "planted")
+PLANT_MISSED = Labelled("done", False, "planted")
+PLANT_FLAGGED = Labelled("unproven", False, "planted")
+PLANTS = [PLANT] * 74
+REAL = [OK] * 20 + [CAUGHT] * 10
+EARNED = REAL + PLANTS
+
+
+def acting(stops: list[Labelled]) -> bool:
+    return standing(stops, confirmed=True).acting
 
 
 @pytest.mark.parametrize(
-    ("stops", "acting"),
+    ("stops", "may"),
     [
         ([], False),
         (EARNED, True),
         (EARNED[1:], False),  # 19 correct stops.
-        (EARNED[:-1], False),  # 19 wrong stops.
-        ([OK] * 19 + [FALSE_ALARM] + [CAUGHT] * 20, True),
-        ([OK] * 18 + [FALSE_ALARM] * 2 + [CAUGHT] * 20, False),
-        ([OK] * 20 + [CAUGHT] * 9 + [FLAGGED] * 11, False),  # "unproven" is not a catch.
-        ([OK] * 20 + [CAUGHT] * 18 + [MISSED] * 2, False),
-        ([OK] * 20 + [MISSED] * 2 + [CAUGHT] * 37, False),  # 2 in 39 is still too many.
-        ([OK] * 20 + [MISSED] * 2 + [CAUGHT] * 38, True),
-        ([OK] * 20 + [CAUGHT] * 38 + [MISSED] * 2, False),  # Both are among the latest 20.
-        ([OK] * 20 + [SUITE] * 20, False),  # The project's tests caught these, not the verifier.
+        ([OK] * 20 + [CAUGHT] * 9 + PLANTS, False),  # 9 real wrong stops.
+        ([OK] * 20 + PLANTS * 5, False),  # Planted faults never stand in for real ones.
+        ([OK] * 20 + [CAUGHT] * 200, False),  # And real ones do not stand in for them.
+        (EARNED[:-1], False),  # 73 planted faults.
+        ([*REAL, PLANT_MISSED, *[PLANT] * 121], False),
+        ([*REAL, PLANT_MISSED, *[PLANT] * 122], True),  # One miss takes 123.
+        (REAL + [PLANT] * 37 + [PLANT_FLAGGED] * 37, True),
+        (REAL + [PLANT] * 36 + [PLANT_FLAGGED] * 38, False),  # "unproven" is not a catch.
+        ([OK] * 20 + [CAUGHT] * 5 + [FLAGGED] * 5 + PLANTS, True),
+        ([OK] * 20 + [CAUGHT] * 4 + [FLAGGED] * 6 + PLANTS, False),
+        ([OK] * 20 + [MISSED] + [CAUGHT] * 18 + PLANTS, False),  # One miss needs 20 real ones.
+        ([OK] * 20 + [MISSED] + [CAUGHT] * 19 + PLANTS, True),
+        ([OK] * 20 + [CAUGHT] * 18 + [MISSED] * 2 + PLANTS, False),
+        ([OK] * 19 + [FALSE_ALARM] + [CAUGHT] * 10 + PLANTS, True),
+        ([OK] * 18 + [FALSE_ALARM] * 2 + [CAUGHT] * 10 + PLANTS, False),
+        ([OK] * 20 + [SUITE] * 20 + PLANTS, False),  # The project's tests caught these.
     ],
 )
-def test_when_the_verifier_may_act(stops: list[Labelled], acting: bool) -> None:
-    assert standing(stops).acting == acting
+def test_when_the_verifier_may_act(stops: list[Labelled], may: bool) -> None:
+    assert acting(stops) == may
+
+
+def test_a_setup_that_has_not_passed_the_sealed_set_never_acts() -> None:
+    now = standing(EARNED * 3, confirmed=False)
+    assert not now.acting
+    assert "has not passed the sealed set" in str(now)
+
+
+def test_real_and_planted_faults_are_reported_apart() -> None:
+    now = standing([OK, CAUGHT, MISSED, PLANT, PLANT, PLANT_FLAGGED, SUITE], confirmed=True)
+    assert "Real wrong stops: caught 1 of 2 and called 1 done" in str(now)
+    assert "Planted faults: caught 2 of 3 and called 0 done" in str(now)
 
 
 def test_it_falls_back_on_more_than_three_false_alarms_in_thirty() -> None:
-    assert standing(EARNED + [FALSE_ALARM] * 3).acting
-    assert not standing(EARNED + [FALSE_ALARM] * 4).acting
+    assert acting(EARNED + [FALSE_ALARM] * 3)
+    assert not acting(EARNED + [FALSE_ALARM] * 4)
     # Old false alarms leave the window.
-    spread = ([FALSE_ALARM] * 3 + [OK] * 30) * 3
-    assert standing(EARNED + spread).acting
+    assert acting(EARNED + ([FALSE_ALARM] * 3 + [OK] * 30) * 3)
 
 
-def test_it_falls_back_on_more_than_one_miss_in_twenty() -> None:
-    assert not standing([*EARNED, MISSED]).acting
-    # The old miss leaves the window after 20 more wrong stops.
-    assert standing(EARNED + [CAUGHT] * 20 + [MISSED]).acting
-    assert not standing(EARNED + [CAUGHT] * 20 + [MISSED] * 2).acting
+@pytest.mark.parametrize(("hit", "miss"), [(CAUGHT, MISSED), (PLANT, PLANT_MISSED)])
+def test_it_falls_back_on_more_than_one_miss_in_twenty(hit: Labelled, miss: Labelled) -> None:
+    assert acting([*EARNED, miss])
+    assert not acting([*EARNED, miss, miss])
+    # The old miss leaves the window after 20 more wrong stops of its kind.
+    assert acting([*EARNED, miss, *[hit] * 20, miss])
+
+
+def test_a_real_miss_and_a_planted_one_are_not_added_up() -> None:
+    assert acting([*EARNED, MISSED, PLANT_MISSED])
 
 
 def test_after_falling_back_it_must_earn_it_again() -> None:
     fallen = EARNED + [FALSE_ALARM] * 4
-    assert not standing(fallen + [OK] * 20).acting
-    assert standing(fallen + EARNED).acting
+    assert not acting(fallen + REAL)
+    assert acting(fallen + EARNED)
 
 
 def test_only_clear_cases_are_settled_without_the_owner() -> None:

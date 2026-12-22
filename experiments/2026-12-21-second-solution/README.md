@@ -215,7 +215,9 @@ The smoke test had begun when this was written. Both trials written so far had b
    common, before we try anything else.
 5. **A new row, which cannot win:** a requirement needs usable checks from at least two of the three sets, or it is
    "unproven". Under the committed rule, the approved example alone is enough when every check by the model crashed or
-   is missing. Real projects use the stricter rule. The row shows what it costs in correct work.
+   is missing. Real projects use the stricter rule. The row shows what it costs in correct work. Worked out after this was
+   first written: on the 88 pieces of the
+   examples experiment it changes nothing: all 49 correct ones still pass and the same 4 are missed.
 
 ## Added arm: solutions from different models, 21 December 2026, before any run
 

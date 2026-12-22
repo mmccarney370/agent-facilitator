@@ -35,6 +35,10 @@ crash instead of naming a problem. The other 68:
 
 The full output is in [`results.txt`](results.txt).
 
+**Since the score:** the gap is closed in the code, with three new kinds of case: every check by the model crashed, every
+one is missing, and only one group of them is left. This version has only been run on the practice project, so the
+numbers above do not cover it.
+
 The study has two parts, each with its own result:
 
 1. **The record matches its sources.** An error in the record is found before the next action uses it.

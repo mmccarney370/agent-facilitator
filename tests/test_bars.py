@@ -45,7 +45,26 @@ def test_looking_after_every_case_does_not_make_a_lucky_pass_likely() -> None:
     assert sum(looked(run) for run in runs[:300]) > 15  # The usual test does.
 
 
-def test_cases_from_one_project_count_as_one() -> None:
-    assert not watched([0] * 73, 1 / 20)
+def test_cases_that_depend_on_each_other_do_not_make_a_lucky_pass_likely() -> None:
+    """Misses come in runs here, but the next case is never missed less often than the bar says."""
+    rng = random.Random(2)
+
+    def run() -> list[float]:
+        misses: list[float] = []
+        for _ in range(300):
+            again = bool(misses) and misses[-1] == 1
+            misses.append(float(rng.random() < (0.6 if again else 0.05)))
+        return misses
+
+    assert sum(watched(run(), 1 / 20) for _ in range(1000)) <= 50
+
+
+def test_an_average_at_the_bar_is_not_enough() -> None:
+    """One draw in 20 decides that every case is missed, so 19 in 20 of these pass."""
+    assert watched([0] * 300, 1 / 20)
+    assert not watched([1] * 300, 1 / 20)
+
+
+def test_only_shares_are_taken() -> None:
     with pytest.raises(ValueError, match="share"):
         watched([3], 1 / 20)

@@ -81,9 +81,13 @@ run passes or fails.
   after every case, a lucky pass becomes far more likely: at a true rate of 1 in 20 the usual test is passed at some point
   in 12% of runs by case 200, and not in 5%. So shadow mode uses a [test by betting](https://arxiv.org/abs/2010.09686),
   `watched` in `core/bars.py`, which holds however often one looks. For under 1 in 20 it takes 74 cases without a miss,
-  123 with one and 167 with two. It counts each project once, starts again for each version of a model, and only uses
-  cases whose truth is known. [This study](https://arxiv.org/abs/2611.40028) shows what goes wrong otherwise. The sealed
-  sets keep their fixed size and are looked at once.
+  123 with one and 167 with two. It is used within one project, on faults planted in copies of its own verified work.
+  The cases need not be independent. The test holds if, given all that came before, the next case would be missed at least
+  as often as the bar says ([section 2](https://arxiv.org/abs/2010.09686)). An average at the bar is
+  [not enough](https://arxiv.org/abs/2611.40028), so easy planted faults are never mixed with real ones. It starts again
+  for each version of a model and only uses cases whose truth is known. The sealed sets keep their fixed size, cover many
+  projects and are looked at once. *Corrected on 21 December 2026: it used to count each project once, so one user could
+  never have reached it.*
 - One study at a time, and each part is kept only if it earns its place.
 - **Before a job is scored, its plan says what could be wrong while every check still passes.** Each answer becomes a
   group of cases, a number we report, or a stated limit. Added on 21 December 2026, before any score for the four new

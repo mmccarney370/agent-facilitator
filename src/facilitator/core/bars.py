@@ -46,9 +46,14 @@ def watched(misses: Iterable[float], rate: float) -> bool:
     It bets against the bar. If the true rate were at the bar, the stake could not be expected to
     grow, and the chance that it ever reaches twenty times its size is at most 1 in 20.
 
-    Each value is a miss (1) or not (0). Cases from one project are not independent, so give one
-    value for each project, its share of misses. Start again for each version of a model, and give
-    only cases whose truth is known.
+    Each value is a miss (1) or not (0), or a share of misses. The cases need not be independent.
+    The test holds if, whatever came before, the next case would be missed at least as often as the
+    bar says. So a pass shows that this was not so for these cases. It says nothing about cases of
+    another kind: do not mix easy ones with hard ones, or one project with another. An average at
+    the bar is not enough either, because one lucky draw could then decide every case.
+
+    Give every case whose truth is known, in the order they were judged, and start again for each
+    version of a model.
     """
     stakes = [1 / len(_BETS)] * len(_BETS)
     for miss in misses:

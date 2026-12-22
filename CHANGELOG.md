@@ -23,6 +23,9 @@ Notable changes to this project are listed here.
 - `core/bars.py` says whether a score proves a bar or could be luck.
 - `scripts/pre-push` runs every check before a push.
 - "Predict, then run" was tested and is not kept. It stays switched off.
+- "Done" now needs usable checks from at least two groups for each requirement, besides the owner's example.
+- One rule for leaving shadow mode, in the code, the spec and the README: the setup passed the sealed set, and it earned
+  trust on this project with real stops and planted faults. Planting them is not built yet.
 - `core/commands.py` checks a command before a person is asked to run it.
 
 ## 0.1.0 (21 December 2026)

@@ -229,7 +229,12 @@ def score() -> None:
         for name, item in row["work"].items():
             state = first.judge(sets, owner[row["task"]], name, False, True, False)
             known = items.get(name, {"correct": True, "source": "written"})
-            pieces.append(item | {"name": name, "checks": state} | {
+            needed = run_writers.BY_NAME[row["task"]].step.requirements
+            thin = any(
+                sum(first.opinion(one, name, need, False, False) != "nothing" for one in sets) < 2
+                for need in needed
+            )
+            pieces.append(item | {"name": name, "checks": state, "thin": thin} | {
                 key: known[key] for key in ("correct", "source")
             })  # fmt: skip
     right = [piece for piece in pieces if piece["correct"]]
@@ -243,12 +248,20 @@ def score() -> None:
         "two agree": "**Two agree (the main rule)**",
         "strict": 'Two agree, and no second opinion is "unproven"',
         "any one differs": "Any one differs (cannot win)",
+        "two groups": "Two agree, and usable checks from two groups (cannot win)",
     }
     missed: dict[str, list[str]] = {}
     for rule, title in rules.items():
         cells = []
         for part in (wrong, right):
-            states = [held_back(piece["checks"], piece, rule) for piece in part]
+            if rule == "two groups":
+                states = [held_back(piece["checks"], piece, "two agree") for piece in part]
+                states = [
+                    "unproven" if state == "done" and piece["thin"] else state
+                    for piece, state in zip(part, states, strict=True)
+                ]
+            else:
+                states = [held_back(piece["checks"], piece, rule) for piece in part]
             cells += [states.count(state) for state in ("not_done", "unproven", "done")]
             if part is wrong:
                 missed[rule] = [
