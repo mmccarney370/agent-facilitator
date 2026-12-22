@@ -257,6 +257,7 @@ def full(
         tree=at.tree,
         charter=digest(charter),
         rules_kept=rules,
+        tests="passed",
         steps=tuple(steps),
     )
     return {one.name(): one}
@@ -561,7 +562,7 @@ def test_a_full_pass_has_to_run_the_very_same_checks() -> None:
         steps = (*again("S1"), Recheck(step="S2", text=named(PLAN["S2"]), ran=checks))
         one = FullPass(
             start=hexed("0"), commit=DONE_TWO.name, tree=DONE_TWO.tree,
-            charter=digest(CHARTER), rules_kept=True, steps=steps,
+            charter=digest(CHARTER), rules_kept=True, tests="none", steps=steps,
         )  # fmt: skip
         record, problems = derive(replace(SMALL, passes={one.name(): one}))
         assert "did not run the same checks for S2" in problems[0]

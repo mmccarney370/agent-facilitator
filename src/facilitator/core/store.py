@@ -7,10 +7,11 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Literal
 
 from facilitator.core.history import Broken, History
 from facilitator.core.message import read
-from facilitator.core.record import FullPass, Recheck, Result, Sources, derive, read_commits
+from facilitator.core.record import FullPass, Recheck, Record, Result, Sources, derive, read_commits
 from facilitator.policy.charter import Charter
 from facilitator.verify.evidence import CheckResult, Files, RequirementCheck
 from facilitator.verify.step import Step, digest
@@ -18,6 +19,8 @@ from facilitator.verify.verdict import Checked, Ran, ending
 from facilitator.workspace.snapshots import Snapshots
 
 RunChecks = Callable[[Path, Sequence[RequirementCheck]], Awaitable[Sequence[CheckResult]]]
+# Whether the project's own tests pass on these files.
+Suite = Callable[[Path], Awaitable[bool]]
 Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]]]
 
 
@@ -79,6 +82,13 @@ class Store:
         kind = "results" if isinstance(one, Result) else "passes"
         return self._keep(kind, one.name(), one.model_dump_json())
 
+    def keep_record(self, record: Record) -> None:
+        self._keep("record", "record.json", record.model_dump_json())
+
+    def record(self) -> str | None:
+        """The record as it was kept, or None if there is none yet."""
+        return self._all("record").get("record.json")
+
     def sources(
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots
     ) -> Sources:
@@ -130,8 +140,11 @@ class Store:
         start: Path,
         run: RunChecks,
         prove: Prove | None = None,
+        *,
+        suite: Suite | None,
     ) -> FullPass:
-        """Run every finished step's checks and the charter's rules on the last commit, and keep it.
+        """Run every finished step's checks, the charter's rules and the project's own tests on the
+        last commit, and keep it. Without a `suite` it says that the project has no tests.
 
         `start` is an empty folder, for the files as they were before any step.
         """
@@ -164,6 +177,9 @@ class Store:
             if prove is not None:
                 broke, already = await prove(start, snapshots.verified)
                 kept = kept and not broke and not already
+        tests: Literal["passed", "failed", "none"] = "none"
+        if suite is not None:
+            tests = "passed" if await suite(snapshots.verified) else "failed"
         last = sources.commits[-1]
         whole = FullPass(
             start=sources.commits[0].tree,
@@ -171,6 +187,7 @@ class Store:
             tree=last.tree,
             charter=digest(sources.charter),
             rules_kept=kept,
+            tests=tests,
             steps=tuple(steps),
         )
         self.keep(whole)

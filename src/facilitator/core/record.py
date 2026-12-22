@@ -15,7 +15,7 @@ be followed by function, any later commit makes that necessary again.
 
 At every stop the record is worked out again and compared, and so is the next action. A record that
 differs is never repaired in silence, because either it or a source is wrong. Nothing here asks a
-model. Not used by a session yet.
+model. `coordinator.py` follows it.
 """
 
 from __future__ import annotations
@@ -93,6 +93,7 @@ class FullPass(_Part):
     tree: str
     charter: str
     rules_kept: bool
+    tests: Literal["passed", "failed", "none"]  # The project's own. "none" if it has none.
     steps: tuple[Recheck, ...]
 
     def name(self) -> str:
@@ -151,6 +152,7 @@ class Record(_Part):
     finished: int  # Steps that are done or unproven.
     last_commit: str
     rules_broken: bool  # In a full pass over the last commit.
+    tests_broken: bool  # The project's own, in the same.
     full_pass: str  # The one that covers the last commit, or nothing.
 
 
@@ -245,6 +247,7 @@ class _Seen:
     charter: str
     rules_kept: bool
     steps: dict[str, Recheck]
+    tests_failed: bool = False
 
 
 def _in_place(rows: Sequence[_Row], ids: Collection[str]) -> dict[str, list[_Row]]:
@@ -344,7 +347,8 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         elif ("charter", "approve", one.charter) not in allowed:
             problems.append(f"{what} used a charter that was never approved")
         else:
-            seen.append(_Seen(at, name, one.charter, one.rules_kept, by_id))
+            failed = isinstance(one, FullPass) and one.tests == "failed"
+            seen.append(_Seen(at, name, one.charter, one.rules_kept, by_id, failed))
 
     for row in good:
         if row.result.kind != "work":
@@ -432,7 +436,8 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         if must <= {(id, step.text) for id, step in one.steps.items()}
     ]
     rules_broken = any(not one.rules_kept for one in final)
-    full_pass = min(full) if full and not rules_broken else ""
+    tests_broken = any(one.tests_failed for one in final)
+    full_pass = min(full) if full and not rules_broken and not tests_broken else ""
     record = Record(
         charter=charter,
         charter_approved=approved("charter", sources.charter),
@@ -445,6 +450,7 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         finished=len(must),
         last_commit=last,
         rules_broken=rules_broken,
+        tests_broken=tests_broken,
         full_pass=full_pass,
     )
     return record, problems
@@ -473,6 +479,8 @@ def next_action(record: Record) -> str:
         return "fix what breaks the charter"
     if id := first("failing"):
         return f"fix {id}"
+    if record.tests_broken:
+        return "ask the owner about the project's own tests, which fail"
     for step in record.steps:
         if step.status == "waiting":
             return f"ask the owner about {step.id}"

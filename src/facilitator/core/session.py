@@ -265,6 +265,8 @@ async def run_plan(
     charter: Charter | None = None,
     review: Review | None = None,
     prove: Prove | None = None,
+    note: str = "",
+    goes_on: Callable[[Step], bool] | None = None,
 ) -> Report:
     """Run every step, or end early when the owner is needed. `snapshots` must be started.
 
@@ -276,6 +278,9 @@ async def run_plan(
     have been done. A run whose choices cannot be recorded fails, because they cannot be made again
     later. The commits carry the evidence for them. The outcome is "steps_done" and not "finished",
     because only a full pass over the last commit can show that.
+
+    `note` is added to the first message. `goes_on` is asked before each further step, after the
+    last one was committed. If it says no, the run ends there with "steps_done".
 
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
@@ -311,7 +316,7 @@ async def run_plan(
     stops: list[Stop] = []
     number = restarts = sessions = 0
     asked = False  # Whether this step was already sent back for missing tests.
-    message = plan[0].brief() + rules
+    message = plan[0].brief() + note + rules
 
     while True:
         sessions += 1
@@ -409,7 +414,7 @@ async def run_plan(
                         break
                     if commit is not None:
                         number, restarts, recent, asked = number + 1, 0, [], False
-                        if number == len(plan):
+                        if number == len(plan) or (goes_on and not goes_on(plan[number])):
                             return Report("steps_done", tuple(stops))
                         message = f"Next step:\n{plan[number].brief()}{rules}"
                     elif shadow:
@@ -436,4 +441,4 @@ async def run_plan(
                 return Report("stuck", tuple(stops))
             restarts += 1
         snapshots.restore(work)
-        message = _summary(plan, number, stops, shadow, rules)
+        message = _summary(plan, number, stops, shadow, (note if number == 0 else "") + rules)

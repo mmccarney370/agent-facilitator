@@ -219,6 +219,7 @@ class Project:
         one = FullPass(
             start=now.commits[0].tree,
             commit=last.name, tree=last.tree, charter=charter, rules_kept=not self.rules_broken,
+            tests="passed",
             steps=tuple(steps),
         )  # fmt: skip
         self.now = replace(now, passes=dict(now.passes) | {one.name(): one})
@@ -263,7 +264,8 @@ class Project:
         return {
             "charter": digest(self.now.charter), "charter_approved": self.signed, "steps": steps,
             "finished": len(counted), "last_commit": self.now.commits[-1].name,
-            "rules_broken": self.rules_broken, "full_pass": covered[0] if covered and fits else "",
+            "rules_broken": self.rules_broken, "tests_broken": False,
+            "full_pass": covered[0] if covered and fits else "",
         }  # fmt: skip
 
     def action(self) -> str:

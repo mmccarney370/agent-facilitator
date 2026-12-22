@@ -105,7 +105,9 @@ class Run:
     async def check_everything(self) -> None:
         self.passes += 1
         start = self.folder / f"start{self.passes}"
-        await self.store.check_everything(self.charter, PLAN, self.snapshots, start, self.run)
+        await self.store.check_everything(
+            self.charter, PLAN, self.snapshots, start, self.run, suite=None
+        )
 
 
 ONE, TWO = "def one():\n    return 1\n", "def two():\n    return 2\n"

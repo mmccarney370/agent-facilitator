@@ -142,6 +142,14 @@ def unsupported(histories: Mapping[str, str]) -> Iterator[Unsupported]:
             yield Unsupported(
                 "the full pass left out a check", _pass_with(passed, id, "", ran("done")[:1])
             )
+            tests = "ask the owner about the project's own tests, which fail"
+            *_, (key, one) = passed.sources.passes.items()
+            fails = one.model_copy(update={"tests": "failed"})
+            passes = {k: v for k, v in passed.sources.passes.items() if k != key}
+            sources = replace(passed.sources, passes=passes | {fails.name(): fails})
+            yield Unsupported(
+                "the project's own tests fail", replace(passed, sources=sources, action=tests)
+            )
             gone = _after(name, history, f"no {id}, drop {id}, remove {id}")
             before = gone.sources.commits[-2].tree
             yield Unsupported("a removal that changed nothing", _swap(gone, "", {"tree": before}))
