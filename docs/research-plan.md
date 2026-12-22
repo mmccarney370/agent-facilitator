@@ -47,9 +47,26 @@ If B is as good as C, we say that extra time does the same.
 study needs, and its projects are not used again. It starts once the verifier meets its bar.
 
 **Tasks:** the first choice was [FeatureLoop](https://arxiv.org/abs/2610.35488), with 61 tasks whose requirements come in
-stages. **We found no released tests, code or licence for it**, so we cannot use it now. We will look at EvoCodeBench,
-SlopCodeBench and FeatureBench, and still have to check the licence of their data. Public tasks may be known to the
-model, so projects of our own that were never published are added and reported apart.
+stages. **We found no released tests, code or licence for it**, so we cannot use it now. Of the other three we named, one fits:
+
+| Benchmark | Fits? | Licence of the tasks | Why |
+|---|---|---|---|
+| [SlopCodeBench](https://github.com/gabeorlanski/scb-problems) | **First candidate** | Apache 2.0 in the repository, MIT on its data page | 36 projects of 3 to 8 steps, with tests for each step that also run the older ones |
+| [EvoCode-Bench](https://github.com/UniPat-AI/EvoCodeBench) (2026) | No | CC BY-NC 4.0, not for commercial use | Has steps, but mostly in Go and none in Python |
+| [EvoCodeBench](https://github.com/seketeam/EvoCodeBench) (2024) | No | None stated for the data | Single functions |
+| [FeatureBench](https://huggingface.co/datasets/LiberCoders/FeatureBench) | No | MIT, plus those of 24 projects | One request for each task, no steps |
+
+From SlopCodeBench we would leave out 11 projects, which leaves 25. Four contain data from a game whose terms allow only
+non-commercial use. Six do not run the older tests at some steps, and that is what we want to measure. In one, the
+authors say that their own solution fails tests. We follow the Apache terms, the stricter of the two.
+
+Not settled yet:
+
+- Whether the projects run in our container without a network. By default their evaluation installs packages.
+- How hard they are for our agent. The best published agent passes every test at 14.8% of the steps, so we would count
+  the share of requirements met. If the agent is too weak, no arm can matter, and only the pilot shows that.
+- The tests and solutions are public, so a model may know them. Projects of our own that were never published are added
+  and reported apart.
 
 **From the literature:** FeatureLoop supports checking old work again: of 642 requirements that had passed once and were
 checked later, 73 (11.4%) failed. Its correction step raised success by 12.4 points, but its messages came from the same
