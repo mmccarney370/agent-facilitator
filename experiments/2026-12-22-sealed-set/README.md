@@ -239,13 +239,15 @@ as wrong. If most of the set's mistakes were of that kind, the verifier could pa
 - **The verifier's result is reported apart for finished and for cut-off work.** The main claim stays as published, over all pieces.
 - **The report on part two** gives the wrong pieces in the same two groups, and says plainly if most were cut off.
 
-**The quiet hours.** The owner's own work comes first, so from now on our long runs only use 11 PM to 7 AM, and only once the machine is calm. [`hours.py`](hours.py) starts and stops them. It starts when
-less than a quarter of the processors were in use for five minutes and nobody else uses the card. It stops for other work, and at 7. On the first evening, 22 December, the owner allowed an earlier start, until the first other work. The sealed run then takes about 6 to 11 nights, at 48 to 82 hours. It was stopped
-twice in the middle, with a real process and a made-up set, both the soft and the hard way. It went on each time, lost no finished task, and every result had the same fingerprints. A task that is cut off starts again
-from its beginning. To avoid that, after 6:20 the run stops once a task is finished.
+**When our long runs work.** The owner's own work comes first. [`hours.py`](hours.py) starts and stops our runs by the owner's rule of 22 December 2026:
 
-In the quiet hours the script also keeps the computer from going to sleep. If it sleeps anyway, or restarts, what was in progress is thrown away and done again. A result is written in one go, so a file is either complete or
-not there.
+- It starts when the machine is plugged in, nobody else uses the card, and less than a quarter of the processors were in use: for 5 minutes from 11 PM to 7 AM, and for 15 minutes at any other time.
+- It stops and frees the card if more than half of the processors were in use over 5 minutes, if anybody else uses the card, or if the machine is unplugged. Two short things are not stopped, because they cannot go on where they were: a push with its checks, and an approval session.
+- No time that was measured beside the owner's work counts.
+- While something runs, the computer does not go to sleep. If it does anyway, or restarts, what was in progress is thrown away and done again. A result is written in one go, so a file is either complete or not there.
+
+The sealed run was stopped twice in the middle, with a real process and a made-up set, both the soft and the hard way. It went on each time, lost no finished task, and every result had the same fingerprints. A task that
+is cut off starts again from its beginning.
 
 **The order, changed by the owner on 22 December 2026.** After this part comes the [small watched build](../2026-12-22-watched-build), and only then the other 140 tasks and the sealed run. The build is short, and a fault that it shows in
 the verifier should be known before 10 to 20 nights are spent. The frozen setup stays as it is. If the build shows that it should change, we stop and the owner decides. Such a change is only possible until the first

@@ -1,4 +1,4 @@
-"""Our long runs keep to the quiet hours, give way, and lose no finished task."""
+"""Our long runs give way to other work, and lose no finished task."""
 
 import hashlib
 import itertools
@@ -20,12 +20,11 @@ import hours  # noqa: E402
 
 
 @pytest.mark.parametrize(
-    "at, minutes",
-    [("22:59", 0), ("23:00", 480), ("23:30", 450), ("00:00", 420), ("06:59", 1), ("07:00", 0),
-     ("16:00", 0)],
+    "at, night", [("22:59", False), ("23:00", True), ("00:00", True), ("06:59", True),
+                  ("07:00", False), ("16:00", False)],
 )  # fmt: skip
-def test_the_quiet_hours(at: str, minutes: int) -> None:
-    assert hours.left(datetime.fromisoformat(f"2026-12-22T{at}:00")) == minutes
+def test_the_night(at: str, night: bool) -> None:
+    assert hours.night(datetime.fromisoformat(f"2026-12-22T{at}:00")) == night
 
 
 class Machine:
@@ -42,7 +41,10 @@ class Machine:
         monkeypatch.setattr(hours, "unload", self.unload)
         monkeypatch.setattr(hours, "STRETCH", 5)
         monkeypatch.setattr(hours.Awake, "LOCK", ("sleep", "infinity"))
-        monkeypatch.setattr(hours, "CLOSED", tmp / "closed")
+        monkeypatch.setattr(hours, "DAY_STRETCH", 15)
+        monkeypatch.setattr(hours, "ENDED", tmp / "ended")
+        self.plugged: Any = lambda now: True
+        monkeypatch.setattr(hours, "plugged_in", lambda: self.plugged(self.time))
 
     def processors(self) -> tuple[int, int]:
         self.all += 1000
@@ -69,74 +71,98 @@ def starts(tmp_path: Path) -> int:
     return len(path.read_text()) if path.exists() else 0
 
 
-def test_it_waits_for_eleven_and_a_calm_machine(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def at(text: str) -> datetime:
+    return datetime.fromisoformat(f"2026-12-{text}:00")
+
+
+def once_stopped(tmp_path: Path) -> list[str]:
+    """It goes on until it is stopped. The second time it ends at once."""
+    return noting(
+        tmp_path, f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
+    )
+
+
+def run(machine: Machine, command: list[str], *, whole: bool = False) -> int:
+    return hours.run(command, whole=whole, clock=lambda: machine.time, sleep=machine.sleep)
+
+
+@pytest.mark.parametrize("start, minutes", [("22T16:00", 15), ("23T02:00", 5)])
+def test_it_starts_after_15_calm_minutes_by_day_and_5_at_night(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, start: str, minutes: int
 ) -> None:
-    machine = Machine(tmp_path, monkeypatch, "2026-12-22T16:00:00")
-    # The builds go on until half past midnight.
-    until = datetime.fromisoformat("2026-12-23T00:30:00")
+    machine = Machine(tmp_path, monkeypatch, f"2026-12-{start}:00")
+    # A build ends half an hour later. Only the calm after it counts.
+    until = at(start) + timedelta(minutes=30)
     machine.busy = lambda now: 0.5 if now < until else 0.1
-    assert hours.run(noting(tmp_path, "raise SystemExit(3)"), clock=lambda: machine.time,
-                     sleep=machine.sleep) == 3  # fmt: skip
-    assert machine.time >= until and starts(tmp_path) == 1 and machine.unloaded == 1
+    began: list[datetime] = []
+    real = subprocess.Popen
+
+    def start_it(*args: Any, **more: Any) -> Any:
+        began.append(machine.time)
+        return real(*args, **more)
+
+    monkeypatch.setattr(subprocess, "Popen", start_it)
+    monkeypatch.setattr(hours.Awake, "hold", lambda *_: None)
+    assert run(machine, noting(tmp_path, "raise SystemExit(3)")) == 3
+    waited = (began[0] - until).total_seconds() / 60
+    assert minutes - 3 <= waited <= minutes and machine.unloaded == 1
 
 
-@pytest.mark.parametrize("what", ["processors", "card"])
-def test_it_gives_way_and_starts_again(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, what: str
+@pytest.mark.parametrize("what", ["other work needs the processors", "other work needs the card",
+                                  "the computer is not plugged in"])  # fmt: skip
+@pytest.mark.parametrize("start", ["22T09:00", "22T23:00"])
+def test_it_gives_way_by_day_and_night_and_starts_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, what: str, start: str
 ) -> None:
-    machine = Machine(tmp_path, monkeypatch, "2026-12-22T23:00:00")
-    first, last = (datetime.fromisoformat(f"2026-12-23T0{hour}:00:00") for hour in (1, 3))
-    if what == "card":
+    machine = Machine(tmp_path, monkeypatch, f"2026-12-{start}:00")
+    first, last = (at(start) + timedelta(hours=hour) for hour in (1, 3))
+    if "card" in what:
         machine.card = lambda now: first < now < last
+    elif "plugged" in what:
+        machine.plugged = lambda now: not first < now < last
     else:
         machine.busy = lambda now: 0.95 if first < now < last else 0.1
-    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
-    assert hours.run(noting(tmp_path, then), clock=lambda: machine.time, sleep=machine.sleep) == 0
+    assert run(machine, once_stopped(tmp_path)) == 0
     assert starts(tmp_path) == 2 and machine.time >= last and machine.unloaded == 2
-    assert f"other work needs the {what}" in capsys.readouterr().out
+    assert what in capsys.readouterr().out
 
 
-def test_what_cannot_go_on_is_not_stopped_for_other_work_but_at_seven(
+def test_the_morning_alone_does_not_stop_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    machine = Machine(tmp_path, monkeypatch, "2026-12-23T06:30:00")
+    build = at("23T09:00")
+    machine.busy = lambda now: 0.95 if build < now < build + timedelta(hours=1) else 0.1
+    run(machine, once_stopped(tmp_path))
+    assert starts(tmp_path) == 2 and machine.time > build
+    assert capsys.readouterr().out.count("stopped:") == 1
+
+
+def test_what_cannot_go_on_is_not_stopped_for_other_work(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
     machine = Machine(tmp_path, monkeypatch, "2026-12-23T03:00:00")
-    machine.busy = lambda now: 0.99 if now.hour == 4 else 0.1
-    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
-    assert hours.run(noting(tmp_path, then), whole=True, clock=lambda: machine.time,
-                     sleep=machine.sleep) == 0  # fmt: skip
-    said = capsys.readouterr().out
-    assert "the quiet hours are over" in said and "other work" not in said
-    assert machine.time >= datetime.fromisoformat("2026-12-23T23:00:00")
+    started = at("23T03:20")
+    machine.busy = lambda now: 0.99 if now > started else 0.1
+    assert run(machine, noting(tmp_path, "time.sleep(0.5)"), whole=True) == 0
+    assert starts(tmp_path) == 1 and machine.time > started + timedelta(minutes=20)
+    assert "stopped" not in capsys.readouterr().out
 
 
-def test_it_does_not_start_what_would_not_fit(
+def test_the_next_command_follows_at_once_unless_somebody_needs_the_card(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    machine = Machine(tmp_path, monkeypatch, "2026-12-23T06:10:00")
-    hours.run(noting(tmp_path, "pass"), 60, clock=lambda: machine.time, sleep=machine.sleep)
-    assert machine.time >= datetime.fromisoformat("2026-12-23T23:00:00")
-
-
-def test_the_last_task_before_seven_is_finished_and_no_new_one_is_begun(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
-) -> None:
-    machine = Machine(tmp_path, monkeypatch, "2026-12-23T06:00:00")
-    results = tmp_path / "results"
-    results.mkdir()
-    (results / "001.json").write_text("{}")
-    sleep = machine.sleep
-
-    def and_finish(seconds: float) -> None:
-        sleep(seconds)
-        if machine.time.hour == 6 and machine.time.minute == 35:
-            (results / "002.json").write_text("{}")
-
-    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
-    hours.run(noting(tmp_path, then), after=results, clock=lambda: machine.time, sleep=and_finish)
-    said = capsys.readouterr().out
-    assert "a task was just finished" in said and "hours are over" not in said
-    assert starts(tmp_path) == 2
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T12:00:00")
+    run(machine, noting(tmp_path, "pass"))
+    then = machine.time
+    run(machine, noting(tmp_path, "pass"))
+    assert machine.time - then < timedelta(minutes=12) and starts(tmp_path) == 2
+    then = machine.time
+    machine.card = lambda now: now < then + timedelta(minutes=2)
+    run(machine, noting(tmp_path, "pass"))
+    assert machine.time - then >= timedelta(minutes=15)
+    monkeypatch.setattr(hours, "NEXT", 0)
+    assert not hours.follows()
 
 
 def test_it_ends_what_does_not_listen(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -200,7 +226,9 @@ def test_the_sealed_run_stops_every_morning_and_loses_nothing(
     results, before = tmp_path / "set" / "results", dict[str, bytes]()
     for night in itertools.count(1):
         work = start("run")
-        while work.poll() is None and len(hours.files(results)) < min(150, len(before) + 60):
+        while work.poll() is None and len(list(results.glob("*.json"))) < min(
+            150, len(before) + 60
+        ):
             time.sleep(0.005)
         if len(before) + 60 < 150:
             work.send_signal(sign)
@@ -219,12 +247,12 @@ def test_the_sealed_run_stops_every_morning_and_loses_nothing(
     assert len(prints) == 1 and not (tmp_path / "set" / "tries").exists()
 
 
-def test_the_computer_is_kept_awake_only_in_the_quiet_hours(
+def test_the_computer_is_kept_awake_while_it_works_and_while_it_waits_at_night(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    machine = Machine(tmp_path, monkeypatch, "2026-12-22T22:00:00")
-    # The builds go on until 1, and the command does not end before 7.
-    machine.busy = lambda now: 0.5 if now.day == 22 or now.hour < 1 else 0.1
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T21:00:00")
+    # A build until 1, one from 8 to 10, and the second start ends at once.
+    machine.busy = lambda now: 0.6 if now < at("23T01:00") or 8 <= now.hour < 10 else 0.1
     held: dict[str, bool] = {}
     real, locks = hours.Awake.hold, []
 
@@ -234,10 +262,9 @@ def test_the_computer_is_kept_awake_only_in_the_quiet_hours(
         held[f"{machine.time:%d %H}"] = self.lock is not None and self.lock.poll() is None
 
     monkeypatch.setattr(hours.Awake, "hold", hold)
-    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
-    hours.run(noting(tmp_path, then), clock=lambda: machine.time, sleep=machine.sleep)
-    assert not held["22 22"] and held["22 23"] and held["23 00"] and held["23 03"]
-    assert not held["23 07"] and not held["23 15"]
+    run(machine, once_stopped(tmp_path))
+    assert not held["22 21"] and not held["22 22"] and held["22 23"] and held["23 00"]
+    assert held["23 03"] and held["23 07"] and not held["23 09"]
     assert locks[-1].lock is None  # And not after the end.
 
 
@@ -261,46 +288,5 @@ def test_what_was_in_progress_when_the_computer_slept_starts_again(
     machine = Machine(tmp_path, monkeypatch, "2026-12-22T23:00:00")
     one = datetime.fromisoformat("2026-12-23T01:00:00")
     monkeypatch.setattr(hours, "slept", lambda: 5000 if machine.time > one else 100)
-    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
-    assert hours.run(noting(tmp_path, then), whole=True, clock=lambda: machine.time,
-                     sleep=machine.sleep) == 0  # fmt: skip
+    assert run(machine, once_stopped(tmp_path), whole=True) == 0
     assert starts(tmp_path) == 2 and "the computer slept" in capsys.readouterr().out
-
-
-def test_the_owner_can_open_one_evening_earlier(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(hours, "CLOSED", tmp_path / "closed")
-
-    def left(at: str) -> float:
-        opened = datetime.fromisoformat("2026-12-22T18:45:00")
-        return hours.left(datetime.fromisoformat(f"2026-12-{at}:00"), opened)
-
-    assert left("22T18:44") == 0 and left("22T18:45") == 735 and left("22T23:00") == 480
-    assert left("23T06:59") == 1 and left("23T07:00") == left("23T18:50") == 0
-    assert left("23T23:00") == 480
-    hours.close(datetime.fromisoformat("2026-12-22T19:30:00"))
-    assert left("22T19:31") == 0 and left("22T23:00") == 480
-
-
-@pytest.mark.parametrize("what", ["processors", "card"])
-@pytest.mark.parametrize("running", [True, False])
-def test_an_early_start_ends_with_the_first_other_work(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, what: str, running: bool
-) -> None:
-    machine = Machine(tmp_path, monkeypatch, "2026-12-22T18:45:00")
-    # A short build in the evening, during our work or between two commands.
-    first, last = (datetime.fromisoformat(f"2026-12-22T{at}:00") for at in ("19:15", "19:40"))
-    if what == "card":
-        machine.card = lambda now: first < now < last
-    else:
-        machine.busy = lambda now: 0.95 if first < now < last else 0.1
-    if not running:
-        machine.time = first
-    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
-    if not running:
-        then = "pass"
-    hours.run(noting(tmp_path, then), clock=lambda: machine.time, sleep=machine.sleep,
-              opened=datetime.fromisoformat("2026-12-22T18:45:00"))  # fmt: skip
-    assert machine.time >= datetime.fromisoformat("2026-12-22T23:00:00")
-    assert starts(tmp_path) == (2 if running else 1)

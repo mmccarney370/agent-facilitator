@@ -1,20 +1,17 @@
-"""Runs a command only in the quiet hours, and only while nobody else needs the machine.
+"""Runs a command only while nobody else needs the machine, day or night.
 
-    python hours.py [--needs MINUTES] [--whole] [--after FOLDER] [--open TIME] -- COMMAND...
+    python hours.py [--whole] -- COMMAND...
 
-It waits for 11 PM and a calm machine. If other work starts, it stops the command, frees the card
-and waits again. At 7 AM it stops it for the day. Then the command starts anew, so it has to go on
-where it was, as `agents.py` and `sealed_run.py` do.
+It starts when the machine is plugged in, nobody else uses the card, and the processors were calm:
+for 5 minutes from 11 PM to 7 AM, and for 15 minutes at any other time. If other work starts or the
+machine is unplugged, it stops the command, frees the card and waits again. Then the command starts
+anew, so it has to go on where it was, as `agents.py` and `sealed_run.py` do. A command that follows
+within two minutes of one that ended here does not wait again.
 
-In the quiet hours it keeps the computer from going to sleep, also while it waits. If the computer
-sleeps anyway, what was in progress is stopped and starts again.
+While a command runs, and while it waits at night, it keeps the computer from going to sleep. If the
+computer sleeps anyway, what was in progress is stopped and starts again.
 
---needs    does not start it with less time than this left before 7.
---whole    does not stop it for other work, only at 7. For what gives way itself or cannot go on.
---open     the owner allowed it from this time on, for this one night: 2026-12-22T18:45
-           Once other work needs the machine, that is over until 11 PM, also for the next command.
---after    in the last 40 minutes, stops it as soon as there is a new file in this folder. So a task
-           that was just finished is the last one, and none is thrown away.
+--whole    does not stop it for other work. For something short that cannot go on where it was.
 """
 
 from __future__ import annotations
@@ -30,29 +27,28 @@ import time
 import urllib.request
 from collections import deque
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 URL = "http://127.0.0.1:11435"
-START, STOP = 23, 7
-# Holds the day on which other work ended an early start.
-CLOSED = Path.home() / ".local/share/agent-facilitator/early-start-over"
-# Shares of all processors over five minutes. Our own work uses about a quarter.
+NIGHT, MORNING = 23, 7
+# Shares of all processors over some minutes. Our own work uses about a quarter.
 CALM, BUSY = 0.25, 0.50
-EVERY, STRETCH = 15, 20  # Seconds, and how many of these make five minutes.
-LAST = 40  # Minutes. The longest task so far took 33.
+EVERY = 15  # Seconds.
+STRETCH, DAY_STRETCH = 20, 60  # How many of these make 5 and 15 minutes.
+NEXT = 120  # Seconds within which the next command may follow.
+ENDED = Path.home() / ".local/share/agent-facilitator/last-command-ended"
 
 
-def left(now: datetime, opened: datetime | None = None) -> float:
-    """Minutes until the quiet hours end, or 0 outside them."""
-    # Only in the evening of that very day.
-    early = opened is not None and opened <= now and opened.date() == now.date()
-    if early and CLOSED.exists() and CLOSED.read_text() == str(now.date()):
-        early = False
-    if STOP <= now.hour < START and not (early and opened and opened.hour >= STOP):
-        return 0
-    end = now.replace(hour=STOP, minute=0, second=0, microsecond=0)
-    return ((end if now.hour < STOP else end + timedelta(days=1)) - now).total_seconds() / 60
+def night(now: datetime) -> bool:
+    return not MORNING <= now.hour < NIGHT
+
+
+def plugged_in() -> bool:
+    for one in Path("/sys/class/power_supply").glob("*"):
+        if (one / "type").read_text().strip() == "Mains":
+            return (one / "online").read_text().strip() == "1"
+    return True  # A computer without a battery.
 
 
 def processor_time() -> tuple[int, int]:
@@ -61,17 +57,30 @@ def processor_time() -> tuple[int, int]:
 
 
 class Load:
-    """The share of all processors in use over the last five minutes."""
+    """The share of all processors in use over the last minutes."""
 
     def __init__(self) -> None:
-        self.seen: deque[tuple[int, int]] = deque(maxlen=STRETCH + 1)
+        self.seen: deque[tuple[int, int]] = deque(maxlen=DAY_STRETCH + 1)
 
-    def now(self) -> float | None:
+    def look(self) -> None:
         self.seen.append(processor_time())
-        if len(self.seen) <= STRETCH:
+
+    def over(self, stretch: int) -> float | None:
+        """Nothing until it has looked for that long."""
+        if len(self.seen) <= stretch:
             return None
-        (used, all_), (used_now, all_now) = self.seen[0], self.seen[-1]
+        (used, all_), (used_now, all_now) = self.seen[-stretch - 1], self.seen[-1]
         return (used_now - used) / max(1, all_now - all_)
+
+    def calm(self, stretch: int) -> bool:
+        """In each 5 minutes of it, so that a short build is not lost in a long calm."""
+        if len(self.seen) <= stretch:
+            return False
+        rows = list(self.seen)[-stretch - 1 :]
+        return all(
+            (new[0] - old[0]) / max(1, new[1] - old[1]) < CALM
+            for old, new in zip(rows, rows[STRETCH:], strict=False)
+        )
 
 
 def others_on_the_card() -> bool:
@@ -111,7 +120,7 @@ def slept() -> float:
 
 
 class Awake:
-    """Keeps the computer from going to sleep in the quiet hours, and only then."""
+    """Keeps the computer from going to sleep while that is wanted."""
 
     LOCK = (
         "systemd-inhibit", "--what=sleep:idle", "--who=Agent Facilitator", "--why=A night run",
@@ -133,80 +142,63 @@ class Awake:
             self.lock = None
 
 
-def close(now: datetime) -> None:
-    """Other work needs the machine, so an early start is over."""
-    if STOP <= now.hour < START and not (CLOSED.exists() and CLOSED.read_text() == str(now.date())):
-        CLOSED.write_text(str(now.date()))
-        say("other work is there, so nothing starts again before 11 PM")
-
-
 def say(text: str) -> None:
     print(f"{datetime.now():%d %b %H:%M} {text}", flush=True)
 
 
-def files(folder: Path | None) -> set[str]:
-    return {path.name for path in folder.glob("*.json")} if folder and folder.exists() else set()
+def follows() -> bool:
+    """Did another command end here just now?"""
+    try:
+        return 0 <= time.clock_gettime(time.CLOCK_BOOTTIME) - float(ENDED.read_text()) < NEXT
+    except (OSError, ValueError):
+        return False
 
 
 def run(
-    command: list[str], needs: float = 5, *, whole: bool = False,
-    after: Path | None = None, opened: datetime | None = None,
+    command: list[str], *, whole: bool = False,
     clock: Callable[[], datetime] = datetime.now, sleep: Callable[[float], None] = time.sleep,
 ) -> int:  # fmt: skip
     awake = Awake()
     try:
-        return in_turns(
-            command,
-            needs,
-            whole,
-            after,
-            lambda: left(clock(), opened),
-            lambda: close(clock()),
-            sleep,
-            awake,
-        )
+        return in_turns(command, whole, clock, sleep, awake)
     finally:
         awake.hold(False)
 
 
 def in_turns(
-    command: list[str], needs: float, whole: bool, after: Path | None,
-    remaining: Callable[[], float], over: Callable[[], None], sleep: Callable[[float], None],
-    awake: Awake,
+    command: list[str], whole: bool, clock: Callable[[], datetime],
+    sleep: Callable[[float], None], awake: Awake,
 ) -> int:  # fmt: skip
+    at_once = follows()
     while True:
         load = Load()
         while True:
-            share = load.now()
-            awake.hold(remaining() >= needs)
-            if (
-                remaining() >= needs and share is not None and share < CALM
-                and not others_on_the_card()
-            ):  # fmt: skip
+            load.look()
+            awake.hold(night(clock()))
+            calm = at_once or load.calm(STRETCH if night(clock()) else DAY_STRETCH)
+            if calm and plugged_in() and not others_on_the_card():
                 break
-            if remaining() and (others_on_the_card() or (share is not None and share > BUSY)):
-                over()
+            at_once = False
             sleep(EVERY)
+        at_once = False
+        awake.hold(True)
         say(f"starts: {' '.join(command)[-100:]}")
         work = subprocess.Popen(command, start_new_session=True)
-        load, had, why, asleep = Load(), files(after), "", slept()
+        load, why, asleep = Load(), "", slept()
         try:
             while work.poll() is None:
                 sleep(EVERY)
-                share, time_left = load.now(), remaining()
-                awake.hold(time_left > 0)
+                load.look()
+                awake.hold(True)
+                share = load.over(STRETCH)
                 if slept() - asleep > 2:
                     why = "the computer slept"
-                elif time_left == 0:
-                    why = "the quiet hours are over"
-                elif after and time_left <= LAST and files(after) - had:
-                    why = "a task was just finished, and there is no time for another"
                 elif not whole and share is not None and share > BUSY:
                     why = "other work needs the processors"
                 elif not whole and others_on_the_card():
                     why = "other work needs the card"
-                if time_left > LAST:
-                    had = files(after)
+                elif not whole and not plugged_in():
+                    why = "the computer is not plugged in"
                 if why and work.poll() is None:
                     stop(work)
                     break
@@ -215,30 +207,20 @@ def in_turns(
             stop(work)
             unload()
             raise
+        unload()
         if not why:
             say(f"ended with {work.returncode}")
-            unload()
+            ENDED.parent.mkdir(parents=True, exist_ok=True)
+            ENDED.write_text(str(time.clock_gettime(time.CLOCK_BOOTTIME)))
             return work.returncode
-        unload()
         say(f"stopped: {why}")
-        if "other work" in why:
-            over()
-        if "no time" in why:
-            awake.hold(False)
-            while remaining():
-                sleep(EVERY)
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     parser = argparse.ArgumentParser()
-    parser.add_argument("--needs", type=float, default=5)
     parser.add_argument("--whole", action="store_true")
-    parser.add_argument("--after", type=Path)
-    parser.add_argument("--open", type=datetime.fromisoformat)
     parser.add_argument("command", nargs="+")
     told = parser.parse_args()
     os.nice(19)
-    raise SystemExit(
-        run(told.command, told.needs, whole=told.whole, after=told.after, opened=told.open)
-    )
+    raise SystemExit(run(told.command, whole=told.whole))
