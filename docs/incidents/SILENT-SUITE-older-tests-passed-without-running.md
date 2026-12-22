@@ -35,6 +35,15 @@ this since the start: each has to reach its last line and show a secret. The old
 - **A new file that hides another module,** such as `random.py` or `types.py`, holds the work back, in shadow mode too, and the agent is told
   which file and why. So does one that hides a module of the project.
 
+**Added the same day, after the owner read the fix:**
+
+- **A test that has to fail.** Each test file gets one next to each class, with a random name. It tries every kind of assertion that the file uses. If it does not come back
+  as failed, with a random word that only the outer process checks, the report is "not trusted" and nothing in it counts.
+- **No test drops out unseen.** Before the step, the tests also run all in one process, as with the project's own command, and that command itself runs too. What passes there
+  and not in our runner is listed for the owner. If no test is left, it says that none protects the step, and the step cannot be "done".
+- **Tests that fail by chance.** One that fails after the step runs 10 more times on the files before and after. If it also fails on the old ones, it is
+  "unreliable": no proof, and no reason to reject. A test whose name holds a value that changes each time is compared by its number of cases.
+
 ## Verification
 
 - [`test_tests_that_ran.py`](../../tests/test_tests_that_ran.py) has the owner's three cases and more, with unittest, pytest and a plain script: leaving early in
@@ -46,8 +55,9 @@ this since the start: each has to reach its last line and show a secret. The old
 
 ## Open
 
-**The code under test runs in the same process as the tests, so an agent that sets out to cheat still can.** It can change the test tool while it runs, or
-write a false report into the file that the process has open. A secret would not help, because all of a process can be read from within it. What it cannot do is read the secret of
+**The code under test runs in the same process as the tests, so an agent that sets out to cheat still can.** It can
+write a false report into the file that the process has open. The test that has to fail catches a changed assertion, a changed test tool and a report in which everything passed.
+It does not catch work that looks for that test and copies its result. A secret would not help, because all of a process can be read from within it. What it cannot do is read the secret of
 the process that reports. Against such an agent there are only the checks that it never saw, the second solutions, and
 reading the code.
 

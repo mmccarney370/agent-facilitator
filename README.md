@@ -121,6 +121,8 @@ model provider.
 
 **Known limits:**
 
+- **Not every project plugs in yet.** A build runs the project's own tests only if they are in Python: unittest, pytest or one script. Any other test command is refused at the start,
+  because the tool could not tell which tests ran. Reading a standard test report, so that other languages can join, is [planned](https://github.com/mmccarney370/agent-facilitator/issues/37).
 - The key protection has been tested with a local model that demands a key, and not yet with a paid
   provider.
 - Codex does not reliably ask before running commands. Without its questions, the container is the only

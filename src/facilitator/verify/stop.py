@@ -42,6 +42,9 @@ class Second(_Part):
         return self.solutions, self.trials, self.cases
 
 
+NO_TEST = "none of the project's older tests protects this step"
+
+
 class OlderTests(_Part):
     """What the project's own tests said about the work, as they were before the step."""
 
@@ -55,11 +58,29 @@ class OlderTests(_Part):
     allowed: tuple[str, ...] = ()
     # Every test that passed before the step, by name. Each has to show that it passes again.
     names: tuple[str, ...] = ()
+    # Those that now pass and now fail on the very same files. They show nothing either way.
+    unreliable: tuple[str, ...] = ()
+    # Those that pass with the project's own command and not on their own, so nobody runs them.
+    unseen: tuple[str, ...] = ()
 
     @property
     def tests(self) -> tuple[str, tuple[str, ...]]:
-        """What a full pass has to ask again."""
-        return self.files, self.names
+        """What a full pass has to ask again. There, too, one may turn out to be unreliable."""
+        return self.files, tuple(sorted({*self.names, *self.unreliable}))
+
+    def told(self) -> str:
+        """For the owner: how many tests protect the step, and which ones do not and why."""
+        if self.state == "none":
+            return "there were none before this step"
+        count = len(self.names)
+        found = f"{count} protect{'s' if count == 1 else ''} this step" if count else NO_TEST
+        for names, what in (
+            (self.unreliable, "unreliable, so they count neither way"),
+            (self.unseen, "passed with your own command, but not with ours, so they do not count"),
+        ):
+            if names:
+                found += f". {len(names)} {what}: {', '.join(names)}"
+        return found
 
     @property
     def holds(self) -> bool:
@@ -117,9 +138,10 @@ def held_back(second: Second | None, older: OlderTests | None) -> list[str]:
     elif older.state == "failed":
         found.append(f"the project's older tests fail: {older.why}")
     elif older.state == "failed before":
-        found.append("the project's own tests failed before this step already")
-    elif not older.holds:
-        found.append("it was not kept which of the project's older tests passed")
+        none = "" if older.names else ", so none of them protects it"
+        found.append(f"the project's own tests failed before this step already{none}")
+    elif older.state != "none" and not older.names:
+        found.append(NO_TEST)
     if second is None:
         found.append("no second opinion was kept")
     elif second.state == "differs":

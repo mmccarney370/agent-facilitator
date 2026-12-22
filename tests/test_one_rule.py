@@ -355,18 +355,23 @@ def test_later_changes_count_only_below_the_solution(
 SUITE = Suite(["python3", "tests/run.py"])
 
 
+async def never(*_: Any) -> bool:
+    return False
+
+
 async def test_a_test_that_a_session_weakened_still_counts_in_the_full_pass(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A step may commit a weaker test. The next one could then break what the test guarded."""
     judge = Judge(None, SUITE)  # type: ignore[arg-type]
 
-    async def run_suite(suite: Suite, files: Path) -> Report:
+    async def run_suite(suite: Suite, files: Path, *_: Any, **more: Any) -> list[Report]:
         found = await plainly(files, [RequirementCheck("t", (files / "tests/run.py").read_text())])
         outcome = "passed" if found[0].outcome == "passed" else "failed"
-        return Report({"tests/run.py": (outcome, found[0].detail)})
+        return [Report({"tests/run.py": (outcome, found[0].detail)})]
 
     monkeypatch.setattr(judge, "_run_suite", run_suite)
+    monkeypatch.setattr(judge, "_ends_well", never)
     strong = "import pay\nassert pay.pay(5, 2) == 3"
     versions = {
         "before": ("def pay(a, b): return a - b", strong),
@@ -396,10 +401,11 @@ async def test_a_new_project_without_tests_is_not_held_back_for_it(
 ) -> None:
     judge = Judge(None, SUITE)  # type: ignore[arg-type]
 
-    async def no_tests(suite: Suite, files: Path) -> Report:
-        return Report()
+    async def no_tests(suite: Suite, files: Path, *_: Any, **more: Any) -> list[Report]:
+        return [Report()]
 
     monkeypatch.setattr(judge, "_run_suite", no_tests)
+    monkeypatch.setattr(judge, "_ends_well", never)
     assert (await judge._older(STEPS["S1"], tmp_path, tmp_path))[0].state == "none"
 
 

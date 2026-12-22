@@ -30,6 +30,7 @@ from facilitator.policy.proposal import ABOUT_TESTS, Answered, Proposal, allowed
 from facilitator.verify.evidence import run_requirement_checks
 from facilitator.verify.judge import Judge, Said
 from facilitator.verify.step import Requirement, Step, digest, named
+from facilitator.verify.stop import OlderTests
 from facilitator.verify.suite import Suite, how
 from facilitator.workspace.snapshots import Snapshots, replace_contents
 
@@ -307,6 +308,8 @@ class Build:
                 brief = body.state["brief"]
                 about = next((id for id, one in plan.items() if one.brief() == brief), "")
                 said[about] = str(body.state["verdict"]["state"]).replace("_", " ")
+                if older := body.state["verdict"].get("evidence", {}).get("older"):
+                    said[about] += f"\n      Older tests: {OlderTests(**older).told()}"
         steps = []
         for id, step in plan.items():
             how = "built" if id in built else "not built"

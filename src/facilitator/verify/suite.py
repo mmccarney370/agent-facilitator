@@ -5,9 +5,10 @@ takes the place of the test tool, ends well without a single test. So the comman
 tests there are and how to load them. A runner of ours runs them.
 
 Each test file gets its own process. The code under test runs in that process too, so it could
-still find the report and forge it, or change the test tool while it runs. No secret helps there,
-because everything in a process can be read by all of it. What is ruled out: leaving early, tests
-that are missing or skipped, files that take another's place, and forged output of the runner.
+still find the report and forge it. A test that has to fail catches a test tool that was changed,
+and most reports in which everything passed. It does not catch work that looks for that test and
+copies what it does. What is ruled out: leaving early, tests that are missing or skipped, files
+that take another's place, and forged output of the runner.
 """
 
 from __future__ import annotations
@@ -148,7 +149,7 @@ def base(name: str) -> str:
     return name.partition("[")[0]
 
 
-def not_shown(names: Sequence[str], changes: Sequence[Proposal], report: Report) -> list[str]:
+def not_shown(names: Sequence[str], changes: Sequence[Proposal], report: Report) -> dict[str, str]:
     """Which of these tests did not show that they pass, and why.
 
     A test that the owner allowed to change has to pass in its new form, whatever it is run with.
@@ -160,42 +161,87 @@ def not_shown(names: Sequence[str], changes: Sequence[Proposal], report: Report)
         detail = detail or report.errors.get(name.partition("::")[0], "")
         return f"{name} {outcome}{f': {detail}' if detail else ''}"
 
-    found = [
-        why(name)
+    found = {
+        name: why(name)
         for name in names
         if base(name) not in changed and report.tests.get(name, ("",))[0] != "passed"
-    ]
+    }
     for name, new in changed.items():
         if new:
             now = [one for one in report.tests if base(one) == name]
-            found += [
-                why(one) for one in now or [name] if report.tests.get(one, ("",))[0] != "passed"
-            ]
+            found |= {
+                one: why(one)
+                for one in now or [name]
+                if report.tests.get(one, ("",))[0] != "passed"
+            }
     return found
 
 
-def job(suite: Suite, files: Sequence[str]) -> tuple[list[str], str, str]:
-    """The command for the container, what it reads, and the secret before its answer."""
+def file_of(name: str) -> str:
+    return name.partition("::")[0]
+
+
+def outcome(name: str, report: Report) -> str:
+    """What a test did, "failed" if its whole file did not work, or nothing if it is not there."""
+    if name in report.tests:
+        return report.tests[name][0]
+    return "failed" if file_of(name) in report.errors else ""
+
+
+def _cases(name: str, report: Report) -> list[str]:
+    return [did for one, (did, _) in report.tests.items() if base(one) == base(name)]
+
+
+def judge_again(
+    name: str, first: Report, new: Sequence[Report], old: Sequence[Report]
+) -> tuple[Literal["fine", "unreliable", "failed"], str]:
+    """What a test shows that did not pass on the new files, from running it more often on both.
+
+    One that also fails on the old files now and then says nothing about the work. Neither does
+    one whose name is different each time, unless it is one test that is run with many values.
+    """
+    was = [outcome(name, one) for one in old]
+    times = f"on the new files it passed {[outcome(name, one) for one in new].count('passed')} "
+    times += f"of {len(new)} more times, on the old ones {was.count('passed')} of {len(old)}"
+    if any(one not in ("passed", "") for one in was):
+        return "unreliable", times
+    if "" in was:
+        cases = [_cases(name, one) for one in old]
+        if "[" not in name or any(did != "passed" for one in cases for did in one):
+            return "unreliable", "it does not have the same name each time"
+        now = _cases(name, first)
+        if len(now) >= min(map(len, cases)) and {*now} == {"passed"}:
+            return "fine", ""
+    return "failed", times
+
+
+def job(
+    suite: Suite, files: Sequence[str], times: int = 1, *, together: bool = False
+) -> tuple[list[str], str, str]:
+    """The command for the container, what it reads, and the secret before its answer.
+
+    `together`: all files in one process, as the owner's command does it. Only to compare.
+    """
     found, secret = how(suite.command), secrets.token_hex(16)
     told = {
         "secret": secret, "kind": found.kind, "args": found.args, "top": found.top,
-        "here": found.here, "files": list(files), "seconds": suite.seconds,
+        "here": found.here, "files": list(files), "seconds": suite.seconds, "times": times,
+        "together": together, "within": found.within,
         "child": (_HERE / "tests_child.py").read_text(),
     }  # fmt: skip
     argv = ["python3", "-I", "-c", (_HERE / "tests_parent.py").read_text()]
     return argv, json.dumps(told), secret
 
 
-def read(output: str, secret: str, files: Sequence[str]) -> Report:
+def read(output: str, secret: str, files: Sequence[str]) -> list[Report]:
     _, there, answer = output.rpartition(secret)
     if not there:
         why = f"the tests gave no report. {output.strip()[-300:]}"
-        return Report({}, dict.fromkeys(files, why))
-    rows = json.loads(answer)
-    return Report(
-        {name: (one[0], one[1]) for row in rows.values() for name, one in row["tests"].items()},
-        {file: row["error"] for file, row in rows.items() if row["error"]},
-    )
+        return [Report({}, dict.fromkeys(files, why))]
+    return [
+        Report({name: (one[0], one[1]) for name, one in run["tests"].items()}, run["errors"])
+        for run in json.loads(answer)
+    ]
 
 
 def settings(name: str, content: bytes | None) -> str:

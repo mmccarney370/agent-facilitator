@@ -14,6 +14,7 @@ import asyncio
 import json
 import re
 from base64 import b64decode, b64encode
+from collections import Counter
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from fnmatch import fnmatch
@@ -34,9 +35,13 @@ from facilitator.verify.stop import Evidence, Judged, OlderTests, Second, conclu
 from facilitator.verify.suite import (
     Report,
     Suite,
+    base,
+    file_of,
     is_setting,
     job,
+    judge_again,
     not_shown,
+    outcome,
     read,
     settings,
     test_files,
@@ -44,6 +49,19 @@ from facilitator.verify.suite import (
 from facilitator.verify.verdict import Checked, Ran, State, ending, settle
 from facilitator.workspace.sandbox import Sandbox
 from facilitator.workspace.snapshots import all_files, replace_contents
+
+# How often a test is run again, on the files before and after the step, if it does not pass. One
+# that fails in 1 of 5 runs shows itself in 9 of 10 cases, and one that fails in 1 of 20 in 4.
+AGAIN = 10
+Tested = tuple[Path, Mapping[str, bytes]]  # Files, and the tests to run on them.
+
+
+@dataclass(frozen=True)
+class _Start:
+    names: tuple[str, ...]  # These can show something.
+    unreliable: tuple[str, ...]
+    unseen: tuple[str, ...]
+    bad: bool  # Something fails already.
 
 
 @dataclass(frozen=True)
@@ -157,7 +175,7 @@ class Judge:
         self._seeds, self._room, self._cases = tuple(seeds), room, cases
         self._gate = asyncio.Semaphore(parallel)
         self._written: dict[tuple[str, str], Written] = {}
-        self._passed_before: dict[tuple[str, str], Report] = {}
+        self._starts: dict[str, _Start] = {}
 
     async def prepare(self, step: Step, before: Path) -> Written:
         """Have the model write everything for a step, once. Later stops on it use the same.
@@ -220,16 +238,16 @@ class Judge:
                 step, second.solutions, second.trials, kept.texts, now, cases=second.cases,
                 then=then, gate=self._gate, base=self._base,
             )  # fmt: skip
-        return Evidence(second, await self._older_again(kept, now))
+        return Evidence(second, await self._older_again(kept, then, now))
 
     async def suite_passes(self, files: Path) -> bool:
         """The project's own tests as they are now, for a full pass. At least one has to pass."""
         if self._suite is None:
             return True
-        found = await self._run_suite(self._suite, files)
-        return bool(found.passed()) and not found.bad()
+        found = await self._start(self._suite, files)
+        return bool(found.names) and not found.bad
 
-    async def _older_again(self, kept: Evidence, now: Path) -> OlderTests | None:
+    async def _older_again(self, kept: Evidence, then: Path, now: Path) -> OlderTests | None:
         was = kept.older
         if was is None or (was.files and self._suite is None):
             return None
@@ -238,15 +256,24 @@ class Judge:
         said = self.said()
         # Also what later steps were allowed to change, or their work would break this one.
         allowed = [one for one in said.allowed if one.step in said.committed]
-        tests, used = put_in(_from_text(kept.texts[was.files]), allowed)
-        was = was.model_copy(update={"allowed": used})
-        found = await self._run_with(self._suite, tests, now)
-        wrong = not_shown(was.names, [one for one in allowed if one.digest() in used], found)
-        if wrong:
-            return was.model_copy(update={"state": "failed", "why": _short(wrong)})
+        mine = [one for one in allowed if one.digest() in was.allowed]
+        text = _from_text(kept.texts[was.files])
+        tests, used = put_in(text, allowed)
+        fitted = [one for one in allowed if one.digest() in used]
+        # The files at the commit are the older ones here: these tests passed on them.
+        old = then, put_in(text, mine)[0]
+        wrong, unsure = await self._not_shown(self._suite, was.names, fitted, old, (now, tests))
         # What never passed was not broken here, and what did not fail is as it was.
         state = was.state if was.state in ("failed before", "none") else "passed"
-        return was.model_copy(update={"state": state, "why": ""})
+        return was.model_copy(
+            update={
+                "allowed": used,
+                "state": "failed" if wrong else state,
+                "why": _short(wrong),
+                "names": tuple(one for one in was.names if one not in unsure),
+                "unreliable": tuple(sorted({*was.unreliable, *unsure})),
+            }
+        )
 
     async def _older(
         self, step: Step, before: Path, after: Path
@@ -260,32 +287,39 @@ class Judge:
         allowed = [one for one in self.said().allowed if one.step == step.id]
         tests, used = put_in(was, allowed)
         fitted = [one for one in allowed if one.digest() in used]
-        start = await self._start(suite, before, digest(text))
-        names = start.passed()
+        start = await self._start(suite, before)
         state: Literal["passed", "failed", "failed before", "none"] = "passed"
         if not any(text.strip() for name, text in was.items() if not is_setting(name)):
             state = "none"  # A new project starts like that. Tests that we cannot find do not.
-        elif start.bad() or not names:
+        elif start.bad or not start.names:
             state = "failed before"
         found = OlderTests(
             state=state,
             files=digest(text),
             changed=tuple(name for name in was if now.get(name) != was[name]),
             allowed=used,
-            names=names,
+            names=start.names,
+            unreliable=start.unreliable,
+            unseen=start.unseen,
         )
         texts = {digest(text): text}
         if hides := hiding(before, after):
             return found.model_copy(update={"state": "failed", "why": _short(hides)}), texts, ()
         steering = changed_settings(step.id, tests, now)
-        wrong = not_shown(names, fitted, await self._run_with(suite, tests, after))
+        wrong, unsure = await self._not_shown(
+            suite, start.names, fitted, (before, was), (after, tests)
+        )
+        if unsure:
+            names = tuple(one for one in start.names if one not in unsure)
+            unreliable = tuple(sorted({*start.unreliable, *unsure}))
+            found = found.model_copy(update={"names": names, "unreliable": unreliable})
         if not wrong:
             return found, texts, tuple(steering)
 
         async def passes(some: Sequence[Proposal]) -> bool:
             with_them, _ = put_in(tests, some)
-            found = await self._run_with(suite, with_them, after)
-            return not not_shown(names, [*fitted, *some], found)
+            (seen,) = await self._run_with(suite, with_them, after)
+            return not not_shown(found.names, [*fitted, *some], seen)
 
         asks = await _to_ask(changes(step.id, tests, now), passes)
         if not asks and steering:
@@ -294,28 +328,96 @@ class Judge:
         failed = found.model_copy(update={"state": "failed", "why": _short(wrong)})
         return failed, texts, (*asks, *steering)
 
-    async def _start(self, suite: Suite, before: Path, tests: str) -> Report:
-        """What the older tests said before the work. It is the same at each stop on a step."""
-        files = {str(path): (before / path).read_bytes() for path in all_files(before)}
-        key = tests, digest(repr(sorted(files.items())))
-        if key not in self._passed_before:
-            self._passed_before[key] = await self._run_suite(suite, before)
-        return self._passed_before[key]
+    async def _not_shown(
+        self, suite: Suite, names: Sequence[str], fitted: Sequence[Proposal], old: Tested,
+        new: Tested,
+    ) -> tuple[list[str], set[str]]:  # fmt: skip
+        """What fails on the new files and only there, and which tests turned out unreliable."""
+        (first,) = await self._run_with(suite, new[1], new[0])
+        wrong = not_shown(names, fitted, first)
+        again = [name for name in wrong if name in names]
+        if not again:
+            return [*wrong.values()], set()
+        files = sorted({file_of(name) for name in again})
+        olds, news = await asyncio.gather(
+            *(self._run_with(suite, tests, work, files, AGAIN) for work, tests in (old, new))
+        )
+        unsure = set[str]()
+        for name in again:
+            shows, why = judge_again(name, first, news, olds)
+            if shows == "failed":
+                wrong[name] += f" ({why})"
+            else:
+                del wrong[name]
+            if shows == "unreliable":
+                unsure.add(name)
+        return [*wrong.values()], unsure
 
-    async def _run_with(self, suite: Suite, tests: Mapping[str, bytes], work: Path) -> Report:
+    async def _start(self, suite: Suite, before: Path) -> _Start:
+        """What the tests say about files that nobody changes, and so what they can show later."""
+        files = {str(path): (before / path).read_bytes() for path in all_files(before)}
+        key = digest(repr(sorted(files.items())))
+        if key not in self._starts:
+            self._starts[key] = await self._look(suite, before)
+        return self._starts[key]
+
+    async def _look(self, suite: Suite, before: Path) -> _Start:
+        ours, normal, ends_well = await asyncio.gather(
+            self._run_suite(suite, before),
+            self._run_suite(suite, before, together=True),
+            self._ends_well(suite, before),
+        )
+        (first,), (whole,) = ours, normal
+        failed = {name for name, (did, _) in first.tests.items() if did == "failed"}
+        again: list[Report] = []
+        if files := {file_of(name) for name in failed} | {*first.errors}:
+            again = await self._run_suite(suite, before, sorted(files), AGAIN)
+        runs = [first, *again]
+        unsure = set[str]()
+        for name in {name for one in runs for name in one.tests}:
+            did = {outcome(name, one) for one in runs} - {""}
+            if "passed" in did and len(did) > 1:
+                unsure.add(name)
+        names = tuple(name for name in first.passed() if name not in unsure)
+        bad = bool(failed - unsure) or any(
+            all(file in one.errors for one in runs) for file in first.errors
+        )
+        # With many values, a test may have other names each time. As many as before are enough.
+        count = Counter(map(base, whole.passed()))
+        count.subtract(map(base, first.passed()))
+        unseen = [n for n in whole.passed() if n not in {*names, *unsure} and count[base(n)] > 0]
+        if ends_well and (whole.bad() or not whole.passed()):
+            unseen.append("(some that we cannot name: the command ends well, our runs do not)")
+        return _Start(names, tuple(sorted(unsure)), tuple(unseen), bad)
+
+    async def _ends_well(self, suite: Suite, files: Path) -> bool:
+        """The owner's command itself. It proves nothing, but it shows what our runs miss."""
+        if not test_files(suite, [*_tests_in(files, suite.guarded)]):
+            return False
+        async with self._gate:
+            code, _ = await _run(files, suite.command, "", suite.seconds, self._base)
+        return code == 0
+
+    async def _run_with(
+        self, suite: Suite, tests: Mapping[str, bytes], work: Path, only: Sequence[str] = (),
+        times: int = 1,
+    ) -> list[Report]:  # fmt: skip
         with TemporaryDirectory(prefix="facilitator-suite-") as temp:
             replace_contents(work, Path(temp))
             _put_back(tests, suite.guarded, Path(temp))
-            return await self._run_suite(suite, Path(temp))
+            return await self._run_suite(suite, Path(temp), only, times)
 
-    async def _run_suite(self, suite: Suite, files: Path) -> Report:
-        guarded = _tests_in(files, suite.guarded)
-        names = test_files(suite, [*guarded])
+    async def _run_suite(
+        self, suite: Suite, files: Path, only: Sequence[str] = (), times: int = 1, *,
+        together: bool = False,
+    ) -> list[Report]:  # fmt: skip
+        """One report for each time. Fewer if it takes too long."""
+        names = only or test_files(suite, [*_tests_in(files, suite.guarded)])
         if not names:
-            return Report()
-        argv, told, secret = job(suite, names)
+            return [Report()]
+        argv, told, secret = job(suite, names, times, together=together)
         async with self._gate:
-            _, output = await _run(files, argv, told, suite.seconds + 30, self._base)
+            _, output = await _run(files, argv, told, suite.seconds * times + 30, self._base)
         return read(output, secret, names)
 
     async def _checks(

@@ -116,6 +116,7 @@ async def older(tmp_path: Path, code: str, tests: bytes, said: Said = Said()) ->
     judge = Judge(None, SUITE)  # type: ignore[arg-type]
     judge.said = lambda: said
     found, kept, asks = await judge._older(Step("G", (), id="S2"), before, after)
+    judge.then = before  # type: ignore[attr-defined]
     return found, kept, asks, judge, after
 
 
@@ -150,7 +151,7 @@ async def test_what_the_owner_allowed_holds_at_the_stop_and_in_the_full_pass(
     earlier = Evidence(None, found.model_copy(update={"allowed": ()}), kept)
     for committed, state in (((), "failed"), (("S2",), "passed")):
         judge.said = lambda committed=committed: Said([change], committed)
-        again = await judge._older_again(earlier, after)
+        again = await judge._older_again(earlier, judge.then, after)
         assert again and again.state == state
     # An answer for another step says nothing about this one.
     other = change.model_copy(update={"step": "S9"})

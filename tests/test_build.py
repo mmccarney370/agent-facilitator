@@ -17,7 +17,7 @@ from facilitator.core import build as b
 from facilitator.core import setup
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
-from facilitator.verify.stop import Evidence, Judged
+from facilitator.verify.stop import Evidence, Judged, OlderTests
 
 PLAN: dict[str, Any] = {
     "tests": None,
@@ -107,6 +107,21 @@ async def test_a_build_runs_to_the_end_whatever_the_verdicts(project: Path, stat
     assert not build.running() and build.status().last == "every step is built"
     _, worker = await go(build, project)
     assert worker.started == 0  # There is nothing left to do.
+
+
+async def test_status_says_how_many_older_tests_protect_a_step(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    older = OlderTests(state="passed", names=("t.py::a", "t.py::b"), unseen=("t.py::c",))
+
+    async def judged(self: Says, *_: Any) -> Judged:
+        return Judged("unproven", (), False, evidence=Evidence(older=older))
+
+    monkeypatch.setattr(Says, "__call__", judged)
+    build = planned(project)
+    await go(build, project)
+    assert "Older tests: 2 protect this step. 1 passed with your own command" in how(build)[0]
+    assert "t.py::c" in how(build)[0]
 
 
 async def test_it_goes_on_with_the_step_that_was_cut_off(project: Path) -> None:

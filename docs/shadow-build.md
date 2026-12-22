@@ -41,6 +41,10 @@ All of it holds in shadow mode too, because no model decides them.
 - **An agent that sets out to cheat can still make an older test look passed,** because its code runs in the same process as the test. See the
   [report](incidents/SILENT-SUITE-older-tests-passed-without-running.md). An early exit, a skipped test or a replaced test tool no longer gets through.
 - The project's tests have to run with unittest, pytest or as one Python script. Anything else is refused at the start.
+- **Each test file runs alone.** A test that needs another file to run first shows nothing. `facilitator status` lists it, and says how many tests do protect the step. As long as
+  something fails before a step, the step stays "unproven".
+- **A test that fails by chance counts neither way.** If one fails after the step, it runs 10 more times on the files before and after it. If it also fails on the old ones,
+  it is listed as unreliable. One that fails in 1 of 20 runs is found like that in only 4 of 10 cases, and until then can still reject right work.
 
 - The tool cannot tell which single rule a test belongs to. It shows all the requirements of the step that wrote it.
 - Only single tests in Python can be allowed. A changed helper, constant or `conftest.py` cannot.
