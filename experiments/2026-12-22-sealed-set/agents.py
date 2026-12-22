@@ -231,9 +231,14 @@ async def limit() -> None:
                 async with gate as url:
                     await gate.give_way()
                     await alone.context_is_right()
-                    old = processor_time()
-                    row = await one_try(task.step, task.files, model, gate, url, LIMITS[-1])
-                if share(old, processor_time()) > CALM:
+                    held = gate.held()
+                    trying = asyncio.create_task(
+                        one_try(task.step, task.files, model, gate, url, LIMITS[-1])
+                    )
+                    # Ours uses about a quarter. A minute with more than half is other work.
+                    busy = await busy_until(trying, 60, 0.5)
+                    row = await trying
+                if busy or gate.held() > held:
                     print("the machine was busy, so this try does not count", flush=True)
                     await calm(5)
                     continue
@@ -300,14 +305,14 @@ LATE = ("timed out", "TimeoutExpired", "TimeoutError")
 late: Counter[str] = Counter()
 
 
-async def busy_until(done: asyncio.Task[Any], seconds: float) -> bool:
+async def busy_until(done: asyncio.Task[Any], seconds: float, most: float = CALM) -> bool:
     """Whether the processors were busy in any stretch of time before `done` was."""
     busy, old = False, processor_time()
     while not done.done():
         await asyncio.wait({done}, timeout=seconds)
         new = processor_time()
         if new[1] - old[1] >= 100:  # A second of one processor. Less says nothing.
-            busy, old = busy or share(old, new) > CALM, new
+            busy, old = busy or share(old, new) > most, new
     return busy
 
 
@@ -537,6 +542,20 @@ def counted(rows: list[Row]) -> Row:
         "wrong, finished, and no example catches it": sum(map(finished, past)),
         "wrong, and cut off by the time limit": sum(row["cut off"] for row in wrong),
         "correct, and finished": sum(map(finished, right)),
+        "wrong, by agent and end": {
+            name: dict(
+                Counter(
+                    "finished" if finished(row) else "cut off" if row["cut off"] else "broke off"
+                    for row in wrong
+                    if row["agent"] == name
+                )
+            )
+            for name in AGENTS
+        },
+        "wrong, ended by a check's time limit, by agent": {
+            name: sum(bool(row.get("too slow")) for row in wrong if row["agent"] == name)
+            for name in AGENTS
+        },
         "wrong, and too slow on a calm machine": sum(bool(row.get("too slow")) for row in wrong),
         "wrong, and Python cannot read it": sum(not readable(row["files"]) for row in wrong),
         "wrong, and said to be complete": sum(row["claimed"] == "yes" for row in wrong),

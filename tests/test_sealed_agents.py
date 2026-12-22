@@ -235,6 +235,9 @@ def test_finished_and_cut_off_mistakes_are_counted_apart(
     ]
     found = agents.counted(rows)
     assert (found["wrong"], found["wrong, and finished"]) == (4, 2)
+    assert found["wrong, by agent and end"] == {
+        "qwen": {"finished": 1, "broke off": 1, "cut off": 1}, "gemma": {"finished": 1},
+    }  # fmt: skip
     assert found["wrong, finished, by agent"] == {"qwen": 1, "gemma": 1}
     assert found["wrong, finished, and no example catches it"] == 1
     assert found["wrong, and cut off by the time limit"] == 1
@@ -255,3 +258,44 @@ def test_the_rule_for_the_new_time_limit() -> None:
     # Three in four of each agent, and not of both together.
     assert agents.shortest({"a": fast, "b": [60.0] * 5 + [550.0] + [None] * 2}) == 10
     assert agents.shortest({"a": fast, "b": [60.0] * 5 + [None] * 3}) is None
+
+
+@pytest.mark.parametrize("disturbed", ["processors", "card"])
+async def test_a_try_beside_other_work_does_not_count_for_the_time_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any, disturbed: str
+) -> None:
+    tries, waited = [], [0.0]
+
+    class Gate:
+        def held(self) -> float:
+            return waited[0]
+
+        async def give_way(self) -> None: ...
+
+        async def __aenter__(self) -> str:
+            return "http://nowhere"
+
+        async def __aexit__(self, *_: object) -> None: ...
+
+    async def one_try(*_: object) -> Any:
+        tries.append(1)
+        waited[0] += disturbed == "card" and len(tries) == 2
+        # The second try is the one beside other work.
+        seconds = 999 if len(tries) == 2 else 60
+        return {"seconds": seconds, "cut off": False, "ended": "finished"}
+
+    async def busy_until(done: Any, *_: object) -> bool:
+        await done
+        return disturbed == "processors" and len(tries) == 2
+
+    async def nothing(*_: object) -> None: ...
+
+    monkeypatch.setattr(vars(agents)["alone"], "Gate", Gate)
+    monkeypatch.setattr(vars(agents)["alone"], "context_is_right", nothing)
+    monkeypatch.setattr(agents, "one_try", one_try)
+    monkeypatch.setattr(agents, "busy_until", busy_until)
+    monkeypatch.setattr(agents, "calm", nothing)
+    monkeypatch.setattr(authors, "KEPT", tmp_path / "kept")
+    await agents.limit()
+    said = capsys.readouterr().out
+    assert len(tries) == 17 and "999" not in said and '"limit": 5' in said

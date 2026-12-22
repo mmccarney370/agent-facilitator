@@ -12,6 +12,7 @@ sleeps anyway, what was in progress is stopped and starts again.
 --needs    does not start it with less time than this left before 7.
 --whole    does not stop it for other work, only at 7. For what gives way itself or cannot go on.
 --open     the owner allowed it from this time on, for this one night: 2026-12-22T18:45
+           Once other work needs the machine, that is over until 11 PM, also for the next command.
 --after    in the last 40 minutes, stops it as soon as there is a new file in this folder. So a task
            that was just finished is the last one, and none is thrown away.
 """
@@ -34,6 +35,8 @@ from pathlib import Path
 
 URL = "http://127.0.0.1:11435"
 START, STOP = 23, 7
+# Holds the day on which other work ended an early start.
+CLOSED = Path.home() / ".local/share/agent-facilitator/early-start-over"
 # Shares of all processors over five minutes. Our own work uses about a quarter.
 CALM, BUSY = 0.25, 0.50
 EVERY, STRETCH = 15, 20  # Seconds, and how many of these make five minutes.
@@ -44,6 +47,8 @@ def left(now: datetime, opened: datetime | None = None) -> float:
     """Minutes until the quiet hours end, or 0 outside them."""
     # Only in the evening of that very day.
     early = opened is not None and opened <= now and opened.date() == now.date()
+    if early and CLOSED.exists() and CLOSED.read_text() == str(now.date()):
+        early = False
     if STOP <= now.hour < START and not (early and opened and opened.hour >= STOP):
         return 0
     end = now.replace(hour=STOP, minute=0, second=0, microsecond=0)
@@ -128,6 +133,13 @@ class Awake:
             self.lock = None
 
 
+def close(now: datetime) -> None:
+    """Other work needs the machine, so an early start is over."""
+    if STOP <= now.hour < START and not (CLOSED.exists() and CLOSED.read_text() == str(now.date())):
+        CLOSED.write_text(str(now.date()))
+        say("other work is there, so nothing starts again before 11 PM")
+
+
 def say(text: str) -> None:
     print(f"{datetime.now():%d %b %H:%M} {text}", flush=True)
 
@@ -143,14 +155,24 @@ def run(
 ) -> int:  # fmt: skip
     awake = Awake()
     try:
-        return in_turns(command, needs, whole, after, lambda: left(clock(), opened), sleep, awake)
+        return in_turns(
+            command,
+            needs,
+            whole,
+            after,
+            lambda: left(clock(), opened),
+            lambda: close(clock()),
+            sleep,
+            awake,
+        )
     finally:
         awake.hold(False)
 
 
 def in_turns(
     command: list[str], needs: float, whole: bool, after: Path | None,
-    remaining: Callable[[], float], sleep: Callable[[float], None], awake: Awake,
+    remaining: Callable[[], float], over: Callable[[], None], sleep: Callable[[float], None],
+    awake: Awake,
 ) -> int:  # fmt: skip
     while True:
         load = Load()
@@ -162,6 +184,8 @@ def in_turns(
                 and not others_on_the_card()
             ):  # fmt: skip
                 break
+            if remaining() and (others_on_the_card() or (share is not None and share > BUSY)):
+                over()
             sleep(EVERY)
         say(f"starts: {' '.join(command)[-100:]}")
         work = subprocess.Popen(command, start_new_session=True)
@@ -197,6 +221,8 @@ def in_turns(
             return work.returncode
         unload()
         say(f"stopped: {why}")
+        if "other work" in why:
+            over()
         if "no time" in why:
             awake.hold(False)
             while remaining():

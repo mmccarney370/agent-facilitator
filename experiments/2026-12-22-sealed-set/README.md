@@ -234,12 +234,13 @@ as wrong. If most of the set's mistakes were of that kind, the verifier could pa
   of 5, 10, 15 and 20 minutes with which **at least 3 in 4 tries of each agent end by themselves**. If none does, the owner decides. We look only at the time and not at how good the work is. The owner's guess is 10.
 - **If part two needs five tries,** the extra ones get the new limit and are reported apart.
 - **In the full set, at least half of the agents' own wrong pieces come from tries that ended by themselves.** If there are too few, more tasks are written before the run. The pieces are still drawn by lot.
+- A try beside other work does not count for this and is done again: if more than half of the processors were in use in any minute of it, or if it had to wait for the card.
 - "Ended by itself" means that the agent stopped working. Work that was cut off is not, and neither is work that broke off with an error. If two tries gave identical work and one of them ended by itself, it is finished work.
 - **The verifier's result is reported apart for finished and for cut-off work.** The main claim stays as published, over all pieces.
 - **The report on part two** gives the wrong pieces in the same two groups, and says plainly if most were cut off.
 
 **The quiet hours.** The owner's own work comes first, so from now on our long runs only use 11 PM to 7 AM, and only once the machine is calm. [`hours.py`](hours.py) starts and stops them. It starts when
-less than a quarter of the processors were in use for five minutes and nobody else uses the card. It stops for other work, and at 7. On the first evening, 22 December, the owner allowed an earlier start. The sealed run then takes about 6 to 11 nights, at 48 to 82 hours. It was stopped
+less than a quarter of the processors were in use for five minutes and nobody else uses the card. It stops for other work, and at 7. On the first evening, 22 December, the owner allowed an earlier start, until the first other work. The sealed run then takes about 6 to 11 nights, at 48 to 82 hours. It was stopped
 twice in the middle, with a real process and a made-up set, both the soft and the hard way. It went on each time, lost no finished task, and every result had the same fingerprints. A task that is cut off starts again
 from its beginning. To avoid that, after 6:20 the run stops once a task is finished.
 
