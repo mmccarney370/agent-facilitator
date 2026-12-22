@@ -2,7 +2,7 @@
 
 `practice` uses one project that is never scored. `count` shows how many cases there are, without
 running the check. `score` runs it. `again` is the second version, with a third part and twelve
-other projects.
+other projects. `third` is the third version, with a fourth part and twelve more.
 """
 
 from __future__ import annotations
@@ -22,10 +22,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from more_projects import HISTORIES as UNSEEN
 from mutate import mutate
+from orders import Orders, orders
 from planned import PLANNED
 from projects import HISTORIES, PRACTICE, stops
 from pydantic import TypeAdapter
-from resume import CHANGES, Resumed, resumed
+from resume import CHANGES, LATER_CHANGES, Resumed, resumed
+from third_projects import HISTORIES as THIRD
+from third_projects import STARTS
 from unsupported import Unsupported, unsupported
 
 from facilitator.core.bars import surely_below
@@ -35,6 +38,7 @@ from facilitator.core.record import (
     FullPass,
     Result,
     Sources,
+    Tried,
     check,
     derive,
     next_action,
@@ -43,6 +47,7 @@ from facilitator.verify.step import Step
 
 STEP = TypeAdapter(Step)
 RANDOM_EACH = 50  # For each project.
+LONGEST = 7  # Events in an order, for the fourth part.
 
 
 @dataclass(frozen=True)
@@ -64,6 +69,7 @@ def as_json(sources: Sources) -> dict[str, Any]:
         "commits": [vars(one) for one in sources.commits],
         "passes": {name: one.model_dump(mode="json") for name, one in sources.passes.items()},
         "results": {name: one.model_dump(mode="json") for name, one in sources.results.items()},
+        "tries": [one.model_dump(mode="json") for one in sources.tries],
     }
 
 
@@ -79,6 +85,7 @@ def from_json(data: dict[str, Any]) -> Sources:
         [Commit(**one) for one in data["commits"]],
         {name: Result.model_validate(one) for name, one in data["results"].items()},
         {name: FullPass.model_validate(one) for name, one in data["passes"].items()},
+        [Tried.model_validate(one) for one in data["tries"]],
     )
 
 
@@ -199,15 +206,27 @@ def score_second(found: list[Unsupported], histories: Mapping[str, str]) -> None
     print(f"\nPart 2, the sources support the claim: {'MISSED' if wrong or late else 'met'}")
 
 
-def score_third(found: list[Resumed]) -> None:
+def score_fourth(found: dict[str, Orders]) -> None:
+    print("\n| Every order from | Orders | Wrong | Unasked commits refused |\n|---|---|---|---|")
+    for start, one in found.items():
+        print(f"| {start} | {one.right.total()} | {len(one.wrong)} | {one.refused.total()} |")
+    for start, one in found.items():
+        print(f"{start}: by next action {dict(one.ends)}, refused {dict(one.refused)}")
+        for row in one.wrong[:50]:
+            print("- wrong:", row)
+    missed = any(one.wrong for one in found.values())
+    print(f"\nPart 4, every order of answers and tries: {'MISSED' if missed else 'met'}")
+
+
+def score_third(found: list[Resumed], changes: tuple[str, ...]) -> None:
     print("\n| Going on from a kept record | Right | Of |\n|---|---|---|")
     wrong = []
-    for kind in ("nothing was changed", *CHANGES):
+    for kind in ("nothing was changed", *changes):
         some = [case for case in found if case.kind == kind]
-        bad = [case for case in some if bool(case.problems) != (kind in CHANGES)]
+        bad = [case for case in some if bool(case.problems) != (kind in changes)]
         wrong += bad
         print(f"| {kind} | {len(some) - len(bad)} | {len(some)} |")
-    changed = [case for case in found if case.kind in CHANGES]
+    changed = [case for case in found if case.kind in changes]
     missed = sum(not case.problems for case in changed)
     sure = surely_below(missed, len(changed), 1 / 20)
     print(f"\n95% sure under 1 in 20 changes missed: {'yes' if sure else 'NO'}")
@@ -225,9 +244,9 @@ def _given(case: Case) -> tuple[str, Sources, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["practice", "count", "score", "again"])
+    parser.add_argument("stage", choices=["practice", "count", "score", "again", "third"])
     stage = parser.parse_args().stage
-    used = {"practice": PRACTICE, "count": UNSEEN, "again": UNSEEN}
+    used = {"practice": PRACTICE, "count": THIRD, "again": UNSEEN, "third": THIRD}
     histories = used.get(stage, HISTORIES)
     found = cases(histories)
     second = list(unsupported(histories))
@@ -242,7 +261,10 @@ def main() -> None:
         score_second(second, histories)
         if stage != "score":
             with TemporaryDirectory(prefix="facilitator-resume-") as temp:
-                score_third(list(resumed(histories, Path(temp))))
+                changes = CHANGES if stage == "again" else LATER_CHANGES
+                score_third(list(resumed(histories, Path(temp), changes)), changes)
+        if stage == "third":
+            score_fourth({name: orders(start, LONGEST) for name, start in STARTS.items()})
 
 
 if __name__ == "__main__":

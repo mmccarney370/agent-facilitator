@@ -4,6 +4,7 @@ Each history is a list of events, and the project can stop after any of them:
 
 - `text A` and `charter` give a new text.
 - `yes`, `no`, `keep`, `drop` and `accept` are the owner's decisions.
+- `retry` asks for another try at an unproven step. `tried` is a try that gave nothing better.
 - `done`, `unproven`, `undo`, `redo` and `remove` are commits, each with its check result.
 - `pass` is a full pass. `-A` fails there, `?A` is unproven there, and `rules` breaks the charter.
 """
@@ -12,12 +13,13 @@ from __future__ import annotations
 
 import copy
 import hashlib
+from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
 from facilitator.core.message import Lines, write
-from facilitator.core.record import Commit, Decision, FullPass, Recheck, Result, Sources
+from facilitator.core.record import Commit, Decision, FullPass, Recheck, Result, Sources, Tried
 from facilitator.verify.step import Requirement, Step, digest
 from facilitator.verify.verdict import Ran
 
@@ -50,6 +52,7 @@ PRACTICE = {
 }
 WORDS = {"A": "Read the input", "B": "Work out the totals", "C": "Write the report", "D": "Log it"}
 SAYS = {"yes": "approve", "no": "withdraw", "keep": "keep", "drop": "remove", "accept": "accept"}
+SAYS["retry"] = "retry"
 EXAMPLE = "assert True"  # Every requirement has the same one.
 COMMITS = ("done", "unproven", "undo", "redo", "remove")
 
@@ -112,7 +115,9 @@ class Project:
         self.taken: dict[str, tuple[str, str, str]] = {}  # What an undo took away.
         # For each step: what the last check said, under which charter, and at which commit.
         self.shown: dict[str, tuple[str, str, str]] = {}
-        self.accepted: dict[str, str] = {}  # The full pass that the owner saw.
+        # What the owner said about each unproven step, for each full pass that they saw.
+        self.answers: dict[tuple[str, str], list[str]] = {}
+        self.tried: Counter[tuple[str, str, int]] = Counter()
         self.covered: tuple[str, str, frozenset[str]] | None = None  # By the last full pass.
         self.rules_broken = False
 
@@ -131,6 +136,13 @@ class Project:
             self._decide(what, about)
         elif what == "pass":
             self._pass(about.split())
+        elif what == "tried":
+            assert self.covered
+            seen = self.covered[0]
+            answer = self.answers[about, seen].count("retry")
+            self.tried[about, seen, answer] += 1
+            tried = Tried(step=about, digest=seen, answer=answer)
+            self.now = replace(self.now, tries=[*self.now.tries, tried])
         elif what in COMMITS:
             self._commit(what, about)
         else:
@@ -138,10 +150,10 @@ class Project:
 
     def _decide(self, what: str, about: str) -> None:
         now = self.now
-        if what == "accept":
+        if what in ("accept", "retry"):
             assert self.covered
             subject = ""
-            self.accepted[about] = self.covered[0]
+            self.answers.setdefault((about, self.covered[0]), []).append(what)
         elif what in ("keep", "drop"):
             subject = self.code[about][-1][0]
             self.said[about] = what
@@ -151,7 +163,9 @@ class Project:
                 self.signed = True
             else:
                 self.said[about] = what
-        seen = self.accepted[about] if what == "accept" else digest(subject)
+        seen = digest(subject)
+        if what in ("accept", "retry") and self.covered:
+            seen = self.covered[0]
         said = Decision.model_validate({"about": about, "digest": seen, "says": SAYS[what]})
         self.now = replace(now, decisions=[*now.decisions, said])
 
@@ -227,7 +241,15 @@ class Project:
         self.covered = None if self.rules_broken else (one.name(), charter, covers)
 
     def _accepted(self, id: str) -> bool:
-        return self.covered is not None and self.covered[0] == self.accepted.get(id)
+        said = self.answers.get((id, self.covered[0])) if self.covered else None
+        return bool(said) and said[-1] == "accept"
+
+    def _left(self, id: str) -> int:
+        """Tries that the owner's last answer still allows. One answer allows two."""
+        said = self.answers.get((id, self.covered[0])) if self.covered else None
+        if not said or not self.covered or said[-1] != "retry":
+            return 0
+        return max(0, 2 - self.tried[id, self.covered[0], said.count("retry")])
 
     def _status(self, id: str) -> str:
         said = self.said[id]
@@ -258,9 +280,14 @@ class Project:
                 "id": id, "text": digest(step.text()), "status": status,
                 "commit": code[0] if code else "", "result": code[1] if code else "",
                 "left": [], "accepted": status == "unproven" and self._accepted(id),
+                "tries_left": 0,
             })  # fmt: skip
         covered = self.covered
         fits = covered and covered[1] == digest(self.now.charter) and counted <= covered[2]
+        for step in steps:
+            step["accepted"] &= bool(fits)
+            if step["status"] == "unproven" and fits:
+                step["tries_left"] = self._left(step["id"])
         return {
             "charter": digest(self.now.charter), "charter_approved": self.signed, "steps": steps,
             "finished": len(counted), "last_commit": self.now.commits[-1].name,
@@ -292,6 +319,8 @@ class Project:
         if not self.record()["full_pass"]:
             return again
         for id, state in states.items():
+            if state == "unproven" and self._left(id):
+                return f"try again on {id}"
             if state == "unproven" and not self._accepted(id):
                 return f"ask the owner whether to accept {id} unproven"
         return "finished"
