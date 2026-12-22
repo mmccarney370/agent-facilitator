@@ -34,9 +34,10 @@ from facilitator.core.message import Lines, write
 from facilitator.core.record import Result
 from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Charter, Findings
+from facilitator.policy.proposal import Proposal, allowed
 from facilitator.verify.step import Step, digest, named
 from facilitator.verify.stop import Evidence, Judged, conclude
-from facilitator.verify.verdict import State, Verdict
+from facilitator.verify.verdict import State, Verdict, settle
 from facilitator.workspace.snapshots import (
     Snapshots,
     changed_files,
@@ -97,6 +98,8 @@ class Stop:
     rules: Findings = field(default_factory=Findings)  # What broke the project's standing rules.
     question: str = ""  # What the session said it needs the owner for.
     notes: tuple[str, ...] = ()  # A reviewer's reading of the judged rules. For the owner only.
+    asks: tuple[Proposal, ...] = ()  # What the owner has to allow before this can be kept.
+    refused: tuple[str, ...] = ()  # Commands that the session wanted to run and could not.
 
     # The verdict stays the verifier's own, so that its record counts only what it found itself.
     @property
@@ -157,6 +160,27 @@ def _tried(turn: TurnResult, charter: Charter) -> tuple[str, ...]:
     ]
     tried = {call.id: call.title for call in calls if charter.only_owner_runs(call)}
     return tuple(f"tried to run what only the owner may run: {t[:120]}" for t in tried.values())
+
+
+def _refused(turn: TurnResult, charter: Charter) -> tuple[str, ...]:
+    """Commands that the session asked for and did not get, with the reason if there is a rule."""
+    found = []
+    for call, outcome in turn.permissions:
+        if outcome == "deny" and call.kind == "execute":
+            why = charter.refuses(call)
+            found.append(f"{call.title[:200]}{f' ({why})' if why else ''}")
+    return tuple(found)
+
+
+def _asks(step: Step, verdict: Verdict, found: Findings, shadow: bool) -> tuple[Proposal, ...]:
+    """What to ask the owner about. An older test only once nothing else is known to be wrong.
+
+    In shadow mode the session does not hear what is wrong, so it could never get that far.
+    """
+    tests = verdict.asks if isinstance(verdict, Judged) else ()
+    if not shadow and settle(step, [one.ran for one in verdict.checks]) == "not_done":
+        tests = ()
+    return (*found.asks, *tests)
 
 
 def _claims_done(turn: TurnResult) -> bool:
@@ -312,10 +336,18 @@ async def run_plan(
     if charter is not None and charter.probes() and prove is None:
         raise ValueError("the charter has probes, and nothing was given to run them")
 
-    def allowed(call: ToolCall) -> PermissionOutcome:
-        if charter is not None and charter.only_owner_runs(call):
-            return "deny"
+    def may(call: ToolCall) -> PermissionOutcome:
+        if charter is not None:
+            if charter.only_owner_runs(call) or charter.refuses(call):
+                return "deny"
+            if charter.commands is not None and call.kind == "execute":
+                return "allow"
         return decide(call)
+
+    def dependencies() -> list[str]:
+        """Those that the owner allowed since the charter was signed."""
+        answered = store.history.decisions().answered
+        return [one.name for one in allowed(answered, "dependency")]
 
     plan = tuple(named(plan).values())
 
@@ -374,7 +406,7 @@ async def run_plan(
                 while True:
                     began = time.monotonic()
                     told = message
-                    turn = await run_turn(agent, session, message, allowed, limits.turn, must_stop)
+                    turn = await run_turn(agent, session, message, may, limits.turn, must_stop)
                     # An agent that is gone has no container left to freeze.
                     gone = turn.killed or turn.ended.reason == "crashed"
                     stopped = time.monotonic()
@@ -389,14 +421,22 @@ async def run_plan(
                         found = Findings()
                         if charter is not None:
                             found = charter.inspect(snapshots.verified, copy, plan[number].approved)
-                            found = replace(found, owner=found.owner + _tried(turn, charter))
+                            asks = charter.new_dependencies(
+                                snapshots.verified, copy, plan[number].id, dependencies()
+                            )
+                            found = replace(
+                                found, owner=found.owner + _tried(turn, charter), asks=asks
+                            )
                         if prove is not None:
                             broke, already = await prove(snapshots.verified, copy)
                             found = replace(found, blocked=found.blocked + broke, already=already)
                         question = _question(turn) if charter else ""
+                        # Work that was cut off may name what it has not written yet.
+                        own = turn.stopped_by == "agent" and not gone
+                        asks = _asks(plan[number], verdict, found, shadow) if own else ()
                         if found.blocked:
                             ending = "blocked"
-                        elif found.owner or question:
+                        elif found.owner or question or asks:
                             ending = "needs_owner"
                         notes = await review(snapshots.verified, copy) if review else ()
                         state = "not_done" if found.broken else verdict.state
@@ -432,7 +472,8 @@ async def run_plan(
                     stop = Stop(
                         number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
                         verdict, stopped - began, checked - checking, time.monotonic() - stopped,
-                        commit, found, question, notes,
+                        commit, found, question, notes, asks,
+                        _refused(turn, charter) if charter else (),
                     )  # fmt: skip
                     stops.append(stop)
                     recent.append(stop)
@@ -443,7 +484,10 @@ async def run_plan(
                             options=OPTIONS,
                             chose=chose,
                             by="rules",
-                            reasons=found.blocked + found.owner + stop.problems,
+                            reasons=found.blocked
+                            + found.owner
+                            + tuple(f"{one.about}: {one.name}" for one in asks)
+                            + stop.problems,
                             # The charter's stops hold in shadow mode too.
                             acted=not shadow or ending is not None,
                         )

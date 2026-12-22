@@ -17,6 +17,7 @@ from test_whole_run import ONE, TWO, agreeing, plainly, still
 
 from facilitator.core.message import Lines, write
 from facilitator.core.record import Commit, FullPass, Recheck, Result, Sources, derive, next_action
+from facilitator.policy.proposal import Proposal
 from facilitator.verify.evidence import RequirementCheck
 from facilitator.verify.judge import Judge, Suite
 from facilitator.verify.opinion import builds_on, changed_below
@@ -47,8 +48,8 @@ class Fixed(Judge):
     async def prepare(self, step: Step, before: Path) -> Any:
         return None
 
-    async def _older(self, before: Path, after: Path) -> tuple[OlderTests, dict[str, str]]:
-        return self._found[2], {}
+    async def _older(self, *_: object) -> tuple[OlderTests, dict[str, str], tuple[Proposal, ...]]:
+        return self._found[2], {}, ()
 
     async def _checks(self, *_: object) -> tuple[list[Checked], list[str]]:
         return [Checked(one, "") for one in self._found[0]], [""] * len(self._found[0])
@@ -372,7 +373,7 @@ async def test_a_test_that_a_session_weakened_still_counts_in_the_full_pass(
         (tmp_path / name / "tests").mkdir(parents=True)
         (tmp_path / name / "pay.py").write_text(code)
         (tmp_path / name / "tests" / "run.py").write_text(test)
-    older, kept = await judge._older(tmp_path / "before", tmp_path / "after")
+    older, kept, _ = await judge._older(STEPS["S1"], tmp_path / "before", tmp_path / "after")
     assert (older.state, older.changed) == ("passed", ("tests/run.py",))
     found = await judge.again(
         STEPS["S1"], Evidence(None, older, kept), tmp_path / "after", tmp_path / "end"
@@ -395,7 +396,7 @@ async def test_a_new_project_without_tests_is_not_held_back_for_it(
         return 5, "no tests ran"
 
     monkeypatch.setattr(judge, "_run_suite", no_tests)
-    assert (await judge._older(tmp_path, tmp_path))[0].state == "none"
+    assert (await judge._older(STEPS["S1"], tmp_path, tmp_path))[0].state == "none"
 
 
 def test_the_agreeing_evidence_of_these_tests_is_whole() -> None:

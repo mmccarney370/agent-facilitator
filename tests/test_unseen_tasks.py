@@ -34,9 +34,10 @@ def test_hidden_tests_accept_only_right_answers(task: Unseen, tmp_path: Path) ->
         for name, content in {**files, "test_hidden.py": task.hidden_test}.items():
             (tmp_path / name).write_text(content)
         argv = [sys.executable, "-B", "-m", "unittest", "-q", "test_hidden"]
+        # Right answers get plenty of time: "roman" needs 45 seconds when the machine is full.
         try:
             done = subprocess.run(
-                argv, cwd=tmp_path, capture_output=True, timeout=4 if hangs else 60
+                argv, cwd=tmp_path, capture_output=True, timeout=4 if hangs else 240
             )
         except subprocess.TimeoutExpired:
             return False

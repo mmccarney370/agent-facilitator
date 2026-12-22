@@ -14,6 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from facilitator.policy.proposal import Proposal
 from facilitator.verify.step import Step, digest
 from facilitator.verify.verdict import Ran, State, Verdict, settle
 
@@ -49,6 +50,9 @@ class OlderTests(_Part):
     why: str = ""  # The end of what a failing run printed.
     files: str = ""  # The digest of the tests that ran.
     changed: tuple[str, ...] = ()  # Those that the session changed or deleted.
+    # The owner's answers that were used, by the digest of what they allowed. `files` stays the
+    # tests as they were before.
+    allowed: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -70,6 +74,9 @@ class Judged(Verdict):
     """A verdict with everything that it rests on."""
 
     evidence: Evidence = field(default_factory=Evidence)
+    # Older tests that fail only because the session changed what they expect. With these changes
+    # they would pass, and only the owner can allow them.
+    asks: tuple[Proposal, ...] = ()
 
 
 # Compares a finished step with its second solutions and older tests once more. The folders are

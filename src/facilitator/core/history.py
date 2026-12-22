@@ -23,6 +23,7 @@ from typing import Annotated, Any, Literal, NamedTuple
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from facilitator.core.record import Decision, Tried
+from facilitator.policy.proposal import Answered
 from facilitator.verify.reviewer import Ask
 
 START = "0" * 64
@@ -87,7 +88,9 @@ class Outcome(_Part):
     tokens: int = 0
 
 
-Body = Annotated[OwnerSaid | TryEnded | Answer | Choice | Outcome, Field(discriminator="kind")]
+Body = Annotated[
+    OwnerSaid | Answered | TryEnded | Answer | Choice | Outcome, Field(discriminator="kind")
+]
 _BODY: TypeAdapter[Body] = TypeAdapter(Body)
 
 
@@ -102,6 +105,7 @@ class Decided(NamedTuple):
     decisions: list[Decision]
     tries: list[Tried]
     until: str  # The digest of the last entry that was looked at.
+    answered: list[Answered]  # What the owner said about proposals.
 
 
 class Broken(Exception):
@@ -190,6 +194,7 @@ class History:
             [one.body.decision for one in taken if isinstance(one.body, OwnerSaid)],
             [one.body.tried for one in taken if isinstance(one.body, TryEnded)],
             until,
+            [one.body for one in taken if isinstance(one.body, Answered)],
         )
 
 

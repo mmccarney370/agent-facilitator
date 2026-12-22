@@ -1,6 +1,6 @@
 # What a full shadow build still needs
 
-**Status: 22 December 2026. The owner approved the order below. Numbers 1 and 2 and part of 5 are built and tested with scripted agents and replies.** Next is a new project with an engine in Python and a
+**Status: 22 December 2026. The owner approved the order below. Numbers 1, 2 and 5 are built and tested with scripted agents and replies.** Next is a new project with an engine in Python and a
 thin browser screen. In a shadow build a real agent builds it from the brief. The tool judges every stop and tells the agent nothing.
 
 **The short answer: the parts exist, but nothing joins them.** `facilitator setup` is the only command. The session loop and the coordinator have
@@ -14,9 +14,32 @@ only been run with a scripted agent. Until today, nothing turned the measured ve
 | 2 | ~~A command that starts, stops and goes on with a build~~ **Built:** `facilitator start`, `stop` and `status`, in [`build.py`](../src/facilitator/core/build.py). The owner is asked about the charter and each step before anything starts. Only models on this machine are allowed. The agent works on a copy, and the project's own folder is only read | Tested with scripted agents. Never run with a real one |
 | 3 | **From the brief to a signed charter and a plan.** Intake drafts what the brief commits to. Nothing splits it into steps with requirements that can be tested | Intake, never tried with a real model. No planner. For the first build, the plan can be written by hand and signed by the owner |
 | 4 | **An approved example for each requirement.** The verifier met its bar with them, and did not without | Drafting works in experiments. No page where the owner corrects and approves |
-| 5 | **Hard blocks, budgets and a stop button** ([#18](https://github.com/mmccarney370/agent-facilitator/issues/18)). **The button and the time budgets are built,** in [`control.py`](../src/facilitator/core/control.py): for a step, a day and the whole project. Still missing: rules for single commands, and asking before a new dependency. Without those the container is the only wall | The charter's blocks, and time limits for each turn |
+| 5 | ~~Hard blocks, budgets and a stop button~~ **Built** ([#18](https://github.com/mmccarney370/agent-facilitator/issues/18)): the button and the time budgets in [`control.py`](../src/facilitator/core/control.py), and [the three rules below](#what-the-agent-may-run-add-and-change) | Tested with scripted agents. A new dependency can be allowed, and the tool cannot install it yet |
 | 6 | **One small build with a real agent, watched by someone** ([#11](https://github.com/mmccarney370/agent-facilitator/issues/11)), on a throwaway project | A scripted agent |
 | 7 | **An agent that is good enough.** With the free one, the run of [Qwen alone](../experiments/2026-12-22-agent-alone/README.md) will say. A paid one, or a login on a plan, has never been tried in our container ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Claude Code and Codex, each with Qwen |
+
+## What the agent may run, add and change
+
+All three hold in shadow mode too, because no model decides them.
+
+- **Commands.** The owner's plan lists them, each as words: `["python3", "-m", "unittest", "..."]`. The command that runs the project's tests is always on the list. A
+  request is taken apart into its words first, so nothing can hide behind `&&`, a pipe or `$( )`. Everything else is refused, and what was
+  refused is recorded. An allowed command can still run any code that the agent wrote. **The container without a network is what holds that back.** And an
+  agent only asks about what it does not run on its own, such as listing files.
+- **Dependencies.** At each stop, plain code looks for anything from outside that the project did not use before: in its lists, in imports, and in what a page loads from
+  the web. Each one is a question to the owner.
+- **Older tests.** They always run in their old form. If that fails, and it would pass with the session's changed tests, the run ends with a question about each test that
+  matters. `facilitator start` shows the old rule, the old test, the new rule and the new test. **A yes covers that one test,** for exactly the text that was
+  shown. The old version stays in the history. After a no, the session has to put the test back. If it does not, the question comes again.
+
+**What is still open here:**
+
+- The tool cannot tell which single rule a test belongs to. It shows all the requirements of the step that wrote it.
+- Only single tests in Python can be allowed. A changed helper, constant or `conftest.py` cannot.
+- If a step changes a rule of an earlier step, the full pass still runs that step's own checks. The earlier step's text then has to be corrected in the plan
+  and approved again. A build in shadow mode has no full pass, so it does not come up there.
+- The agent's own settings and instructions, such as `.claude` and `CLAUDE.md`, are blocked in every build. They could let an agent allow its own commands. Until now, blocked files were only
+  noticed after a change. Now the agent also gets them read-only.
 
 ## Needed for this kind of project
 

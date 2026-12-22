@@ -19,15 +19,17 @@ from facilitator.agents.base import (
     TurnEnded,
 )
 from facilitator.agents.process import AgentCommand
-from facilitator.agents.turn import TurnLimits
+from facilitator.agents.turn import Decide, TurnLimits
 from facilitator.core.history import Choice
 from facilitator.core.message import read
-from facilitator.core.session import Prove, Report, SessionLimits, run_plan
+from facilitator.core.session import Prove, Report, SessionLimits, _asks, run_plan
 from facilitator.core.store import Store
-from facilitator.policy.charter import Area, Charter, Forbidden, Probe
+from facilitator.policy.charter import Area, Charter, Findings, Forbidden, Probe
+from facilitator.policy.proposal import Proposal
 from facilitator.testing.needs import image_exists
 from facilitator.verify.step import Requirement, Step
-from facilitator.verify.verdict import Verdict
+from facilitator.verify.stop import Judged
+from facilitator.verify.verdict import Checked, Ran, Verdict
 from facilitator.workspace.sandbox import Sandbox
 from facilitator.workspace.snapshots import Snapshots
 
@@ -107,6 +109,7 @@ async def run(
     plan: list[Step] = PLAN,
     prove: Prove | None = None,
     calls: list[AgentEvent] | None = None,
+    decide: Decide = lambda call: "allow",
 ) -> tuple[Report, Scripted, Snapshots]:
     work = tmp_path / "work"
     work.mkdir(parents=True)
@@ -134,7 +137,7 @@ async def run(
         record,
         agent.open,
         verify,
-        lambda call: "allow",
+        decide,
         Store(tmp_path / "store"),
         limits,
         shadow=shadow,
@@ -412,6 +415,65 @@ async def test_a_command_that_only_the_owner_runs(tmp_path: Path, shadow: bool, 
     )
     assert report.outcome == "steps_done"
     assert agent.answers == (["allow"] * 2 if asks else [])
+
+
+async def test_only_listed_commands_run_whatever_else_is_allowed(tmp_path: Path) -> None:
+    charter = Charter(commands=(("make", "test"),))
+
+    def asking(command: str) -> AgentEvent:
+        call = ToolCall(id="1", kind="execute", title=command, raw_input={"command": command})
+        return PermissionRequested(request_id="r", call=call)
+
+    for number, other in enumerate(("allow", "deny")):
+        report, agent, _ = await run(
+            tmp_path / str(number),
+            [{"one.txt": "good"}],
+            charter=charter,
+            plan=PLAN[:1],
+            calls=[asking("make test"), asking("make test && git push")],
+            decide=lambda call, other=other: other,  # type: ignore[misc]
+        )
+        assert agent.answers == ["allow", "deny"]
+        (refused,) = report.stops[0].refused
+        assert refused.startswith("make test && git push (only one plain command")
+
+
+@pytest.mark.parametrize("shadow", [True, False])
+async def test_the_owner_is_asked_about_a_dependency_once_the_agent_stops_by_itself(
+    tmp_path: Path, shadow: bool
+) -> None:
+    charter = Charter(dependencies=())
+    uses = {"one.txt": "good", "a.py": "import pygame\n"}
+    report, _, record = await run(tmp_path / "own", [uses], charter=charter, shadow=shadow)
+    assert report.outcome == "needs_owner" and [a.name for a in report.stops[0].asks] == ["pygame"]
+    assert log(record) == []
+    # Cut off in the middle of its work, it may import what it has not written yet.
+    limits = SessionLimits(TurnLimits(wall=0.2), stops_per_step=1, restarts_per_step=0)
+    one = {"one.txt": "bad", "a.py": "import engine\n"}
+    report, *_ = await run(
+        tmp_path / "cut", [one], limits, chatty=True, charter=charter, shadow=shadow
+    )
+    assert report.outcome == "stuck" and report.stops[0].asks == ()
+
+
+def test_outside_of_shadow_mode_a_test_is_asked_about_only_once_the_rest_holds() -> None:
+    change = Proposal(about="older test", step="S1", name="t.py::test_a", old="a", new="b")
+
+    def judged(after: str) -> Judged:
+        ran = [
+            Ran(
+                requirement="R1", check="0" * 16, source="model", group=group, before="failed",
+                after=after,  # type: ignore[arg-type]
+            )
+            for group in (1, 2)
+        ]  # fmt: skip
+        checks = tuple(Checked(one, "") for one in ran)
+        return Judged("not_done", (), False, checks=checks, asks=(change,))
+
+    for shadow, after, asked in (
+        (True, "failed", (change,)), (False, "failed", ()), (False, "passed", (change,)),
+    ):  # fmt: skip
+        assert _asks(PLAN[0], judged(after), Findings(), shadow) == asked
 
 
 def choices(tmp_path: Path) -> list[Choice]:

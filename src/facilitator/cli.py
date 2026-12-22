@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
+from textwrap import dedent, indent
 from typing import Literal
 
 import aiohttp
@@ -21,11 +22,13 @@ from facilitator.core.build import Build, told
 from facilitator.core.control import Halted
 from facilitator.core.session import SessionAdapter
 from facilitator.policy.permissions import EditsWithinRoot
+from facilitator.policy.proposal import Proposal
 from facilitator.verify.judge import Judge, Suite
 from facilitator.verify.probes import prover
 from facilitator.verify.reviewer import ollama
+from facilitator.verify.step import Step
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
-from facilitator.workspace.sandbox import WORKSPACE
+from facilitator.workspace.sandbox import WORKSPACE, Sandbox
 
 Ask = Callable[[str], str]
 
@@ -184,6 +187,45 @@ def approve(build: Build, ask: Ask) -> bool:
     return True
 
 
+def _rules(step: Step) -> str:
+    return "\n".join(f"  {step.id} {one.id}. {one.text}" for one in step.requirements)
+
+
+def shown(build: Build, one: Proposal) -> str:
+    """A proposal, laid out so that the owner can decide on it alone."""
+    if one.about == "dependency":
+        return (
+            f"\n--- {one.step} wants to use something from outside: {one.name} ---\n"
+            f"First named in {one.new}. If you allow it, that holds for the whole project.\n"
+            "The tool cannot install it. It has to be in the container already, or be added there."
+        )
+    plan, origin = build.plan().named(), build.origin(one)
+    before = _rules(origin) if origin else "  (the test was there before the build)"
+    old, new = (indent(dedent(text).strip("\n"), "    ") for text in (one.old, one.new))
+    return (
+        f"\n--- {one.step} changes an older test: {one.name} ---\n"
+        f"The old rule, one of these:\n{before}\nThe test as it was:\n{old}\n\n"
+        f"The new rule, one of these:\n{_rules(plan[one.step])}\n"
+        f"The test as it would be:\n{new or '    (it would be removed)'}\n\n"
+        "A yes covers this test only. The old version stays in the project's history."
+    )
+
+
+def answer(build: Build, ask: Ask) -> bool:
+    """Ask the owner what the last stop needs them for. A no is an answer too."""
+    for one in build.questions():
+        print(shown(build, one))
+        said = ""
+        while said not in ("yes", "no"):
+            said = ask("Do you allow this? Type yes or no, or nothing to decide later: ")
+            said = said.strip().lower()
+            if not said:
+                print("Nothing was started.")
+                return False
+        build.answer(one, allow=said == "yes")
+    return True
+
+
 def _local(key: str, models: Sequence[s.Model]) -> s.Model:
     """A chosen model, on this machine. Nothing else may be used, so a build cannot cost money."""
     model = next((one for one in models if one.key == key), None)
@@ -192,6 +234,11 @@ def _local(key: str, models: Sequence[s.Model]) -> s.Model:
     if model.cloud or model.api != "ollama":
         raise ValueError(f"{model.name} is not on this machine's Ollama, and only that is allowed")
     return model
+
+
+def container(build: Build) -> Sandbox:
+    """Where the agent works. What the charter blocks can only be read there."""
+    return Sandbox(build.work, locked=build.plan().rules().locked(build.work))
 
 
 async def _start(build: Build, project: Path) -> int:
@@ -208,17 +255,19 @@ async def _start(build: Build, project: Path) -> int:
 
     @asynccontextmanager
     async def start_agent() -> AsyncIterator[SessionAdapter]:
+        base = container(build)
         if agent["program"] == "claude":
             upstream = replace(ANTHROPIC, base_url=url)
-            started = sandboxed_claude(build.work, upstream, key, worker.name)
+            started = sandboxed_claude(build.work, upstream, key, worker.name, base=base)
         elif agent["program"] == "codex":
-            started = sandboxed_codex(build.work, replace(OPENAI, base_url=url), key, worker.name)
+            upstream = replace(OPENAI, base_url=url)
+            started = sandboxed_codex(build.work, upstream, key, worker.name, base=base)
         else:
             raise ValueError(f"{agent['program']} cannot be run in the container yet")
         async with started as (adapter, _):
             yield adapter
 
-    probes = build.plan().charter.probes()
+    probes = build.plan().rules().probes()
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
         serving = roles["check_writer"].serving
         write = ollama(
@@ -243,7 +292,7 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
     if args.plan:
         build.take_plan(Path(args.plan).read_text())
-    if not approve(build, ask or input):
+    if not approve(build, ask or input) or not answer(build, ask or input):
         return 1
     return asyncio.run(_start(build, project))
 
@@ -272,6 +321,10 @@ def status(args: argparse.Namespace) -> int:
     print(f"Time used: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all")
     if now.last and not now.running:
         print(f"The last run ended: {now.last}")
+    for one in now.questions:
+        print(f"Waiting for your answer: {one.step}, {one.about} {one.name}")
+    if now.questions:
+        print("To see each and answer: facilitator start")
     print(f"The files: {build.work}")
     return 0
 

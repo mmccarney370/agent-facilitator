@@ -172,11 +172,13 @@ async def run_project(
     charter: Charter | None = None,
     review: Review | None = None,
     prove: Prove | None = None,
+    note: str = "",
 ) -> Ended:
     """Go on with a project until it is finished or needs the owner. `snapshots` must be started.
 
     `suite` runs the project's own tests in a full pass. Pass None only if it has none. `again` asks
     the second solutions and older tests of each step in a full pass. Without it nothing is done.
+    `note` is for the first session: what the owner answered since the last run.
 
     In shadow mode the steps are done in the plan's order, whatever the record says. What it would
     have chosen after each one goes into the history, marked as not acted on.
@@ -218,9 +220,10 @@ async def run_project(
             left = [step for id, step in plan.items() if id not in built]
             if not left:
                 return Ended("steps_done")
-            report = await session(left)
+            report = await session(left, note)
             follow.choose(acted=False)
-            return Ended(report.outcome, "", tuple(reports))
+            # Without what the verifier found: the owner may still judge this work unseen.
+            return Ended(report.outcome, _why(report, verdict=False), tuple(reports))
 
         tries: Counter[str] = Counter()  # Of mending each step, in this run.
         checked = ""  # The commit that the last full pass here was about.
@@ -253,7 +256,8 @@ async def run_project(
                 status = {step.id: step.status for step in record.steps}
                 ids = list(plan)
                 steps = [plan[one] for one in ids[ids.index(id) :] if status[one] == "approved"]
-                report = await session(steps)
+                report = await session(steps, note)
+                note = ""
                 if report.outcome != "steps_done":
                     return Ended(report.outcome, _why(report), tuple(reports))
             elif do == "fix":
@@ -283,8 +287,10 @@ async def run_project(
             follow.keep()
 
 
-def _why(report: Report) -> str:
+def _why(report: Report, verdict: bool = True) -> str:
+    if report.outcome == "steps_done":
+        return ""
     last = report.stops[-1]
-    return "\n".join(
-        [*filter(None, [last.question]), *last.rules.blocked, *last.rules.owner, *last.problems]
-    )
+    asks = [f"{one.step} needs your answer about this {one.about}: {one.name}" for one in last.asks]
+    found = [*filter(None, [last.question]), *last.rules.blocked, *last.rules.owner, *asks]
+    return "\n".join([*found, *last.problems] if verdict else found)

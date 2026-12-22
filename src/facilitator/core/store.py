@@ -28,6 +28,7 @@ from facilitator.core.record import (
     read_commits,
 )
 from facilitator.policy.charter import Charter
+from facilitator.policy.proposal import Answered
 from facilitator.verify.evidence import CheckResult, Files, RequirementCheck
 from facilitator.verify.opinion import base_of
 from facilitator.verify.step import Requirement, Step, digest
@@ -43,6 +44,18 @@ Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]
 
 def charter_text(charter: Charter | None) -> str:
     return charter.model_dump_json() if charter else "no charter"
+
+
+def changed_tests(answered: Sequence[Answered]) -> frozenset[str]:
+    """Every change to an older test that the owner ever allowed, by its digest.
+
+    Also one that they took back later: work that was committed before that was in order then.
+    """
+    return frozenset(
+        one.proposal.digest()
+        for one in answered
+        if one.says == "allow" and one.proposal.about == "older test"
+    )
 
 
 class Kept(BaseModel):
@@ -194,7 +207,7 @@ class Store:
         if gone := {*kept.results, *kept.passes} - {*sources.results, *sources.passes}:
             return [f"the kept record knows a check result that is gone: {min(gone)}"]
         try:
-            decisions, tries, _ = self.history.decisions(until=kept.history)
+            decisions, tries, _, answered = self.history.decisions(until=kept.history)
         except Broken as error:
             return [str(error)]
         then = Sources(
@@ -205,6 +218,7 @@ class Store:
             {name: sources.results[name] for name in kept.results},
             {name: sources.passes[name] for name in kept.passes},
             tries,
+            changed_tests(answered),
         )
         return [f"the kept record: {problem}" for problem in check(kept.record, then)]
 
@@ -226,9 +240,10 @@ class Store:
         }
         commits = read_commits(snapshots, results)
         seen = {read(commit.message).history for commit in commits} - {""}
-        decisions, tries, point = self.history.decisions(seen)
+        decisions, tries, point, answered = self.history.decisions(seen)
         text = charter_text(charter)
-        return Sources(text, plan, decisions, commits, results, passes, tries), point
+        tests = changed_tests(answered)
+        return Sources(text, plan, decisions, commits, results, passes, tries, tests), point
 
     def verified(
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots

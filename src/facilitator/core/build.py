@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -23,11 +24,21 @@ from facilitator.core.message import read
 from facilitator.core.record import Decision
 from facilitator.core.session import Prove, StartAgent
 from facilitator.core.store import Store, charter_text
-from facilitator.policy.charter import Charter
+from facilitator.policy.charter import Area, Charter
+from facilitator.policy.proposal import Answered, Proposal, allowed, latest
 from facilitator.verify.evidence import run_requirement_checks
-from facilitator.verify.judge import Judge, Suite
+from facilitator.verify.judge import Judge, Said, Suite
 from facilitator.verify.step import Requirement, Step, digest, named
 from facilitator.workspace.snapshots import Snapshots, replace_contents
+
+# These steer the agent itself, and could let it allow its own commands.
+AGENT_SETTINGS = Area(
+    name="the settings and instructions of the coding agent",
+    paths=(
+        ".claude", "*/.claude", ".codex", "*/.codex", ".mcp.json", "*/.mcp.json",
+        "CLAUDE.md", "*/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "*/AGENTS.md",
+    ),
+)  # fmt: skip
 
 
 class _Part(BaseModel):
@@ -66,6 +77,20 @@ class Plan(_Part):
     tests: Tests | None  # Has to be said, even if there are none.
     minutes: Minutes = Field(default_factory=Minutes)
 
+    def rules(self) -> Charter:
+        """The charter with what holds for every build. The owner signs this one."""
+        commands = [*(self.charter.commands or ())]
+        if self.tests and self.tests.command not in commands:
+            commands.append(self.tests.command)
+        return Charter.model_validate(
+            self.charter.model_dump()
+            | {
+                "commands": tuple(commands),
+                "dependencies": self.charter.dependencies or (),
+                "blocked": (AGENT_SETTINGS, *self.charter.blocked),
+            }
+        )
+
     def named(self) -> dict[str, Step]:
         return named(
             [
@@ -90,6 +115,7 @@ class Status:
     minutes_today: float
     minutes: float
     last: str  # How the last run ended.
+    questions: tuple[Proposal, ...] = ()  # What waits for the owner's answer.
 
 
 class Build:
@@ -120,7 +146,7 @@ class Build:
     def unsigned(self) -> list[tuple[str, str]]:
         """What the owner has not approved, or not in this version: its name and its text."""
         plan = self.plan()
-        texts = {"charter": charter_text(plan.charter)}
+        texts = {"charter": charter_text(plan.rules())}
         texts |= {id: step.text() for id, step in plan.named().items()}
         latest: dict[str, Decision] = {}
         for one in self.store.history.decisions()[0]:
@@ -139,6 +165,74 @@ class Build:
         said = Decision(about=name, digest=digest(text), says="approve")
         self.store.history.add(OwnerSaid(decision=said))
 
+    def _asked(self) -> tuple[list[Proposal], list[Answered]]:
+        """What the last stop needed the owner for, and what they said since then.
+
+        An older answer does not count: the session may have done again what was refused.
+        """
+        answers: list[Answered] = []
+        for entry in reversed(self.store.history.read()):
+            if isinstance(entry.body, Answered):
+                answers.insert(0, entry.body)
+            if isinstance(entry.body, Choice) and "verdict" in entry.body.state:
+                return [Proposal(**one) for one in entry.body.state.get("asks", ())], answers
+        return [], answers
+
+    def questions(self) -> list[Proposal]:
+        """What waits for the owner's answer."""
+        asked, answers = self._asked()
+        said = {one.proposal.digest() for one in answers}
+        return [one for one in asked if one.digest() not in said]
+
+    def answer(self, proposal: Proposal, *, allow: bool) -> None:
+        """Only for the owner's own command, after the owner has read this very proposal."""
+        if proposal not in self.questions():
+            raise ValueError(f"nobody asked about this: {proposal.name}")
+        self.store.history.add(Answered(proposal=proposal, says="allow" if allow else "refuse"))
+
+    def origin(self, proposal: Proposal) -> Step | None:
+        """The step that wrote an older test as it is now. None if it was there from the start."""
+        path = proposal.name.partition("::")[0]
+        plan, found = self.plan().named(), None
+        with TemporaryDirectory(prefix="facilitator-origin-") as temp:
+            for number, (_, tree, message) in enumerate(self.snapshots.commits()):
+                folder = Path(temp, str(number))
+                folder.mkdir()
+                self.snapshots.write_tree(tree, folder)
+                file = folder / path
+                there = file.is_file() and proposal.old in file.read_text(errors="replace")
+                if there and found is None:
+                    found = read(message).step if number else ""
+                elif not there:
+                    found = None
+        return plan.get(found) if found else None
+
+    def _built(self) -> set[str]:
+        started = (self.folder / "record" / "record.git").exists()
+        return {read(text).step for _, _, text in self.snapshots.commits()} if started else set()
+
+    def _said(self) -> Said:
+        answered = self.store.history.decisions().answered
+        return Said(allowed(answered, "older test"), self._built())
+
+    def _answers_told(self) -> str:
+        """For the session that goes on with the work: what the owner said about it."""
+        lines = []
+        for one in latest(self._asked()[1]):
+            what = f"the {one.proposal.about} {one.proposal.name}"
+            if one.says == "allow":
+                lines.append(f"- Allowed: {what}, exactly as it is now.")
+            elif one.proposal.about == "older test":
+                lines.append(f"- Not allowed: changing {what}. Put it back, and make it pass.")
+            else:
+                lines.append(f"- Not allowed: {what}. Do without it.")
+        if not lines:
+            return ""
+        return (
+            "\n\nYou may find work on this step in the files already. "
+            "The owner was asked about it and says:\n" + "\n".join(lines)
+        )
+
     async def run(
         self,
         project: Path,
@@ -154,7 +248,10 @@ class Build:
         if unsigned := self.unsigned():
             raise ValueError(f"not approved yet: {', '.join(name for name, _ in unsigned)}")
         suite = Suite(**plan.tests.model_dump()) if plan.tests else None
+        if open_ := self.questions():
+            raise ValueError(f"not answered yet: {', '.join(one.name for one in open_)}")
         verify = judge(suite)
+        verify.said = self._said
         if not (self.folder / "record" / "record.git").exists():
             self.snapshots.start(project)
             replace_contents(self.snapshots.verified, self.work)
@@ -168,7 +265,8 @@ class Build:
             run_project(
                 plan.named(), self.work, self.snapshots, start_agent, verify, decide, self.store,
                 run_requirement_checks, suite=verify.suite_passes if suite else None,
-                again=verify.again, shadow=True, charter=plan.charter, prove=prove,
+                again=verify.again, shadow=True, charter=plan.rules(), prove=prove,
+                note=self._answers_told(),
             ),
             self.button,
             Clock(self.folder),
@@ -191,9 +289,7 @@ class Build:
     def status(self) -> Status:
         plan, clock = self.plan().named(), Clock(self.folder)
         unsigned = {name for name, _ in self.unsigned()}
-        started = (self.folder / "record" / "record.git").exists()
-        commits = self.snapshots.commits() if started else []
-        built = {read(message).step for _, _, message in commits}
+        built = self._built()
         said: dict[str, str] = {}
         for entry in self.store.history.read():
             body = entry.body
@@ -216,6 +312,7 @@ class Build:
             clock.today() / 60,
             sum(clock.days.values()) / 60,
             self._last.read_text() if self._last.exists() else "",
+            tuple(self.questions()),
         )
 
 

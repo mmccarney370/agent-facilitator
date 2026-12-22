@@ -144,6 +144,8 @@ class Sources:
     results: Mapping[str, Result]  # By the name each was stored under.
     passes: Mapping[str, FullPass] = field(default_factory=dict)  # The same.
     tries: Sequence[Tried] = ()
+    # The changes to older tests that the owner allowed, by their digest.
+    allowed_tests: Collection[str] = frozenset()
 
 
 Status = Literal[
@@ -240,6 +242,8 @@ def _wrong(
         return f"is for a version of {step} that was never approved"
     if ("charter", "approve", result.charter) not in allowed:
         return "was checked against a charter that was never approved"
+    if result.older and set(result.older.allowed) - set(sources.allowed_tests):
+        return "rests on a change to an older test that the owner did not allow"
     if (result.kind != "work" and (result.ran or result.second or result.older)) or (
         result.kind != "undo" and result.undoes
     ):
@@ -425,6 +429,9 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
             if id in now and step.text == texts[id]:
                 if other := _other_evidence(now[id].result, step):
                     problems.append(f"{what} did not run the same {other} for {id}")
+                    return
+                if step.older and set(step.older.allowed) - set(sources.allowed_tests):
+                    problems.append(f"{what} changed an older test that the owner did not allow")
                     return
         if len(by_id) != len(steps):
             problems.append(f"{what} has a step twice")

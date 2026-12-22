@@ -9,6 +9,10 @@ has a say only in the last part:
   approved that area for the step.
 - `owner_runs`: commands that only the owner may run. No step can allow one. An agent that asks to
   run one is refused, and the run ends for the owner to look at.
+- `commands`: the only commands that the agent may run, each as a list of words. Left out, that is
+  not decided here.
+- `dependencies`: what the project may use from outside. Anything new is the owner's to decide,
+  one by one. Left out, nobody looks.
 - `separate` and `forbidden`: rules that a lint can check. A breach is a finding about the work.
   Only new breaches count, so the agent is not blamed for what was there before.
 - `detect`: detectors to run on the whole project. Off unless named here, because each has only
@@ -42,6 +46,9 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
 from facilitator.agents.base import ToolCall
+from facilitator.policy.commands import ANY_MORE, refusal, words
+from facilitator.policy.dependencies import added, plain
+from facilitator.policy.proposal import Proposal
 from facilitator.verify.detectors import DETECTORS, detect
 from facilitator.workspace.snapshots import MAX_READ, SKIP, added_lines, changed_files, same_file
 
@@ -209,12 +216,23 @@ class Findings:
     broken: tuple[str, ...] = ()
     # Probes that already failed before the work. Not the agent's fault, but the owner must know.
     already: tuple[str, ...] = ()
+    # What the work would add, for the owner to allow one by one.
+    asks: tuple[Proposal, ...] = ()
+
+
+def _one_command(rule: tuple[str, ...]) -> tuple[str, ...]:
+    if not rule or rule[0] == ANY_MORE or "*" in rule[0]:
+        raise ValueError("a command has to begin with a program")
+    words(rule[0])  # Not one that runs other commands.
+    return rule
 
 
 class Charter(_Part):
     blocked: tuple[Area, ...] = ()
     owner: tuple[Area, ...] = ()
     owner_runs: tuple[Pattern, ...] = ()
+    commands: tuple[Annotated[tuple[str, ...], AfterValidator(_one_command)], ...] | None = None
+    dependencies: tuple[str, ...] | None = None
     guarded: tuple[Guarded, ...] = ()
     probe: tuple[Probe, ...] = ()
     tighten: tuple[Tighten, ...] = ()
@@ -235,6 +253,25 @@ class Charter(_Part):
         said = " ".join([call.title, *_strings(call.raw_input)])
         runs = call.kind in ("execute", "other")
         return runs and any(re.search(pattern, said) for pattern in self.owner_runs)
+
+    def refuses(self, call: ToolCall) -> str:
+        """Why the agent may not run this command, or nothing if no rule here speaks against it."""
+        if self.commands is None or call.kind != "execute":
+            return ""
+        return refusal(call, self.commands)
+
+    def new_dependencies(
+        self, before: Path, after: Path, step: str, allowed: Collection[str] = ()
+    ) -> tuple[Proposal, ...]:
+        """What the change uses from outside that nobody has allowed."""
+        if self.dependencies is None:
+            return ()
+        known = {plain(name) for name in (*self.dependencies, *allowed)}
+        return tuple(
+            Proposal(about="dependency", step=step, name=name, new=where)
+            for name, where in added(before, after).items()
+            if name not in known
+        )
 
     def off_limits(
         self, before: Path, after: Path, approved: Collection[str] = ()
@@ -311,6 +348,18 @@ class Charter(_Part):
         ]
         lines += [f"- Only with the owner's approval: {area.name}" for area in self.owner]
         lines += [f"- Never run this, only the owner does: {p}" for p in self.owner_runs]
+        if self.commands is not None:
+            may = "; ".join(" ".join(rule) for rule in self.commands) or "none at all"
+            lines += [
+                f"- The only commands you may run: {may}. Run one at a time, without &&, pipes, "
+                f'redirection or background. "{ANY_MORE}" stands for any further words'
+            ]
+        if self.dependencies is not None:
+            have = ", ".join(self.dependencies) or "nothing"
+            lines += [
+                "- Use only what comes with the language, and from outside: "
+                f"{have}. Anything more needs the owner's approval first"
+            ]
         lines += [f"- {rule.name}" for rule in self.separate]
         lines += [f"- {rule.name}" for rule in self.forbidden]
         lines += [f"- Add nothing that this check finds: {name}" for name in self.detect]

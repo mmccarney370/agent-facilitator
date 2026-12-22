@@ -14,14 +14,16 @@ import asyncio
 import json
 import re
 from base64 import b64decode, b64encode
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from fnmatch import fnmatch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from facilitator.policy.proposal import Proposal
 from facilitator.verify import trials
 from facilitator.verify.evidence import CheckResult, RequirementCheck, _run, run_requirement_checks
+from facilitator.verify.older import changes, put_in
 from facilitator.verify.opinion import compare, pack, texts
 from facilitator.verify.reviewer import Ask, write_checks
 from facilitator.verify.second import meets_examples, write_solution, write_trial
@@ -113,8 +115,22 @@ def _from_text(text: str) -> dict[str, bytes]:
     return {name: b64decode(content) for name, content in json.loads(text).items()}
 
 
+@dataclass(frozen=True)
+class Said:
+    """Which changes to older tests the owner allowed, in the order they said it."""
+
+    allowed: Sequence[Proposal] = ()
+    committed: Collection[str] = ()  # The steps whose work is in the last commit.
+
+
+MOST_ALONE = 8  # So many changed tests are tried one by one, to see which of them matter.
+
+
 class Judge:
     """Call it at each stop, as the `verify` of a session."""
+
+    # Where the owner's answers come from. Only the build that owns the history sets it.
+    said: Callable[[], Said] = staticmethod(Said)
 
     def __init__(
         self,
@@ -155,7 +171,7 @@ class Judge:
 
     async def __call__(self, step: Step, before: Path, after: Path, claimed: bool) -> Judged:
         written = await self.prepare(step, before)
-        older, kept = await self._older(before, after)
+        older, kept, asks = await self._older(step, before, after)
         found, details = await self._checks(step, before, after, written)
         ran = [one.ran for one in found]
         by_checks, reasons = explain(step, ran, details)
@@ -178,6 +194,7 @@ class Judge:
             false_claim=claimed and state == "not_done",
             checks=tuple(found),
             evidence=Evidence(second, older, kept),
+            asks=asks,
         )
 
     async def again(self, step: Step, kept: Evidence, then: Path, now: Path) -> Evidence:
@@ -204,33 +221,65 @@ class Judge:
             return None
         if self._suite is None or not was.files:
             return was
-        code, output = await self._run_with(self._suite, _from_text(kept.texts[was.files]), now)
+        said = self.said()
+        # Also what later steps were allowed to change, or their work would break this one.
+        allowed = [one for one in said.allowed if one.step in said.committed]
+        tests, used = put_in(_from_text(kept.texts[was.files]), allowed)
+        was = was.model_copy(update={"allowed": used})
+        code, output = await self._run_with(self._suite, tests, now)
         if code == 0:
             return was.model_copy(update={"state": "passed", "why": ""})
         if was.state in ("failed before", "none"):  # They never passed, so nothing broke them.
             return was
         return was.model_copy(update={"state": "failed", "why": output})
 
-    async def _older(self, before: Path, after: Path) -> tuple[OlderTests, dict[str, str]]:
-        """What the tests from before the step say about the work, and their text."""
+    async def _older(
+        self, step: Step, before: Path, after: Path
+    ) -> tuple[OlderTests, dict[str, str], tuple[Proposal, ...]]:
+        """What the tests from before the step say about the work, their text, and what to ask."""
         if self._suite is None:
-            return OlderTests(state="none"), {}
-        tests = _tests_in(before, self._suite.files)
-        text = _as_text(tests)
+            return OlderTests(state="none"), {}, ()
+        was = _tests_in(before, self._suite.files)
+        text = _as_text(was)
         now = _tests_in(after, self._suite.files)
+        said = self.said()
+        tests, used = put_in(was, [one for one in said.allowed if one.step == step.id])
         found = OlderTests(
             state="passed",
             files=digest(text),
-            changed=tuple(name for name in tests if now.get(name) != tests[name]),
+            changed=tuple(name for name in was if now.get(name) != was[name]),
+            allowed=used,
         )
+        asks: tuple[Proposal, ...] = ()
         code, output = await self._run_with(self._suite, tests, after)
         if code != 0:
             found = found.model_copy(update={"state": "failed", "why": output})
             if (await self._run_suite(self._suite, before))[0] != 0:
                 # Without any tests, most commands fail. A new project starts like that.
-                state = "failed before" if tests else "none"
+                state = "failed before" if was else "none"
                 found = found.model_copy(update={"state": state, "why": ""})
-        return found, {digest(text): text}
+            else:
+                asks = await self._to_ask(self._suite, tests, changes(step.id, tests, now), after)
+        return found, {digest(text): text}, asks
+
+    async def _to_ask(
+        self, suite: Suite, tests: Mapping[str, bytes], changed: Sequence[Proposal], work: Path
+    ) -> tuple[Proposal, ...]:
+        """Which changes the owner would have to allow. None if even all of them do not help."""
+
+        async def passes(some: Sequence[Proposal]) -> bool:
+            with_them, _ = put_in(tests, some)
+            return (await self._run_with(suite, with_them, work))[0] == 0
+
+        if not changed or not await passes(changed):
+            return ()
+        if 1 < len(changed) <= MOST_ALONE:
+            without = [[one for one in changed if one is not left] for left in changed]
+            enough = await asyncio.gather(*map(passes, without))
+            needed = [one for one, fine in zip(changed, enough, strict=True) if not fine]
+            if needed and await passes(needed):
+                return tuple(needed)
+        return tuple(changed)
 
     async def _run_with(
         self, suite: Suite, tests: Mapping[str, bytes], work: Path

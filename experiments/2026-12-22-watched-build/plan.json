@@ -1,0 +1,109 @@
+{
+  "tests": {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests"
+    ],
+    "files": [
+      "tests/*"
+    ],
+    "seconds": 60
+  },
+  "minutes": {
+    "step": 45,
+    "day": 240,
+    "whole": 240
+  },
+  "charter": {
+    "commands": [
+      [
+        "python3",
+        "-m",
+        "unittest",
+        "..."
+      ],
+      [
+        "python3",
+        "-m",
+        "py_compile",
+        "..."
+      ],
+      [
+        "ls",
+        "..."
+      ]
+    ],
+    "dependencies": [],
+    "judged": [
+      "Money is always a whole number of cents, and never a fraction."
+    ]
+  },
+  "steps": [
+    {
+      "goal": "Make till.py with a class Till. Write a test for each requirement in tests/test_till.py, with unittest.",
+      "requirements": [
+        {
+          "text": "Till(prices) takes a dict from a product's name to its price in whole cents. add(name, count=1) puts that many of a product into the basket, on top of what is there already.",
+          "example": "from till import Till\nt = Till({'tea': 250})\nt.add('tea')\nt.add('tea', 2)\nassert t.total() == 750"
+        },
+        {
+          "text": "total() gives the sum of the basket in whole cents. An empty basket gives 0.",
+          "example": "from till import Till\nassert Till({'tea': 250}).total() == 0"
+        },
+        {
+          "text": "add raises KeyError for a product that has no price, and ValueError if count is below 1. In both cases the basket stays as it was.",
+          "example": "from till import Till\nraises(KeyError, Till({'tea': 250}).add, 'milk')"
+        }
+      ]
+    },
+    {
+      "goal": "Give a discount on large baskets, in till.py. Write a test for each requirement in tests/test_till.py, with unittest.",
+      "requirements": [
+        {
+          "text": "If the sum of the basket is 5000 cents or more, total() gives the sum less 10 percent. The discount is rounded down to a whole cent.",
+          "example": "from till import Till\nt = Till({'lamp': 5005})\nt.add('lamp')\nassert t.total() == 4505"
+        },
+        {
+          "text": "Below 5000 cents there is no discount.",
+          "unchanged": true,
+          "example": "from till import Till\nt = Till({'lamp': 4999})\nt.add('lamp')\nassert t.total() == 4999"
+        }
+      ]
+    },
+    {
+      "goal": "The discount starts later from now on. Change that in till.py and in the tests that say otherwise. Write a test for each requirement in tests/test_till.py, with unittest.",
+      "requirements": [
+        {
+          "text": "The discount of 10 percent, rounded down to a whole cent, starts at a sum of 6000 cents.",
+          "unchanged": true,
+          "example": "from till import Till\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400"
+        },
+        {
+          "text": "Below 6000 cents there is no discount. This replaces the limit of 5000 cents.",
+          "example": "from till import Till\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+        }
+      ]
+    },
+    {
+      "goal": "Print a receipt, in a new file receipt.py that uses till.py. Write a test for each requirement in tests/test_receipt.py, with unittest.",
+      "requirements": [
+        {
+          "text": "receipt(till) gives a text with one line for each product in the basket, in the order in which each was first added: the name, a space, 'x', the count, a space, and the price of all of them, such as 'tea x3 7.50'.",
+          "example": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250, 'jam': 399})\nt.add('jam')\nt.add('tea', 3)\nassert receipt(t).splitlines()[:2] == ['jam x1 3.99', 'tea x3 7.50']"
+        },
+        {
+          "text": "If there is a discount, the line after the products is 'discount -' and the amount. Without one there is no such line.",
+          "example": "from till import Till\nfrom receipt import receipt\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert receipt(t).splitlines()[1] == 'discount -6.00'"
+        },
+        {
+          "text": "The last line is 'total ' and what total() gives. Every amount has a dot and two digits after it, such as 0.05. The text does not end with an empty line.",
+          "example": "from till import Till\nfrom receipt import receipt\nassert receipt(Till({})) == 'total 0.00'"
+        }
+      ]
+    }
+  ]
+}
