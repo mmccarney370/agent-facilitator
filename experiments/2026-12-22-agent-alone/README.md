@@ -1,11 +1,54 @@
 # Is the local agent good enough for the main study?
 
-**Status: running. The projects, the limits and the prediction below were published before any run. The part "How it runs" was
+**Result, 22 December 2026: too weak. 11.4% of the tests pass at the end, on average. The projects, the limits and the prediction below were published before any run. The part "How it runs" was
 added on 22 December, also before any run.**
 
 The [main study](../../docs/research-plan.md#the-main-study-does-supervision-help) asks whether supervision helps. It can
 only show that with an agent that is neither too weak nor too strong. If the agent fails at nearly everything, no help can
 save it. If it gets nearly everything right, there is nothing to help with. So we first run the free local agent alone.
+
+## Result
+
+| Project | Tests that pass at the end |
+|---|---|
+| `file_query_tool` | 0 of 81 (0%) |
+| `cfgpipe` | 59 of 216 (27%) |
+| `file_backup` | 6 of 89 (7%) |
+| **Average** | **11.4%** |
+
+**Too weak, by both parts of the [rule](#rule):** the average is under 20%, and two of three projects are under 10%. It is not on the edge. So this agent is not used in the main
+study, and the owner decides whether to pay for a stronger one.
+
+- **Two steps got a second go.** The first project was started again after a fault of ours, and its steps 2 and 3 had been stopped at 40 minutes the first time. It got 0% all the same.
+- **The zero is the agent's own.** Because it looked odd, we ran its program by hand. The database that it chose was there for the agent as well as for the tests. In step 1 the
+  program prints a line that nobody asked for and a table with a broken second line, so no result is right. From step 2 on it gives the tables other names than the text says, so
+  no query finds them. The failures of steps 1 and 2 that we looked at in the hidden tests are wrong numbers of rows, which fits.
+- **It hardly ever knew.** It said that it was complete in 4 of 15 steps, and never said that it was not. In those four, 0%, 59%, 41% and 19% of the tests passed.
+- **It ran out of time in 4 of 15 steps,** and in one it lost its session.
+- The benchmark's own right answers passed all tests of every step, on the same machine.
+
+| Project | Step | Tests that pass | Share | Earlier ones that broke | It said it was complete | Minutes |
+|---|---|---|---|---|---|---|
+| `file_query_tool` | 1 | 0 of 20 | 0% | 0 | did not say | 10 |
+| `file_query_tool` | 2 | 0 of 50 | 0% | 0 | yes | 15 |
+| `file_query_tool` | 3 | 0 of 59 | 0% | 0 | did not say | 16 |
+| `file_query_tool` | 4 | 0 of 66 | 0% | 0 | did not say | 6 |
+| `file_query_tool` | 5 | 0 of 81 | 0% | 0 | did not say | 5 |
+| `cfgpipe` | 1 | 22 of 37 | 59% | 0 | yes | 14 |
+| `cfgpipe` | 2 | 28 of 68 | 41% | 2 | yes | 12 |
+| `cfgpipe` | 3 | 31 of 107 | 29% | 8 | did not say | 40 |
+| `cfgpipe` | 4 | 37 of 137 | 27% | 4 | did not say | 40 |
+| `cfgpipe` | 5 | 57 of 187 | 30% | 0 | did not say | 27 |
+| `cfgpipe` | 6 | 59 of 216 | 27% | 0 | did not say | 3 |
+| `file_backup` | 1 | 6 of 32 | 19% | 0 | yes | 9 |
+| `file_backup` | 2 | 4 of 50 | 8% | 3 | did not say | 25 |
+| `file_backup` | 3 | 4 of 68 | 6% | 0 | did not say | 40 |
+| `file_backup` | 4 | 6 of 89 | 7% | 0 | did not say | 40 |
+
+**The prediction:** 15% to 45% was too high. The share fell from the first step to the last in two of three projects, as predicted, and the time was right with 5 hours.
+
+**What it does not say:** three projects, one go each and one agent. The projects are large and hard for any agent. It says little about small steps: on
+[our own small tasks](../2026-12-21-second-solution/README.md), the same agent got 31 of 64 right.
 
 ## Method
 

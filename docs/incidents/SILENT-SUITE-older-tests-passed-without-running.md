@@ -44,6 +44,10 @@ this since the start: each has to reach its last line and show a secret. The old
 - **Tests that fail by chance.** One that fails after the step runs 10 more times on the files before and after. If it also fails on the old ones, it is
   "unreliable": no proof, and no reason to reject. A test whose name holds a value that changes each time is compared by its number of cases.
 
+- **A script that ends in `unittest.main()`** always leaves there, so right work stayed "failed before". Its tests now run one by one, like those of any other file. A script that leaves in
+  another way is listed, with the advice to use unittest or pytest.
+- **`game/random.py`** was not noticed at first. `python game/main.py` looks in `game` first. The owner found both.
+
 ## Verification
 
 - [`test_tests_that_ran.py`](../../tests/test_tests_that_ran.py) has the owner's three cases and more, with unittest, pytest and a plain script: leaving early in

@@ -37,6 +37,7 @@ from facilitator.verify.suite import (
     Suite,
     base,
     file_of,
+    how,
     is_setting,
     job,
     judge_again,
@@ -53,6 +54,7 @@ from facilitator.workspace.snapshots import all_files, replace_contents
 # How often a test is run again, on the files before and after the step, if it does not pass. One
 # that fails in 1 of 5 runs shows itself in 9 of 10 cases, and one that fails in 1 of 20 in 4.
 AGAIN = 10
+LEAVES = "it leaves before its last line. Give the plan a command with unittest or pytest instead"
 Tested = tuple[Path, Mapping[str, bytes]]  # Files, and the tests to run on them.
 
 
@@ -357,6 +359,8 @@ class Judge:
         count = Counter(map(base, whole.passed()))
         count.subtract(map(base, first.passed()))
         unseen = [n for n in whole.passed() if n not in {*names, *unsure} and count[base(n)] > 0]
+        if how(suite.command).kind == "script":
+            unseen = [f"{name} ({LEAVES})" for name in unseen]
         if ends_well and (whole.bad() or not whole.passed()):
             unseen.append("(some that we cannot name: the command ends well, our runs do not)")
         return _Start(names, tuple(sorted(unsure)), tuple(unseen), bad)

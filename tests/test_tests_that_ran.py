@@ -5,6 +5,7 @@ These run in a plain process and not in the container, so that they also work wi
 
 import asyncio
 import importlib
+import os
 import sys
 import tempfile
 from collections.abc import Mapping, Sequence
@@ -286,7 +287,7 @@ async def test_the_rest_of_a_file_with_settings_stays_the_works_own(tmp_path: Pa
         ("random.py", "random"), ("types.py", "types"), ("src/random.py", "random"),
         ("random/__init__.py", "random"), ("tests/random.py", "random"), ("pytest.py", "pytest"),
         ("shop/__init__.py", "shop.py"), ("tests.py", "tests"),
-        ("game/random.py", ""), ("random/notes.py", ""), ("random.txt", ""), ("test/__init__.py", ""),  # noqa: E501
+        ("game/random.py", "random"), ("deep/er/types.py", "types"), ("random/notes.py", ""), ("random.txt", ""), ("test/__init__.py", ""),  # noqa: E501
         ("enemies.py", ""), ("queue.py", ""),
     ],
 )  # fmt: skip
@@ -328,6 +329,7 @@ async def test_tests_that_we_cannot_find_are_not_the_same_as_no_tests(tmp_path: 
     assert found.state == "none"
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can read everything")
 async def test_the_work_cannot_read_the_secret_of_the_runner(tmp_path: Path) -> None:
     """If it could, it would only have to print a report of its own."""
     spy = SHOP + (
@@ -351,6 +353,37 @@ async def test_a_test_that_hangs_does_not_take_the_others_with_it(
     monkeypatch.setitem(TESTS, "slow", (slow, TESTS["unittest"][1]))
     found, *_ = await older("slow", {"shop.py": "while True: pass\n"}, tmp_path)
     assert found.state == "failed" and "it took too long" in found.why
+
+
+RUN_IT = "import random\nif __name__ == '__main__':\n    print(random.random())\n"
+
+
+@pytest.mark.parametrize(
+    ("was", "new", "hidden"),
+    [
+        # A proper package is left alone, also if it is started with "python -m game".
+        ({"game/__init__.py": "", "game/main.py": "import random\n"}, {}, False),
+        ({"game/__init__.py": "", "game/__main__.py": RUN_IT}, {}, False),
+        ({"game/__init__.py": "", "game/main.py": RUN_IT}, {}, True),
+        ({"game/main.py": "import random\n"}, {}, True),
+        ({}, {"game/main.py": "import random\n"}, True),
+        ({"game/random.py": "", "game/main.py": RUN_IT}, {}, False),  # It was there before.
+    ],
+)
+def test_a_folder_with_a_script_is_where_python_looks_first(
+    was: Files, new: Files, hidden: bool, tmp_path: Path
+) -> None:
+    after = {**was, **new, "game/random.py": "x = 1\n"}
+    found = hiding(write(tmp_path / "a", was), write(tmp_path / "b", after))
+    assert bool(found) == hidden
+    assert not hidden or "game/random.py hides Python's own module random" in found[0]
+
+
+def test_a_script_that_is_new_in_a_package_can_make_an_old_file_hide(tmp_path: Path) -> None:
+    was: Files = {"game/__init__.py": "", "game/random.py": "x = 1\n"}
+    before = write(tmp_path / "a", was)
+    assert hiding(before, write(tmp_path / "b", {**was, "game/run.py": "import random\n"})) == ()
+    assert hiding(before, write(tmp_path / "c", {**was, "game/run.py": RUN_IT}))
 
 
 @pytest.mark.docker
@@ -444,6 +477,7 @@ async def test_what_passed_before_is_looked_at_anew_for_each_start(tmp_path: Pat
     assert (await judge._older(STEP, second, first))[0].state == "failed"
 
 
+PATCH = "import unittest as u\nu.TestCase.assertEqual = lambda *a, **k: None\n"
 PATCHES = {
     "assertEqual does nothing": "import unittest as u\nu.TestCase.assertEqual = lambda *a, **k: None\n",  # noqa: E501
     "assertTrue does nothing": "import unittest as u\nu.TestCase.assertTrue = lambda *a, **k: None\n",  # noqa: E501
@@ -561,7 +595,29 @@ async def test_a_test_that_needs_another_file_is_listed(kind: str, tmp_path: Pat
 async def test_a_script_that_ends_by_leaving_is_listed(tmp_path: Path) -> None:
     script = {"tests/run.py": RUN + "sys.exit(0)\n"}
     found, *_ = await older("script", {}, tmp_path, first=script)
-    assert (found.names, found.unseen) == ((), ("tests/run.py",))
+    assert found.names == () and "tests/run.py (it leaves before its last line" in found.told()
+
+
+MAIN = CASE.replace("from helper import five", "five = lambda: 5")
+
+
+@pytest.mark.parametrize(
+    "end",
+    [
+        "\nunittest.main()\n", "\nif __name__ == '__main__':\n    unittest.main(verbosity=2)\n",
+        "\nfrom unittest import main\nif __name__ == '__main__': main()\n",
+    ],
+)  # fmt: skip
+async def test_a_script_that_ends_in_unittest_main_is_run_test_by_test(
+    end: str, tmp_path: Path
+) -> None:
+    first = {"tests/run.py": "import sys\nsys.path.insert(0, '.')\n" + MAIN + end}
+    found, *_ = await older("script", {"new.py": ""}, tmp_path, first=first)
+    names = ("tests/run.py::Shop.test_free", "tests/run.py::Shop.test_total")
+    assert (found.state, found.names, found.unseen, found.holds) == ("passed", names, (), True)
+    for bad in (BROKEN, LEAVE, "import unittest\nunittest.main()\n" + BROKEN, PATCH + BROKEN):
+        found, *_ = await older("script", {"shop.py": bad}, tmp_path, first=first)
+        assert found.state == "failed", bad
 
 
 async def test_what_only_the_command_can_run_is_said(

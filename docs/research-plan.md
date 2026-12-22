@@ -94,7 +94,8 @@ worth of work, and between 360 and 540 if C needs 1.5 to 2.5 times as much.
 **To make the guesses smaller first**, the owner has agreed to the free one ([plan and
 limits](../experiments/2026-12-22-agent-alone/README.md)): run arm A once on three projects, about 17 steps. That is free with the local agent
 and takes 4 to 11 hours. With a stronger one it costs $15 to $30. It shows whether the agent is good enough for the study to mean
-anything, and those projects are not used again.
+anything, and those projects are not used again. **Done on 22 December 2026: the free agent is too weak.** On average, 11.4% of the tests passed at the end. The limit was 20%. So the
+study needs a stronger agent, and the owner decides about that.
 
 Not settled yet:
 

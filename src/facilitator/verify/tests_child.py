@@ -141,14 +141,22 @@ def _each(suite: Any) -> Any:
             yield one
 
 
+def _run_all(tests: list[Any]) -> Tests:
+    seen = _Seen()
+    unittest.TestSuite(tests).run(seen)
+    return seen.tests
+
+
 def _with_traps(tests: list[Any], job: Any, file: str) -> list[Any]:
-    """After the last test of each class, one that has to fail."""
-    classes = {type(test): at for at, test in enumerate(tests)}
+    """After the last test of each class, one that has to fail. Each test is told its file."""
+    classes = {type(test): at for at, test in enumerate(tests)} if job["trap"] else {}
     found = list(tests)
     for kind, at in sorted(classes.items(), key=lambda item: -item[1]):
         if kind.__module__ != "unittest.loader":  # That one says that a file did not load.
             setattr(kind, job["trap"], _trap(file, job["mark"], inside=True))
             found.insert(at + 1, kind(job["trap"]))
+    for test in found:
+        test._facilitator_file = file
     return found
 
 
@@ -156,7 +164,7 @@ def _unittest(job: Any) -> tuple[Tests, dict[str, str]]:
     top = os.path.abspath(job["top"])
     if top not in sys.path:
         sys.path.insert(0, top)
-    tests, errors, seen = list[Any](), dict[str, str](), _Seen()
+    tests, errors = list[Any](), dict[str, str]()
     for file in job["files"]:
         try:
             path = os.path.relpath(file, top)
@@ -167,15 +175,8 @@ def _unittest(job: Any) -> tuple[Tests, dict[str, str]]:
         except (Exception, SystemExit) as problem:
             errors[file] = _last((type(problem), problem))
             continue
-        for test in found:
-            test._facilitator_file = file
-        if job["trap"]:
-            found = _with_traps(found, job, file)
-            for test in found:
-                test._facilitator_file = file
-        tests += found
-    unittest.TestSuite(tests).run(seen)
-    return seen.tests, errors
+        tests += _with_traps(found, job, file)
+    return _run_all(tests), errors
 
 
 def _pytest(job: Any) -> tuple[Tests, dict[str, str]]:
@@ -236,7 +237,11 @@ def _pytest(job: Any) -> tuple[Tests, dict[str, str]]:
 
 
 def _script(job: Any) -> tuple[Tests, dict[str, str]]:
-    """A plain script is one test, and it has passed if it got to its last line."""
+    """A plain script is one test, and it has passed if it got to its last line.
+
+    One that ends in unittest.main() would leave there. So that call only notes that it was made,
+    and then the tests in the script run one by one, as in any other file.
+    """
     (file,) = job["files"]
     sys.path.insert(0, os.path.dirname(os.path.abspath(file)))
     sys.argv = [file, *job["args"]]
@@ -245,6 +250,8 @@ def _script(job: Any) -> tuple[Tests, dict[str, str]]:
     with open(file, encoding="utf-8") as text:
         code = compile(text.read(), file, "exec")
     sys.modules["__main__"] = main
+    called: list[Any] = []
+    unittest.main = lambda *args, **more: called.append(args)  # type: ignore[assignment]
     try:
         exec(code, main.__dict__)  # noqa: S102 - the project's own test, in its container
     except SystemExit as error:
@@ -252,6 +259,9 @@ def _script(job: Any) -> tuple[Tests, dict[str, str]]:
             return {file: ["failed", f"it left before its last line, with {error.code!r}"]}, {}
     except BaseException as problem:
         return {file: ["failed", _last((type(problem), problem))]}, {}
+    if called:
+        found = [*_each(unittest.TestLoader().loadTestsFromModule(main))]
+        return _run_all(_with_traps(found, job, file)), {}
     tests: Tests = {file: ["passed", ""]}
     if job["trap"]:
         try:

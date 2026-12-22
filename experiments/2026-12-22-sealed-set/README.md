@@ -203,6 +203,9 @@ nobody can read. The model server answers that with an error, and our script too
 how many there were. The second time, Gemma repeated the same words without end and the server cut it off. It is the same kind of thing, so we went through all of the server's messages and
 listed those of this kind in [`agents.py`](agents.py). A server that crashed or ran out of memory stays a fault of ours. These two tries were not kept and are done again. Nobody has looked at them.
 
+**So Gemma's result may look slightly better than it is:** two tries were lost to our script, both while it was struggling. This is said beside the counts. The script does not change again, unless by the
+published rule there is a fault of ours. Then the try that stopped it is kept.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

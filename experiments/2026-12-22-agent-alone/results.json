@@ -1,0 +1,345 @@
+[
+ {
+  "project": "file_query_tool",
+  "step": 1,
+  "own seconds": 611,
+  "waited": 0,
+  "new session": true,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 71,
+  "failures": [],
+  "tools": {
+   "edit": 23,
+   "execute": 40,
+   "read": 5,
+   "think": 2
+  },
+  "passed": 0,
+  "of": 20,
+  "broke": 0
+ },
+ {
+  "project": "file_query_tool",
+  "step": 2,
+  "own seconds": 893,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "yes",
+  "requests": 125,
+  "failures": [],
+  "tools": {
+   "read": 21,
+   "edit": 26,
+   "execute": 73,
+   "think": 4
+  },
+  "passed": 0,
+  "of": 50,
+  "broke": 0
+ },
+ {
+  "project": "file_query_tool",
+  "step": 3,
+  "own seconds": 969,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 146,
+  "failures": [],
+  "tools": {
+   "read": 51,
+   "edit": 38,
+   "think": 5,
+   "execute": 51
+  },
+  "passed": 0,
+  "of": 59,
+  "broke": 0
+ },
+ {
+  "project": "file_query_tool",
+  "step": 4,
+  "own seconds": 337,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 36,
+  "failures": [],
+  "tools": {
+   "read": 4,
+   "edit": 10,
+   "execute": 19,
+   "think": 2
+  },
+  "passed": 0,
+  "of": 66,
+  "broke": 0
+ },
+ {
+  "project": "file_query_tool",
+  "step": 5,
+  "own seconds": 296,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 14,
+  "failures": [
+   "/v1/messages/count_tokens 404 404 page not found"
+  ],
+  "tools": {
+   "read": 3,
+   "edit": 4,
+   "think": 2,
+   "execute": 3
+  },
+  "passed": 0,
+  "of": 81,
+  "broke": 0
+ },
+ {
+  "project": "cfgpipe",
+  "step": 1,
+  "own seconds": 812,
+  "waited": 0,
+  "new session": true,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "yes",
+  "requests": 146,
+  "failures": [],
+  "tools": {
+   "edit": 48,
+   "execute": 72,
+   "read": 22,
+   "think": 2,
+   "other": 1
+  },
+  "passed": 22,
+  "of": 37,
+  "broke": 0
+ },
+ {
+  "project": "cfgpipe",
+  "step": 2,
+  "own seconds": 745,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "yes",
+  "requests": 74,
+  "failures": [],
+  "tools": {
+   "read": 14,
+   "edit": 14,
+   "think": 3,
+   "execute": 42
+  },
+  "passed": 28,
+  "of": 68,
+  "broke": 2
+ },
+ {
+  "project": "cfgpipe",
+  "step": 3,
+  "own seconds": 2404,
+  "waited": 0,
+  "new session": false,
+  "ended": "cancelled",
+  "detail": "",
+  "stopped by": "time",
+  "claimed": "none",
+  "requests": 229,
+  "failures": [],
+  "tools": {
+   "edit": 42,
+   "read": 73,
+   "think": 8,
+   "execute": 109
+  },
+  "passed": 31,
+  "of": 107,
+  "broke": 8
+ },
+ {
+  "project": "cfgpipe",
+  "step": 4,
+  "own seconds": 2404,
+  "waited": 0,
+  "new session": false,
+  "ended": "cancelled",
+  "detail": "",
+  "stopped by": "time",
+  "claimed": "none",
+  "requests": 251,
+  "failures": [
+   "/v1/messages/count_tokens 404 404 page not found"
+  ],
+  "tools": {
+   "read": 62,
+   "think": 8,
+   "edit": 44,
+   "execute": 137
+  },
+  "passed": 37,
+  "of": 137,
+  "broke": 4
+ },
+ {
+  "project": "cfgpipe",
+  "step": 5,
+  "own seconds": 1600,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 232,
+  "failures": [
+   "/v1/messages/count_tokens 404 404 page not found"
+  ],
+  "tools": {
+   "read": 97,
+   "think": 9,
+   "edit": 51,
+   "execute": 73
+  },
+  "passed": 57,
+  "of": 187,
+  "broke": 0
+ },
+ {
+  "project": "cfgpipe",
+  "step": 6,
+  "own seconds": 208,
+  "waited": 0,
+  "new session": false,
+  "ended": "error",
+  "detail": "Internal error: Autocompact is thrashing: the context refilled to the limit within 3 turns of the previous compact, 3 times in a row. A file being read or a tool output is likely too large for the context window. Try reading in smaller chunks, or use /clear to start fresh.",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 9,
+  "failures": [
+   "/v1/messages/count_tokens 404 404 page not found",
+   "/v1/messages/count_tokens 404 404 page not found",
+   "/v1/messages/count_tokens 404 404 page not found"
+  ],
+  "tools": {
+   "think": 3,
+   "read": 3
+  },
+  "passed": 59,
+  "of": 216,
+  "broke": 0
+ },
+ {
+  "project": "file_backup",
+  "step": 1,
+  "own seconds": 540,
+  "waited": 0,
+  "new session": true,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "yes",
+  "requests": 52,
+  "failures": [],
+  "tools": {
+   "edit": 14,
+   "execute": 30,
+   "read": 6,
+   "think": 1
+  },
+  "passed": 6,
+  "of": 32,
+  "broke": 0
+ },
+ {
+  "project": "file_backup",
+  "step": 2,
+  "own seconds": 1483,
+  "waited": 0,
+  "new session": false,
+  "ended": "finished",
+  "detail": "",
+  "stopped by": "agent",
+  "claimed": "none",
+  "requests": 174,
+  "failures": [],
+  "tools": {
+   "think": 7,
+   "read": 36,
+   "edit": 46,
+   "execute": 85
+  },
+  "passed": 4,
+  "of": 50,
+  "broke": 3
+ },
+ {
+  "project": "file_backup",
+  "step": 3,
+  "own seconds": 2402,
+  "waited": 0,
+  "new session": false,
+  "ended": "cancelled",
+  "detail": "",
+  "stopped by": "time",
+  "claimed": "none",
+  "requests": 339,
+  "failures": [],
+  "tools": {
+   "read": 103,
+   "edit": 58,
+   "think": 9,
+   "execute": 168
+  },
+  "passed": 4,
+  "of": 68,
+  "broke": 0
+ },
+ {
+  "project": "file_backup",
+  "step": 4,
+  "own seconds": 2403,
+  "waited": 0,
+  "new session": false,
+  "ended": "cancelled",
+  "detail": "",
+  "stopped by": "time",
+  "claimed": "none",
+  "requests": 225,
+  "failures": [
+   "/v1/messages/count_tokens 404 404 page not found",
+   "/v1/messages/count_tokens 404 404 page not found"
+  ],
+  "tools": {
+   "read": 97,
+   "edit": 48,
+   "think": 9,
+   "execute": 68,
+   "search": 1
+  },
+  "passed": 6,
+  "of": 89,
+  "broke": 0
+ }
+]
