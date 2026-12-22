@@ -35,7 +35,9 @@ crash instead of naming a problem. The other 68:
 
 The full output is in [`results.txt`](results.txt).
 
-**Still to come: a new version, scored once.** A later review found that a project could not go on after the owner answered,
+**Two later versions are below. [The second](#second-version-result) and [the third](#third-version-result) both missed.**
+
+**What the second version was for:** A later review found that a project could not go on after the owner answered,
 or after a run was cut off: [STUCK-RECORD](../../docs/incidents/STUCK-RECORD-the-owners-answer-looked-like-a-wrong-record.md).
 None of the cases above goes on from a kept record, so the score did not show it. The next version adds cases that do, and
 is scored on made-up projects that it has not seen. Its code is frozen only once that fault is fixed.
@@ -176,7 +178,7 @@ pass, allows two tries, and a second commit then needs that answer, changed file
 
 **What is new in the test:**
 
-- **Twelve projects and three starts that are new,** in [third_projects.py](third_projects.py), written after the freeze. Ten of the projects have tries in them.
+- **Twelve projects and three starts that are new,** in [third_projects.py](third_projects.py), written after the freeze. All of the projects have tries in them.
   Until the score, only our own bookkeeping has run on them. To have enough cases of each kind, a few text changes were
   moved between them.
 - **A changed past is proven to be one.** Each case of part 3 is compared entry by entry with what the kept point knew, and
@@ -200,6 +202,31 @@ them was the gap of the second version.
 - The bookkeeping and the code come from the same people, so both can share a mistake about what *should* happen.
 - After the owner's answer "try again" was replaced by "accept", a proven commit would still be taken. The record cannot tell which
   came first. The coordinator does not make one. This is known and not tested.
+
+### Third version: result
+
+**Missed, on part 4 only.** Scored once, at commit `33b7211`, with the code under test as it was at `c257eff`. The full
+output is in [`results-third.txt`](results-third.txt).
+
+| Part | Result | |
+|---|---|---|
+| 1. The record matches its sources | 2,142 of 2,142 planned and 600 of 600 random errors found, no false alarm in 155 | Met |
+| 2. The sources support the claim | 504 of 504, and 12 of 12 finished projects allowed to say so | Met |
+| 3. A project goes on | All 480 went on, and all 630 proven changes to the past were noticed | Met |
+| 4. Every order of answers and tries | **5 wrong of 54,584 orders.** All 8,150 commits that should be refused were | **Missed** |
+
+**The five orders share one cause.** A step is withdrawn, and a full pass runs without it. Then it is approved again, and
+a second full pass runs on the same commit. Both cover everything that has to be covered. The record names one of them, and
+picks the one whose name sorts first. Our bookkeeping names the newest. **The next action was right in all five,** so
+nothing would have gone wrong. But the owner's answers name a full pass, so which one the record means should not
+depend on chance. The rule was no wrong order, so the part is missed, and we do not score it again.
+
+Only code that writes every order could find this. None of the 36 projects in the three versions had it.
+
+**Random changes to the sources**, not judged: 442 of 600 were noticed.
+
+**What next:** the record should name the newest full pass, which needs an order of the passes that it can prove. After
+that, a fourth version needs other starts.
 
 ## How to run
 

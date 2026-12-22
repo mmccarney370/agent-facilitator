@@ -1,0 +1,239 @@
+clean: 155 cases, 12 projects, at most 9% from one
+planned: 2142 cases, 12 projects, at most 10% from one
+random: 600 cases, 12 projects, at most 8% from one
+source: 600 cases, 12 projects, at most 8% from one
+planned: a full pass that never was 98, unproven, and accepted by nobody 86, count one too high 155, count one too low 132, an event is missing 155, received shown as approved 68, older text of a step 42, approval of an older version 5, approval without a decision 35, withdrawn shown as valid 101, done and not recorded 132, recorded and never done 35, unproven shown as done 89, wrong commit 134, wrong last commit 134, check result of other files 134, committed although the checks failed 134, failed check shown as passed 112, charter differs from the signed text 154, next action does not follow 155, two errors, and the count still fits 17, two errors that agree 35
+not finished: 504 cases, 12 projects, at most 9% from one
+not finished: later work, not checked again 23, the charter changed 23, the charter changed, and a step fails under it 23, withdrawn, and its code is in 23, reworded and withdrawn, and its code is in 23, to be removed, and its code is in 23, unproven, and nobody accepted it 23, accepted unproven, and then the files changed 23, the rules are broken 23, later work broke another step 22, an undo that holds other files 23, an undo that was never checked 23, an undo broke another step 22, done, and its own example failed 23, done, and nothing was checked 23, done, and every check by the model is missing 23, done, and only one group of checks 23, done, and every check by the model crashed 23, the full pass left out a check 23, the project's own tests fail 23, a removal that changed nothing 23, a removal that left some code 23
+
+| Cases | Found | Of | 95% sure under 1 in 20 missed |
+|---|---|---|---|
+| planned | 2142 | 2142 | yes |
+| random | 600 | 600 | yes |
+| source | 442 | 600 | NO |
+
+False alarms: 0 of 155
+- missed: source, repeat 2, tried again and proven, stop 6
+- missed: source, repeat commits, tried again and proven, stop 6
+- missed: source, remove note, tried again and proven, stop 4
+- missed: source, remove left, tried again and proven, stop 1
+- missed: source, change note, tried again and proven, stop 6
+- missed: source, repeat id, tried again and proven, stop 3
+- missed: source, repeat tries, tried again and proven, stop 3
+- missed: source, repeat 3, tried again and proven, stop 6
+- missed: source, repeat goal, tried again and proven, stop 1
+- missed: source, repeat results, tried again and proven, stop 8
+- missed: source, remove undo_tree, tried again and proven, stop 12
+- missed: source, repeat approved, tried again and proven, stop 8
+- missed: source, repeat id, tried again and proven, stop 1
+- missed: source, repeat goal, tried again and proven, stop 2
+- missed: source, repeat approved, tried again and proven, stop 1
+- missed: source, change message, tried twice, then accepted, stop 4
+- missed: source, repeat goal, tried twice, then accepted, stop 6
+- missed: source, remove undo_tree, tried twice, then accepted, stop 7
+- missed: source, repeat goal, tried twice, then accepted, stop 1
+- missed: source, change message, tried twice, then accepted, stop 12
+- missed: source, swap undo_tree, tried twice, then accepted, stop 8
+- missed: source, repeat 3, tried twice, then accepted, stop 7
+- missed: source, repeat charter, tried twice, then accepted, stop 4
+- missed: source, change tree, tried twice, then accepted, stop 1
+- missed: source, remove approved, tried twice, then accepted, stop 6
+- missed: source, repeat plan, tried twice, then accepted, stop 8
+- missed: source, repeat 4, asked for more tries, stop 13
+- missed: source, remove note, asked for more tries, stop 8
+- missed: source, remove undo_tree, asked for more tries, stop 8
+- missed: source, repeat id, asked for more tries, stop 2
+- missed: source, change message, asked for more tries, stop 4
+- missed: source, remove group, asked for more tries, stop 7
+- missed: source, repeat 0, asked for more tries, stop 14
+- missed: source, remove left, asked for more tries, stop 7
+- missed: source, remove group, asked for more tries, stop 4
+- missed: source, repeat 3, asked for more tries, stop 12
+- missed: source, repeat goal, asked for more tries, stop 2
+- missed: source, repeat commits, asked for more tries, stop 2
+- missed: source, repeat approved, asked for more tries, stop 2
+- missed: source, repeat 2, asked for more tries, stop 4
+- missed: source, change note, asked for more tries, stop 7
+- missed: source, change note, asked for more tries, stop 1
+- missed: source, repeat passes, asked for more tries, stop 1
+- missed: source, repeat 1, asked for more tries, stop 6
+- missed: source, remove note, a try broke another step, stop 8
+- missed: source, repeat plan, a try broke another step, stop 4
+- missed: source, repeat 0, a try broke another step, stop 7
+- missed: source, remove approved, a try broke another step, stop 2
+- missed: source, repeat goal, a try broke another step, stop 10
+- missed: source, repeat 5, a try broke another step, stop 9
+- missed: source, remove approved, a try broke another step, stop 1
+- missed: source, change digest, a try broke another step, stop 5
+- missed: source, repeat id, a try broke another step, stop 2
+- missed: source, repeat results, a try broke another step, stop 8
+- missed: source, remove group, a try broke another step, stop 10
+- missed: source, repeat approved, a try broke another step, stop 6
+- missed: source, remove group, a try broke another step, stop 11
+- missed: source, repeat id, a try broke another step, stop 13
+- missed: source, repeat 0, a try broke another step, stop 5
+- missed: source, remove note, two unproven, two answers, stop 12
+- missed: source, repeat approved, two unproven, two answers, stop 3
+- missed: source, repeat approved, two unproven, two answers, stop 2
+- missed: source, repeat 1, two unproven, two answers, stop 7
+- missed: source, repeat goal, two unproven, two answers, stop 1
+- missed: source, remove note, two unproven, two answers, stop 3
+- missed: source, remove note, two unproven, two answers, stop 12
+- missed: source, remove group, two unproven, two answers, stop 8
+- missed: source, remove approved, two unproven, two answers, stop 4
+- missed: source, remove undoes, two unproven, two answers, stop 12
+- missed: source, repeat requirements, two unproven, two answers, stop 2
+- missed: source, remove group, accepted, then tried after all, stop 4
+- missed: source, repeat approved, accepted, then tried after all, stop 1
+- missed: source, repeat approved, accepted, then tried after all, stop 3
+- missed: source, repeat c4dc60dfa9261970, accepted, then tried after all, stop 9
+- missed: source, repeat 1, accepted, then tried after all, stop 2
+- missed: source, remove approved, accepted, then tried after all, stop 6
+- missed: source, remove group, accepted, then tried after all, stop 3
+- missed: source, remove note, accepted, then tried after all, stop 2
+- missed: source, remove approved, accepted, then tried after all, stop 5
+- missed: source, repeat 3d90365d47dbeb21, accepted, then tried after all, stop 4
+- missed: source, remove 0, a try, then given up, stop 10
+- missed: source, repeat requirements, a try, then given up, stop 4
+- missed: source, repeat plan, a try, then given up, stop 6
+- missed: source, repeat decisions, a try, then given up, stop 4
+- missed: source, change note, a try, then given up, stop 1
+- missed: source, repeat cf25bdbdbe981420, a try, then given up, stop 3
+- missed: source, remove group, a try, then given up, stop 7
+- missed: source, remove approved, a try, then given up, stop 7
+- missed: source, repeat charter, another text instead of a try, stop 3
+- missed: source, repeat charter, another text instead of a try, stop 5
+- missed: source, repeat goal, another text instead of a try, stop 8
+- missed: source, repeat approved, another text instead of a try, stop 1
+- missed: source, repeat 6531614d992bad3e, another text instead of a try, stop 8
+- missed: source, swap 4, another text instead of a try, stop 10
+- missed: source, repeat approved, another text instead of a try, stop 7
+- missed: source, remove approved, another text instead of a try, stop 2
+- missed: source, change note, another text instead of a try, stop 9
+- missed: source, repeat plan, another text instead of a try, stop 5
+- missed: source, repeat id, another text instead of a try, stop 5
+- missed: source, change name, another text instead of a try, stop 11
+- missed: source, remove group, another text instead of a try, stop 3
+- missed: source, repeat commits, another text instead of a try, stop 6
+- missed: source, remove approved, another text instead of a try, stop 3
+- missed: source, change message, another text instead of a try, stop 12
+- missed: source, remove approved, a new charter during the tries, stop 10
+- missed: source, change undo_tree, a new charter during the tries, stop 8
+- missed: source, remove kind, a new charter during the tries, stop 14
+- missed: source, remove approved, a new charter during the tries, stop 13
+- missed: source, repeat 1, a new charter during the tries, stop 1
+- missed: source, repeat id, a new charter during the tries, stop 1
+- missed: source, remove note, a new charter during the tries, stop 10
+- missed: source, repeat id, a new charter during the tries, stop 13
+- missed: source, remove group, a new charter during the tries, stop 13
+- missed: source, remove approved, a new charter during the tries, stop 2
+- missed: source, remove others, broken, mended, unproven, proven, stop 8
+- missed: source, change message, broken, mended, unproven, proven, stop 1
+- missed: source, repeat goal, broken, mended, unproven, proven, stop 8
+- missed: source, remove others, broken, mended, unproven, proven, stop 4
+- missed: source, repeat tries, broken, mended, unproven, proven, stop 6
+- missed: source, repeat 2, broken, mended, unproven, proven, stop 5
+- missed: source, change left, broken, mended, unproven, proven, stop 4
+- missed: source, change note, broken, mended, unproven, proven, stop 6
+- missed: source, swap 1, broken, mended, unproven, proven, stop 2
+- missed: source, repeat requirements, broken, mended, unproven, proven, stop 6
+- missed: source, repeat 1, broken, mended, unproven, proven, stop 10
+- missed: source, change message, broken, mended, unproven, proven, stop 6
+- missed: source, repeat plan, broken, mended, unproven, proven, stop 5
+- missed: source, remove note, broken, mended, unproven, proven, stop 11
+- missed: source, repeat approved, broken, mended, unproven, proven, stop 4
+- missed: source, repeat results, broken, mended, unproven, proven, stop 2
+- missed: source, repeat id, broken, mended, unproven, proven, stop 1
+- missed: source, remove left, undone after a try, stop 8
+- missed: source, repeat commits, undone after a try, stop 1
+- missed: source, repeat approved, undone after a try, stop 10
+- missed: source, repeat requirements, undone after a try, stop 2
+- missed: source, repeat approved, undone after a try, stop 6
+- missed: source, remove kind, undone after a try, stop 5
+- missed: source, repeat goal, undone after a try, stop 4
+- missed: source, remove group, undone after a try, stop 7
+- missed: source, repeat 67f0407e5ac9a218, undone after a try, stop 2
+- missed: source, change name, undone after a try, stop 13
+- missed: source, repeat id, undone after a try, stop 1
+- missed: source, remove undo_tree, undone after a try, stop 9
+- missed: source, remove note, undone after a try, stop 10
+- missed: source, remove group, four steps, one by one, stop 3
+- missed: source, remove group, four steps, one by one, stop 5
+- missed: source, remove left, four steps, one by one, stop 9
+- missed: source, change tree, four steps, one by one, stop 4
+- missed: source, repeat charter, four steps, one by one, stop 5
+- missed: source, repeat approved, four steps, one by one, stop 2
+- missed: source, repeat id, four steps, one by one, stop 3
+- missed: source, remove left, four steps, one by one, stop 8
+- missed: source, remove approved, four steps, one by one, stop 1
+- missed: source, change name, four steps, one by one, stop 2
+- missed: source, remove undo_tree, four steps, one by one, stop 6
+- missed: source, repeat 9e5cbb9d7f709d97, four steps, one by one, stop 3
+- missed: source, remove approved, four steps, one by one, stop 1
+- missed: source, remove group, four steps, one by one, stop 5
+
+Part 1, the record matches its sources: met
+
+| Not finished, because | Noticed | Of |
+|---|---|---|
+| later work, not checked again | 23 | 23 |
+| the charter changed | 23 | 23 |
+| the charter changed, and a step fails under it | 23 | 23 |
+| withdrawn, and its code is in | 23 | 23 |
+| reworded and withdrawn, and its code is in | 23 | 23 |
+| to be removed, and its code is in | 23 | 23 |
+| unproven, and nobody accepted it | 23 | 23 |
+| accepted unproven, and then the files changed | 23 | 23 |
+| the rules are broken | 23 | 23 |
+| later work broke another step | 22 | 22 |
+| an undo that holds other files | 23 | 23 |
+| an undo that was never checked | 23 | 23 |
+| an undo broke another step | 22 | 22 |
+| done, and its own example failed | 23 | 23 |
+| done, and nothing was checked | 23 | 23 |
+| done, and every check by the model is missing | 23 | 23 |
+| done, and only one group of checks | 23 | 23 |
+| done, and every check by the model crashed | 23 | 23 |
+| the full pass left out a check | 23 | 23 |
+| the project's own tests fail | 23 | 23 |
+| a removal that changed nothing | 23 | 23 |
+| a removal that left some code | 23 | 23 |
+
+Really finished, and allowed to say so: 12 of 12
+
+Part 2, the sources support the claim: met
+
+| Going on from a kept record | Right | Of |
+|---|---|---|
+| nothing was changed | 480 | 480 |
+| the record was changed | 60 | 60 |
+| a record from another time | 60 | 60 |
+| the charter it knew was changed | 60 | 60 |
+| a step it knew was changed | 60 | 60 |
+| its last commit is gone | 60 | 60 |
+| a check result is gone | 60 | 60 |
+| a full pass is gone | 60 | 60 |
+| a decision is gone | 60 | 60 |
+| a decision was added to the past | 60 | 60 |
+| a decision was changed | 60 | 60 |
+| a try is gone | 30 | 30 |
+
+95% sure under 1 in 20 changes missed: yes
+
+Part 3, a project goes on, and stops if its past was changed: met
+
+| Every order from | Orders | Wrong | Unasked commits refused |
+|---|---|---|---|
+| after two finished steps | 15641 | 1 | 2732 |
+| already accepted | 15641 | 1 | 2732 |
+| one try used | 23302 | 3 | 2686 |
+after two finished steps: by next action {'ask the owner whether to accept A unproven': 884, 'finished': 2420, 'try again on A': 1803, 'ask the owner whether to keep the code of A': 2302, 'ask the owner about A': 1777, 'ask the owner about the charter': 2119, 'check everything on the last commit': 2389, 'remove the code of A': 683, 'work on A': 661, 'fix A': 604}, refused {'another commit that nobody asked for': 929, 'a try that did not prove it': 1803}
+- wrong: ('retry A, done A, no A, keep A, pass, yes A, pass -A', "full_pass: the record says 'f7e70b1ad05a3068', the sources say 'c97088a570d8c2a4'")
+already accepted: by next action {'finished': 2440, 'try again on A': 1803, 'ask the owner whether to keep the code of A': 2302, 'ask the owner about A': 1777, 'ask the owner about the charter': 2119, 'check everything on the last commit': 2389, 'remove the code of A': 683, 'work on A': 661, 'ask the owner whether to accept A unproven': 864, 'fix A': 604}, refused {'another commit that nobody asked for': 929, 'a try that did not prove it': 1803}
+- wrong: ('retry A, done A, no A, keep A, pass, yes A, pass -A', "full_pass: the record says '5d5766dc2dcf39d6', the sources say '1fd97f0f899f9cb2'")
+one try used: by next action {'try again on A': 2686, 'finished': 3614, 'ask the owner whether to keep the code of A': 3431, 'ask the owner about A': 2645, 'ask the owner about the charter': 3141, 'check everything on the last commit': 3557, 'remove the code of A': 1016, 'work on A': 973, 'ask the owner whether to accept A unproven': 1330, 'fix A': 912}, refused {'a try that did not prove it': 2686}
+- wrong: ('retry A, done A, no A, keep A, pass, yes A, pass -A', "full_pass: the record says '76ee1665057f5f4d', the sources say '712091c42d95c715'")
+- wrong: ('done A, no A, keep A, pass, yes A, pass ?A, no A', "full_pass: the record says 'ee70f1f9a96e7ec2', the sources say 'd76a7d66efb139b3'")
+- wrong: ('done A, no A, keep A, pass, yes A, pass ?A, text A', "full_pass: the record says 'ee70f1f9a96e7ec2', the sources say 'd76a7d66efb139b3'")
+
+Part 4, every order of answers and tries: MISSED

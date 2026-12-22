@@ -10,7 +10,7 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Job | Measured? | Latest result | Bar |
 |---|---|---|---|
 | Understand the brief | No | None | Below |
-| Keep track of the project | **First question** | **Missed.** Met on the first made-up projects, but on twelve new ones 2 false alarms in 139 clean stops. The cause is mended, and a third version comes on new projects | Below |
+| Keep track of the project | **First question** | **Missed.** The third version gave no false alarm in 155 clean stops and missed no error. But in 5 of 54,584 orders of answers it named another full pass than it should, with the right next action | Below |
 | Plan and instruct | No | None | Below |
 | Verify the work | **Yes** | **Met on our own small tasks, not yet confirmed.** 1 of 81 wrong pieces called "done", 76 of 95 correct ones pass | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
