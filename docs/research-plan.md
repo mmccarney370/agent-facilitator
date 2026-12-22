@@ -60,9 +60,43 @@ From SlopCodeBench we would leave out 11 projects, which leaves 25. Four contain
 non-commercial use. Six do not run the older tests at some steps, and that is what we want to measure. In one, the
 authors say that their own solution fails tests. We follow the Apache terms, the stricter of the two.
 
+**They run without a network.** On 21 December 2026 we ran the authors' own solutions for these 25 projects in a container
+with every package built in, 2 GB of memory, one processor and 5 minutes for each step. 129 of 142 steps pass, 124 of
+them the first time. No failure that is left comes from the missing network:
+
+| Projects | Result |
+|---|---|
+| 20 | Every step passes |
+| `pwd_manager` | Passes, but 3 to 5 tests that depend on timing failed on a busy machine |
+| `env_manager` | 1 step fails the same 3 tests each time, also with a network |
+| `dynamic_buffer` | 1 step fails the same 2 tests each time, also with a network. 2 more also run out of time |
+| `mocked_http`, `test_translator` | 2 and 7 steps run out of time. No test that ran failed |
+
+We would use the 20 projects, with 112 steps. Not known: whether the tests that ran out of time would pass. The image has
+to be kept, because the benchmark does not fix all versions. An agent can only use the packages that are in it.
+
+**What the pilot would cost.** An estimate, and nothing has been spent. Eight projects have about 45 steps. Two runs in each
+arm give 90 steps for A. We guess that C needs twice the work of A, and B gets as much as C. That makes about 450 steps'
+worth of work, and between 360 and 540 if C needs 1.5 to 2.5 times as much.
+
+| Agent | Money | Agent's time | Our verifier, on the local card |
+|---|---|---|---|
+| Local, Qwen 3.5 9B | None, apart from power | 90 to 360 hours, on the same card | 20 to 80 hours |
+| Claude Opus 5.6 or Sonnet 5.6 | About $580, between $300 and $950 | 40 to 130 hours, and several can run at once | The same |
+
+- **Money:** the [benchmark's paper](https://arxiv.org/abs/2603.24755) measured $2.17 a step for Opus 4.7 and $1.96 for Sonnet
+  4.6. At [today's prices](https://platform.claude.com/docs/en/about-claude/pricing), and if the newer models use as many
+  tokens, that is $0.85 to $1.75 a step for either. Single steps differed a lot, by about as much as the average itself.
+- **Local time:** a guess of 15 to 40 minutes a step, from 54 tokens a second. Qwen has only done small tasks for us.
+- **Verifier:** 8 minutes for each stop with three sets of checks, and 20 to 26 with second solutions too, measured on small
+  tasks. Larger projects may take longer.
+
+**To make the guesses smaller first:** run arm A once on three projects, about 17 steps. That is free with the local agent
+and takes 4 to 11 hours. With a stronger one it costs $15 to $30. It shows whether the agent is good enough for the study to mean
+anything, and those projects are not used again.
+
 Not settled yet:
 
-- Whether the projects run in our container without a network. By default their evaluation installs packages.
 - How hard they are for our agent. The best published agent passes every test at 14.8% of the steps, so we would count
   the share of requirements met. If the agent is too weak, no arm can matter, and only the pilot shows that.
 - The tests and solutions are public, so a model may know them. Projects of our own that were never published are added
