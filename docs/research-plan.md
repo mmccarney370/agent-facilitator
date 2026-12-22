@@ -12,7 +12,7 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Understand the brief | No | None | Below |
 | Keep track of the project | **First question** | **Missed.** Met on the first made-up projects, but on twelve new ones 2 false alarms in 139 clean stops. The cause is mended, and a third version comes on new projects | Below |
 | Plan and instruct | No | None | Below |
-| Verify the work | **Yes** | **Met on our own tasks, not confirmed.** 1 of 81 wrong pieces called "done", 76 of 95 correct ones pass | [The four limits](../README.md#roadmap), then the sealed set |
+| Verify the work | **Yes** | **Met on our own small tasks, not yet confirmed.** 1 of 81 wrong pieces called "done", 76 of 95 correct ones pass | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
 
 ## The main study: does supervision help?

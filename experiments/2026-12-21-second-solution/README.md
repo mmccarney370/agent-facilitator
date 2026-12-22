@@ -1,6 +1,6 @@
 # Does a second solution find the odd cases that no check tried?
 
-**Result, 22 December 2026: the bar is met.** With second solutions, 1 of 81 wrong pieces was called "done". The checks
+**Result, 22 December 2026: the bar is met on our own small tasks, not yet confirmed.** With second solutions, 1 of 81 wrong pieces was called "done". The checks
 alone called 6 "done". 76 of 95 correct pieces pass, and none is rejected. Counted against the one task where the method
 had nothing to say, 68 pass, which is still over half. **This is not yet proof of 1 in 20:** 1 in 81 also happens often
 enough at a true rate of 5.7%. The [sealed set](#what-comes-next) has to show that. [All results](#result).
@@ -395,7 +395,10 @@ different cases, and those are 7 questions:
 
 ### What comes next
 
-As decided before the run: the setup is frozen, and the sealed set is prepared at the size that 95% needs.
+As decided before the run: the setup is frozen, and the sealed set is prepared at the size that 95% needs. Before the freeze
+the owner made [three changes](../2026-12-22-sealed-set/README.md): one more try for a reply that cannot be used, the stricter
+rule as the primary one, and checks from two groups. On the pieces above, that rule calls 0 of 81 wrong pieces "done" and
+passes 68 of 95 correct ones.
 
 **The added arm below is not run.** Its rule calls it inconclusive if Nemotron's solutions share a mistake in fewer than two
 tasks. Only 1 of its 44 usable solutions was wrong at all, so no two can share one. The run would cost hours and could not

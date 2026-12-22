@@ -224,10 +224,8 @@ async def test_a_reply_that_cannot_be_used_is_asked_for_once_more() -> None:
     def solved(code: str) -> Any:
         return {"files": [{"path": "fee.py", "code": code}]}
 
-    for first in (solved("def fee("), None, {"files": [{"path": "other.py", "code": ""}]}):
-        assert await write_solution(asks(first, solved("x = 1")), STEP, {}, 1) == {
-            "fee.py": "x = 1"
-        }
+    for bad in (solved("def fee("), None, {"files": [{"path": "other.py", "code": ""}]}):
+        assert await write_solution(asks(bad, solved("x = 1")), STEP, {}, 1) == {"fee.py": "x = 1"}
         assert [seed for _, seed in seen] == [1, 5001]
     assert await write_solution(asks(None, None), STEP, {}, 1) is None
 
