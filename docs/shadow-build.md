@@ -1,6 +1,6 @@
 # What a full shadow build still needs
 
-**Status: 22 December 2026. The owner approved the order below. Number 1 is built and tested with scripted replies.** Next is a new project with an engine in Python and a
+**Status: 22 December 2026. The owner approved the order below. Numbers 1 and 2 and part of 5 are built and tested with scripted agents and replies.** Next is a new project with an engine in Python and a
 thin browser screen. In a shadow build a real agent builds it from the brief. The tool judges every stop and tells the agent nothing.
 
 **The short answer: the parts exist, but nothing joins them.** `facilitator setup` is the only command. The session loop and the coordinator have
@@ -11,10 +11,10 @@ only been run with a scripted agent. Until today, nothing turned the measured ve
 | | What is missing | What there is |
 |---|---|---|
 | 1 | ~~The judge of a stop~~ **Built:** [`judge.py`](../src/facilitator/verify/judge.py) joins checks from three groups, second solutions, trials, the owner's examples and the project's own older tests into one verdict on a whole folder. The record [now keeps all of it](incidents/LOST-DOUBT-work-that-was-held-back-counted-as-done.md). Still missing: it does not yet wait or repeat when the machine is overloaded, as the sealed run does | No score on a project of many files |
-| 2 | **A command that starts, stops and goes on with a build,** and says in plain words where it is | Only `setup` |
+| 2 | ~~A command that starts, stops and goes on with a build~~ **Built:** `facilitator start`, `stop` and `status`, in [`build.py`](../src/facilitator/core/build.py). The owner is asked about the charter and each step before anything starts. Only models on this machine are allowed. The agent works on a copy, and the project's own folder is only read | Tested with scripted agents. Never run with a real one |
 | 3 | **From the brief to a signed charter and a plan.** Intake drafts what the brief commits to. Nothing splits it into steps with requirements that can be tested | Intake, never tried with a real model. No planner. For the first build, the plan can be written by hand and signed by the owner |
 | 4 | **An approved example for each requirement.** The verifier met its bar with them, and did not without | Drafting works in experiments. No page where the owner corrects and approves |
-| 5 | **Hard blocks, budgets and a stop button** ([#18](https://github.com/mmccarney370/agent-facilitator/issues/18)). No unattended run on a real project comes before this | The charter's blocks, and time limits for each turn |
+| 5 | **Hard blocks, budgets and a stop button** ([#18](https://github.com/mmccarney370/agent-facilitator/issues/18)). **The button and the time budgets are built,** in [`control.py`](../src/facilitator/core/control.py): for a step, a day and the whole project. Still missing: rules for single commands, and asking before a new dependency. Without those the container is the only wall | The charter's blocks, and time limits for each turn |
 | 6 | **One small build with a real agent, watched by someone** ([#11](https://github.com/mmccarney370/agent-facilitator/issues/11)), on a throwaway project | A scripted agent |
 | 7 | **An agent that is good enough.** With the free one, the run of [Qwen alone](../experiments/2026-12-22-agent-alone/README.md) will say. A paid one, or a login on a plan, has never been tried in our container ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Claude Code and Codex, each with Qwen |
 

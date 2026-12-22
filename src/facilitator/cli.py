@@ -3,12 +3,29 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
+from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import Literal
 
+import aiohttp
+from pydantic import SecretStr, ValidationError
+
+from facilitator.agents.sandboxed import sandboxed_claude, sandboxed_codex
 from facilitator.core import setup as s
+from facilitator.core.build import Build, told
+from facilitator.core.control import Halted
+from facilitator.core.session import SessionAdapter
+from facilitator.policy.permissions import EditsWithinRoot
+from facilitator.verify.judge import Judge, Suite
+from facilitator.verify.probes import prover
+from facilitator.verify.reviewer import ollama
+from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
+from facilitator.workspace.sandbox import WORKSPACE
 
 Ask = Callable[[str], str]
 
@@ -147,6 +164,118 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
     return 0
 
 
+def _build(project: str) -> Build:
+    return Build(s.config_path(Path(project)).parent)
+
+
+def _readable(name: str, text: str) -> str:
+    """What the owner approves, laid out to be read. Nothing in it is left out."""
+    return f"\n--- {name} ---\n{json.dumps(json.loads(text), indent=2, ensure_ascii=False)}"
+
+
+def approve(build: Build, ask: Ask) -> bool:
+    """Ask the owner about each text that they have not approved in this version."""
+    for name, text in build.unsigned():
+        print(_readable(name, text) if text.startswith("{") else f"\n--- {name} ---\n{text}")
+        if ask(f"Do you approve {name}? Type yes: ").strip().lower() != "yes":
+            print(f"{name} is not approved, so nothing was started.")
+            return False
+        build.sign(name, text)
+    return True
+
+
+def _local(key: str, models: Sequence[s.Model]) -> s.Model:
+    """A chosen model, on this machine. Nothing else may be used, so a build cannot cost money."""
+    model = next((one for one in models if one.key == key), None)
+    if model is None:
+        raise ValueError(f"the model {key or '(the default of the agent)'} is not on this machine")
+    if model.cloud or model.api != "ollama":
+        raise ValueError(f"{model.name} is not on this machine's Ollama, and only that is allowed")
+    return model
+
+
+async def _start(build: Build, project: Path) -> int:
+    config = s.load(s.config_path(project))
+    agent, models = config.get("agent"), s.find().models
+    roles = s.recheck(config, models, s.scorecards(), s.machine())
+    if not isinstance(agent, dict) or "check_writer" not in roles:
+        raise ValueError("run `facilitator setup` for this project first")
+    worker, writer = (
+        _local(str(agent["model"]), models),
+        _local(roles["check_writer"].model, models),
+    )
+    key, url = SecretStr("ollama"), f"http://{worker.address}"
+
+    @asynccontextmanager
+    async def start_agent() -> AsyncIterator[SessionAdapter]:
+        if agent["program"] == "claude":
+            upstream = replace(ANTHROPIC, base_url=url)
+            started = sandboxed_claude(build.work, upstream, key, worker.name)
+        elif agent["program"] == "codex":
+            started = sandboxed_codex(build.work, replace(OPENAI, base_url=url), key, worker.name)
+        else:
+            raise ValueError(f"{agent['program']} cannot be run in the container yet")
+        async with started as (adapter, _):
+            yield adapter
+
+    probes = build.plan().charter.probes()
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
+        serving = roles["check_writer"].serving
+        write = ollama(
+            http, f"http://{writer.address}", writer.name,
+            think=serving.thinking, context=serving.context,
+        )  # fmt: skip
+
+        def judge(suite: Suite | None) -> Judge:
+            return Judge(write, suite)
+
+        print("Shadow mode: the verdicts are recorded and change nothing.")
+        print("To stop it from another terminal: facilitator stop, or facilitator stop --now")
+        ended = await build.run(
+            project, start_agent, judge, EditsWithinRoot(WORKSPACE),
+            prover(probes) if probes else None,
+        )  # fmt: skip
+    print(f"Stopped: {ended.why}" if isinstance(ended, Halted) else f"It ended: {told(ended)}")
+    return 0
+
+
+def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
+    build, project = _build(args.project), Path(args.project).resolve()
+    if args.plan:
+        build.take_plan(Path(args.plan).read_text())
+    if not approve(build, ask or input):
+        return 1
+    return asyncio.run(_start(build, project))
+
+
+def stop(args: argparse.Namespace) -> int:
+    build = _build(args.project)
+    if not build.running():
+        print("Nothing is running for this project.")
+        return 0
+    build.button.press("now" if args.now else "after this step")
+    if args.now:
+        print("It is being cut off. The files go back to the last commit.")
+    else:
+        print("It stops after the step that it is on. To stop at once: facilitator stop --now")
+    return 0
+
+
+def status(args: argparse.Namespace) -> int:
+    build = _build(args.project)
+    now = build.status()
+    print("Running" if now.running else "Not running")
+    if now.running and now.pressed:
+        print(f"You asked it to stop: {now.pressed}")
+    for id, goal, how in now.steps:
+        print(f"  {id}  {goal.splitlines()[0][:70]}\n      {how}")
+    print(f"Time used: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all")
+    if now.last and not now.running:
+        print(f"The last run ended: {now.last}")
+    print(f"The files: {build.work}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="facilitator")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -166,12 +295,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--no-check", action="store_true", help="save without asking the chosen models to answer"
     )
     one.add_argument("--config", help="where to save (default: the tool's folder for this project)")
+    for name, what in (
+        ("start", "start a build, or go on with it"),
+        ("stop", "stop a build that is running"),
+        ("status", "say where a build is"),
+    ):
+        more = commands.add_parser(name, help=what)
+        more.add_argument("project", nargs="?", default=".", help="the project folder")
+        if name == "start":
+            more.add_argument("--plan", help="a new plan for the project, as a file")
+        if name == "stop":
+            more.add_argument(
+                "--now", action="store_true", help="do not wait for the end of the step"
+            )
     args = parser.parse_args(argv)
+    if args.command == "setup":
+        try:
+            return setup(args)
+        except (KeyboardInterrupt, EOFError):
+            print("\nNothing was saved.", file=sys.stderr)
+            return 1
     try:
-        return setup(args)
+        return {"start": start, "stop": stop, "status": status}[args.command](args)
     except (KeyboardInterrupt, EOFError):
-        print("\nNothing was saved.", file=sys.stderr)
-        return 1
+        print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)
+    except ValidationError as error:
+        print(f"The plan cannot be used:\n{error}", file=sys.stderr)
+    except (ValueError, RuntimeError, OSError) as error:
+        print(error, file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

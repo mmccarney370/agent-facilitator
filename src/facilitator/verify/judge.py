@@ -194,6 +194,10 @@ class Judge:
             )  # fmt: skip
         return Evidence(second, await self._older_again(kept, now))
 
+    async def suite_passes(self, files: Path) -> bool:
+        """The project's own tests as they are now, for a full pass."""
+        return self._suite is None or (await self._run_suite(self._suite, files))[0] == 0
+
     async def _older_again(self, kept: Evidence, now: Path) -> OlderTests | None:
         was = kept.older
         if was is None or (was.files and self._suite is None):

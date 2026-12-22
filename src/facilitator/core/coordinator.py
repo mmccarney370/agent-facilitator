@@ -21,6 +21,7 @@ from typing import Literal
 
 from facilitator.agents.turn import Decide
 from facilitator.core.history import Choice, TryEnded
+from facilitator.core.message import read
 from facilitator.core.record import (
     CHECK_ALL,
     MAX_TRIES,
@@ -212,7 +213,12 @@ async def run_project(
 
         if shadow:
             follow.choose(acted=False)
-            report = await session(list(plan.values()))
+            # Verdicts change nothing here, so a step that was committed is not done again.
+            built = {read(message).step for _, _, message in snapshots.commits()}
+            left = [step for id, step in plan.items() if id not in built]
+            if not left:
+                return Ended("steps_done")
+            report = await session(left)
             follow.choose(acted=False)
             return Ended(report.outcome, "", tuple(reports))
 

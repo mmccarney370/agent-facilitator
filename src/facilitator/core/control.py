@@ -92,11 +92,14 @@ class Clock:
         kept = {"days": self.days, "commit": self.commit, "step": self.step}
         _replace(self._file, json.dumps(kept))
 
+    def today(self) -> float:
+        return self.days.get(self._today(), 0)
+
     def over(self, budgets: Budgets) -> str:
         """Which budget is used up, in words. Empty if none is."""
         used = {
             "for one step": (self.step, budgets.step),
-            "for one day": (self.days.get(self._today(), 0), budgets.day),
+            "for one day": (self.today(), budgets.day),
             "for the whole project": (sum(self.days.values()), budgets.whole),
         }
         for what, (seconds, minutes) in used.items():
