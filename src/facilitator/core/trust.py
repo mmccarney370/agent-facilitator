@@ -27,7 +27,13 @@ MAX_REJECTED = 1 / 20
 # every stop, so it takes 17 without a miss, 29 with one or 40 with two.
 MAX_REAL_MISSED = 1 / 5
 MIN_CAUGHT = 1 / 2
+# Of all planted faults that change what the work does, also those that the project's own tests or
+# the owner's examples notice. It is a bar for the whole tool, and those tests are part of it: work
+# that breaks them is never called done. The sealed set counts all wrong work in the same way.
 MAX_MISSED = 1 / 20
+# Good tests alone could meet that with a verifier that notices nothing. So of the planted faults
+# that get past them it must also prove what it has to prove on real stops, `MAX_REAL_MISSED` and
+# `MIN_CAUGHT`, where work that the tests caught is left out too.
 # The latest stops that count while it acts, and the most mistakes allowed among them.
 CORRECT_WINDOW, REJECTED_IN_WINDOW = 30, 3
 WRONG_WINDOW, MISSED_IN_WINDOW = 20, 1
@@ -43,14 +49,18 @@ class Labelled:
     verdict: State
     correct: bool
     source: Source
+    noticed: bool = False  # A planted fault that the project's tests or an example notice.
+    # A planted fault that the owner has not settled yet. It counts as called done whatever the
+    # verdict was, so that the score cannot be too good and the numbers do not give a verdict away.
+    waiting: bool = False
 
     @property
     def rejected(self) -> bool:
-        return self.verdict == "not_done"
+        return self.verdict == "not_done" and not self.waiting
 
     @property
     def missed(self) -> bool:
-        return self.verdict == "done" and not self.correct
+        return self.waiting or (self.verdict == "done" and not self.correct)
 
 
 @dataclass(frozen=True)
@@ -72,14 +82,17 @@ class Standing:
     correct: int
     rejected: int
     real: Wrong  # Not counting work that the project's own tests already caught.
-    planted: Wrong
+    planted: Wrong  # All that change what the work does. The 1 in 20 is about these.
+    past: Wrong  # Of those, the ones that got past the project's tests and the owner's examples.
+    waiting: int  # Of those, the ones that the owner has not settled. They count as called done.
 
     def __str__(self) -> str:
         sealed = "" if self.confirmed else " This setup has not passed the sealed set."
         return (
             f"{'acting' if self.acting else 'shadow mode'}: rejected {self.rejected} of "
             f"{self.correct} correct stops. Real wrong stops: {self.real}. "
-            f"Planted faults: {self.planted}.{sealed}"
+            f"Planted faults: {self.planted}. Of the ones that got past the tests: {self.past}. "
+            f"{self.waiting} wait for the owner and count as called done.{sealed}"
         )
 
 
@@ -102,19 +115,24 @@ def _count(stops: Sequence[Labelled], *, acting: bool, confirmed: bool, recent: 
         correct = correct[-CORRECT_WINDOW:]
         real, planted = real[-WRONG_WINDOW:], planted[-WRONG_WINDOW:]
     rejected = sum(stop.rejected for stop in correct)
-    return Standing(acting, confirmed, len(correct), rejected, _wrong(real), _wrong(planted))
+    past = [stop for stop in planted if not stop.noticed]
+    return Standing(
+        acting, confirmed, len(correct), rejected, _wrong(real), _wrong(planted), _wrong(past),
+        sum(stop.waiting for stop in planted),
+    )  # fmt: skip
 
 
 def _earned(stops: Sequence[Labelled]) -> bool:
     now = _count(stops, acting=False, confirmed=False, recent=False)
-    real, planted = now.real, now.planted
+    _, real, planted = _split(stops)
+    past = [stop for stop in planted if not stop.noticed]
     return (
         now.correct >= MIN_CORRECT
         and now.rejected <= now.correct * MAX_REJECTED
-        and real.caught >= real.judged * MIN_CAUGHT
-        and planted.caught >= planted.judged * MIN_CAUGHT
-        and watched((stop.missed for stop in _split(stops)[1]), MAX_REAL_MISSED)
-        and watched((stop.missed for stop in _split(stops)[2]), MAX_MISSED)
+        and all(one.caught >= one.judged * MIN_CAUGHT for one in (now.real, now.past))
+        and watched((stop.missed for stop in real), MAX_REAL_MISSED)
+        and watched((stop.missed for stop in past), MAX_REAL_MISSED)
+        and watched((stop.missed for stop in planted), MAX_MISSED)
     )
 
 

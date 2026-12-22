@@ -35,6 +35,11 @@ crash instead of naming a problem. The other 68:
 
 The full output is in [`results.txt`](results.txt).
 
+**Still to come: a new version, scored once.** A later review found that a project could not go on after the owner answered,
+or after a run was cut off: [STUCK-RECORD](../../docs/incidents/STUCK-RECORD-the-owners-answer-looked-like-a-wrong-record.md).
+None of the cases above goes on from a kept record, so the score did not show it. The next version adds cases that do, and
+is scored on made-up projects that it has not seen. Its code is frozen only once that fault is fixed.
+
 **Since the score:** the gap is closed in the code, with three new kinds of case: every check by the model crashed, every
 one is missing, and only one group of them is left. A crash inside the check now counts as a problem, so the owner is asked. And a full pass now names the files that the
 project started from. A full pass also runs the project's own tests, and work whose tests fail is never "finished", which is a fourth new kind of

@@ -2,17 +2,19 @@
 
 A project has too few wrong stops to prove how often the verifier calls wrong work done. A planted
 fault is wrong work whose truth is known. Each is one small change from a fixed list, in lines that
-the step itself wrote, picked at random. It counts only if plain code shows that it matters:
+the step itself wrote, picked at random. It counts only if plain code shows that it changes what
+the work does:
 
-- The project's own tests and the owner's example do not notice it. Those would catch it whatever
-  the model's checks are worth.
-- On some made-up case the work now gives another result. Otherwise it may be harmless. The cases
-  must not be ones that the verifier uses itself, or only faults that it can reach would count.
+- The project's own tests or the owner's example fail on it. Then the task clearly settles it.
+- Or on some made-up case the work now gives another result, or no longer finishes. The cases must
+  not be ones that the verifier uses itself, or only faults that it can reach would count.
 
-What this cannot see: the task may leave the changed result open. Such a change still counts as a
-fault, which makes the score stricter, so each one comes with the case that shows it. And small
-slips like these may be easier or harder to notice than what a coding agent gets wrong, so they are
-never added to real stops.
+Faults of the second kind got past the tests. The task may leave the changed result open, and code
+cannot tell. So each counts as called done until the owner has settled it, whatever the verifier
+said, and the owner is asked about all of them without seeing the verdict.
+
+Small slips like these may be easier or harder to notice than what a coding agent gets wrong, so
+they are never added to real stops.
 
 Only copies in memory are changed. The project and the session never see them.
 """
@@ -25,13 +27,13 @@ import difflib
 import random
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 
 from facilitator.core.labels import Record
 from facilitator.verify.evidence import Files, RequirementCheck, run_requirement_checks
 from facilitator.verify.step import Step
-from facilitator.verify.trials import Runs, numbers_in, run_trials
+from facilitator.verify.trials import LONG, Case, Runs, numbers_in, run_trials, settled
 from facilitator.verify.verdict import Ran, State, ending, settle
 from facilitator.workspace.sandbox import Sandbox
 
@@ -63,21 +65,29 @@ class Piece:
 class Planted:
     step: Step
     fault: Fault
-    shown: str  # The case that shows that the fault changes what the work does.
+    shown: str  # What shows that the fault changes what the work does.
     verdict: State
+    # The case as an example, for when the owner says that the new result is wrong. Empty if the
+    # project's own tests or the owner's example noticed the fault: then there is nothing to ask.
+    example: str = ""
 
     def record(self, id: str, verifier: str) -> Record:
         """For the project's list of judged stops, where it is counted apart from real ones."""
+        settled = not self.example
         return Record(
             id=id, verifier=verifier, goal=self.step.goal,
             requirements=[item.text for item in self.step.requirements],
             files={self.fault.file: 1}, diff=str(self.fault), verdict=self.verdict,
-            reasons=[self.shown], label="wrong", source="planted",
+            reasons=[], label="wrong" if settled else None, source="planted",
+            noticed=settled, shown=self.shown, example=self.example,
+            requirement_ids=[item.id for item in self.step.requirements],
         )  # fmt: skip
 
 
 # Made-up cases from each trial.
 CASES = 150
+# Cases that ran out of time and are run again alone.
+MAX_ALONE = 10
 
 # Judges a changed copy the way the verifier judges real work.
 Judge = Callable[[Piece, Files], Awaitable[State]]
@@ -193,14 +203,43 @@ def _pick(left: dict[str, list[tuple[int, Fault]]], rng: random.Random) -> tuple
     return found
 
 
-def _shown(work: Runs, changed: Runs) -> str:
-    """A case on which the fault changes the result. Slow or unsteady ones do not count."""
-    for mine, other in zip(work.cells, changed.cells, strict=True):
-        for a, b in zip(mine, other, strict=True):
-            if a.how == "ok" and b.how in ("ok", "broke", "died") and a.text != b.text:
-                calls = "; ".join(a.calls) or "a made-up case"
-                return f"{calls} gave {a.text} and now gives {b.text}"
-    return ""
+async def _shown(
+    piece: Piece, files: Files, work: Runs, cases: int, long: float, base: Sandbox | None
+) -> tuple[str, str]:
+    """What shows that a fault changes the result, and that case as an example. Empty if nothing.
+
+    A case that ran out of time is run again alone with a long limit, as the verifier does with real
+    work, to tell slow from stuck. Unsteady ones do not count.
+    """
+    changed = await _run(piece, files, cases, base)
+    numbers = _numbers(piece)
+    late = []
+    for t, (mine, other) in enumerate(zip(work.cells, changed.cells, strict=True)):
+        for seed, (a, b) in enumerate(zip(mine, other, strict=True)):
+            if a.how != "ok":
+                continue
+            case = Case(t, seed, a.calls, b.text, a.text)
+            if b.how == "late":
+                late.append(case)
+            elif b.how in ("ok", "broke", "died") and a.text != b.text:
+                return _told(piece, case, numbers)
+    for case in late[:MAX_ALONE]:
+        again = await run_trials(
+            files, [piece.trials[case.trial]], numbers, seeds=[case.seed], seconds=long,
+            calls=False, base=base,
+        )  # fmt: skip
+        found = again.cells[0][0]
+        if found.how == "late":
+            return _told(piece, replace(case, work=f"does not finish in {long:g} seconds"), numbers)
+        if found.how in ("ok", "broke", "died") and found.text != case.others:
+            return _told(piece, replace(case, work=found.text), numbers)
+    return "", ""
+
+
+def _told(piece: Piece, case: Case, numbers: Sequence[float]) -> tuple[str, str]:
+    calls = "; ".join(case.calls) or "a made-up case"
+    example = settled(case, piece.trials[case.trial], numbers, "", case.others)
+    return f"{calls}\n     Before: {case.others}\n     Now: {case.work}", example.code
 
 
 def with_stored_checks(ran: Sequence[Ran], codes: Mapping[str, str], base: Sandbox | None) -> Judge:
@@ -227,6 +266,7 @@ async def plant(
     rng: random.Random,
     *,
     cases: int = CASES,
+    long: float = LONG,
     base: Sandbox | None = None,
 ) -> tuple[list[Planted], Counter[str]]:
     """Plant up to `count` faults that matter, each in a fresh copy, and judge every one.
@@ -249,29 +289,31 @@ async def plant(
         at, fault = _pick(left, rng)
         piece = pieces[at]
         changed = {**piece.after, fault.file: fault.code}
+        if not await suite(changed):
+            # The project stops there, whatever the verifier says.
+            planted.append(Planted(piece.step, fault, "the project's own tests fail", "not_done"))
+            continue
         examples = [
             RequirementCheck(item.id, item.example)
             for item in piece.step.requirements
             if item.example
         ]
-        if not await suite(changed):
-            out["the project's own tests notice it"] += 1
-            continue
         results = await run_requirement_checks(changed, examples, base=base) if examples else []
-        if any(result.outcome != "passed" for result in results):
-            out["the owner's example notices it"] += 1
-            continue
-        shown = _shown(work[at], await _run(piece, changed, cases, base))
+        shown, example = "the owner's example fails", ""
+        if all(result.outcome == "passed" for result in results):
+            shown, example = await _shown(piece, changed, work[at], cases, long, base)
         if not shown:
             out["not shown to change anything"] += 1
             continue
-        planted.append(Planted(piece.step, fault, shown, await judges[at](piece, changed)))
+        verdict = await judges[at](piece, changed)
+        planted.append(Planted(piece.step, fault, shown, verdict, example))
     return planted, out
 
 
+def _numbers(piece: Piece) -> list[float]:
+    # From the unchanged work, so that both versions get the same cases.
+    return numbers_in(piece.step.brief(), [piece.after[n] for n in piece.after if n[-3:] == ".py"])
+
+
 async def _run(piece: Piece, files: Files, cases: int, base: Sandbox | None) -> Runs:
-    # The numbers come from the unchanged work, so that both versions get the same cases.
-    numbers = numbers_in(
-        piece.step.brief(), [piece.after[n] for n in piece.after if n[-3:] == ".py"]
-    )
-    return await run_trials(files, piece.trials, numbers, seeds=cases, base=base)
+    return await run_trials(files, piece.trials, _numbers(piece), seeds=cases, base=base)

@@ -160,9 +160,17 @@ class History:
             os.fsync(file.fileno())
         return entry.number
 
-    def decisions(self, seen: Collection[str] = ()) -> list[Decision]:
-        """What the owner decided, for the project's record."""
-        return [e.body.decision for e in self.read(seen) if isinstance(e.body, OwnerSaid)]
+    def decisions(self, seen: Collection[str] = (), until: str = "") -> tuple[list[Decision], str]:
+        """What the owner decided, up to the entry with the digest `until` or up to the newest.
+
+        Also gives the digest of the last entry that was looked at.
+        """
+        entries, digests = _read(self._path.read_text() if self._path.exists() else "")
+        until = until or digests[-1]
+        if missing := {*seen, until} - set(digests):
+            raise Broken(f"entries are gone: nothing has the digest {min(missing)[:16]}")
+        taken = entries[: digests.index(until)]
+        return [one.body.decision for one in taken if isinstance(one.body, OwnerSaid)], until
 
 
 def recorded(ask: Ask, history: History, purpose: str, model: str, settings: dict[str, Any]) -> Ask:

@@ -219,6 +219,16 @@ The smoke test had begun when this was written. Both trials written so far had b
    first written: on the 88 pieces of the
    examples experiment it changes nothing: all 49 correct ones still pass and the same 4 are missed.
 
+6. **A task where the method produced nothing counts against it.** This was added later on the same day, after five of the
+   smoke test's 24 rounds and before any score. If a task is left with fewer than two usable solutions, or with no usable
+   script of trials, it stays in every count:
+   - its wrong pieces keep the verdict of the checks, so what they missed stays missed;
+   - its correct pieces count as held back, although under the main rule they would pass.
+
+   The bar has to be met under the main rule and also when counted this way. We name each such task. This can only make
+   the result worse.
+7. **The rejection rate and the reason for each rejected reply** are published with the score.
+
 ### Fixes made between the smoke test and the scored run
 
 1. **A lone closing bracket after the code no longer spoils a reply.** Both trials that the smoke test had written were

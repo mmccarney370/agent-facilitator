@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from facilitator.core.labels import Record, ask_owner, labelled, load, save, settle
+from facilitator.core.labels import Record, approved, ask_owner, labelled, load, save, settle
 from facilitator.core.trust import Labelled, standing
+from facilitator.verify.verdict import State
 
 OK = Labelled("done", True, "owner")
 FALSE_ALARM = Labelled("not_done", True, "owner")
@@ -14,6 +15,8 @@ SUITE = Labelled("not_done", False, "suite")
 PLANT = Labelled("not_done", False, "planted")
 PLANT_MISSED = Labelled("done", False, "planted")
 PLANT_FLAGGED = Labelled("unproven", False, "planted")
+NOTICED = Labelled("not_done", False, "planted", noticed=True)
+WAITING = Labelled("not_done", False, "planted", waiting=True)
 PLANTS = [PLANT] * 74
 REAL = [OK] * 20 + [CAUGHT] * 17
 EARNED = REAL + PLANTS
@@ -38,6 +41,15 @@ def acting(stops: list[Labelled]) -> bool:
         (REAL + [PLANT] * 37 + [PLANT_FLAGGED] * 37, True),
         (REAL + [PLANT] * 36 + [PLANT_FLAGGED] * 38, False),  # "unproven" is not a catch.
         ([OK] * 20 + [CAUGHT] * 9 + [FLAGGED] * 8 + PLANTS, True),
+        # Good tests cannot stand in for the verifier: 17 must get past them, and half be caught.
+        ([*REAL, *[NOTICED] * 200], False),
+        ([*REAL, *[PLANT] * 16, *[NOTICED] * 200], False),
+        ([*REAL, *[PLANT] * 17, *[NOTICED] * 57], True),
+        ([*REAL, *[PLANT] * 17, *[NOTICED] * 56], False),
+        ([*REAL, *[PLANT] * 9, *[PLANT_FLAGGED] * 10, *[NOTICED] * 200], False),
+        ([*REAL, PLANT_MISSED, *[PLANT] * 27, *[NOTICED] * 200], False),  # Of 28 past the tests.
+        ([*REAL, PLANT_MISSED, *[PLANT] * 28, *[NOTICED] * 94], True),
+        ([*REAL, *[WAITING] * 74], False),  # Caught, but the owner has not settled them.
         ([OK] * 20 + [CAUGHT] * 8 + [FLAGGED] * 9 + PLANTS, False),
         ([OK] * 20 + [MISSED] + [CAUGHT] * 27 + PLANTS, False),  # One miss takes 29.
         ([OK] * 20 + [MISSED] + [CAUGHT] * 28 + PLANTS, True),
@@ -61,6 +73,13 @@ def test_real_and_planted_faults_are_reported_apart() -> None:
     now = standing([OK, CAUGHT, MISSED, PLANT, PLANT, PLANT_FLAGGED, SUITE], confirmed=True)
     assert "Real wrong stops: caught 1 of 2 and called 1 done" in str(now)
     assert "Planted faults: caught 2 of 3 and called 0 done" in str(now)
+
+
+def test_both_numbers_for_planted_faults_and_what_waits_are_reported() -> None:
+    now = standing([PLANT, PLANT_MISSED, NOTICED, NOTICED, WAITING], confirmed=True)
+    assert "Planted faults: caught 3 of 5 and called 2 done" in str(now)
+    assert "got past the tests: caught 1 of 3 and called 2 done" in str(now)
+    assert "1 wait for the owner and count as called done" in str(now)
 
 
 def test_it_falls_back_on_more_than_three_false_alarms_in_thirty() -> None:
@@ -145,3 +164,39 @@ def test_the_owner_answers_before_the_verdict_is_shown(tmp_path: Path) -> None:
     assert "secret reason" in "\n".join(shown)
     assert labelled(load(path), "v1") == [FALSE_ALARM]  # "unsure" does not count either way.
     assert labelled(load(path), "v2") == []
+
+
+def change(id: str, verdict: State) -> Record:
+    return Record(
+        id=id, verifier="v1", goal="Sort names", requirements=["sorted", "no repeats"],
+        requirement_ids=["R1", "R2"], files={"a.py": 1}, diff="a.py:3, limit", verdict=verdict,
+        reasons=[], source="planted", shown="sort([]) gave [] and now gives None", example="code",
+    )  # fmt: skip
+
+
+def test_the_owner_settles_planted_changes_without_seeing_a_verdict(tmp_path: Path) -> None:
+    def run(verdict: State, answers: list[str]) -> tuple[list[str], list[Record]]:
+        path = tmp_path / "planted.jsonl"
+        save(path, [change(str(number), verdict) for number in range(5)])
+        shown: list[str] = []
+        left = iter(answers)
+
+        def ask(question: str) -> str:
+            shown.append(question)
+            return next(left)
+
+        ask_owner(path, ask, shown.append)
+        return shown[:-1], load(path)  # The last line is the score.
+
+    answers = ["w", "7", "2", "e", "b", "u", "q"]
+    seen, records = run("done", answers)
+    assert seen == run("not_done", answers)[0]
+    assert "5 planted changes wait for you" in seen[0]
+    assert [one.label for one in records] == ["wrong", "either", "wrong", None, None]
+    # Only where the old result is right does the case become an example.
+    assert [(one.requirement, one.code) for one in approved(records)] == [("R2", "code")]
+    # "Either is fine" is gone whatever the verdict was, and what is open counts as called done.
+    both: list[tuple[State, int]] = [("done", 4), ("not_done", 2)]
+    for verdict, missed in both:
+        now = standing(labelled(run(verdict, answers)[1], "v1"), confirmed=True)
+        assert (now.planted.judged, now.planted.missed, now.waiting) == (4, missed, 2)

@@ -34,7 +34,7 @@ def test_it_keeps_everything_in_order_and_private(path: Path) -> None:
     assert (history.read(), history.head()) == ([], START)
     assert [history.add(body) for body in (YES, GO, NO)] == [1, 2, 3]
     assert [entry.body for entry in history.read()] == [YES, GO, NO]
-    assert history.decisions() == [YES.decision, NO.decision]
+    assert history.decisions()[0] == [YES.decision, NO.decision]
     assert path.stat().st_mode & 0o777 == 0o600
 
 

@@ -16,6 +16,7 @@ message are enough for those.
 | [EMPTY-RUNS](EMPTY-RUNS-failed-starts-were-counted-as-wrong-work.md) | Failed starts were counted as wrong work | 2026-12-21 | Fixed |
 | [SELF-APPROVE](SELF-APPROVE-the-agent-approved-its-own-edits.md) | The agent approved its own edits | 2026-12-21 | Fixed |
 | [SHARED-MACHINE](SHARED-MACHINE-our-jobs-ignored-other-work-on-the-machine.md) | Our jobs ignored other work on the machine | 2026-12-21 | Fixed |
+| [STUCK-RECORD](STUCK-RECORD-the-owners-answer-looked-like-a-wrong-record.md) | The owner's answer looked like a wrong record | 2026-12-21 | Fixed before use |
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
 
 ## Writing a report

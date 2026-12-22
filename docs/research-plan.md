@@ -167,7 +167,7 @@ Today every stop gets the same checks. A doubt tree puts the effort where the wo
   doubts.
 - **Where to look next.** Plain code picks the next leaf by risk, how unsure we are, and cost, within a fixed budget. It
   starts with a simple rule. A better one is only learned from recorded trees.
-- **What it may do.** A fault must be shown by a run that fails. An open doubt on a requirement makes the work
+- **What it may do.** A fault must be shown by runs that fail, and one alone is not enough. An open doubt on a requirement makes the work
   "unproven". The tree can never turn "not done" or "unproven" into "done". `settle` and `_choose` keep the final say.
 - **How deep.** Plain rules set the smallest tree for each kind of change. A model may ask for more and never for less. A
   random share of the small trees is grown further, to show what they miss.
@@ -185,9 +185,9 @@ Today every stop gets the same checks. A doubt tree puts the effort where the wo
 | Branching fixes | [SWE-Search](https://arxiv.org/abs/2410.20285), [PSearch](https://arxiv.org/abs/2507.01827) and others |
 | Fresh tests for a winner | Good practice. In [one study](https://arxiv.org/abs/2511.16858), 14 of 22 patches refined until they passed the visible tests failed the hidden ones |
 
-**What may be new, said modestly:** we found no system that puts these together at every stop of a coding agent, with a
-next leaf chosen by plain code within a fixed budget, and small trees grown further at random to measure what they miss.
-Our search was limited. A fair test of adaptive checks against fixed ones, with equal computing time, would be useful
+**What may be new:** we found no system that combines these parts at every stop of a coding agent, with a next leaf
+chosen by plain code within a fixed budget, and small trees grown further at random to measure what they miss. Our search
+was limited. We claim no more than that anywhere, and name the closest work next to it. A fair test of adaptive checks against fixed ones, with equal computing time, would be useful
 even if the tree loses.
 
 **What the papers change in the design:**
@@ -198,14 +198,17 @@ even if the tree loses.
   gained 5.6 points when the suspicions were written first, and 0.1 when they were not.
 - **An experiment can be doubted too.** In [another](https://arxiv.org/abs/2607.28871), 46% of the agents' passing checks
   said nothing about the bug, and 27% of the tests that failed before a fix and passed after it also failed the
-  developers' own fix. So each experiment also runs on the code before the step, and one failing experiment alone does
-  not reject work. The present rule for votes stays.
+  developers' own fix. So each experiment also runs on the code before the step. One failing experiment makes the work
+  "unproven" and can never reject it alone. The present rule for votes stays.
 
 **Test:** the tree against the same checks at every stop, on new tasks, with equal computing time. Everything counts
 towards that time, also the doubts that led nowhere. A flat list of the same doubts and a random order of leaves run next
 to it, to show whether the tree and the choice of the next leaf add anything. We test a small and a large budget. The
 prediction, the number of cases and the exact rule are committed before any run. We keep it only if it misses fewer
 wrong pieces, and neither rejects nor holds back more correct work.
+
+**The tree must also beat the flat list at the same budget. If the two tie, we build the list,** because it is simpler.
+A difference that could be luck is a tie.
 
 **What could be wrong while every check still passes?**
 
@@ -219,9 +222,8 @@ wrong pieces, and neither rejects nor holds back more correct work.
 last verified commit. Weak ones are dropped early, and one is kept only if it passes everything. The checks that chose
 the winner cannot also prove it, because the best of three may only fit those checks. In [one
 study](https://arxiv.org/abs/2609.19526) the agent that came first in the search, with 19 of 50, scored no better than the
-starting one when it was measured again. So fresh checks, written without
-seeing any of the three, have to pass on it. It is compared with one more ordinary restart, given the same computing
-time.
+starting one when it was measured again. So fresh checks, written without seeing any of the three, have to pass on it.
+It is compared with one more ordinary restart, given the same computing time.
 
 ## 2. Keep track of the project (next)
 

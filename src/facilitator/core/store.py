@@ -2,19 +2,33 @@
 
 from __future__ import annotations
 
+import fcntl
+import json
 import os
-from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 
+from pydantic import BaseModel, ConfigDict
+
 from facilitator.core.history import Broken, History
 from facilitator.core.message import read
-from facilitator.core.record import FullPass, Recheck, Record, Result, Sources, derive, read_commits
+from facilitator.core.record import (
+    FullPass,
+    Recheck,
+    Record,
+    Result,
+    Sources,
+    check,
+    derive,
+    read_commits,
+)
 from facilitator.policy.charter import Charter
 from facilitator.verify.evidence import CheckResult, Files, RequirementCheck
-from facilitator.verify.step import Step, digest
+from facilitator.verify.step import Requirement, Step, digest
 from facilitator.verify.verdict import Checked, Ran, ending
 from facilitator.workspace.snapshots import Snapshots
 
@@ -26,6 +40,20 @@ Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]
 
 def charter_text(charter: Charter | None) -> str:
     return charter.model_dump_json() if charter else "no charter"
+
+
+class Kept(BaseModel):
+    """The record as it was kept, and what it was worked out from at that point."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    record: str
+    charter: str
+    plan: str
+    history: str  # The digest of the last entry that it takes in.
+    commit: str  # The last one.
+    results: tuple[str, ...]
+    passes: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -63,6 +91,8 @@ class Store:
         part = folder / f"{name}.part"
         with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as file:
             file.write(text)
+            file.flush()
+            os.fsync(file.fileno())
         part.replace(folder / name)
         return name
 
@@ -82,17 +112,81 @@ class Store:
         kind = "results" if isinstance(one, Result) else "passes"
         return self._keep(kind, one.name(), one.model_dump_json())
 
-    def keep_record(self, record: Record) -> None:
-        self._keep("record", "record.json", record.model_dump_json())
+    @contextmanager
+    def only_run(self) -> Iterator[None]:
+        """Refuses a second run on the same project. The lock goes away with the process."""
+        self._folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with (self._folder / "run.lock").open("w") as file:
+            try:
+                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise RuntimeError("another run is working on this project") from error
+            yield
 
-    def record(self) -> str | None:
-        """The record as it was kept, or None if there is none yet."""
-        return self._all("record").get("record.json")
+    def keep_record(self, record: Record, sources: Sources, history: str) -> None:
+        """Keep the record with the point it is about: everything it was worked out from."""
+        kept = Kept(
+            record=record.model_dump_json(),
+            charter=sources.charter,
+            plan=json.dumps({id: asdict(step) for id, step in sources.plan.items()}),
+            history=history,
+            commit=sources.commits[-1].name,
+            results=tuple(sources.results),
+            passes=tuple(sources.passes),
+        )
+        self._keep("record", "record.json", kept.model_dump_json())
+
+    def compare(self, sources: Sources) -> list[str]:
+        """What is wrong with the kept record, worked out again as of the point it is about.
+
+        What came after that point is not a difference: the owner may have answered, or a run may
+        have been cut off between its last commit and keeping the record. A commit's name covers
+        every commit before it, and a digest of the history every entry before it, so the past is
+        the same if both are still there.
+        """
+        text = self._all("record").get("record.json")
+        if text is None:
+            return []
+        try:
+            kept = Kept.model_validate_json(text)
+            plan = {
+                id: Step(**step | {
+                    "requirements": tuple(Requirement(**item) for item in step["requirements"]),
+                    "approved": tuple(step["approved"]),
+                })
+                for id, step in json.loads(kept.plan).items()
+            }  # fmt: skip
+        except (ValueError, TypeError, KeyError, AttributeError):
+            return ["the kept record cannot be read"]
+        at = next((i for i, one in enumerate(sources.commits) if one.name == kept.commit), None)
+        if at is None:
+            return ["the last commit that the kept record knows is gone"]
+        if gone := {*kept.results, *kept.passes} - {*sources.results, *sources.passes}:
+            return [f"the kept record knows a check result that is gone: {min(gone)}"]
+        try:
+            decisions, _ = self.history.decisions(until=kept.history)
+        except Broken as error:
+            return [str(error)]
+        then = Sources(
+            kept.charter,
+            plan,
+            decisions,
+            sources.commits[: at + 1],
+            {name: sources.results[name] for name in kept.results},
+            {name: sources.passes[name] for name in kept.passes},
+        )
+        return [f"the kept record: {problem}" for problem in check(kept.record, then)]
 
     def sources(
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots
     ) -> Sources:
         """Everything the record is worked out from. It fails if entries of the history are gone."""
+        return self.sources_and_point(charter, plan, snapshots)[0]
+
+    def sources_and_point(
+        self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots
+    ) -> tuple[Sources, str]:
+        """The same, and the digest of the last entry of the history that went into it."""
         results = {
             name: Result.model_validate_json(text) for name, text in self._all("results").items()
         }
@@ -101,8 +195,8 @@ class Store:
         }
         commits = read_commits(snapshots, results)
         seen = {read(commit.message).history for commit in commits} - {""}
-        decisions = self.history.decisions(seen)
-        return Sources(charter_text(charter), plan, decisions, commits, results, passes)
+        decisions, point = self.history.decisions(seen)
+        return Sources(charter_text(charter), plan, decisions, commits, results, passes), point
 
     def verified(
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots

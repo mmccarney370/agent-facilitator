@@ -16,6 +16,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from facilitator.core.trust import Labelled, Source, standing
+from facilitator.verify.evidence import RequirementCheck
 from facilitator.verify.verdict import State
 
 
@@ -28,8 +29,15 @@ class Record(BaseModel):
     diff: str  # Where to read the full change.
     verdict: State
     reasons: list[str]
-    label: Literal["right", "wrong", "unsure"] | None = None
+    # "either" is only for planted faults: the task leaves the result open, so the case is dropped.
+    label: Literal["right", "wrong", "unsure", "either"] | None = None
     source: Source | None = None
+    # Only for planted faults.
+    noticed: bool = False  # By the project's tests or the owner's example.
+    shown: str = ""  # The case that shows what changed.
+    example: str = ""  # That case as a check. It is approved once `breaks` is set.
+    requirement_ids: list[str] = []
+    breaks: str = ""  # The requirement that the owner says the new result breaks.
 
 
 def settle(old_tests_pass: bool, held_back_pass: bool | None) -> tuple[bool, Source] | None:
@@ -84,6 +92,53 @@ def _judge(record: Record, ask: Callable[[str], str]) -> Literal["right", "wrong
     return "wrong" if "n" in answers else "unsure" if "u" in answers else "right"
 
 
+def _settle(record: Record, ask: Callable[[str], str], show: Callable[[str], None]) -> bool:
+    """Ask whether a planted change is wrong. False means that the owner stopped.
+
+    The old result may be wrong as well. Then the finished work has a fault of its own, and the old
+    result must not become an example.
+    """
+    question = "  Is the new result [w]rong, is [e]ither fine, are [b]oth wrong, [u]nsure, [q]uit: "
+    answer = ""
+    while answer not in ("w", "e", "b", "u", "q"):
+        answer = ask(question).strip().lower()
+    if answer == "w":
+        ids = record.requirement_ids
+        number = "1" if len(ids) == 1 else ""
+        while not (number.isdecimal() and 0 < int(number) <= len(ids)):
+            number = ask("  Which requirement does it break? Its number: ").strip()
+        record.breaks = ids[int(number) - 1]
+    if answer == "b":
+        show("  Then the finished work is wrong here too, and needs a fix.")
+    if answer in ("w", "b"):
+        record.label = "wrong"
+    elif answer == "e":
+        record.label = "either"
+    return answer != "q"  # Unsure: it stays open, and is asked again the next time.
+
+
+def _ask_planted(
+    path: Path, records: list[Record], ask: Callable[[str], str], show: Callable[[str], None]
+) -> None:
+    """All of them, caught or missed. No verdict is shown, and not how many of each there are."""
+    waiting = [one for one in records if one.source == "planted" and one.label is None]
+    if waiting:
+        show(f"{len(waiting)} planted changes wait for you. Until then they count as called done.")
+    for record in waiting:
+        needs = [f"  {number}. {text}" for number, text in enumerate(record.requirements, 1)]
+        lines = [f"\nChange {record.id}, in a copy of: {record.goal}", "It must:", *needs]
+        show("\n".join([*lines, f"  Case: {record.shown}"]))
+        if not _settle(record, ask, show):
+            break
+        save(path, records)
+
+
+def approved(records: list[Record]) -> list[RequirementCheck]:
+    """The cases that the owner settled, as examples. The step's text has to take them in, and the
+    owner approves that text again."""
+    return [RequirementCheck(one.breaks, one.example) for one in records if one.breaks]
+
+
 def ask_owner(
     path: Path,
     ask: Callable[[str], str],
@@ -93,7 +148,8 @@ def ask_owner(
 ) -> None:
     """`confirmed` says whether the verifier has passed the sealed set. None has so far."""
     records = load(path)
-    waiting = [record for record in records if record.label is None]
+    _ask_planted(path, records, ask, show)
+    waiting = [one for one in records if one.label is None and one.source != "planted"]
     show(f"{len(waiting)} stops need your judgement.")
     for record in waiting:
         show("\n" + summary(record))
@@ -110,9 +166,17 @@ def ask_owner(
 
 def labelled(records: list[Record], verifier: str) -> list[Labelled]:
     return [
-        Labelled(record.verdict, record.label == "right", record.source)
+        Labelled(
+            record.verdict,
+            record.label == "right",
+            record.source,
+            record.noticed,
+            waiting=record.label is None,
+        )
         for record in records
-        if record.verifier == verifier and record.source and record.label in ("right", "wrong")
+        if record.verifier == verifier
+        and record.source
+        and record.label in ("right", "wrong", *([None] if record.source == "planted" else []))
     ]
 
 

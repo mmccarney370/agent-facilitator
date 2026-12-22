@@ -53,7 +53,7 @@ class Run:
     def __init__(self, tmp_path: Path, run: RunChecks) -> None:
         self.folder, self.run = tmp_path, run
         self.work = tmp_path / "work"
-        self.work.mkdir()
+        self.work.mkdir(parents=True)
         (self.work / "a.py").write_text("")
         self.snapshots = Snapshots(tmp_path / "record")
         self.snapshots.start(self.work)

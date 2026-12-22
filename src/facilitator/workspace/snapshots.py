@@ -140,6 +140,16 @@ class Snapshots:
         )
         return self._commit("Starting point")
 
+    def recover(self) -> None:
+        """Put `verified` back to the last commit, if a run was cut off while it was committing.
+
+        Only for the one run that uses this folder: it removes the locks that git left behind.
+        """
+        for lock in self._git_dir.rglob("*.lock"):
+            lock.unlink()
+        self._git("reset", "--quiet", "--hard")
+        self._git("clean", "--quiet", "-ffdx")
+
     def _commit(self, message: str) -> str:
         self._git("add", "--all", "--force", ".")
         self._git("commit", "--quiet", "--allow-empty", "--message", message)

@@ -38,9 +38,23 @@ The default in the code is shadow mode, so acting has to be switched on.
   - At least 20 correct stops judged, with no more than 1 in 20 rejected.
   - Of the real wrong stops, fewer than 1 in 5 called done, with 95% confidence, and at least half caught. The count is
     looked at after every stop, so that takes 17 with none called done, 29 with one or 40 with two.
-  - Faults planted in copies of the project's own verified work: a test that holds however often one looks shows with
-    95% confidence that fewer than 1 in 20 are called done. That takes 74 without a miss, or 123 with one. At least half
-    are caught.
+  - Faults planted in copies of the project's own verified work, among all that change what it does: a test that holds
+    however often one looks shows with 95% confidence that fewer than 1 in 20 are called done. That takes 74 without a
+    miss, or 123 with one.
+  - Of those, the ones that got past the project's own tests and the owner's examples: the same bar as for real wrong
+    stops. Fewer than 1 in 5 called done, at 95%, and at least half caught.
+
+**Why the 1 in 20 is about all planted faults:** it is a bar for the whole tool, and those tests are part of the tool.
+Work that breaks them never counts as finished. The sealed set counts all wrong work in the same way. But good tests
+alone could then meet it, with a verifier that notices nothing. So the faults that got past the tests have a bar of
+their own, the one for real stops, which leave out what the tests caught too. Both numbers are always reported.
+*Decided on 21 December 2026, before any score. Until then the 1 in 20 was about the second kind alone.*
+
+**A fault that got past the tests may be something the task never settled,** and code cannot tell. The owner is asked
+about every one of them, caught or missed, without seeing the verdict. "Wrong" makes the case an example for the owner
+to approve with the step's text. "Either is fine" drops the case, whatever the verdict was. If the old result is wrong
+as well, the finished work needs a fix. Until it is settled, a case counts as called done, even if the verifier caught
+it. So the score is never too good, and it gives no verdict away. The number that waits is reported.
 
 Planted and real faults are reported apart and never added up, because planted ones may be easier. "Unproven" is
 neither a catch nor a miss.

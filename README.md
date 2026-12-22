@@ -281,6 +281,20 @@ The [open issues](https://github.com/mmccarney370/agent-facilitator/issues) brea
 The first real project is a private one of ours, on a copy without its secrets and with someone
 watching. Unattended runs come only after M3.
 
+## What is new here, and what is not
+
+Most parts of this project exist elsewhere. That is also true of the idea we plan to test next, a
+[doubt tree](docs/research-plan.md): it lists the ways in which a step could be wrong and spends a fixed amount of
+computing on the likeliest ones. It is not built. The closest work we know:
+
+- [Eliminative argumentation](https://kilthub.cmu.edu/articles/report/Eliminative_Argumentation_A_Basis_for_Arguing_Confidence_in_System_Properties/6573413)
+  (2015) is the tree itself: a claim, the doubts about it and the evidence. People build it for safety-critical systems.
+- [Agent-as-a-Verifier](https://arxiv.org/abs/2611.34132) (2026) lets models propose checks while code works out the
+  verdict, and gives the result to a working agent.
+
+**We found no system that combines these parts** at every stop of a coding agent, within a fixed budget, and measures what
+its small trees miss. Our search was limited, so there may be one.
+
 ## Research questions
 
 1. Do independent checks plus a second-model review reduce the mistakes that survive in accepted
