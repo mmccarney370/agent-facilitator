@@ -1,0 +1,14 @@
+flowchart TD
+    stop["The agent stops.<br/>Its work is frozen and a copy is checked"] --> found{"What did the<br/>checks show?"}
+    found -->|a rule was broken| rule["Charter"]
+    found -->|something failed| failed["Not done"]
+    found -->|not enough proof| unproven["Unproven"]
+    found -->|everything is proven| done["Done"]
+    rule -->|hard-blocked| discard(["Stop and throw it away"])
+    rule -->|needs your approval| ask1(["Ask you"])
+    failed -->|first failures| back(["Send it back with the reasons"])
+    failed -->|stuck| restart(["Restart from the last good commit"])
+    failed -->|out of restarts| ask2(["Ask you"])
+    unproven -->|first time| tests(["Ask the agent for tests"])
+    unproven -->|asked already| marked(["Commit, marked unproven"])
+    done --> commit(["Commit and start the next step"])

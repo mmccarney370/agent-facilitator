@@ -24,6 +24,10 @@ Notable changes to this project are listed here.
 - `scripts/pre-push` runs every check before a push.
 - "Predict, then run" was tested and is not kept. It stays switched off.
 - "Done" now needs usable checks from at least two groups for each requirement, besides the owner's example.
+- `core/coordinator.py`: the project's record chooses what comes next, and "finished" is only said after a full pass. That
+  pass now runs the project's own tests too. In shadow mode the choice is only written down.
+- The README's charts are pictures that can be read on a phone. The text no longer says that a second model reviews the
+  work, because that is not built.
 - A crash while checking the project record counts as a problem, so the owner is asked.
 - One rule for leaving shadow mode, in the code, the spec and the README: the setup passed the sealed set, and it earned
   trust on this project with real stops and planted faults. `verify/plant.py` plants them, in

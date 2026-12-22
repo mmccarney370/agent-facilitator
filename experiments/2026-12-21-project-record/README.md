@@ -37,7 +37,8 @@ The full output is in [`results.txt`](results.txt).
 
 **Since the score:** the gap is closed in the code, with three new kinds of case: every check by the model crashed, every
 one is missing, and only one group of them is left. A crash inside the check now counts as a problem, so the owner is asked. And a full pass now names the files that the
-project started from. This version has only been run on the practice project, so the numbers above do not cover it.
+project started from. A full pass also runs the project's own tests, and work whose tests fail is never "finished", which is a fourth new kind of
+case. This version has only been run on the practice project, so the numbers above do not cover it.
 
 **Which of the 68 could matter on a real project?** One kind: other files at the starting commit, 9 cases. A full pass
 checks the charter by comparing the project with those files. With other ones, something that was changed against the

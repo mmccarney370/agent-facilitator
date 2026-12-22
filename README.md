@@ -33,21 +33,22 @@ give it a build plan, and it hands the session one step at a time. Whenever the 
 
 1. **Freeze** the work and take a copy, from outside the container.
 2. **Check** the copy itself, by reading the changes and running the build and tests.
-3. **Review** the work with a second AI model, which must point to evidence for what it says.
+3. **Test** each requirement, with an example that you approved and with checks that an AI model wrote without seeing
+   the work.
 4. **Decide**, using fixed rules in ordinary code: commit it and go on, send it back, or ask you.
 
-```mermaid
-flowchart LR
-    plan[Your build plan] --> agent[Long coding session<br/>in a sealed container]
-    agent -->|it stops, or is stopped| check[Facilitator checks<br/>a frozen copy]
-    check -->|checks fail| agent
-    check -->|checks pass| review[Second model reviews]
-    review -->|problems found| agent
-    review -->|needs a decision| you[You decide]
-    you --> agent
-    review -->|accepted| commit[Commit]
-    commit -->|next step| agent
-```
+![When the agent stops, its work is frozen and a copy is checked. If a charter rule was broken: hard-blocked work is
+stopped and thrown away, and work that needs your approval goes to you. If something failed: the work is sent back with
+the reasons at first, restarted from the last good commit when the agent is stuck, and brought to you when it is out of
+restarts. If there is not enough proof: the agent is asked for tests the first time, and after that the work is
+committed and marked unproven. If everything is proven: it is committed and the next step
+starts.](docs/charts/decision.svg)
+
+The charter is your project's list of standing rules. A broken rule that is neither hard-blocked nor yours to approve
+counts as "something failed". In shadow mode, which every project starts in, only the charter's own branch acts. The rest
+is written down and changes nothing. ([Chart source](docs/charts/decision.mmd))
+
+A second AI model that reads the changes and reviews them is part of the design, and **is not built**.
 
 The session cannot skip, configure or end the check. If it works too long or changes too much without
 stopping, the facilitator stops it. If it gets stuck, the facilitator starts a new session from the last
@@ -93,6 +94,7 @@ agreeing.
 |---|---|---|
 | [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. The checks they write are not reliable enough yet |
 | [Session loop](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back | **Untested with real models.** Scripted agent only |
+| [Coordinator](src/facilitator/core/coordinator.py) | Follows the project's record: it picks the next step, has a step fixed that later work broke, runs a full check, and asks you for the rest | **Untested with real models.** Scripted agent only. In shadow mode it only notes what it would have chosen |
 | [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone | **Early.** Used by the session loop |
 | [Charter and standing rules](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide | **Early.** The checks have run on a private project of ours, but never during a real session |
 | [Intake](src/facilitator/core/intake.py) | Drafts what a project commits to from its vision document. The owner signs it, and later sees only what changed | **Untested with real models** |
@@ -108,19 +110,11 @@ and cost nothing.
 
 We treat the agent as untrusted: it may make mistakes, or be misled by something it reads.
 
-```mermaid
-flowchart LR
-    subgraph container [Container with no network]
-        agent[Coding agent<br/>placeholder key only]
-    end
-    subgraph host [Your computer]
-        proxy[Credential proxy<br/>holds the real key]
-        folder[One project folder]
-    end
-    agent <-->|private socket| proxy
-    agent <--> folder
-    proxy <-->|a few allowed paths| model[Model provider<br/>or local model]
-```
+![The coding agent sits in a container with no network and holds only a placeholder key. It reaches two things on your
+computer: one project folder, and a credential proxy, through a private socket. The proxy holds the real key and reaches
+the model provider or a local model, on a few allowed paths only.](docs/charts/sandbox.svg)
+
+([Chart source](docs/charts/sandbox.mmd))
 
 The agent never holds the real key, and its only way out is the proxy, which talks to a single
 model provider.

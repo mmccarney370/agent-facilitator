@@ -1,0 +1,12 @@
+%% Drawn with: mmdc -c mermaid.json -b white -i sandbox.mmd -o sandbox.svg (mermaid-cli 12.2.0)
+flowchart TB
+    subgraph container [Container with no network]
+        agent[Coding agent<br/>placeholder key only]
+    end
+    subgraph host [Your computer]
+        proxy[Credential proxy<br/>holds the real key]
+        folder[One project folder]
+    end
+    agent <-->|private socket| proxy
+    agent <--> folder
+    proxy <-->|a few allowed paths| model[Model provider<br/>or local model]

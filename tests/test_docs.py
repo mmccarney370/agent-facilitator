@@ -1,6 +1,7 @@
 """Keeps the incident reports and discoveries complete and listed."""
 
 import re
+import runpy
 from pathlib import Path
 
 import pytest
@@ -35,3 +36,13 @@ def test_links_between_our_own_files_work() -> None:
         if "://" not in link and not (page.parent / link).exists()
     ]
     assert broken == []
+
+
+def test_the_decision_chart_is_drawn_from_its_source() -> None:
+    charts = DOCS / "charts"
+    draw = runpy.run_path(str(charts / "draw.py"))["draw"]
+    source = (charts / "decision.mmd").read_text()
+    drawn = (charts / "decision.svg").read_text()
+    assert drawn == draw(source), "run python docs/charts/draw.py"
+    for words in re.findall(r'"([^"]+)"', source):
+        assert all(part in drawn for part in re.split(r"(?<=\.)<br/>", words) if "<" not in part)
