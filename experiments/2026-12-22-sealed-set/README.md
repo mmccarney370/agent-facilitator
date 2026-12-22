@@ -47,9 +47,8 @@ container image, Python and two packages. Each start compares them all, and refu
 - **It uses the verdict rule of a real session,** `settle` in `verify/verdict.py` and `with_opinion` in `verify/second.py`. The last
   run had its own copy of the rule.
 - **It gives the same verdicts as the last run.** [`replay.py`](replay.py) sends the replies that were saved then through it.
-  All the counts match: 65 caught, 16 unproven and none called "done" of the 81 wrong pieces, and 68 of the 95
-  correct ones passed. The full table, and a comparison piece by piece, will be in
-  `replay.txt`. This is a check of the script and not a new score.
+  Piece by piece and under all three rules, 0 of 528 verdicts differ. Everything is in [`replay.txt`](replay.txt). It ends in
+  "NOT CONFIRMED", as it has to: 16 tasks are far fewer than the plan asks for. This is a check of the script and not a new score.
 - **The verifier never sees which pieces are wrong.** The answer key is a file of its own. The run only compares its fingerprint.
 - **The set is sealed by code.** It counts the pieces and refuses a set with less than the plan asks for. Then it writes down
   the fingerprints of the tasks and the key. A changed label is refused at every start and at the score.
