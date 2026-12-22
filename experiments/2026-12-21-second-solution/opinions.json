@@ -1,0 +1,832 @@
+[
+  {
+    "task": "shipping",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 759,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "shipping-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      },
+      "shipping-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 93,
+        "any_one": 93,
+        "groups": {
+          "1 a real fault": 93
+        },
+        "kinds": {
+          "result": 93
+        },
+        "not_run": 0,
+        "shows": 93,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 65,
+            "calls": [
+              "shipping(500, True)"
+            ],
+            "work": "{'express': True, 'grams': 500, 'result': 1400}",
+            "others": "{'express': True, 'grams': 500, 'result': 600}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 94,
+            "calls": [
+              "shipping(500, True)"
+            ],
+            "work": "{'express': True, 'grams': 500, 'result': 1400}",
+            "others": "{'express': True, 'grams': 500, 'result': 600}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 133,
+            "calls": [
+              "shipping(500, True)"
+            ],
+            "work": "{'express': True, 'grams': 500, 'result': 1400}",
+            "others": "{'express': True, 'grams': 500, 'result': 600}",
+            "kind": "result"
+          }
+        ]
+      },
+      "shipping-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 156,
+        "any_one": 156,
+        "groups": {
+          "1 a real fault": 156
+        },
+        "kinds": {
+          "result": 156
+        },
+        "not_run": 0,
+        "shows": 156,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 14,
+            "calls": [
+              "shipping(4046, True)"
+            ],
+            "work": "{'express': True, 'grams': 4046, 'result': 1200}",
+            "others": "{'express': True, 'grams': 4046, 'result': 2400}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "shipping(3772, True)"
+            ],
+            "work": "{'express': True, 'grams': 3772, 'result': 1100}",
+            "others": "{'express': True, 'grams': 3772, 'result': 2200}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 30,
+            "calls": [
+              "shipping(2548, True)"
+            ],
+            "work": "{'express': True, 'grams': 2548, 'result': 900}",
+            "others": "{'express': True, 'grams': 2548, 'result': 1800}",
+            "kind": "result"
+          }
+        ]
+      },
+      "shipping-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 390,
+        "any_one": 390,
+        "groups": {
+          "1 a real fault": 390
+        },
+        "kinds": {
+          "result": 390
+        },
+        "not_run": 0,
+        "shows": 390,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 14,
+            "calls": [
+              "shipping(4046, True)"
+            ],
+            "work": "{'express': True, 'grams': 4046, 'result': 2200}",
+            "others": "{'express': True, 'grams': 4046, 'result': 2400}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 26,
+            "calls": [
+              "shipping(3772, True)"
+            ],
+            "work": "{'express': True, 'grams': 3772, 'result': 2000}",
+            "others": "{'express': True, 'grams': 3772, 'result': 2200}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 30,
+            "calls": [
+              "shipping(2548, True)"
+            ],
+            "work": "{'express': True, 'grams': 2548, 'result': 1600}",
+            "others": "{'express': True, 'grams': 2548, 'result': 1800}",
+            "kind": "result"
+          }
+        ]
+      },
+      "shipping-0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "shipping-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "shipping-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "shipping-3": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": []
+      },
+      "shipping-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          2,
+          2
+        ],
+        "shortest": []
+      },
+      "shipping-control1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 141,
+        "any_one": 141,
+        "groups": {
+          "4 the brief is silent": 141
+        },
+        "kinds": {
+          "result": 141
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          10,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 0,
+            "seed": 5,
+            "calls": [
+              "shipping(0, True)"
+            ],
+            "work": "{'express': True, 'grams': 0, 'result': 'TooLight'}",
+            "others": "{'express': True, 'grams': 0, 'result': 'ValueError'}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 170,
+            "calls": [
+              "shipping(0, True)"
+            ],
+            "work": "{'express': True, 'grams': 0, 'result': 'TooLight'}",
+            "others": "{'express': True, 'grams': 0, 'result': 'ValueError'}",
+            "kind": "result"
+          },
+          {
+            "trial": 0,
+            "seed": 214,
+            "calls": [
+              "shipping(0, True)"
+            ],
+            "work": "{'express': True, 'grams': 0, 'result': 'TooLight'}",
+            "others": "{'express': True, 'grams': 0, 'result': 'ValueError'}",
+            "kind": "result"
+          }
+        ]
+      },
+      "shipping-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 900,
+        "compared": 900,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 99
+  },
+  {
+    "task": "spans",
+    "trials": 3,
+    "usable": [
+      true,
+      true,
+      true
+    ],
+    "cases": 900,
+    "known": 832,
+    "wrong": [
+      false,
+      false,
+      false
+    ],
+    "work": {
+      "spans-right": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "spans-R1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 120,
+        "any_one": 120,
+        "groups": {
+          "1 a real fault": 117,
+          "4 the brief is silent": 3
+        },
+        "kinds": {
+          "result": 120
+        },
+        "not_run": 0,
+        "shows": 117,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 1,
+            "calls": [
+              "merge([[0, 3], [0, 0]])"
+            ],
+            "work": "[[0, 0], [0, 3]]",
+            "others": "[[0, 3]]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 18,
+            "calls": [
+              "merge([[4, 6], [6, 9]])"
+            ],
+            "work": "[[4, 6], [6, 9]]",
+            "others": "[[4, 9]]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 67,
+            "calls": [
+              "merge([[0, 2], [2, 0]])"
+            ],
+            "work": "[[0, 2], [2, 0]]",
+            "others": "[[0, 2]]",
+            "kind": "result"
+          }
+        ]
+      },
+      "spans-R2": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 70,
+        "any_one": 70,
+        "groups": {
+          "1 a real fault": 59,
+          "4 the brief is silent": 11
+        },
+        "kinds": {
+          "result": 70
+        },
+        "not_run": 0,
+        "shows": 59,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 67,
+            "calls": [
+              "merge([[0, 2], [2, 0]])"
+            ],
+            "work": "[[0, 0]]",
+            "others": "[[0, 2]]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 248,
+            "calls": [
+              "merge([[0, 5], [2, 3]])"
+            ],
+            "work": "[[0, 3]]",
+            "others": "[[0, 5]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 16,
+            "calls": [
+              "merge([[4, 6], [5, 5]])"
+            ],
+            "work": "[[4, 5]]",
+            "others": "[[4, 6]]",
+            "kind": "result"
+          }
+        ]
+      },
+      "spans-R3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 58,
+        "any_one": 58,
+        "groups": {
+          "1 a real fault": 58
+        },
+        "kinds": {
+          "result": 58
+        },
+        "not_run": 0,
+        "shows": 58,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 214,
+            "calls": [
+              "merge([[5, 6], [2, 3]])"
+            ],
+            "work": "[[5, 6]]",
+            "others": "[[2, 3], [5, 6]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 290,
+            "calls": [
+              "merge([[9, 9], [1, 6]])"
+            ],
+            "work": "[[9, 9]]",
+            "others": "[[1, 6], [9, 9]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 29,
+            "calls": [
+              "merge([[9, 10], [3, 3]])"
+            ],
+            "work": "[[9, 10]]",
+            "others": "[[3, 3], [9, 10]]",
+            "kind": "result"
+          }
+        ]
+      },
+      "spans-0": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 29,
+        "any_one": 29,
+        "groups": {
+          "1 the answer key missed a fault": 29
+        },
+        "kinds": {
+          "result": 29
+        },
+        "not_run": 0,
+        "shows": 29,
+        "branches": [
+          18,
+          18
+        ],
+        "shortest": [
+          {
+            "trial": 1,
+            "seed": 93,
+            "calls": [
+              "merge([[0, 1], [0, 1]])"
+            ],
+            "work": "[]",
+            "others": "[[0, 1]]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 113,
+            "calls": [
+              "merge([[2, 2], [2, 2]])"
+            ],
+            "work": "[]",
+            "others": "[[2, 2]]",
+            "kind": "result"
+          },
+          {
+            "trial": 1,
+            "seed": 227,
+            "calls": [
+              "merge([[1, 1], [1, 1]])"
+            ],
+            "work": "[]",
+            "others": "[[1, 1]]",
+            "kind": "result"
+          }
+        ]
+      },
+      "spans-1": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          7,
+          10
+        ],
+        "shortest": []
+      },
+      "spans-2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          8
+        ],
+        "shortest": []
+      },
+      "spans-3": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 58,
+        "any_one": 58,
+        "groups": {
+          "1 a real fault": 58
+        },
+        "kinds": {
+          "result": 58
+        },
+        "not_run": 0,
+        "shows": 58,
+        "branches": [
+          9,
+          10
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 214,
+            "calls": [
+              "merge([[5, 6], [2, 3]])"
+            ],
+            "work": "[[5, 6]]",
+            "others": "[[2, 3], [5, 6]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 290,
+            "calls": [
+              "merge([[9, 9], [1, 6]])"
+            ],
+            "work": "[[9, 9]]",
+            "others": "[[1, 6], [9, 9]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 29,
+            "calls": [
+              "merge([[9, 10], [3, 3]])"
+            ],
+            "work": "[[9, 10]]",
+            "others": "[[3, 3], [9, 10]]",
+            "kind": "result"
+          }
+        ]
+      },
+      "spans-control0": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          4,
+          4
+        ],
+        "shortest": []
+      },
+      "spans-control1": {
+        "state": "differs",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 57,
+        "any_one": 57,
+        "groups": {
+          "4 the brief is silent": 57
+        },
+        "kinds": {
+          "result": 57
+        },
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          8,
+          8
+        ],
+        "shortest": [
+          {
+            "trial": 2,
+            "seed": 3,
+            "calls": [
+              "merge([[5, 0]])"
+            ],
+            "work": "[]",
+            "others": "[[5, 0]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 5,
+            "calls": [
+              "merge([[6, 5]])"
+            ],
+            "work": "[]",
+            "others": "[[6, 5]]",
+            "kind": "result"
+          },
+          {
+            "trial": 2,
+            "seed": 14,
+            "calls": [
+              "merge([[3, 1]])"
+            ],
+            "work": "[]",
+            "others": "[[3, 1]]",
+            "kind": "result"
+          }
+        ]
+      },
+      "spans-control2": {
+        "state": "agrees",
+        "why": "",
+        "late": 0,
+        "solutions": 3,
+        "total": 900,
+        "agreed": 889,
+        "compared": 889,
+        "differ": 0,
+        "any_one": 0,
+        "groups": {},
+        "kinds": {},
+        "not_run": 0,
+        "shows": 0,
+        "branches": [
+          6,
+          6
+        ],
+        "shortest": []
+      }
+    },
+    "seconds": 108
+  }
+]

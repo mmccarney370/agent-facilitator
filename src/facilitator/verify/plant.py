@@ -178,8 +178,12 @@ def faults(before: Files, after: Files) -> list[Fault]:
     for name, text in sorted(after.items()):
         if not name.endswith(".py") or _is_test(name) or text == before.get(name):
             continue
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):  # Such as an example of a broken file.
+            continue
         lines = _written(before.get(name, ""), text)
-        for node in ast.walk(ast.parse(text)):
+        for node in ast.walk(tree):
             if not isinstance(node, ast.expr | ast.stmt) or node.lineno not in lines:
                 continue
             for kind, new in _changes(node):

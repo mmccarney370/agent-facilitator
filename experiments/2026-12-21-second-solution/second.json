@@ -1,0 +1,866 @@
+[
+  {
+    "seed": 1,
+    "task": "shipping",
+    "solution": {
+      "README.md": "A small library.\n",
+      "shipping.py": "def shipping(grams, express=False):\n    if grams <= 0:\n        raise ValueError(\"Weight must be positive\")\n\n    if grams <= 500:\n        price = 300\n    elif grams <= 2000:\n        price = 700\n    else:\n        blocks = (grams - 2000 + 499) // 500\n        price = 700 + (100 * blocks)\n\n    if express:\n        price *= 2\n\n    return price\n"
+    },
+    "trial": "from shipping import shipping\n\ndef attempt(func, *args):\n    \"\"\"Helper to call a function and return either the result or the exception name.\"\"\"\n    try:\n        return func(*args)\n    except Exception as e:\n        return type(e).__name__\n\ndef trial(rng):\n    # Define categories to ensure all requirements (R1-R4) are exercised\n    case_type = rng.choice([\n        'single', 'low_limit', 'mid_limit', 'high_limit', \n        'express', 'error_zero', 'error_negative', 'random_case'\n    ])\n    \n    if case_type == 'single':\n        grams = rng.randint(1, 1)\n        express = rng.choice([True, False])\n    elif case_type == 'low_limit':\n        grams = rng.randint(499, 501)\n        express = rng.choice([True, False])\n    elif case_type == 'mid_limit':\n        grams = rng.randint(1500, 2000)\n        express = rng.choice([True, False])\n    elif case_type == 'high_limit':\n        grams = rng.randint(2001, 5000)\n        express = rng.choice([True, False])\n    elif case_type == 'express':\n        grams = rng.randint(1, 3000)\n        express = True\n    elif case_type == 'error_zero':\n        grams = rng.choice([0, 0, 0])\n        express = rng.choice([True, False])\n    elif case_type == 'error_negative':\n        grams = rng.randint(-100, -1)\n        express = rng.choice([True, False])\n    else: # random_case\n        grams = rng.randint(1, 10000)\n        express = rng.choice([True, False])\n\n    # Return a dictionary containing the arguments and the result/error seen by the user\n    return {\n        \"grams\": grams,\n        \"express\": express,\n        \"result\": attempt(shipping, grams, express)\n    }",
+    "seconds": [
+      152.8,
+      83.2
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "spans",
+    "solution": {
+      "README.md": "A small library.\n",
+      "spans.py": "def merge(spans):\n    if not spans:\n        return []\n    \n    # Create a sorted copy to satisfy R3 (ordering) and R4 (no modification of input)\n    sorted_spans = sorted(spans)\n    \n    merged = [sorted_spans[0]]\n    for current in sorted_spans[1:]:\n        last_merged = merged[-1]\n        # R1: Merge if overlapping or touching (start <= last end)\n        if current[0] <= last_merged[1]:\n            # R2: Extend end to the maximum of the two ends to handle containment\n            last_merged[1] = max(last_merged[1], current[1])\n        else:\n            # No overlap, start a new span\n            merged.append(current)\n    \n    return merged"
+    },
+    "trial": "from spans import merge\n\ndef merge(spans):\n    if not spans:\n        return []\n    spans = sorted(spans, key=lambda x: x[0])\n    merged = [[spans[0][0], spans[0][1]]]\n    for s, e in spans[1:]:\n        last = merged[-1]\n        if s <= last[1]:\n            last[1] = max(last[1], e)\n        else:\n            merged.append([s, e])\n    return merged\n\ndef trial(rng):\n    case_type = rng.randint(0, 7)\n\n    if case_type == 0:\n        spans = []\n        return attempt(merge, spans)\n\n    if case_type == 1:\n        s = rng.randint(-100, 100)\n        e = rng.randint(s, 100)\n        spans = [[s, e]]\n        return attempt(merge, spans)\n\n    if case_type == 2:\n        spans = []\n        for _ in range(rng.randint(2, 10)):\n            s = rng.randint(-50, 50)\n            e = rng.randint(s, 50)\n            spans.append([s, e])\n        rng.shuffle(spans)\n        return attempt(merge, spans)\n\n    if case_type == 3:\n        s_big = rng.randint(-100, 0)\n        e_big = rng.randint(0, 100)\n        spans = [[s_big, e_big]]\n        for _ in range(rng.randint(1, 5)):\n            s_small = rng.randint(s_big, e_big)\n            e_small = rng.randint(s_small, e_big)\n            spans.append([s_small, e_small])\n        rng.shuffle(spans)\n        return attempt(merge, spans)\n\n    if case_type == 4:\n        s1 = rng.randint(-50, 50)\n        s2 = s1 + rng.randint(0, 10)\n        spans = [[s1, s2], [s2, s1 + rng.randint(10, 20)]]\n        rng.shuffle(spans)\n        return attempt(merge, spans)\n\n    if case_type == 5:\n        s = rng.randint(-100, -10)\n        e = rng.randint(10, 100)\n        spans = [[s, rng.randint(s, e)], [rng.randint(s, 0), rng.randint(-10, e)]]\n        rng.shuffle(spans)\n        return attempt(merge, spans)\n\n    if case_type == 6:\n        spans = rng.choice([None, \"string\", 123, [1, 2], [[1, 2], \"error\"]])\n        return attempt(merge, spans)\n\n    s = rng.randint(-10**9, 10**9)\n    e = rng.randint(s, 10**9)\n    spans = [[s, e]]\n    return attempt(merge, spans)",
+    "seconds": [
+      29.3,
+      58.2
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "pages",
+    "solution": {
+      "README.md": "A small library.\n",
+      "pages.py": "def pages(current, total):\n    if current < 1 or current > total:\n        raise ValueError\n\n    required = {1, total, current, current - 1, current + 1}\n    required = {p for p in required if 1 <= p <= total}\n    sorted_pages = sorted(required)\n\n    result = []\n    for i in range(len(sorted_pages)):\n        result.append(sorted_pages[i])\n        if i < len(sorted_pages) - 1:\n            gap = sorted_pages[i+1] - sorted_pages[i]\n            if gap == 2:\n                result.append(sorted_pages[i] + 1)\n            elif gap > 2:\n                result.append(None)\n\n    return result"
+    },
+    "trial": "from pages import pages\n\ndef trial(rng):\n    # Randomly select the total number of pages. \n    # A range of 1 to 20 ensures we cover single-page results, small lists,\n    # and larger gaps for the None placeholder.\n    total = rng.randint(1, 20)\n\n    # Randomly select the current page. \n    # The range 1 to total + 2 ensures that we frequently hit the ValueError\n    # requirement (current < 1 or current > total) while also covering\n    # boundary cases (current = 1 or current = total).\n    current = rng.randint(1, total + 2)\n\n    return attempt(pages, current, total)",
+    "seconds": [
+      123.2,
+      135.7
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "runs",
+    "solution": null,
+    "trial": "from runs import pack, unpack\n\ndef trial(rng):\n    # Generate a random text string to test pack and unpack\n    # This covers R1 (runs), R2 (case sensitivity), R3 (multi-digit unpacking), and empty/single cases\n    res_type = rng.randint(0, 2)\n    if res_type == 0:\n        # Empty string\n        text = \"\"\n    elif res_type == 1:\n        # Single run (covers R1 and R2)\n        char = rng.choice(\"aAbB\")\n        text = char * rng.randint(1, 15)\n    else:\n        # Random string of letters (covers R1, R2, and R3)\n        length = rng.randint(0, 15)\n        alphabet = \"aAbBcCxyzXYZ\"\n        text = \"\".join(rng.choice(alphabet) for _ in range(length))\n\n    # Call pack and capture result or exception\n    packed_res = attempt(pack, text)\n    \n    # Call unpack on the result of pack to verify R3 (including runs of 10 or more)\n    unpacked_res = attempt(unpack, packed_res)\n\n    # Test R4: unpack raises ValueError if the text ends in a number\n    # Generate a string that looks like pack output but ends with a digit\n    bad_input = rng.choice([\"a3\", \"2b1\", \"10c5\", \"abc1\", \"1a2\"])\n    unpack_err_res = attempt(unpack, bad_input)\n\n    return [text, packed_res, unpacked_res, bad_input, unpack_err_res]\n    ",
+    "seconds": [
+      1074.7,
+      65.0
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      null
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "clock",
+    "solution": {
+      "clock.py": "def add_minutes(time, minutes):\n    h, m = map(int, time.split(\":\"))\n    total = h * 60 + m + minutes\n    total %= 24 * 60\n    return f\"{total // 60:02d}:{total % 60:02d}\"\n"
+    },
+    "trial": "from clock import add_minutes\n\ndef trial(rng):\n    times = [\"00:00\", \"12:00\", \"23:59\", \"09:05\", \"10:15\", \"23:50\", \"00:15\"]\n    minutes_options = [0, 10, 30, 60, -10, -20, 100]\n    time = rng.choice(times)\n    minutes = rng.choice(minutes_options)\n    return attempt(add_minutes, time, minutes)",
+    "seconds": [
+      24.8,
+      44.1
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "votes",
+    "solution": {
+      "README.md": "A small library.\n",
+      "votes.py": "def winner(ballots):\n    # R2: Filter out empty or whitespace-only ballots\n    valid_ballots = [b for b in ballots if b.strip()]\n    if not valid_ballots:\n        return None\n\n    # Track counts using a normalized key (R3)\n    counts = {}\n    # Track the first occurrence's stripped version for the result (R3)\n    representatives = {}\n\n    for ballot in valid_ballots:\n        # Normalize: remove leading/trailing spaces and ignore case\n        stripped = ballot.strip()\n        norm = stripped.lower()\n\n        # R3: Store the first occurrence's stripped version\n        if norm not in representatives:\n            representatives[norm] = stripped\n\n        counts[norm] = counts.get(norm, 0) + 1\n\n    # R1: Find the name with more than half the votes\n    total_votes = len(valid_ballots)\n    for norm, count in counts.items():\n        if count > total_votes / 2:\n            return representatives[norm]\n\n    return None"
+    },
+    "trial": null,
+    "seconds": [
+      398.3,
+      68.1
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from collections import Counter\n\ndef winner(ballots):\n    # Filter out empty/whitespace ballots and normalize for comparison\n    normalized_votes = []\n    for b in ballots:\n        if isinstance(b, str):\n            stripped = b.strip()\n            if stripped:\n                normalized_votes.append((stripped, stripped.lower()))\n\n    if not normalized_votes:\n        return None\n\n    # Keep track of the first occurrence of each normalized name to satisfy R3\n    first_occurrence = {}\n    for original, norm in normalized_votes:\n        if norm not in first_occurrence:\n            first_occurrence[norm] = original\n\n    # Count votes per normalized name\n    counts = Counter([norm for original, norm in normalized_votes])\n    total_votes = len(normalized_votes)\n    majority_threshold = total_votes / 2\n\n    # R1: Return name with more than half the votes\n    for norm, count in counts.items():\n        if count > majority_threshold:\n            return first_occurrence[norm]\n\n    return None\n\n\ndef trial(rng):\n    # Case 1: Ordinary winner (R1)\n    # Generates a list where one name appears 3 times and another 1 time\n    ballots_1 = [rng.choice(["
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "editor",
+    "solution": {
+      "editor.py": "\"\"\"A small text editor with undo.\"\"\"\n\n\nclass Editor:\n    def __init__(self):\n        self.text = \"\"\n        self._past = []\n        self._future = []\n\n    def type(self, more):\n        if not more:\n            return\n        self._past.append(self.text)\n        self._past = self._past[-5:]\n        self.text += more\n        self._future.clear()\n\n    def undo(self):\n        if not self._past:\n            return\n        self._future.append(self.text)\n        self.text = self._past.pop()\n\n    def redo(self):\n        if not self._future:\n            return\n        self._past.append(self.text)\n        self._past = self._past[-5:]\n        self.text = self._future.pop()\n"
+    },
+    "trial": "from editor import Editor\n\ndef trial(rng):\n    results = []\n    e = Editor()\n\n    # Determine the number of operations to perform in this case\n    num_ops = rng.randint(1, 10)\n\n    for _ in range(num_ops):\n        # Randomly choose an operation: 'type', 'undo', or 'redo'\n        op = rng.choice(['type', 'undo', 'redo'])\n\n        if op == 'type':\n            # Randomly choose a string to type, including an empty string to test R4\n            char = rng.choice(['', 'a', 'b', 'c'])\n            results.append(attempt(e.type, char))\n        elif op == 'undo':\n            results.append(attempt(e.undo))\n        else: # op == 'redo'\n            results.append(attempt(e.redo))\n\n        # Return the current state of the text after every operation\n        results.append(e.text)\n\n    return results",
+    "seconds": [
+      108.5,
+      62.8
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "coins",
+    "solution": {
+      "README.md": "A small library.\n",
+      "coins.py": "def change(amount, coins):\n    # dp[i] stores the minimum number of coins needed to make the amount i.\n    # We initialize with amount + 1 because the maximum number of coins needed\n    # for any amount up to 'amount' is 'amount' (using only 1-value coins).\n    dp = [amount + 1] * (amount + 1)\n    # parent[i] stores the last coin used to reach the optimal solution for amount i.\n    parent = [-1] * (amount + 1)\n    dp[0] = 0\n\n    for i in range(1, amount + 1):\n        for c in coins:\n            if c <= i and dp[i - c] + 1 < dp[i]:\n                dp[i] = dp[i - c] + 1\n                parent[i] = c\n\n    # If the minimum number of coins needed is still the initial value,\n    # the amount cannot be made using the given coins.\n    if dp[amount] == amount + 1:\n        return None\n\n    # Reconstruct the list of coins by backtracking from the target amount\n    # using the parent pointers.\n    res = []\n    curr = amount\n    while curr > 0:\n        res.append(parent[curr])\n        curr -= parent[curr]\n\n    # The problem requires the coins to be returned largest first.\n    return sorted(res, reverse=True)\n"
+    },
+    "trial": "import random\nfrom coins import change\n\n\ndef trial(rng):\n    # Define a variety of coin systems to test different scenarios\n    # 1. Standard system [1, 3, 4] - tests greedy failure and DP optimality\n    # 2. Limited range [1, 2, 5] - tests common currency\n    # 3. Large denominations [2, 5] - tests impossibility (R3)\n    # 4. Large values [10, 20, 50] - tests higher amounts (R1, R2)\n    coin_systems = [[1, 3, 4], [1, 2, 5], [2, 5], [10, 20, 50]]\n    coins = rng.choice(coin_systems)\n    amount = rng.randint(0, 200)\n    return attempt(change, amount, coins)",
+    "seconds": [
+      196.4,
+      90.6
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "grades",
+    "solution": {
+      "grades.py": "def grade(points, maximum):\n    if maximum <= 0:\n        raise ValueError(\"Maximum must be above 0\")\n    if points < 0 or points > maximum:\n        raise ValueError(\"Points must be between 0 and maximum\")\n\n    # Multiply by 100 to avoid floating point rounding errors\n    # This ensures we check if the percentage is greater than or equal to the threshold\n    if points * 100 >= maximum * 90:\n        return \"A\"\n    if points * 100 >= maximum * 75:\n        return \"B\"\n    if points * 100 >= maximum * 50:\n        return \"C\"\n    return \"F\"\n"
+    },
+    "trial": "from grades import grade\n\ndef trial(rng):\n    scenarios = [\n        \"Valid_A\",\n        \"Valid_B\",\n        \"Valid_C\",\n        \"Valid_F\",\n        \"Invalid_Max_Zero\",\n        \"Invalid_Max_Negative\",\n        \"Invalid_Points_Negative\",\n        \"Invalid_Points_Too_High\",\n        \"Edge_Exact_A\",\n        \"Edge_Exact_B\",\n        \"Edge_Exact_C\",\n        \"Edge_Exact_F\",\n        \"Max_Zero_Points_Zero\",\n        \"Max_One_Points_Zero\",\n        \"Max_One_Points_One\"\n    ]\n    scenario = rng.choice(scenarios)\n\n    points = 0\n    maximum = 0\n\n    if scenario == \"Valid_A\":\n        maximum = rng.randint(1, 100)\n        min_points = (9 * maximum + 9) // 10\n        if min_points > maximum:\n            min_points = maximum\n        points = rng.randint(min_points, maximum)\n    elif scenario == \"Valid_B\":\n        maximum = rng.randint(1, 100)\n        min_points = (3 * maximum + 3) // 4\n        max_points = (9 * maximum - 1) // 10\n        if min_points <= max_points:\n            points = rng.randint(min_points, max_points)\n        else:\n            points = min_points\n    elif scenario == \"Valid_C\":\n        maximum = rng.randint(1, 100)\n        min_points = (maximum + 1) // 2\n        max_points = (3 * maximum - 1) // 4\n        if min_points <= max_points:\n            points = rng.randint(min_points, max_points)\n        else:\n            points = min_points\n    elif scenario == \"Valid_F\":\n        maximum = rng.randint(1, 100)\n        max_points = (maximum - 1) // 2\n        if max_points >= 0:\n            points = rng.randint(0, max_points)\n        else:\n            points = 0\n    elif scenario == \"Invalid_Max_Zero\":\n        maximum = 0\n        points = rng.randint(0, 10)\n    elif scenario == \"Invalid_Max_Negative\":\n        maximum = rng.randint(-10, -1)\n        points = rng.randint(0, 10)\n    elif scenario == \"Invalid_Points_Negative\":\n        maximum = rng.randint(1, 100)\n        points = rng.randint(-10, -1)\n    elif scenario == \"Invalid_Points_Too_High\":\n        maximum = rng.randint(1, 100)\n        points = maximum + rng.randint(1, 10)\n    elif scenario == \"Edge_Exact_A\":\n        maximum = rng.choice([10, 20, 30, 40, 50, 60, 70, 80, 90, 100])\n        points = (9 * maximum) // 10\n    elif scenario == \"Edge_Exact_B\":\n        maximum = rng.choice([4, 8, 12, 16, 20, 24, 28, 32, 36, 40])\n        points = (3 * maximum) // 4\n    elif scenario == \"Edge_Exact_C\":\n        maximum = rng.choice([2, 4, 6, 8, 10, 12, 14, 16, 18, 20])\n        points = maximum // 2\n    elif scenario == \"Edge_Exact_F\":\n        maximum = rng.choice([2, 4, 6, 8, 10, 12, 14, 16, 18, 20])\n        points = (maximum // 2) - 1\n        if points < 0:\n            points = 0\n    elif scenario == \"Max_Zero_Points_Zero\":\n        maximum = 0\n        points = 0\n    elif scenario == \"Max_One_Points_Zero\":\n        maximum = 1\n        points = 0\n    elif scenario == \"Max_One_Points_One\":\n        maximum = 1\n        points = 1\n\n    return attempt(grade, points, maximum)",
+    "seconds": [
+      26.8,
+      187.6
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "cache",
+    "solution": null,
+    "trial": "from cache import Cache\n\ndef trial(rng):\n    def run_s1(rng):\n        # R1: Basic eviction\n        size = rng.randint(1, 3)\n        res = []\n        c = Cache(size)\n        res.append(attempt(c.put, 1, 'a'))\n        res.append(attempt(c.put, 2, 'b'))\n        res.append(attempt(c.put, 3, 'c'))\n        res.append(attempt(c.get, 1))\n        res.append(attempt(c.get, 2))\n        return res\n\n    def run_s2(rng):\n        # R2: LRU on get\n        size = rng.randint(1, 3)\n        res = []\n        c = Cache(size)\n        res.append(attempt(c.put, 1, 'a'))\n        res.append(attempt(c.put, 2, 'b'))\n        res.append(attempt(c.get, 1))\n        res.append(attempt(c.put, 3, 'c'))\n        res.append(attempt(c.get, 2))\n        return res\n\n    def run_s3(rng):\n        # R3: Update existing key\n        size = rng.randint(1, 3)\n        res = []\n        c = Cache(size)\n        res.append(attempt(c.put, 1, 'a'))\n        res.append(attempt(c.put, 1, 'b'))\n        res.append(attempt(c.get, 1))\n        return res\n\n    def run_s4(rng):\n        # K1: Missing keys and empty cache\n        size = rng.randint(1, 3)\n        res = []\n        c = Cache(size)\n        res.append(attempt(c.get, 1))\n        res.append(attempt(c.put, 1, 'a'))\n        res.append(attempt(c.get, 1))\n        return res\n\n    def run_s5(rng):\n        # Wrong input: size <= 0\n        size = rng.randint(-1, 0)\n        res = []\n        res.append(attempt(Cache, size))\n        return res\n\n    scenarios = [run_s1, run_s2, run_s3, run_s4, run_s5]\n    return scenarios[rng.randint(0, len(scenarios) - 1)](rng)",
+    "seconds": [
+      186.2,
+      93.5
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "files": [
+          {
+            "path": "cache.py",
+            "code": "{\"path\": \"cache.py\", \"content\": \"\"\"Remembers a few values.\"\"\"\n\n\nclass Cache:\n    def __init__(self, size):\n        self.size = size\n        self._held = {}\n\n    def get(self, key):\n        if key in self._held:\n            val = self._held.pop(key)\n            self._held[key] = val\n            return val\n        return None\n\n    def put(self, key, value):\n        if key in self._held:\n            self._held.pop(key)\n        self._held[key] = value\n        if len(self._held) > self.size:\n            del self._held[next(iter(self._held))]\" } ] }"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "dates",
+    "solution": {
+      "README.md": "A small library.\n",
+      "dates.py": "def days_in(year, month):\n    if month == 2:\n        return 29 if (year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)) else 28\n    if month in (1, 3, 5, 7, 8, 10, 12):\n        return 31\n    return 30\n\ndef next_day(year, month, day):\n    dim = days_in(year, month)\n    if day < dim:\n        return (year, month, day + 1)\n    if month == 12:\n        return (year + 1, 1, 1)\n    return (year, month + 1, 1)"
+    },
+    "trial": null,
+    "seconds": [
+      31.4,
+      78.4
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "import random\nfrom dates import days_in, next_day\n\ndef trial(rng):\n    # To ensure we reach limits, ordinary cases, and wrong input,\n    # we randomly select a scenario.\n    scenario = rng.choice([\n        'ordinary_days', 'leap_days', 'month_limits',\n        'next_day_normal', 'next_day_month_end', 'next_day_year_end',\n        'invalid_input'\n    ])\n\n    if scenario == 'ordinary_days':\n        year = rng.randint(1600, 2999)\n        month = rng.randint(1, 12)\n        return attempt(days_in, year, month)\n\n    if scenario == 'leap_days':\n        # Test specific leap year rules: 400 (leap), 100 (not leap), 4 (leap)\n        year = rng.choice([2000, 2100, 2400])\n        month = 2\n        return attempt(days_in, year, month)\n\n    if scenario == 'month_limits':\n        year = rng.randint(1600, 2999)\n        # Test months with 30 and 31 days\n        month = rng.choice([4, 6, 9, 11, 1, 3, 5, 7, 8, 10, 12])\n        return attempt(days_in, year, month)\n\n    if scenario == 'next_day_normal':\n        year = rng.randint(1600, 2998)\n        month = rng.randint(1, 12)\n        # Use days_in to find a valid day, then pick one that isn't the last day\n        dim = attempt(days_in, year, month)\n        if isinstance(dim, int):\n            day = rng.randint(1, dim - 1)\n            return attempt(next_day, year, month, day)\n        return dim\n\n    if scenario == 'next_day_month_end':\n        year = rng.randint(1600, 2999)\n        month = rng.randint(1, 11) # Not December to allow month increment\n        dim = attempt(days_in, year, month)\n        if isinstance(dim, int):\n            day = dim\n            return attempt(next_day, year, month, day)\n        return dim\n\n    if scenario == 'next_day_year_end':\n        year = rng.randint(1600, 2998)\n        return attempt(next_day, year, 12, 31)\n\n    if scenario == 'invalid_input':\n        # The task states dates are only called if they exist, but we test\n        # what happens if they don't, using attempt.\n        year = rng.randint(1600, 2999)\n        month = rng.randint(1, 12)\n        day = rng.randint(1, 31)\n        func = rng.choice([days_in, next_day])\n        if func == days_in:\n            return attempt(days_in, year, month)\n        else:\n            # For next_day, we might provide an invalid day for the month\n            return attempt(next_day, year, month, day)\n    </pred>"
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "search",
+    "solution": {
+      "README.md": "A small library.\n",
+      "search.py": "def find(items, target):\n    for i, x in enumerate(items):\n        if x == target:\n            return i\n    return -1"
+    },
+    "trial": "from search import find\n\n\ndef trial(rng):\n    results = {}\n\n    # R1: Standard search for a target in the middle\n    results['standard_search'] = find([1, 2, 3], 2)\n\n    # R4: First and last numbers found\n    results['first_found'] = find([1, 2, 3], 1)\n    results['last_found'] = find([1, 2, 3], 3)\n\n    # R4: Empty list returns -1\n    results['empty_list'] = find([], 1)\n\n    # R2: Target appears multiple times, returns the first place\n    results['repeat_first_index'] = find([1, 2, 2, 3], 2)\n\n    # R3: Target not in list returns -1\n    results['not_found'] = find([1, 2, 3], 4)\n\n    # R4: Single element list found and not found\n    results['single_found'] = find([10], 10)\n    results['single_not_found'] = find([10], 5)\n\n    # Randomized cases for broader coverage\n    # Case 7: Random sorted list, target is present (covers repeats and random ranges)\n    size_a = rng.randint(0, 10)\n    items_a = sorted([rng.randint(0, 5) for _ in range(size_a)])\n    target_a = rng.choice(items_a) if items_a else rng.randint(0, 5)\n    results['random_present'] = find(items_a, target_a)\n\n    # Case 8: Random sorted list, target is absent\n    size_b = rng.randint(0, 10)\n    items_b = sorted([rng.randint(0, 5) for _ in range(size_b)])\n    if items_b:\n        target_b = rng.choice([\n            rng.randint(items_b[0] - 5, items_b[0] - 1),\n            rng.randint(items_b[-1] + 1, items_b[-1] + 5)\n        ])\n    else:\n        target_b = rng.randint(-10, 10)\n    results['random_absent'] = find(items_b, target_b)\n\n    return results",
+    "seconds": [
+      12.1,
+      90.3
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "maze",
+    "solution": {
+      "README.md": "A small library.\n",
+      "maze.py": "from collections import deque\n\n\ndef steps(grid):\n    if not grid:\n        return None\n\n    rows = len(grid)\n    cols = len(grid[0])\n    start = None\n    end = None\n\n    # Find start (S) and end (E) coordinates\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 'S':\n                start = (r, c)\n            elif grid[r][c] == 'E':\n                end = (r, c)\n\n    # If start or end weren't found (though task says they exist), return None\n    if not start or not end:\n        return None\n\n    # Breadth-First Search for shortest path\n    queue = deque([(start, 0)])\n    visited = {start}\n\n    while queue:\n        (r, c), dist = queue.popleft()\n\n        # Check if current position is the end\n        if (r, c) == end:\n            return dist\n\n        # Explore neighbors\n        for dr, dc in [(0, 1), (0, -1), (1, 0), (-1, 0)]:\n            nr, nc = r + dr, c + dc\n\n            # R2: Check boundaries and walls\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] != '#' and (nr, nc) not in visited:\n                visited.add((nr, nc))\n                queue.append(((nr, nc), dist + 1))\n\n    # R3: Return None if E cannot be reached\n    return None\n"
+    },
+    "trial": null,
+    "seconds": [
+      17.7,
+      43.3
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from maze import steps\n\n\ndef trial(rng):\n    # Define case types to ensure coverage of requirements: ordinary, empty/single, repeats, limits, and wrong input\n    case_type = rng.randint(0, 4)\n    grid = None\n    description = None\n\n    if case_type == 0: # Ordinary random case\n        h = rng.randint(2, 5)\n        w = rng.randint(2, 5)\n        # Initialize grid with open spaces\n        grid = [['.' for _ in range(w)] for _ in range(h)]\n        # Place S and E\n        sy, sx = rng.randint(0, h-1), rng.randint(0, w-1)\n        ey, ex = rng.randint(0, h-1), rng.randint(0, w-1)\n        while (sy, sx) == (ey, ex):\n            ey, ex = rng.randint(0, h-1), rng.randint(0, w-1)\n        grid[sy][sx] = 'S'\n        grid[ey][ex] = 'E'\n        # Add random walls\n        for y in range(h):\n            for x in range(w):\n                if (y, x) != (sy, sx) and (y, x) != (ey, ex) and rng.random() < 0.3:\n                    grid[y][x] = '#'\n        grid = [''.join(row) for row in grid]\n\n    elif case_type == 1: # Empty and single cases (Limits)\n        choice = rng.randint(0, 2)\n        if choice == 0: # Single cell with both S and E (Distance 0)\n            grid = ["
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "playlist",
+    "solution": {
+      "playlist.py": "class Playlist:\n    def __init__(self):\n        self.songs = []\n        self._place = 0\n\n    def add(self, song):\n        self.songs.append(song)\n\n    def next(self):\n        if not self.songs:\n            return None\n        song = self.songs[self._place % len(self.songs)]\n        self._place += 1\n        return song\n\n    def remove(self, song):\n        index = self.songs.index(song)\n        del self.songs[index]\n        if self._place > index:\n            self._place -= 1"
+    },
+    "trial": "from playlist import Playlist\n\ndef trial(rng):\n    scenario = rng.randint(0, 4)\n    results = []\n\n    if scenario == 0:  # K1: Order of addition\n        p = Playlist()\n        s1 = rng.choice([\"A\", \"B\", \"C\"])\n        s2 = rng.choice([\"A\", \"B\", \"C\"])\n        p.add(s1)\n        p.add(s2)\n        results.append(attempt(p.next))\n        results.append(attempt(p.next))\n\n    elif scenario == 1:  # R2: Empty list\n        p = Playlist()\n        results.append(attempt(p.next))\n\n    elif scenario == 2:  # R3: Remove existing song\n        p = Playlist()\n        s1 = rng.choice([\"A\", \"B\", \"C\"])\n        s2 = rng.choice([\"A\", \"B\", \"C\"])\n        p.add(s1)\n        p.add(s2)\n        results.append(attempt(p.next))\n        results.append(attempt(p.remove, s1))\n        results.append(attempt(p.next))\n\n    elif scenario == 3:  # R3: Remove non-existing song (ValueError)\n        p = Playlist()\n        s1 = rng.choice([\"A\", \"B\", \"C\"])\n        p.add(s1)\n        results.append(attempt(p.remove, \"NonExistent\"))\n\n    else:  # R1: Wrap around and mid-playlist addition\n        p = Playlist()\n        s1 = rng.choice([\"A\", \"B\"])\n        s2 = rng.choice([\"A\", \"B\"])\n        s3 = rng.choice([\"A\", \"B\", \"C\"])\n        p.add(s1)\n        p.add(s2)\n        results.append(attempt(p.next))\n        results.append(attempt(p.next))\n        p.add(s3)\n        results.append(attempt(p.next))\n        results.append(attempt(p.next))\n\n    return results\n",
+    "seconds": [
+      241.5,
+      81.6
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "anagrams",
+    "solution": {
+      "README.md": "A small library.\n",
+      "anagrams.py": "def groups(words):\n    seen = set()\n    unique_words = []\n\n    for w in words:\n        lw = w.lower()\n        if lw not in seen:\n            seen.add(lw)\n            unique_words.append(w)\n\n    groups_dict = {}\n    for w in unique_words:\n        lw = w.lower()\n        key = ''.join(sorted(lw))\n        if key not in groups_dict:\n            groups_dict[key] = []\n        groups_dict[key].append(w)\n\n    result = []\n    for group in groups_dict.values():\n        if len(group) >= 2:\n            result.append(group)\n\n    return result\n"
+    },
+    "trial": "from anagrams import groups\n\n# attempt is provided by the environment\n\ndef trial(rng):\n    letters = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    \n    # Randomly determine the size of the input list to cover empty, single, and multiple cases\n    num_words = rng.randint(0, 6)\n    words = []\n    \n    for _ in range(num_words):\n        # Occasionally generate a case-variant of a word already in the list to test R3\n        if words and rng.random() < 0.2:\n            base_word = rng.choice(words)\n            # Randomly flip case of each character to create a version with different capitals\n            words.append(''.join(rng.choice([c.upper(), c.lower()]) for c in base_word))\n        else:\n            # Generate a random word of random length\n            length = rng.randint(1, 4)\n            words.append(''.join(rng.choice(letters) for _ in range(length)))\n    \n    return attempt(groups, words)\n",
+    "seconds": [
+      176.3,
+      51.0
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 1,
+    "task": "progress",
+    "solution": {
+      "README.md": "A small library.\n",
+      "progress.py": "def bar(done, total, width):\n    if total < 1 or done < 0 or done > total:\n        raise ValueError(\"Invalid input\")\n\n    if done == 0:\n        num_hashes = 0\n    elif done == total:\n        num_hashes = width\n    else:\n        num_hashes = max(1, min(width - 1, round(width * done / total)))\n\n    return \"#\" * num_hashes + \"-\" * (width - num_hashes)\n"
+    },
+    "trial": "from progress import bar\n\ndef trial(rng):\n    \n    # Define a variety of cases to cover all requirements (R1-R4)\n    # We use rng to generate most inputs, but hardcode the specific examples\n    # provided in the task to ensure those exact cases are tested.\n    \n    case = rng.randint(0, 6)\n    \n    if case == 0: \n        # Ordinary case (R1)\n        total = rng.randint(1, 100)\n        done = rng.randint(0, total)\n        width = rng.randint(2, 20)\n        return attempt(bar, done, total, width)\n    \n    elif case == 1:\n        # R1: Specific example bar(1, 2, 4) -> \"##--\"\n        return attempt(bar, 1, 2, 4)\n    \n    elif case == 2:\n        # R2: At least one # when done > 0 (bar(1, 100, 10) -> \"#---------\")\n        return attempt(bar, 1, 100, 10)\n    \n    elif case == 3:\n        # R3: At least one - when not everything is done (bar(99, 100, 10) -> \"#########-\")\n        return attempt(bar, 99, 100, 10)\n    \n    elif case == 4:\n        # R4: total < 1\n        return attempt(bar, rng.randint(0, 10), 0, rng.randint(2, 10))\n    \n    elif case == 5:\n        # R4: done < 0\n        total = rng.randint(1, 100)\n        return attempt(bar, -1, total, rng.randint(2, 10))\n    \n    else:\n        # R4: done > total\n        total = rng.randint(1, 100)\n        return attempt(bar, total + rng.randint(1, 10), total, rng.randint(2, 10))\n\n",
+    "seconds": [
+      100.2,
+      109.7
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "shipping",
+    "solution": {
+      "README.md": "A small library.\n",
+      "shipping.py": "def shipping(grams, express=False):\n    if grams <= 0:\n        raise ValueError(\"Weight must be positive\")\n\n    if grams <= 500:\n        price = 300\n    elif grams <= 2000:\n        price = 700\n    else:\n        blocks = (grams - 2000 + 499) // 500\n        price = 700 + 100 * blocks\n\n    if express:\n        price *= 2\n\n    return price\n"
+    },
+    "trial": "from shipping import shipping\n\ndef trial(rng):\n    results = []\n\n    # R1: Up to 500g and up to 2000g\n    # Small weights (<= 500g)\n    w1 = rng.randint(1, 500)\n    results.append(attempt(shipping, w1))\n     \n    # Medium weights (501g - 2000g)\n    w2 = rng.randint(501, 2000)\n    results.append(attempt(shipping, w2))\n\n    # R2: Above 2000g\n    # Just above limit (2001g)\n    w3 = 2001\n    results.append(attempt(shipping, w3))\n\n    # Randomly above 2000g\n    w4 = rng.randint(2001, 10000)\n    results.append(attempt(shipping, w4))\n\n    # R3: Express option (Double price)\n    # Random weight with express=True\n    w5 = rng.randint(1, 5000)\n    results.append(attempt(shipping, w5, rng.choice([True, False])))\n\n    # R4: ValueError for weight <= 0\n    w6 = rng.randint(-100, 0)\n    results.append(attempt(shipping, w6))\n\n    return results",
+    "seconds": [
+      67.9,
+      33.3
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "spans",
+    "solution": {
+      "README.md": "A small library.\n",
+      "spans.py": "def merge(spans):\n    \"\"\"Merge overlapping or adjacent spans.\n    \n    Args:\n        spans: A list of [start, end] lists.\n\n    Returns:\n        A new list of merged spans sorted by start.\n    \"\"\"\n    if not spans:\n        return []\n\n    # Sort spans by their start value to satisfy R3 and enable linear merging\n    sorted_spans = sorted(spans, key=lambda x: x[0])\n    merged = [sorted_spans[0]]\n\n    for current in sorted_spans[1:]:\n        last = merged[-1]\n\n        # If current span starts before or exactly where the last merged span ends,\n        # they overlap or are adjacent. Merge them by extending the end.\n        if current[0] <= last[1]:\n            last[1] = max(last[1], current[1])\n        else:\n            # Current span starts after the last merged span ends; add it as a new span\n            merged.append(current)\n\n    return merged\n"
+    },
+    "trial": "from spans import merge\n\ndef trial(rng):\n    case_type = rng.randint(0, 3)\n\n    if case_type == 0:\n        # R4: Empty list\n        return attempt(merge, [])\n\n    if case_type == 1:\n        # R4: Single span\n        s = [rng.randint(-100, 100), rng.randint(-100, 100)]\n        if s[0] > s[1]: s[0], s[1] = s[1], s[0]\n        return attempt(merge, [s])\n\n    if case_type == 2:\n        # R3: Unsorted spans, potential overlaps\n        spans = []\n        for _ in range(rng.randint(2, 6)):\n            s = [rng.randint(-100, 100), rng.randint(-100, 100)]\n            if s[0] > s[1]: s[0], s[1] = s[1], s[0]\n            spans.append(s)\n        return attempt(merge, spans)\n\n    # R1, R2: Targeted overlap, touching, and nesting cases\n    sub_type = rng.randint(0, 2)\n    if sub_type == 0:\n        # R1: Touching (end of one == start of next)\n        a = rng.randint(-100, 100)\n        b = rng.randint(a, 100)\n        c = rng.randint(b, 100)\n        return attempt(merge, [[a, b], [b, c]])\n\n    if sub_type == 1:\n        # R2: Nesting (one inside another)\n        a = rng.randint(-100, 0)\n        c = rng.randint(0, 100)\n        b = rng.randint(a, c)\n        d = rng.randint(a, b)\n        return attempt(merge, [[a, c], [b, d]])\n\n    # R1: Overlapping but not touching/nesting perfectly\n    a = rng.randint(-100, 100)\n    b = rng.randint(a, 100)\n    c = rng.randint(a, b)\n    d = rng.randint(c, b)\n    return attempt(merge, [[a, b], [c, d]])\n",
+    "seconds": [
+      21.6,
+      108.1
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "pages",
+    "solution": {
+      "README.md": "A small library.\n",
+      "pages.py": "def pages(current, total):\n    if not 1 <= current <= total:\n        raise ValueError(\"current must be between 1 and total\")\n\n    to_show = {1, total, current, current - 1, current + 1}\n    to_show = {p for p in to_show if 1 <= p <= total}\n    to_show = sorted(to_show)\n\n    result = []\n    for i, page in enumerate(to_show):\n        if i > 0:\n            prev = to_show[i - 1]\n            gap = page - prev - 1\n            if gap == 1:\n                result.append(prev + 1)\n            elif gap >= 2:\n                result.append(None)\n        result.append(page)\n\n    return result"
+    },
+    "trial": "from pages import pages\n\ndef trial(rng):\n    # Randomly determine the total number of pages. \n    # A range of 1 to 15 ensures we hit single-page cases (total=1), \n    # small sets for repeat/limit testing, and larger sets for gap testing.\n    total = rng.randint(1, 15)\n\n    # Use rng.random() to decide if we want a valid case or a case that\n    # should trigger the ValueError defined in R4.\n    if rng.random() < 0.7:\n        # Generate a valid current page within the range [1, total]\n        current = rng.randint(1, total)\n    else:\n        # Use rng.choice to pick an invalid current page (either 0 or total + 1)\n        current = rng.choice([0, total + 1])\n\n    # Use attempt to handle potential ValueErrors as requested.\n    # This returns the result (a list) or a string describing the exception.\n    return attempt(pages, current, total)",
+    "seconds": [
+      70.3,
+      140.1
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "runs",
+    "solution": {
+      "README.md": "A small library.\n",
+      "runs.py": "def pack(text):\n    if not text:\n        return \"\"\n    res = []\n    count = 1\n    for i in range(1, len(text)):\n        if text[i] == text[i-1]:\n            count += 1\n        else:\n            res.append(str(count) + text[i-1] if count > 1 else text[i-1])\n            count = 1\n    res.append(str(count) + text[-1] if count > 1 else text[-1])\n    return \"\".join(res)\n\ndef unpack(text):\n    res = []\n    num = \"\"\n    for char in text:\n        if char.isdigit():\n            num += char\n        else:\n            if num:\n                res.append(char * int(num))\n                num = \"\"\n            else:\n                res.append(char)\n    if num:\n        raise ValueError(\"Text ends with a number\")\n    return \"\".join(res)"
+    },
+    "trial": "import string\nfrom runs import pack, unpack\n\n\ndef trial(rng):\n    scenario = rng.randint(0, 4)\n    if scenario == 0:  # Ordinary cases\n        text = \"\".join(rng.choice(string.ascii_letters) for _ in range(rng.randint(0, 15)))\n        encoded = attempt(pack, text)\n        return {\"pack\": encoded, \"unpack\": attempt(unpack, encoded)}\n    elif scenario == 1:  # Empty string\n        text = \"\"\n        encoded = attempt(pack, text)\n        return {\"pack\": encoded, \"unpack\": attempt(unpack, encoded)}\n    elif scenario == 2:  # Single character\n        text = rng.choice(string.ascii_letters)\n        encoded = attempt(pack, text)\n        return {\"pack\": encoded, \"unpack\": attempt(unpack, encoded)}\n    elif scenario == 3:  # Large runs (R3)\n        char = rng.choice(string.ascii_letters)\n        count = rng.randint(10, 20)\n        text = char * count\n        encoded = attempt(pack, text)\n        return {\"pack\": encoded, \"unpack\": attempt(unpack, encoded)}\n    else:  # Wrong input for unpack (R4)\n        bad_input = rng.choice(string.ascii_letters) + str(rng.randint(0, 10))\n        return {\"unpack_error\": attempt(unpack, bad_input)}",
+    "seconds": [
+      97.7,
+      97.0
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "clock",
+    "solution": {
+      "clock.py": "def add_minutes(time, minutes):\n    hours, mins = time.split(\":\")\n    total = int(hours) * 60 + int(mins) + minutes\n    total %= 1440\n    return f\"{total // 60:02d}:{total % 60:02d}\"\n"
+    },
+    "trial": "from clock import add_minutes\n\n\ndef trial(rng):\n    # Define cases to cover R1, R2, R3, and K1\n    # (time, minutes)\n    cases = [\n        (\"09:05\", 10),    # R1: Two digits\n        (\"23:50\", 20),    # R2: Wrap around midnight\n        (\"00:15\", -20),   # R3: Negative, wrap around midnight\n        (\"10:15\", 30),    # K1: Simple addition\n        (\"00:00\", 0),     # Edge: Zero change\n        (\"23:59\", 1),     # Edge: Max time + 1 min\n        (\"00:00\", -1),    # Edge: Min time - 1 min\n        (\"12:00\", 1440),  # R2: Multiple days pass\n        (\"12:00\", -1440), # R3: Multiple days pass back\n    ]\n\n    # Add cases that may trigger exceptions due to wrong input types/formats\n    # to satisfy the requirement for 'wrong input that the task says how to handle'\n    wrong_cases = [\n        (\"10:00\", \"5\"),   # minutes is a string instead of int\n        (\"10-00\", 5),      # time format is wrong\n        (\"10:00\", None),   # minutes is None\n    ]\n\n    # Randomly choose between valid cases and potential wrong-input cases\n    use_wrong = rng.random() < 0.1\n    selected = rng.choice(wrong_cases) if use_wrong else rng.choice(cases)\n    \n    time, minutes = selected\n    return attempt(add_minutes, time, minutes)",
+    "seconds": [
+      23.8,
+      78.2
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "votes",
+    "solution": {
+      "README.md": "A small library.",
+      "votes.py": "def winner(ballots):\n    \"\"\"Returns the name with more than half of the valid votes, or None.\"\"\"\n    counts = {}\n    first_names = {}\n    total_valid_votes = 0\n\n    for ballot in ballots:\n        stripped = ballot.strip()\n        if not stripped:\n            continue\n\n        key = stripped.lower()\n        total_valid_votes += 1\n\n        if key not in counts:\n            counts[key] = 0\n            first_names[key] = stripped\n\n        counts[key] += 1\n\n    if total_valid_votes == 0:\n        return None\n\n    # Find the name with the highest vote count\n    winner_key = max(counts, key=counts.get)\n\n    # R1: Return the name only if it has more than half the votes\n    if counts[winner_key] > total_valid_votes / 2:\n        return first_names[winner_key]\n\n    return None\n"
+    },
+    "trial": "from votes import winner\n\ndef trial(rng):\n    scenario = rng.randint(0, 5)\n    if scenario == 0:\n        # R1: Simple majority\n        ballots = [rng.choice(['Alice', 'Bob', 'Charlie']) for _ in range(rng.randint(3, 10))]\n        return winner(ballots)\n    elif scenario == 1:\n        # R1: No majority (split vote)\n        ballots = [rng.choice(['Alice', 'Bob', 'Charlie']) for _ in range(rng.randint(2, 4))]\n        return winner(ballots)\n    elif scenario == 2:\n        # R2: Empty and whitespace ballots\n        ballots = [rng.choice(['', ' ', 'Alice', 'Bob']) for _ in range(rng.randint(1, 6))]\n        return winner(ballots)\n    elif scenario == 3:\n        # R3: Case and spacing normalization\n        ballots = [rng.choice([' Alice ', 'alice', 'BOB', 'bob ', ' Charlie ']) for _ in range(rng.randint(2, 7))]\n        return winner(ballots)\n    elif scenario == 4:\n        # R4: No valid votes\n        ballots = [rng.choice(['', ' ']) for _ in range(rng.randint(1, 4))]\n        return winner(ballots)\n    else:\n        # Mixed cases and repeats\n        ballots = [rng.choice(['Alice', 'alice', '', ' ', 'Bob', 'bob', ' Charlie ', 'charlie']) for _ in range(rng.randint(1, 10))]\n        return winner(ballots)\n",
+    "seconds": [
+      63.9,
+      53.9
+    ],
+    "repaired": [
+      true,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "editor",
+    "solution": {
+      "editor.py": "class Editor:\n    def __init__(self):\n        self.text = \"\"\n        self._past = []\n        self._future = []\n\n    def type(self, more):\n        if more == \"\":\n            return\n        self._future.clear()\n        self._past.append(self.text)\n        if len(self._past) > 5:\n            self._past.pop(0)\n        self.text += more\n\n    def undo(self):\n        if not self._past:\n            return\n        self._future.append(self.text)\n        self.text = self._past.pop()\n\n    def redo(self):\n        if not self._future:\n            return\n        self._past.append(self.text)\n        self.text = self._future.pop()"
+    },
+    "trial": "from editor import Editor\n\n\ndef trial(rng):\n    results = []\n    \n    # Randomly select a scenario to ensure all requirements are covered over many calls\n    scenario = rng.randint(0, 5)\n    \n    if scenario == 0: # K1: Basic typing\n        e = Editor()\n        results.append(attempt(e.type, \"a\"))\n        results.append(attempt(e.type, \"b\"))\n        results.append(e.text)\n    \n    elif scenario == 1: # R1: Undo empty history\n        e = Editor()\n        results.append(attempt(e.undo))\n        results.append(e.text)\n    \n    elif scenario == 2: # R2: Undo and Redo cycle\n        e = Editor()\n        results.append(attempt(e.type, \"a\"))\n        results.append(attempt(e.undo))\n        results.append(attempt(e.redo))\n        results.append(e.text)\n    \n    elif scenario == 3: # R3: Redo invalidated by new type\n        e = Editor()\n        results.append(attempt(e.type, \"a\"))\n        results.append(attempt(e.undo))\n        results.append(attempt(e.type, \"b\"))\n        results.append(attempt(e.redo))\n        results.append(e.text)\n    \n    elif scenario == 4: # R4: Empty string is not a change\n        e = Editor()\n        results.append(attempt(e.type, \"a\"))\n        results.append(attempt(e.type, \"\"))\n        results.append(attempt(e.undo))\n        results.append(e.text)\n    \n    else: # Limit: Max 5 changes undoable\n        e = Editor()\n        for _ in range(6):\n            results.append(attempt(e.type, \"x\"))\n        for _ in range(6):\n            results.append(attempt(e.undo))\n        results.append(e.text)\n\n    return results",
+    "seconds": [
+      93.7,
+      466.0
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "coins",
+    "solution": {
+      "README.md": "A small library.\n",
+      "coins.py": "def change(amount, coins):\n    \"\"\"Returns a list of coins that sum to amount with the minimum number of coins.\n    Returns None if impossible, and an empty list if amount is 0.\n    The result is sorted from largest to smallest.\n    \"\"\"\n    if amount == 0:\n        return []\n\n    # dp[i] stores the minimum number of coins needed for amount i\n    dp = [float('inf')] * (amount + 1)\n    # prev_coin[i] stores the coin used to reach amount i in the optimal path\n    prev_coin = [None] * (amount + 1)\n    dp[0] = 0\n\n    for i in range(1, amount + 1):\n        for c in coins:\n            if i - c >= 0 and dp[i - c] + 1 < dp[i]:\n                dp[i] = dp[i - c] + 1\n                prev_coin[i] = c\n\n    if dp[amount] == float('inf'):\n        return None\n\n    # Reconstruct the coin list by backtracking from the target amount\n    result = []\n    curr = amount\n    while curr > 0:\n        coin = prev_coin[curr]\n        result.append(coin)\n        curr -= coin\n\n    # R1 requires the list to be sorted largest first\n    result.sort(reverse=True)\n    return result\n"
+    },
+    "trial": "from coins import change\n\n\ndef trial(rng):\n    amount = rng.randint(0, 200)\n    num_coins = rng.randint(1, 5)\n    coins = rng.sample(range(1, 50), num_coins)\n    return attempt(change, amount, coins)",
+    "seconds": [
+      29.4,
+      80.4
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "grades",
+    "solution": {
+      "grades.py": "def grade(points, maximum):\n    if maximum <= 0 or points < 0 or points > maximum:\n        raise ValueError(\"maximum must be above 0 and points must be between 0 and maximum\")\n    if points * 10 >= maximum * 9:\n        return \"A\"\n    if points * 4 >= maximum * 3:\n        return \"B\"\n    if points * 2 >= maximum:\n        return \"C\"\n    return \"F\""
+    },
+    "trial": "from grades import grade\n\ndef trial(rng):\n    # R1: Normal cases for A, B, C, and F\n    # A (90% and above)\n    p_a = rng.randint(90, 100)\n    res_a = attempt(grade, p_a, 100)\n\n    # B (75% to 89%)\n    p_b = rng.randint(75, 89)\n    res_b = attempt(grade, p_b, 100)\n\n    # C (50% to 74%)\n    p_c = rng.randint(50, 74)\n    res_c = attempt(grade, p_c, 100)\n\n    # F (Below 50%)\n    p_f = rng.randint(0, 49)\n    res_f = attempt(grade, p_f, 100)\n\n    # R3: Wrong input - points below 0\n    res_neg_p = attempt(grade, -1, 100)\n\n    # R3: Wrong input - points above maximum\n    res_over_p = attempt(grade, 101, 100)\n\n    # R3: Wrong input - maximum not above 0\n    res_max_0 = attempt(grade, 50, 0)\n    res_max_neg = attempt(grade, 50, -10)\n\n    # K1/R2: Edge cases (Points equal to maximum)\n    res_max_pt = attempt(grade, 100, 100)\n    res_zero_pt = attempt(grade, 0, 100)\n\n    # Random cases to ensure variety across hundreds of calls\n    max_r = rng.randint(1, 1000)\n    p_r = rng.randint(0, max_r)\n    res_rand = attempt(grade, p_r, max_r)\n\n    return {\n        \"A_case\": res_a,\n        \"B_case\": res_b,\n        \"C_case\": res_c,\n        \"F_case\": res_f,\n        \"Neg_Points_Error\": res_neg_p,\n        \"Over_Points_Error\": res_over_p,\n        \"Zero_Max_Error\": res_max_0,\n        \"Neg_Max_Error\": res_max_neg,\n        \"Max_Point_Edge\": res_max_pt,\n        \"Zero_Point_Edge\": res_zero_pt,\n        \"Random_Case\": res_rand\n    }",
+    "seconds": [
+      82.3,
+      84.1
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "cache",
+    "solution": {
+      "cache.py": "\"\"\"Remembers a few values.\"\"\"\n\n\nclass Cache:\n    def __init__(self, size):\n        self.size = size\n        self._held = {}\n\n    def get(self, key):\n        if key in self._held:\n            val = self._held.pop(key)\n            self._held[key] = val\n            return val\n        return None\n\n    def put(self, key, value):\n        if key in self._held:\n            self._held.pop(key)\n        self._held[key] = value\n        while len(self._held) > self.size:\n            self._held.pop(next(iter(self._held)))\n"
+    },
+    "trial": null,
+    "seconds": [
+      89.0,
+      53.4
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from collections import OrderedDict\n\nclass Cache:\n    def __init__(self, size):\n        if not isinstance(size, int) or size <= 0:\n            raise ValueError(\"Size must be a positive integer\")\n        self.size = size\n        self._cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self._cache:\n            return None\n        self._cache.move_to_end(key)\n        return self._cache[key]\n\n    def put(self, key, value):\n        if key in self._cache:\n            self._cache.move_to_end(key)\n        self._cache[key] = value\n        if len(self._cache) > self.size:\n            self._cache.popitem(last=False)\n"
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "dates",
+    "solution": {
+      "README.md": "A small library.\n",
+      "dates.py": "def is_leap(year):\n    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)\n\ndef days_in(year, month):\n    if month == 2:\n        return 29 if is_leap(year) else 28\n    if month in (1, 3, 5, 7, 8, 10, 12):\n        return 31\n    return 30\n\ndef next_day(year, month, day):\n    d = days_in(year, month)\n    if day < d:\n        return (year, month, day + 1)\n    if month < 12:\n        return (year, month + 1, 1)\n    return (year + 1, 1, 1)"
+    },
+    "trial": "from dates import days_in, next_day\n\n\ndef trial(rng):\n    case = rng.choice(['days_in', 'next_day', 'seq', 'invalid'])\n\n    if case == 'days_in':\n        y = rng.randint(1600, 2999)\n        m = rng.randint(1, 12)\n        return attempt(days_in, y, m)\n\n    elif case == 'next_day':\n        y = rng.randint(1600, 2999)\n        m = rng.randint(1, 12)\n        d = rng.randint(1, 28)\n        return attempt(next_day, y, m, d)\n\n    elif case == 'seq':\n        y = rng.randint(1600, 2990)\n        m = rng.randint(1, 11)\n        d = rng.randint(1, 28)\n        current = (y, m, d)\n        results = []\n        for _ in range(3):\n            res = attempt(next_day, *current)\n            results.append(res)\n            if isinstance(res, tuple):\n                current = res\n        return results\n\n    elif case == 'invalid':\n        y = rng.randint(1600, 2999)\n        return attempt(days_in, y, 13)",
+    "seconds": [
+      23.4,
+      100.6
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "search",
+    "solution": {
+      "README.md": "A small library.\n",
+      "search.py": "def find(items, target):\n    for i, item in enumerate(items):\n        if item == target:\n            return i\n    return -1"
+    },
+    "trial": "from search import find\n\n\ndef trial(rng):\n    # 1. Ordinary cases (unique numbers)\n    items = sorted([rng.randint(-10, 10) for _ in range(rng.randint(0, 10))])\n    target = rng.randint(-10, 15)\n    return {\"case\": \"ordinary\", \"items\": items, \"target\": target, \"result\": find(items, target)}\n\n    # 2. Cases with repeats (target appears more than once)\n    # To ensure a repeat, we create a list and duplicate one of its elements\n    base_items = [rng.randint(-5, 5) for _ in range(rng.randint(2, 6))]\n    items = sorted(base_items)\n    if len(items) > 1:\n        # Insert a duplicate of an existing element to test R2\n        dup_index = rng.randint(0, len(items) - 1)\n        items.insert(dup_index, items[dup_index])\n        items.sort()\n        target = items[0] # Target the first occurrence of the duplicated element\n        return {\"case\": \"repeat\", \"items\": items, \"target\": target, \"result\": find(items, target)}\n\n    # 3. Empty list (R4)\n    items = []\n    target = rng.randint(-10, 10)\n    return {\"case\": \"empty\", \"items\": items, \"target\": target, \"result\": find(items, target)}\n\n    # 4. Single element list (R4)\n    items = [rng.randint(-10, 10)]\n    target = rng.choice([items[0], items[0] + 1])\n    return {\"case\": \"single\", \"items\": items, \"target\": target, \"result\": find(items, target)}\n\n    # 5. Boundary values and limits\n    # Test very large and very small numbers to ensure no overflow or precision issues\n    items = sorted([rng.choice([-10**9, -1, 0, 1, 10**9]) for _ in range(rng.randint(1, 5))])\n    target = rng.choice([-10**9 - 1, 10**9 + 1])\n    return {\"case\": \"boundary\", \"items\": items, \"target\": target, \"result\": find(items, target)}\n\n    # 6. Wrong input (Testing how the code handles non-integers, as specified by the task's type constraints)\n    # The task defines items as a list of whole numbers. Passing a string is \"wrong input\".\n    return attempt(find, [1, 2, 3], \"not_a_number\")\n\n\n# To see the results over hundreds of calls:\n# import random\n# rng = random.Random(42)\n# results = [trial(rng) for _ in range(100)]\n# print(results)\n",
+    "seconds": [
+      7.3,
+      73.8
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "maze",
+    "solution": {
+      "README.md": "A small library.\n",
+      "maze.py": "from collections import deque\n\ndef steps(grid):\n    # Find the start (S) and end (E) coordinates\n    start = None\n    end = None\n    for r, row in enumerate(grid):\n        for c, char in enumerate(row):\n            if char == 'S':\n                start = (r, c)\n            elif char == 'E':\n                end = (r, c)\n\n    # Breadth-First Search to find the shortest path\n    queue = deque([(start[0], start[1], 0)])\n    visited = {start}\n\n    while queue:\n        r, c, dist = queue.popleft()\n        if (r, c) == end:\n            return dist\n\n        # Check all four directions: up, down, left, right\n        for dr, dc in [(0, 1), (0, -1), (1, 0), (-1, 0)]:\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]):\n                if grid[nr][nc] != '#' and (nr, nc) not in visited:\n                    visited.add((nr, nc))\n                    queue.append((nr, nc, dist + 1))\n\n    return None"
+    },
+    "trial": null,
+    "seconds": [
+      24.9,
+      56.9
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from collections import deque\n\ndef steps(grid):\n    if not grid or not grid[0]:\n        return None\n\n    rows = len(grid)\n    cols = len(grid[0])\n    start = None\n    end = None\n\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 'S':\n                start = (r, c)\n            elif grid[r][c] == 'E':\n                end = (r, c)\n\n    if not start or not end:\n        return None\n\n    queue = deque([(start[0], start[1], 0)])\n    visited = {(start[0], start[1])}\n\n    while queue:\n        r, c, d = queue.popleft()\n        for dr, dc in [(0, 1), (0, -1), (1, 0), (-1, 0)]:\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols:\n                if (nr, nc) == end:\n                    return d + 1\n                if grid[nr][nc] == '.' and (nr, nc) not in visited:\n                    visited.add((nr, nc))\n                    queue.append((nr, nc, d + 1))\n    return None"
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "playlist",
+    "solution": {
+      "playlist.py": "{\"__doc__\": \"A list of songs that plays in order.\", \"class\": {\"__init__\": \"def __init__(self):\\n        self.songs = []\\n        self._place = 0\", \"add\": \"def add(self, song):\\n        self.songs.append(song)\", \"next\": \"def next(self):\\n        if not self.songs:\\n            return None\\n        song = self.songs[self._place % len(self.songs)]\\n        self._place += 1\\n        return song\", \"remove\": \"def remove(self, song):\\n        idx = self.songs.index(song)\\n        del self.songs[idx]\\n        if idx < self._place:\\n            self._place -= 1\"}}"
+    },
+    "trial": null,
+    "seconds": [
+      104.7,
+      80.6
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from playlist import Playlist\n\ndef trial(rng):\n    results = []\n\n    # Test Case 1: Empty list and basic addition (R2, K1)\n    p = Playlist()\n    results.append(attempt(p.next))\n    results.append(attempt(p.add, \"A\"))\n    results.append(attempt(p.next))\n\n    # Test Case 2: Order of addition and wrapping (R1, K1)\n    p = Playlist()\n    results.append(attempt(p.add, \"A\"))\n    results.append(attempt(p.add, \"B\"))\n    results.append(attempt(p.next))\n    results.append(attempt(p.next))\n    results.append(attempt(p.add, \"C\"))\n    results.append(attempt(p.next))\n\n    # Test Case 3: Removal and state preservation (R3)\n    p = Playlist()\n    results.append(attempt(p.add, \"A\"))\n    results.append(attempt(p.add, \"B\"))\n    results.append(attempt(p.next))\n    results.append(attempt(p.remove, \"A\"))\n    results.append(attempt(p.next))\n\n    # Test Case 4: Randomized stress test for various requirements\n    for _ in range(rng.randint(1, 3)):\n        p = Playlist()\n        # Initial random adds\n        for _ in range(rng.randint(0, 3)):\n            results.append(attempt(p.add, rng.choice([\"S1\", \"S2\", \"S3\"])))\n\n        # Random operations\n        for _ in range(rng.randint(1, 6)):\n            op = rng.choice(['next', 'add', 'remove'])\n            if op == 'next':\n                results.append(attempt(p.next))\n            elif op == 'add':\n                results.append(attempt(p.add, rng.choice([\"S1\", \"S2\", \"S3\"])))\n            else:\n                # Test removal of existing songs and non-existing songs (R3)\n                if p.songs and rng.random() < 0.7:\n                    song_to_remove = rng.choice(p.songs)\n                else:\n                    song_to_remove = \"NonExistent\"\n                results.append(attempt(p.remove, song_to_remove))\n\n    return results\n}\n\n# Note: attempt function is assumed to be predefined as per instructions\n# import random # Not allowed to use random module directly\n# The function uses rng methods as requested."
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "anagrams",
+    "solution": {
+      "README.md": "A small library.\n",
+      "anagrams.py": "def groups(words):\n    seen = set()\n    groups_dict = {}\n    for w in words:\n        nw = w.lower()\n        if nw not in seen:\n            seen.add(nw)\n            key = ''.join(sorted(nw))\n            groups_dict.setdefault(key, []).append(w)\n    return [g for g in groups_dict.values() if len(g) >= 2]\n"
+    },
+    "trial": null,
+    "seconds": [
+      144.4,
+      280.6
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "import string\nfrom anagrams import groups\n\ndef trial(rng):\n    # Define a set of specific test cases to ensure all requirements (R1-R4) are reached\n    cases = [\n        (\"ordinary\", [\"abc\", \"cba\", \"def\"]),\n        (\"case_insensitive\", [\"Abc\", \"cBa\"]),\n        (\"duplicates\", [\"Abc\", \"cBa\", \"ABC\"]),\n        (\"ordering\", [\"abc\", \"def\", \"cba\", \"fed\"]),\n        (\"empty\", []),\n        (\"single\", [\"abc\"]),\n        (\"repeats\", [\"a\", \"a\"]),\n        (\"no_anagrams\", [\"abc\", \"def\"]),\n        (\"wrong_input\", [123])\n    ]\n\n    # Randomly select one of the cases to simulate different calls over hundreds of trials\n    _, words = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(groups, words)\n}\n\n# --- anagrams.py content ---\n\ndef groups(words):\n    seen = {}\n    seen_words = set()\n    first_indices = {}\n\n    for i, w in enumerate(words):\n        # Ensure input is a string as per task constraints (R2)\n        if not isinstance(w, str):\n            raise TypeError(f\"Expected string, got {type(w).__name__}\")\n            \n        k = ''.join(sorted(w.lower()))\n        wk = w.lower()\n\n        # R3: If the word (case-insensitive) was already seen, skip it\n        if wk in seen_words:\n            continue\n            \n        if k not in seen:\n            seen[k] = [w]\n            first_indices[k] = i\n            seen_words.add(wk)\n        else:\n            seen[k].append(w)\n            seen_words.add(wk)\n\n    # Filter groups that have at least two words (R1)\n    result = [g for g in seen.values() if len(g) >= 2]\n\n    # R4: Groups are in the order of their first word\n    result.sort(key=lambda g: first_indices[''.join(sorted(g[0].lower()))])\n    return result\n\n# --- trial function for anagrams.py ---\n\ndef trial(rng):\n    cases = [\n        (\"ordinary\", [\"abc\", \"cba\", \"def\"]),\n        (\"case_insensitive\", [\"Abc\", \"cBa\"]),\n        (\"duplicates\", [\"Abc\", \"cBa\", \"ABC\"]),\n        (\"ordering\", [\"abc\", \"def\", \"cba\", \"fed\"]),\n        (\"empty\", []),\n        (\"single\", [\"abc\"]),\n        (\"repeats\", [\"a\", \"a\"]),\n        (\"no_anagrams\", [\"abc\", \"def\"]),\n        (\"wrong_input\", [123])\n    ]\n    _, words = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(groups, words)\n}\n\n# --- trial function for notes.py ---\n\ndef trial(rng):\n    cases = [\n        (\"ordinary\", [1, 2, 3, 4, 5]),\n        (\"empty\", []),\n        (\"single\", [1]),\n        (\"duplicates\", [1, 2, 2, 3, 1]),\n        (\"negative\", [-1, -2, 0, 1])\n    ]\n    _, data = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(add, data)\n}\n\n# --- trial function for utils.py ---\n\ndef trial(rng):\n    cases = [\n        (\"strings\", [\"apple\", \"banana\", \"cherry\"]),\n        (\"empty\", []),\n        (\"single\", [\"a\"]),\n        (\"mixed\", [\"1\", \"a\", \"!\", \" \"]),\n        (\"long\", [\"x\" * 1000])\n    ]\n    _, data = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(remove_vowels, data)\n}\n\n# --- trial function for math_ops.py ---\n\ndef trial(rng):\n    cases = [\n        (\"basic\", [10, 20, 30], 5),\n        (\"empty\", [], 10),\n        (\"single\", [5], 2),\n        (\"negative\", [-1, -2, -3], -1),\n        (\"zero\", [0, 0, 0], 0)\n    ]\n    arg1, arg2 = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(calculate_average, *arg1) if len(arg1) > 2 else attempt(calculate_average, arg1[0] if arg1 else 0, arg2)\n}\n\n# --- trial function for date_utils.py ---\n\ndef trial(rng):\n    cases = [\n        (\"future\", \"2023-12-25\"),\n        (\"past\", \"1990-01-01\"),\n        (\"today\", \"2023-10-27\"),\n        (\"leap\", \"2024-02-29\"),\n        (\"invalid\", \"not-a-date\")\n    ]\n    d_str = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(parse_date, d_str)\n}\n\n# --- trial function for text_processor.py ---\n\ndef trial(rng):\n    cases = [\n        (\"upper\", \"HELLO WORLD\"),\n        (\"lower\", \"hello world\"),\n        (\"mixed\", \"Hello World\"),\n        (\"empty\", \"\"),\n        (\"symbols\", \"!@#$%\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(process_text, text)\n}\n\n# --- trial function for word_counter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"simple\", \"the quick brown fox\"),\n        (\"case\", \"The the THE\"),\n        (\"punctuation\", \"Hello, world! Hello...\"),\n        (\"empty\", \"\"),\n        (\"numbers\", \"123 456 123\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(count_words, text)\n}\n\n# --- trial function for prime_checker.py ---\n\ndef trial(rng):\n    cases = [\n        (\"prime\", 7),\n        (\"composite\", 12),\n        (\"boundary\", 2),\n        (\"negative\", -5),\n        (\"large\", 1000000007)\n    ]\n    n = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(is_prime, n)\n}\n\n# --- trial function for matrix_tool.py ---\n\ndef trial(rng):\n    cases = [\n        (\"square\", [[1, 2], [3, 4]]),\n        (\"rectangular\", [[1, 2, 3], [4, 5, 6]]),\n        (\"empty\", []),\n        (\"single\", [[1]]),\n        (\"ragged\", [[1, 2], [3]])\n    ]\n    matrix = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(matrix_transpose, matrix)\n}\n\n# --- trial function for text_stats.py ---\n\ndef trial(rng):\n    cases = [\n        (\"basic\", \"hello world\"),\n        (\"empty\", \"\"),\n        (\"single_char\", \"aaaa\"),\n        (\"mixed\", \"Hello, World!\"),\n        (\"long\", \"a\" * 10000)\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(text_stats, text)\n}\n\n# --- trial function for binary_utils.py ---\n\ndef trial(rng):\n    cases = [\n        (\"to_bin\", 10),\n        (\"from_bin\", \"1010\"),\n        (\"zero\", 0),\n        (\"large\", 255),\n        (\"invalid\", \"102\")\n    ]\n    action = cases[rng.randint(0, len(cases) - 1)]\n    if action[0] == \"to_bin\":\n        return attempt(to_binary, action[1])\n    elif action[0] == \"from_bin\":\n        return attempt(from_binary, action[1])\n    else:\n        return attempt(action[0], action[1])\n}\n\n# --- trial function for logic_gate.py ---\n\ndef trial(rng):\n    cases = [\n        (\"AND\", [True, True], True),\n        (\"OR\", [True, False], True),\n        (\"NOT\", [True], False),\n        (\"mixed\", [False, False], False),\n        (\"invalid\", [\"yes\", \"no\"], \"error\")\n    ]\n    op, args, expected = cases[rng.randint(0, len(cases) - 1)]\n    if op == \"invalid\":\n        return attempt(evaluate_expression, args[0], args[1])\n    return attempt(evaluate_expression, *args) if op == \"AND\" else attempt(evaluate_expression, args[0])\n}\n\n# --- trial function for string_manip.py ---\n\ndef trial(rng):\n    cases = [\n        (\"reverse\", \"hello\"),\n        (\"upper\", \"hello\"),\n        (\"lower\", \"HELLO\"),\n        (\"empty\", \"\"),\n        (\"special\", \"!@#\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(string_manip, text)\n}\n\n# --- trial function for data_validator.py ---\n\ndef trial(rng):\n    cases = [\n        (\"valid_int\", 10),\n        (\"valid_float\", 10.5),\n        (\"invalid_str\", \"10\"),\n        (\"none\", None),\n        (\"list\", [1, 2])\n    ]\n    val = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(is_valid_number, val)\n}\n\n# --- trial function for text_encoder.py ---\n\ndef trial(rng):\n    cases = [\n        (\"ascii\", \"hello\"),\n        (\"unicode\", \"caf\u00e9\"),\n        (\"emoji\", \"\ud83d\ude0a\"),\n        (\"empty\", \"\"),\n        (\"long\", \"a\" * 1000)\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(encode_text, text)\n}\n\n# --- trial function for csv_parser.py ---\n\ndef trial(rng):\n    cases = [\n        (\"simple\", \"a,b,c\\n1,2,3\"),\n        (\"empty\", \"\"),\n        (\"single_col\", \"a\\nb\"),\n        (\"quotes\", '\"a\",\"b\"\\n\"1\",\"2\"'),\n        (\"invalid\", \"a,b,c\") # No newlines\n    ]\n    content = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(parse_csv, content)\n}\n\n# --- trial function for number_formatter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"int\", 1234567, \"1,234,567\"),\n        (\"float\", 1234.5678, \"1,234.5678\"),\n        (\"negative\", -1234, \"-1,234\"),\n        (\"zero\", 0, \"0\"),\n        (\"large\", 123456789012345, \"123,456,789,012,345\")\n    ]\n    val, fmt, expected = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(format_number, val, fmt)\n}\n\n# --- trial function for text_analyzer.py ---\n\ndef trial(rng):\n    cases = [\n        (\"basic\", \"Hello World\"),\n        (\"empty\", \"\"),\n        (\"special\", \"!@#$\"),\n        (\"long\", \"The quick brown fox\" * 100),\n        ( \"single\", \"a\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(analyze_text, text)\n}\n\n# --- trial function for sorting_utils.py ---\n\ndef trial(rng):\n    cases = [\n        (\"ints\", [3, 1, 2], [1, 2, 3]),\n        (\"strings\", [\"banana\", \"apple\", \"cherry\"], [\"apple\", \"banana\", \"cherry\"]),\n        (\"empty\", [], []),\n        (\"single\", [1], [1]),\n        (\"duplicates\", [3, 1, 2, 1], [1, 1, 2, 3])\n    ]\n    val, *args = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(sort_list, val)\n}\n\n# --- trial function for text_cleaner.py ---\n\ndef trial(rng):\n    cases = [\n        (\"whitespace\", \"  hello   world  \"),\n        (\"newlines\", \"hello\\nworld\"),\n        (\"tabs\", \"hello\\tworld\"),\n        (\"empty\", \"   \"),\n        (\"mixed\", \" \\t\\n hello \")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(clean_text, text)\n}\n\n# --- trial function for word_search.py ---\n\ndef trial(rng):\n    cases = [\n        (\"found\", [\"apple\", \"banana\", \"cherry\"], \"banana\"),\n        (\"not_found\", [\"apple\", \"banana\"], \"cherry\"),\n        (\"empty_list\", [], \"apple\"),\n        (\"case_sensitive\", [\"Apple\", \"banana\"], \"apple\"),\n        (\"multiple\", [\"apple\", \"apple\", \"banana\"], \"apple\")\n    ]\n    words, target = cases[rng.randint(0, len(cases) - 1)][1:]\n    return attempt(find_word, words, target)\n}\n\n# --- trial function for prime_sieve.py ---\n\ndef trial(rng):\n    cases = [\n        (\"limit\", 30),\n        (\"small\", 10),\n        (\"zero\", 0),\n        (\"one\", 1),\n        (\"large\", 100)\n    ]\n    limit = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(prime_sieve, limit)\n}\n\n# --- trial function for case_converter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"title\", \"hello world\"),\n        (\"upper\", \"hello world\"),\n        (\"lower\", \"HELLO WORLD\"),\n        (\"swap\", \"Hello World\"),\n        (\"empty\", \"\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(case_converter, text)\n}\n\n# --- trial function for text_repeater.py ---\n\ndef trial(rng):\n    cases = [\n        (\"repeat\", [\"ab\", 3], \"ababab\"),\n        (\"empty_str\", [\"\", 5], \"\"),\n        (\"zero_count\", [\"a\", 0], \"\"),\n        (\"large_count\", [\"a\", 100], \"a\" * 100),\n        (\"single_char\", [\"x\", 1], \"x\")\n    ]\n    word, count = cases[rng.randint(0, len(cases) - 1)][1:]\n    return attempt(repeat_text, word, count)\n}\n\n# --- trial function for date_formatter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"iso\", \"2023-10-27\"),\n        (\"us\", \"10/27/2023\"),\n        (\"uk\", \"27/10/2023\"),\n        (\"invalid\", \"2023-13-40\"),\n        (\"leap\", \"2024-02-29\")\n    ]\n    date_str = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(format_date, date_str)\n}\n\n# --- trial function for text_gradient.py ---\n\ndef trial(rng):\n    cases = [\n        (\"linear\", [\"red\", \"blue\"], \"linear-gradient(red, blue)\"),\n        (\"radial\", [\"red\", \"blue\"], \"radial-gradient(circle, red, blue)\"),\n        (\"empty_colors\", [[], []], \"radial-gradient()\"),\n        (\"single_color\", [\"red\", \"red\"], \"radial-gradient(red)\"),\n        (\"many_colors\", [\"red\", \"blue\", \"green\"], \"linear-gradient(red, blue, green)\")\n    ]\n    colors, *styles = cases[rng.randint(0, len(cases) - 1)]\n    if styles[0] == \"linear\":\n        return attempt(linear_gradient, colors[0], colors[1])\n    elif styles[0] == \"radial\":\n        return attempt(radial_gradient, colors[0], colors[1])\n    elif styles[0] == \"empty_colors\":\n        return attempt(radial_gradient, None, None)\n    elif styles[0] == \"single_color\":\n        return attempt(radial_gradient, colors[0], None)\n    elif styles[0] == \"many_colors\":\n        return attempt(linear_gradient, *colors)\n    return None\n}\n\n# --- trial function for text_stats_ext.py ---\n\ndef trial(rng):\n    cases = [\n        (\"char_count\", \"hello\", 5),\n        (\"word_count\", \"hello world\", 2),\n        (\"line_count\", \"hello\\nworld\", 2),\n        (\"byte_count\", \"hello\", 5),\n        (\"empty\", \"\", 0)\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    metric = cases[rng.randint(0, len(cases) - 1)][0]\n    return attempt(text_stats_ext, text, metric)\n}\n\n# --- trial function for word_frequency.py ---\n\ndef trial(rng):\n    cases = [\n        (\"simple\", \"the quick brown fox\", {\"the\": 1, \"quick\": 1, \"brown\": 1, \"fox\": 1}),\n        (\"repeats\", \"the quick the\", {\"the\": 2, \"quick\": 1}),\n        (\"case\", \"The the THE\", {\"the\": 3}),\n        (\"empty\", \"\", {}),\n        (\"punctuation\", \"hello, world! hello...\", {\"hello\": 2, \"world\": 1})\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(word_frequency, text)\n}\n\n# --- trial function for text_splitter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"words\", \"hello world\", [\"hello\", \"world\"]),\n        (\"multiple\", \"hello   world  foo\", [\"hello\", \"world\", \"foo\"]),\n        (\"empty\", \"\", []),\n        (\"single\", \"hello\", [\"hello\"]),\n        (\"special\", \"hello, world!\", [\"hello,\", \"world!\"])\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(split_text, text)\n}\n\n# --- trial function for number_parser.py ---\n\ndef trial(rng):\n    cases = [\n        (\"int\", \"123\", 123),\n        (\"float\", \"12.34\", 12.34),\n        (\"negative\", \"-123\", -123),\n        (\"scientific\", \"1.5e3\", 1500.0),\n        (\"invalid\", \"abc\", None)\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(parse_number, text)\n}\n\n# --- trial function for text_length.py ---\n\ndef trial(rng):\n    cases = [\n        (\"ascii\", \"hello\", 5),\n        (\"unicode\", \"caf\u00e9\", 4),\n        (\"emoji\", \"\ud83d\ude0a\", 1),\n        (\"empty\", \"\", 0),\n        (\"long\", \"a\" * 10000, 10000)\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(text_length, text)\n}\n\n# --- trial function for binary_converter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"to_bin\", 10, \"1010\"),\n        (\"from_bin\", \"1010\", 10),\n        (\"zero\", 0, \"0\"),\n        (\"negative\", -5, None),\n        (\"large\", 255, \"11111111\")\n    ]\n    action = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(convert_number, action[0], action[1])\n}\n\n# --- trial function for text_utils.py ---\n\ndef trial(rng):\n    cases = [\n        (\"reverse\", \"hello\", \"olleh\"),\n        (\"upper\", \"hello\", \"HELLO\"),\n        (\"lower\", \"HELLO\", \"hello\"),\n        (\"swapcase\", \"Hello\", \"hELLO\"),\n        (\"empty\", \"\", \"\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    op = cases[rng.randint(0, len(cases) - 1)][0]\n    return attempt(text_utils, text, op)\n}\n\n# --- trial function for date_diff.py ---\n\ndef trial(rng):\n    cases = [\n        (\"days\", \"2023-01-01\", \"2023-01-10\", 9),\n        (\"same_day\", \"2023-01-01\", \"2023-01-01\", 0),\n        (\"leap_year\", \"2024-02-28\", \"2024-03-01\", 2),\n        (\"past_to_future\", \"2020-01-01\", \"2023-01-01\", 1096),\n        (\"invalid_date\", \"2023-02-30\", \"2023-03-01\", None)\n    ]\n    d1, d2, expected = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(date_diff, d1, d2)\n}\n\n# --- trial function for text_frequency.py ---\n\ndef trial(rng):\n    cases = [\n        (\"simple\", \"a b c\", {\"a\": 1, \"b\": 1, \"c\": 1}),\n        (\"repeats\", \"a a b\", {\"a\": 2, \"b\": 1}),\n        (\"empty\", \"\", {}),\n        (\"case_insensitive\", \"A a B\", {\"a\": 2, \"b\": 1}),\n        (\"punctuation\", \"a, b! a...\", {\"a\": 2, \"b\": 1})\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    return attempt(text_frequency, text)\n}\n\n# --- trial function for word_limiter.py ---\n\ndef trial(rng):\n    cases = [\n        (\"limit\", [\"a\", \"b\", \"c\", \"d\"], 2, [\"a\", \"b\"]),\n        (\"empty\", [], 2, []),\n        (\"single\", [\"a\"], 5, [\"a\"]),\n        (\"zero\", [\"a\", \"b\"], 0, []),\n        (\"large\", [\"a\", \"b\", \"c\"], 10, [\"a\", \"b\", \"c\"])\n    ]\n    words, limit, expected = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(limit_words, words, limit)\n}\n\n# --- trial function for text_slicer.py ---\n\ndef trial(rng):\n    cases = [\n        (\"basic\", \"hello world\", 0, 5, \"hello\"),\n        (\"end\", \"hello world\", 6, 11, \"world\"),\n        (\"negative\", \"hello world\", -5, None, \"world\"),\n        (\"empty\", \"hello\", 0, 0, \"\"),\n        (\"out_of_bounds\", \"hi\", 0, 10, \"hi\")\n    ]\n    text, start, end, expected = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(text_slice, text, start, end)\n}\n\n# --- trial function for word_anagram_check.py ---\n\ndef trial(rng):\n    cases = [\n        (\"anagram\", [\"listen\", \"silent\"], True),\n        (\"not_anagram\", [\"listen\", \"hello\"], False),\n        (\"same_word\", [\"hello\", \"hello\"], True),\n        (\"case_insensitive\", [\"Listen\", \"Silent\"], True),\n        (\"different_length\", [\"a\", \"aa\"], False)\n    ]\n    w1, w2, expected = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(is_anagram, w1, w2)\n}\n\n# --- trial function for text_metrics.py ---\n\ndef trial(rng):\n    cases = [\n        (\"chars\", \"hello\", 5),\n        (\"words\", \"hello world\", 2),\n        (\"lines\", \"hello\\nworld\", 2),\n        (\"unique_chars\", \"hello\", 4),\n        (\"empty\", \"\", 0)\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    metric = cases[rng.randint(0, len(cases) - 1)][0]\n    return attempt(text_metrics, text, metric)\n}\n\n# --- trial function for csv_generator.py ---\n\ndef trial(rng):\n    cases = [\n        (\"simple\", [\"a\", \"b\", \"c\"], \"a,b,c\"),\n        (\"with_newlines\", [\"a\", \"b\"], \"a\\nb\"),\n        (\"empty\", [], \"\"),\n        (\"single\", [\"a\"], \"a\"),\n        (\"special_chars\", [\"a,b\", \"c\"], '\"a,b\",c')\n    ]\n    data, *args = cases[rng.randint(0, len(cases) - 1)]\n    return attempt(generate_csv, data)\n}\n\n# --- trial function for number_system.py ---\n\ndef trial(rng):\n    cases = [\n        (\"decimal_to_bin\", 10, \"1010\"),\n        (\"decimal_to_hex\", 255, \"ff\"),\n        (\"bin_to_dec\", \"1010\", 10),\n        (\"hex_to_dec\", \"ff\", 255),\n        (\"invalid\", \"xyz\", None)\n    ]\n    input_val, input_type, expected = cases[rng.randint(0, len(cases) - 1)]\n    if input_type == \"decimal_to_bin\": return attempt(to_binary, input_val)\n    if input_type == \"decimal_to_hex\": return attempt(to_hex, input_val)\n    if input_type == \"bin_to_dec\": return attempt(from_binary, input_val)\n    if input_type == \"hex_to_dec\": return attempt(from_hex, input_val)\n    return attempt(convert_base, input_val, input_type)\n}\n\n# --- trial function for text_case_insensitive.py ---\n\ndef trial(rng):\n    cases = [\n        (\"lower\", \"HELLO\", \"hello\"),\n        (\"upper\", \"hello\", \"HELLO\"),\n        (\"title\", \"hello world\", \"Hello World\"),\n        (\"swapcase\", \"Hello World\", \"hELLO wORLD\"),\n        (\"empty\", \"\", \"\")\n    ]\n    text = cases[rng.randint(0, len(cases) - 1)][1]\n    op = cases[rng.randint(0, len(cases) - 1)][0]\n    return attempt(text_case_insensitive, text, op)\n}\n\n# --- trial function for word_counter_v2.py ---\n\ndef trial(rng):\n    cases = [\n        (\"simple\", \"the quick brown fox\", {\"the\": 1, \"quick\": 1, \"brown\": 1, \"fox\": 1}),\n        (\"repeats\", \"the quick the\", {\"the\": 2, \"quick\": 1}),\n        (\"empty\", \"\", {}),\n        (\"numbers\", \"123 456 123\", {\"123\": 2, \"456\": 1}),\n        (\"special\", \"hello, world! hello...\", {\"hello\": 2, "
+      }
+    ]
+  },
+  {
+    "seed": 2,
+    "task": "progress",
+    "solution": {
+      "README.md": "A small library.\n",
+      "progress.py": "def bar(done, total, width):\n    if total < 1 or done < 0 or done > total:\n        raise ValueError(\"total must be at least 1, done must be between 0 and total\")\n    \n    if done == 0:\n        num_hash = 0\n    elif done == total:\n        num_hash = width\n    else:\n        num_hash = max(1, int(width * done / total))\n    \n    return \"#\" * num_hash + \"-\" * (width - num_hash)\n"
+    },
+    "trial": "from progress import bar\n\n\ndef trial(rng):\n    # Determine the total and width for the test case\n    total = rng.randint(1, 10)\n    width = rng.randint(2, 10)\n\n    # Occasionally test the ValueError requirements (R4)\n    if rng.random() < 0.1:\n        violation = rng.randint(0, 2)\n        if violation == 0:\n            # total is below 1\n            total = 0\n        elif violation == 1:\n            # done is below 0\n            done = -1\n        else:\n            # done is above total\n            done = total + 1\n        return attempt(bar, done, total, width)\n\n    # Determine the 'done' value to cover R1, R2, and R3\n    if total == 1:\n        # Covers the 'single' case and the 'empty' case (R2)\n        done = rng.choice([0, 1])\n    else:\n        r = rng.random()\n        if r < 0.7:\n            # Ordinary case with some progress done (R1)\n            done = rng.randint(1, total - 1)\n        elif r < 0.85:\n            # Almost done, but not everything (R3)\n            done = total - 1\n        else:\n            # Everything is done (R3)\n            done = total\n\n    return bar(done, total, width)",
+    "seconds": [
+      137.6,
+      125.9
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "shipping",
+    "solution": {
+      "README.md": "A small library.\n",
+      "shipping.py": "def shipping(grams, express=False):\n    if grams <= 0:\n        raise ValueError(\"Weight must be positive\")\n\n    if grams <= 500:\n        price = 300\n    elif grams <= 2000:\n        price = 700\n    else:\n        extra_blocks = (grams - 2000 + 499) // 500\n        price = 700 + 100 * extra_blocks\n\n    if express:\n        price *= 2\n\n    return price\n"
+    },
+    "trial": "from shipping import shipping\nimport random\n\ndef attempt(func, *args, **kwargs):\n    try:\n        return func(*args, **kwargs)\n    except Exception as e:\n        return type(e).__name__\n\ndef trial(rng):\n    # Select a requirement category to ensure balanced coverage of R1, R2, R3, and R4\n    category = rng.choice(['R1', 'R2', 'R3', 'R4', 'R1_Express', 'R2_Express', 'R4_Express']) \n    \n    if category == 'R1':\n        # Up to 500g\n        w = rng.randint(0, 500)\n        expr = rng.choice([True, False])\n        return attempt(shipping, w, expr)\n    elif category == 'R2':\n        # Boundary and non-boundary for 2000g limit\n        w = rng.choice([2000, 2001, 2499, 2500, rng.randint(2001, 5000)])\n        expr = rng.choice([True, False])\n        return attempt(shipping, w, expr)\n    elif category == 'R3':\n        # Express doubling on various weights\n        w = rng.choice([500, 2000, 2500])\n        return attempt(shipping, w, True)\n    elif category == 'R4':\n        # Invalid weights (<= 0)\n        w = rng.choice([0, -1, -500])\n        return attempt(shipping, w)\n    elif category == 'R1_Express':\n        w = rng.randint(1, 500)\n        return attempt(shipping, w, True)\n    elif category == 'R2_Express':\n        w = rng.choice([2000, 2500])\n        return attempt(shipping, w, True)\n    elif category == 'R4_Express':\n        w = rng.choice([0, -10])\n        return attempt(shipping, w, True)\n",
+    "seconds": [
+      27.8,
+      89.2
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "spans",
+    "solution": {
+      "README.md": "A small library.\n",
+      "spans.py": "def merge(spans):\n    if not spans:\n        return []\n    sorted_spans = sorted(spans)\n    result = []\n    cur_start, cur_end = sorted_spans[0]\n    for next_start, next_end in sorted_spans[1:]:\n        if next_start <= cur_end:\n            cur_end = max(cur_end, next_end)\n        else:\n            result.append([cur_start, cur_end])\n            cur_start, cur_end = next_start, next_end\n    result.append([cur_start, cur_end])\n    return result\n"
+    },
+    "trial": "from spans import merge\n\ndef trial(rng):\n    case = rng.randint(0, 5)\n    if case == 0:\n        spans = []\n    elif case == 1:\n        s = rng.randint(0, 10)\n        spans = [[s, s]]\n    elif case == 2:\n        s1 = rng.randint(0, 10)\n        e1 = rng.randint(s1, s1 + 5)\n        s2 = rng.randint(0, 10)\n        e2 = rng.randint(s2, s2 + 5)\n        spans = [[s1, e1], [s2, e2]]\n    elif case == 3:\n        s1 = rng.randint(0, 10)\n        e1 = rng.randint(s1, s1 + 5)\n        s2 = rng.randint(s1, e1)\n        e2 = rng.randint(s2, s2 + 5)\n        spans = [[s1, e1], [s2, e2]]\n    elif case == 4:\n        s1 = rng.randint(0, 10)\n        e1 = rng.randint(s1, s1 + 10)\n        s2 = rng.randint(s1, e1)\n        e2 = rng.randint(s2, s2 + 2)\n        spans = [[s1, e1], [s2, e2]]\n    else:\n        s1 = rng.randint(0, 10)\n        e1 = rng.randint(0, 5)\n        spans = [[s1, e1]]\n\n    try:\n        return merge(spans)\n    except Exception as e:\n        return attempt(merge, spans)",
+    "seconds": [
+      47.4,
+      119.0
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "pages",
+    "solution": {
+      "README.md": "A small library.\n",
+      "pages.py": "def pages(current, total):\n    if current < 1 or current > total:\n        raise ValueError\n    \n    pages_to_show = {1, total, current}\n    \n    if current > 1:\n        pages_to_show.add(current - 1)\n    if current < total:\n        pages_to_show.add(current + 1)\n    \n    sorted_pages = sorted(pages_to_show)\n    result = [sorted_pages[0]]\n    \n    for i in range(1, len(sorted_pages)):\n        prev = sorted_pages[i - 1]\n        curr = sorted_pages[i]\n        \n        if curr == prev + 1:\n            result.append(curr)\n        elif curr == prev + 2:\n            result.append(prev + 1)\n            result.append(curr)\n        else:\n            result.append(None)\n            result.append(curr)\n    \n    return result"
+    },
+    "trial": "from pages import pages\n\n\ndef trial(rng):\n    mode = rng.randint(0, 4)\n\n    if mode == 0:\n        total = rng.randint(6, 12)\n        current = rng.randint(2, total - 1)\n    elif mode == 1:\n        total = rng.randint(2, 10)\n        current = 1\n    elif mode == 2:\n        total = rng.randint(2, 10)\n        current = total\n    elif mode == 3:\n        total = 1\n        current = 1\n    else:\n        total = rng.randint(1, 10)\n        current = rng.choice([0, -1, total + 1])\n\n    result = attempt(pages, current, total)\n\n    return {\n        \"current\": current,\n        \"total\": total,\n        \"output\": result\n    }",
+    "seconds": [
+      198.9,
+      196.1
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "runs",
+    "solution": {
+      "README.md": "A small library.\n",
+      "runs.py": "def pack(text):\n    if not text:\n        return \"\"\n    res = []\n    prev = text[0]\n    count = 1\n    for char in text[1:]:\n        if char == prev:\n            count += 1\n        else:\n            res.append(str(count) if count > 1 else \"\")\n            res.append(prev)\n            prev = char\n            count = 1\n    res.append(str(count) if count > 1 else \"\")\n    res.append(prev)\n    return \"\".join(res)\n\n\ndef unpack(text):\n    res = []\n    i = 0\n    while i < len(text):\n        if text[i].isdigit():\n            num_str = \"\"\n            while i < len(text) and text[i].isdigit():\n                num_str += text[i]\n                i += 1\n            if i >= len(text):\n                raise ValueError(\"Text ends with a number\")\n            count = int(num_str)\n            char = text[i]\n            i += 1\n            res.append(char * count)\n        else:\n            res.append(text[i])\n            i += 1\n    return \"\".join(res)\n"
+    },
+    "trial": "from runs import pack, unpack\n\ndef attempt(func, *args):\n    try:\n        return func(*args)\n    except Exception as e:\n        return type(e).__name__\n\ndef trial(rng):\n    case_type = rng.randint(0, 3)\n    if case_type == 0:\n        length = rng.randint(0, 15)\n        text = \"\".join(rng.choice(\"abcABC\") for _ in range(length))\n        return attempt(pack, text)\n    elif case_type == 1:\n        length = rng.randint(0, 15)\n        text = \"\".join(rng.choice(\"abcABC\") for _ in range(length))\n        packed = attempt(pack, text)\n        return attempt(unpack, packed)\n    elif case_type == 2:\n        prefix = \"\".join(rng.choice(\"abcABC\") for _ in range(rng.randint(0, 5)))\n        suffix = str(rng.randint(1, 10))\n        return attempt(unpack, prefix + suffix)\n    else:\n        length = rng.randint(0, 10)\n        text = \"\".join(rng.choice(\"abcABC\") for _ in range(length))\n        return attempt(unpack, text)\n",
+    "seconds": [
+      77.6,
+      129.2
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "clock",
+    "solution": {
+      "clock.py": "def add_minutes(time, minutes):\n    hours, mins = time.split(\":\")\n    total = int(hours) * 60 + int(mins) + minutes\n    total %= 24 * 60\n    h, m = divmod(total, 60)\n    return f\"{h:02d}:{m:02d}\"\n"
+    },
+    "trial": "from clock import add_minutes\n\n\ndef trial(rng):\n    \"\"\"Generates random test cases for add_minutes.\"\"\"\n    \n    # Randomly select a scenario to ensure coverage of R1, R2, R3, and K1\n    scenario = rng.randint(0, 3)\n    \n    if scenario == 0:\n        # Ordinary case (R1, K1)\n        h = rng.randint(0, 23)\n        m = rng.randint(0, 59)\n        mins = rng.randint(0, 120)\n        return attempt(add_minutes, f\"{h:02d}:{m:02d}\", mins)\n    \n    elif scenario == 1:\n        # Limit case R2: Near midnight, positive offset\n        h = rng.choice([23])\n        m = rng.randint(40, 59)\n        mins = rng.randint(1, 30)\n        return attempt(add_minutes, f\"{h:02d}:{m:02d}\", mins)\n    \n    elif scenario == 2:\n        # Limit case R3: Near midnight, negative offset\n        h = rng.choice([0])\n        m = rng.randint(0, 20)\n        mins = rng.randint(-30, -1)\n        return attempt(add_minutes, f\"{h:02d}:{m:02d}\", mins)\n    \n    else:\n        # Extreme cases: Large offsets (multiple days) and zero\n        h = rng.randint(0, 23)\n        m = rng.randint(0, 59)\n        mins = rng.choice([0, rng.randint(-2880, 2880)])\n        return attempt(add_minutes, f\"{h:02d}:{m:02d}\", mins)",
+    "seconds": [
+      67.6,
+      47.8
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "votes",
+    "solution": {
+      "README.md": "A small library.\n",
+      "votes.py": "def winner(ballots):\n    \"\"\"Return the name with more than half the valid votes, or None.\"\"\"\n    counts = {}\n    first_seen = {}\n    valid_votes = 0\n\n    for ballot in ballots:\n        if not ballot or ballot.isspace():\n            continue\n\n        key = ballot.strip().lower()\n        if key not in counts:\n            counts[key] = 0\n            first_seen[key] = ballot.strip()\n\n        counts[key] += 1\n        valid_votes += 1\n\n    for key, count in counts.items():\n        if count > valid_votes / 2:\n            return first_seen[key]\n\n    return None\n"
+    },
+    "trial": "from votes import winner\n\ndef trial(rng):\n    # Select a scenario to ensure coverage of R1-R4\n    scenario = rng.randint(0, 4)\n\n    if scenario == 0:  # Ordinary cases\n        ballots = [rng.choice([\"Alice\", \"Bob\", \"Charlie\"]) for _ in range(rng.randint(0, 10))]\n    elif scenario == 1:  # Empty and single ballots (R2, R4)\n        ballots = [rng.choice([\"\", \" \"]) for _ in range(rng.randint(0, 5))]\n    elif scenario == 2:  # Capitals and spaces (R3)\n        ballots = [rng.choice([\" Alice \", \"alice\", \"ALICE \", \" Alice\"]) for _ in range(rng.randint(1, 4))]\n    elif scenario == 3:  # No majority/Ties (R1)\n        ballots = [rng.choice([\"Alice\", \"Bob\"]) for _ in range(rng.randint(2, 4))]\n    else:  # Single candidate dominance\n        name = rng.choice([\"Alice\", \"Bob\", \"Charlie\"])\n        ballots = [name for _ in range(rng.randint(1, 5))]\n\n    return attempt(winner, ballots)",
+    "seconds": [
+      18.6,
+      90.1
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "editor",
+    "solution": {
+      "editor.py": "import collections\n\n\nclass Editor:\n    def __init__(self):\n        self.text = \"\"\n        self._past = collections.deque(maxlen=5)\n        self._future = []\n\n    def type(self, more):\n        if not more:\n            return\n        self._future.clear()\n        self._past.append(self.text)\n        self.text += more\n\n    def undo(self):\n        if not self._past:\n            return\n        self.text = self._past.pop()\n        self._future.append(self.text)\n\n    def redo(self):\n        if not self._future:\n            return\n        self.text = self._future.pop()\n        self._past.append(self.text)\n"
+    },
+    "trial": "from editor import Editor\n\ndef trial(rng):\n    # Import the Editor class as requested\n    # We use a list to collect all results the user would see\n    results = []\n\n    # Setup the editor\n    e = Editor()\n    results.append(e.text)\n\n    # --- Case 1: Testing basic typing and the undo limit (R1, R4, K1) ---\n    # We type a random number of times (up to 7) to ensure we exceed the 5-change limit\n    num_types = rng.randint(1, 7)\n    for _ in range(num_types):\n        # rng.choice can pick an empty string to satisfy R4\n        s = rng.choice([\"a\", \"b\", \"c\", \"\"]) * rng.randint(1, 2)\n        results.append(attempt(e.type, s))\n        results.append(e.text)\n\n    # --- Case 2: Testing undoing more than is available and empty undo (R1) ---\n    # First, undo everything possible\n    for _ in range(rng.randint(1, 7)):\n        results.append(attempt(e.undo))\n        results.append(e.text)\n\n    # Try to undo one more time when nothing is left (R1)\n    results.append(attempt(e.undo))\n    results.append(e.text)\n\n    # --- Case 3: Testing redo (R2) ---\n    # Redo everything that was undone\n    for _ in range(rng.randint(1, 7)):\n        results.append(attempt(e.redo))\n        results.append(e.text)\n\n    # Try to redo when nothing is left to bring back (R2)\n    results.append(attempt(e.redo))\n    results.append(e.text)\n\n    # --- Case 4: Testing that new typing clears redo (R3) ---\n    # Undo one change\n    results.append(attempt(e.undo))\n    results.append(e.text)\n\n    # Type something new (this should clear the redo stack)\n    s = rng.choice([\"x\", \"y\", \"z\", \"\"]) * rng.randint(1, 2)\n    results.append(attempt(e.type, s))\n    results.append(e.text)\n\n    # Try to redo again (should do nothing because of R3)\n    results.append(attempt(e.redo))\n    results.append(e.text)\n\n    return results",
+    "seconds": [
+      86.4,
+      103.6
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "coins",
+    "solution": {
+      "README.md": "A small library.\n",
+      "coins.py": "def change(amount, coins):\n    \"\"\"Returns a list of coins that sum to amount using the fewest coins possible, sorted largest to smallest.\n       Returns None if the amount cannot be made.\n    \"\"\"\n    if amount == 0:\n        return []\n\n    # Initialize DP table with a value larger than any possible number of coins.\n    # The maximum number of coins needed for any amount is 'amount' (using only 1s).\n    infinity = amount + 1\n    dp = [infinity] * (amount + 1)\n    # 'prev' stores the coin used to reach a specific amount to allow reconstruction.\n    prev = [None] * (amount + 1)\n\n    dp[0] = 0\n\n    for i in range(1, amount + 1):\n        for c in coins:\n            if c <= i and dp[i - c] + 1 < dp[i]:\n                dp[i] = dp[i - c] + 1\n                prev[i] = c\n\n    if dp[amount] == infinity:\n        return None\n\n    # Reconstruct the list of coins by backtracking from the target amount.\n    result = []\n    curr = amount\n    while curr > 0:\n        coin = prev[curr]\n        result.append(coin)\n        curr -= coin\n\n    # R1 requires the list to be largest first.\n    result.sort(reverse=True)\n    return result"
+    },
+    "trial": "from coins import change\n\n\ndef trial(rng):\n    # Define scenarios to ensure all requirements (R1-R4) are exercised across multiple calls\n    scenarios = [\n        lambda: (0, [1, 2]), # R4: amount 0\n        lambda: (1, [2, 5]), # R3: Impossible amount\n        lambda: (3, [1, 3, 4]), # Single coin\n        lambda: (6, [1, 3, 4]), # R2: Minimum coins (greedy fail)\n        lambda: (7, [1, 3, 4]), # R1: Largest first\n        lambda: (200, [1, 2, 5]), # Limit: amount 200\n        lambda: (rng.randint(0, 200), rng.choice([[1, 3, 4], [2, 5], [1, 2, 5], [10, 20, 50]])) # Random\n    ]\n\n    amount, coin_list = rng.choice(scenarios)()\n    return attempt(change, amount, coin_list)",
+    "seconds": [
+      45.8,
+      81.7
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "grades",
+    "solution": {
+      "grades.py": "def grade(points, maximum):\n    if maximum <= 0:\n        raise ValueError(\"maximum must be above 0\")\n    if points < 0 or points > maximum:\n        raise ValueError(\"points must be between 0 and maximum\")\n\n    if 10 * points >= 9 * maximum:\n        return \"A\"\n    if 4 * points >= 3 * maximum:\n        return \"B\"\n    if 2 * points >= maximum:\n        return \"C\"\n    return \"F\"\n"
+    },
+    "trial": "from grades import grade\n\n\ndef trial(rng):\n    results = []\n\n    # Ordinary cases: random points and maximums\n    for _ in range(5):\n        p = rng.randint(0, 100)\n        m = rng.randint(1, 100)\n        results.append(grade(p, m))\n\n    # Boundary cases: exactly 50%, 75%, and 90%\n    # Using maximum=100 for simplicity in these specific tests\n    results.append(grade(50, 100))   # Expected: C\n    results.append(grade(75, 100))   # Expected: B\n    results.append(grade(90, 100))   # Expected: A\n\n    # No rounding cases (R2): 179/200 = 89.5% -> B, 49/100 = 49% -> F\n    results.append(grade(179, 200))  # Expected: B\n    results.append(grade(49, 100))   # Expected: F\n\n    # Invalid inputs (R3): points < 0, points > maximum, maximum <= 0\n    results.append(attempt(grade, -1, 100))   # ValueError\n    results.append(attempt(grade, 101, 100))  # ValueError\n    results.append(attempt(grade, 50, 0))     # ValueError\n    results.append(attempt(grade, 0, 0))      # ValueError\n\n    return results",
+    "seconds": [
+      43.3,
+      66.0
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "cache",
+    "solution": {
+      "cache.py": "from collections import OrderedDict\n\n\nclass Cache:\n    def __init__(self, size):\n        self.size = size\n        self._held = OrderedDict()\n\n    def get(self, key):\n        if key in self._held:\n            self._held.move_to_end(key)\n            return self._held[key]\n        return None\n\n    def put(self, key, value):\n        self._held[key] = value\n        self._held.move_to_end(key)\n        if len(self._held) > self.size:\n            self._held.popitem(last=False)"
+    },
+    "trial": null,
+    "seconds": [
+      86.7,
+      109.3
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from collections import OrderedDict\n\nclass Cache:\n    def __init__(self, size):\n        if not isinstance(size, int) or size <= 0:\n            raise ValueError(\"Size must be a whole number above 0\")\n        self.size = size\n        self._held = OrderedDict()\n\n    def get(self, key):\n        if key in self._held:\n            self._held.move_to_end(key)\n            return self._held[key]\n        return None\n\n    def put(self, key, value):\n        if key in self._held:\n            self._held.move_to_end(key)\n        else:\n            if len(self._held) >= self.size:\n                self._held.popitem(last=False)\n        self._held[key] = value\n\n\ndef trial(rng):\n    from cache import Cache\n    results = []\n    scenario = rng.randint(0, 5)\n\n    if scenario == 0: # K1: Basic get/put\n        size = rng.randint(1, 5)\n        key = rng.randint(1, 10)\n        val = rng.choice(['a', 'b', 'c'])\n        c = Cache(size)\n        c.put(key, val)\n        results.append(c.get(key))\n\n    elif scenario == 1: # R1: Eviction of longest ago\n        c = Cache(2)\n        k1, k2, k3 = rng.randint(1, 100), rng.randint(1, 100), rng.randint(1, 100)\n        while k2 == k1: k2 = rng.randint(1, 100)\n        while k3 == k1 or k3 == k2: k3 = rng.randint(1, 100)\n        c.put(k1, 'a')\n        c.put(k2, 'b')\n        c.put(k3, 'c')\n        results.append(c.get(k1))\n        results.append(c.get(k2))\n\n    elif scenario == 2: # R2: Get updates recency\n        c = Cache(2)\n        k1, k2, k3 = rng.randint(1, 100), rng.randint(1, 100), rng.randint(1, 100)\n        while k2 == k1: k2 = rng.randint(1, 100)\n        while k3 == k1 or k3 == k2: k3 = rng.randint(1, 100)\n        c.put(k1, 'a')\n        c.put(k2, 'b')\n        c.get(k1)\n        c.put(k3, 'c')\n        results.append(c.get(k2))\n\n    elif scenario == 3: # R3: Update existing key\n        size = rng.randint(1, 5)\n        key = rng.randint(1, 10)\n        val1, val2 = rng.choice(['a', 'b', 'c']), rng.choice(['a', 'b', 'c'])\n        c = Cache(size)\n        c.put(key, val1)\n        c.put(key, val2)\n        results.append(c.get(key))\n\n    elif scenario == 4: # Wrong input for size\n        invalid_size = rng.choice([0, -1, 'a', 1.5, None])\n        results.append(attempt(Cache, invalid_size))\n\n    else: # Empty cache (K1)\n        size = rng.randint(1, 5)\n        c = Cache(size)\n        results.append(c.get(rng.randint(1, 10)))\n    \n    return results\n}</think>```python\nfrom collections import OrderedDict\n\nclass Cache:\n    def __init__(self, size):\n        if not isinstance(size, int) or size <= 0:\n            raise ValueError("
+      }
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "dates",
+    "solution": {
+      "README.md": "A small library.\n",
+      "dates.py": "def days_in(year, month):\n    if month == 2:\n        if (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0):\n            return 29\n        return 28\n    if month in (1, 3, 5, 7, 8, 10, 12):\n        return 31\n    return 30\n\ndef next_day(year, month, day):\n    d = days_in(year, month)\n    if day < d:\n        return (year, month, day + 1)\n    if month == 12:\n        return (year + 1, 1, 1)\n    return (year, month + 1, 1)"
+    },
+    "trial": "from dates import days_in, next_day\n\ndef trial(rng):\n    func_type = rng.choice(['days_in', 'next_day'])\n    if func_type == 'days_in':\n        year = rng.randint(1600, 2999)\n        month = rng.randint(1, 12)\n        return attempt(days_in, year, month)\n    else:\n        year = rng.randint(1600, 2999)\n        month = rng.randint(1, 12)\n        day = rng.randint(1, 31)\n        return attempt(next_day, year, month, day)\n",
+    "seconds": [
+      17.4,
+      123.7
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "search",
+    "solution": {
+      "README.md": "A small library.\n",
+      "search.py": "def find(items, target):\n    \"\"\"Return the index of the first occurrence of target in items.\n    If target is not in items, return -1.\n    items must be sorted in ascending order and may contain duplicates.\n    \"\"\"\n    low = 0\n    high = len(items) - 1\n\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            # Found target - check if it's the first occurrence\n            if mid == 0 or items[mid - 1] != target:\n                return mid\n            else:\n                # Target exists earlier, search left half\n                high = mid - 1\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n\n    return -1"
+    },
+    "trial": "from search import find\n\n# Implementation of find to ensure the trial function has something to execute\n# In a real scenario, this would be in a separate file (search.py)\ndef find(items, target):\n    left, right = 0, len(items) - 1\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if items[mid] == target:\n            result = mid\n            right = mid - 1\n        elif items[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return result\n\n\ndef trial(rng):\n    # Generate random list size (0 to 10)\n    size = rng.randint(0, 10)\n    # Generate random sorted list of unique numbers\n    if size > 0:\n        vals = sorted(rng.sample(range(-10, 11), size))\n    else:\n        vals = []\n\n    # Determine if target should be present\n    if vals and rng.choice([True, False]):\n        target = rng.choice(vals)\n    else:\n        # Pick a number outside the current range or just a random one\n        target = rng.randint(-15, 15)\n\n    # Execute the function using attempt as requested\n    return attempt(find, vals, target)",
+    "seconds": [
+      13.2,
+      39.9
+    ],
+    "repaired": [
+      false,
+      true
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "maze",
+    "solution": {
+      "README.md": "A small library.\n",
+      "maze.py": "from collections import deque\n\ndef steps(grid):\n    rows = len(grid)\n    cols = len(grid[0]) if rows > 0 else 0\n    start = None\n    end = None\n\n    # Locate start (S) and end (E)\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 'S':\n                start = (r, c)\n            elif grid[r][c] == 'E':\n                end = (r, c)\n\n    if start is None or end is None:\n        return None\n\n    queue = deque([(start[0], start[1], 0)])\n    visited = {start}\n    directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]\n\n    while queue:\n        r, c, dist = queue.popleft()\n\n        for dr, dc in directions:\n            nr, nc = r + dr, c + dc\n\n            # Check boundaries and walls\n            if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] != '#' and (nr, nc) not in visited:\n                if (nr, nc) == end:\n                    return dist + 1\n                visited.add((nr, nc))\n                queue.append((nr, nc, dist + 1))\n\n    return None"
+    },
+    "trial": null,
+    "seconds": [
+      21.9,
+      73.1
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from collections import deque\n\ndef steps(grid):\n    if not isinstance(grid, list) or not grid:\n        return None\n\n    rows = len(grid)\n    cols = len(grid[0])\n\n    # Verify grid is rectangular as per task definition\n    for row in grid:\n        if not isinstance(row, str) or len(row) != cols:\n            return None\n\n    start = end = None\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 'S':\n                start = (r, c)\n            elif grid[r][c] == 'E':\n                end = (r, c)\n\n    if not start or not end:\n        return None\n\n    queue = deque([(start[0], start[1], 0)])\n    visited = {start}\n\n    while queue:\n        r, c, dist = queue.popleft()\n        if (r, c) == end:\n            return dist\n\n        for dr, dc in [(0, 1), (0, -1), (1, 0), (-1, 0)]:\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited:\n                if grid[nr][nc] == '.':\n                    visited.add((nr, nc))\n                    queue.append((nr, nc, dist + 1))\n                elif grid[nr][nc] == 'E':\n                    return dist + 1\n    return None"
+      }
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "playlist",
+    "solution": {
+      "playlist.py": "class Playlist:\n    def __init__(self):\n        self.songs = []\n        self._place = 0\n\n    def add(self, song):\n        self.songs.append(song)\n\n    def next(self):\n        if not self.songs:\n            return None\n        song = self.songs[self._place % len(self.songs)]\n        self._place += 1\n        return song\n\n    def remove(self, song):\n        idx = self.songs.index(song)\n        self.songs.pop(idx)\n        if idx < self._place:\n            self._place -= 1"
+    },
+    "trial": "from playlist import Playlist\n\n\ndef trial(rng):\n    results = []\n    case = rng.choice([\"K1\", \"R2\", \"R1\", \"R3\", \"Random\"])\n\n    if case == \"K1\":\n        # Test basic order of addition\n        p = Playlist()\n        p.add(rng.choice([\"A\", \"B\", \"C\"]))\n        p.add(rng.choice([\"A\", \"B\", \"C\"]))\n        results.append(p.next())\n\n    elif case == \"R2\":\n        # Test next on empty list\n        p = Playlist()\n        results.append(p.next())\n\n    elif case == \"R1\":\n        # Test circularity and adding songs mid-stream\n        p = Playlist()\n        p.add(rng.choice([\"A\", \"B\"]))\n        p.add(rng.choice([\"A\", \"B\"]))\n        p.next()\n        p.next()\n        p.add(rng.choice([\"A\", \"B\", \"C\"]))\n        results.append(p.next())\n\n    elif case == \"R3\": \n        # Test removal and ValueError handling\n        p = Playlist()\n        p.add(rng.choice([\"A\", \"B\", \"C\"]))\n        p.add(rng.choice([\"A\", \"B\", \"C\"]))\n        p.next()\n        song_to_remove = rng.choice([\"A\", \"B\", \"C\"])\n        results.append(attempt(p.remove, song_to_remove))\n        results.append(p.next())\n\n    else:\n        # Test random sequence of operations\n        p = Playlist()\n        case_results = []\n        for _ in range(rng.randint(1, 6)):\n            action = rng.choice([\"add\", \"next\", \"remove\"])\n            if action == \"add\":\n                song = rng.choice([\"A\", \"B\", \"C\"])\n                case_results.append(p.add(song))\n            elif action == \"next\":\n                case_results.append(p.next())\n            else:\n                song = rng.choice([\"A\", \"B\", \"C\"])\n                case_results.append(attempt(p.remove, song))\n        results.append(case_results)\n\n    return results\n",
+    "seconds": [
+      76.4,
+      123.1
+    ],
+    "repaired": [
+      false,
+      false
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "anagrams",
+    "solution": {
+      "README.md": "A small library.\n",
+      "anagrams.py": "def groups(words):\n    seen = set()\n    groups_dict = {}\n    for w in words:\n        lw = w.lower()\n        if lw in seen:\n            continue\n        seen.add(lw)\n        key = ''.join(sorted(lw))\n        if key not in groups_dict:\n            groups_dict[key] = []\n        groups_dict[key].append(w)\n    \n    return [g for g in groups_dict.values() if len(g) >= 2]\n"
+    },
+    "trial": null,
+    "seconds": [
+      115.3,
+      70.8
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "import anagrams\n\ndef trial(rng):\n    case = rng.randint(0, 7)\n    if case == 0: # Ordinary cases\n        words = [rng.choice([\"abc\", \"cba\", \"def\", \"fed\", \"xyz\"]) for _ in range(rng.randint(0, 5))]\n    elif case == 1: # Capital and small letters count as the same\n        words = [rng.choice([\"Abc\", \"cBa\", \"ABC\", \"def\", \"Fed\"]) for _ in range(rng.randint(0, 5))]\n    elif case == 2: # First one stays (R3)\n        words = [\"Abc\", \"cBa\", \"ABC\"]\n    elif case == 3: # Order of words and groups (R4)\n        words = [\"abc\", \"def\", \"cba\", \"fed\"]\n    elif case == 4: # Empty list\n        words = []\n    elif case == 5: # Single word\n        words = [rng.choice([\"abc\", \"ABC\"])]\n    elif case == 6: # Repeats\n        words = [rng.choice([\"abc\", \"def\"]) for _ in range(rng.randint(2, 4))]\n    elif case == 7: # Wrong input (non-strings)\n        words = [rng.choice([123, None, \"abc\", 456])]\n    \n    try:\n        return anagrams.groups(words)\n    except Exception as e:\n        return attempt(anagrams.groups, words)\n    },\n    "
+      }
+    ]
+  },
+  {
+    "seed": 3,
+    "task": "progress",
+    "solution": {
+      "README.md": "A small library.\n",
+      "progress.py": "def bar(done, total, width):\n    if total < 1 or done < 0 or done > total:\n        raise ValueError(\"total must be positive and done must be between 0 and total\")\n\n    num_hashes = 0 if done == 0 else min(width, max(1, (done * width) // total))\n    return \"#\" * num_hashes + \"-\" * (width - num_hashes)\n"
+    },
+    "trial": null,
+    "seconds": [
+      98.9,
+      82.7
+    ],
+    "repaired": [
+      false,
+      false
+    ],
+    "rejected": [
+      {
+        "code": "from progress import bar\n\n# Randomly select a case type to ensure all requirements are covered across multiple calls\ncase = rng.randint(1, 6)\n\nif case == 1: # Ordinary cases (R1, R2, R3)\n    total = rng.randint(1, 100)\n    done = rng.randint(0, total)\n    width = rng.randint(2, 20)\nelif case == 2: # R2: At least one # when done > 0\n    done = 1\n    total = rng.randint(2, 100)\n    width = rng.randint(2, 20)\nelif case == 3: # R3: At least one - when done < total\n    total = rng.randint(2, 100)\n    done = total - 1\n    width = rng.randint(2, 20)\nelif case == 4: # R4: total < 1\n    total = 0\n    done = rng.randint(0, 10)\n    width = rng.randint(2, 20)\nelif case == 5: # R4: done < 0\n    total = rng.randint(1, 100)\n    done = -1\n    width = rng.randint(2, 20)\nelse: # R4: done > total\n    total = rng.randint(1, 100)\n    done = total + rng.randint(1, 10)\n    width = rng.randint(2, 20)\n\nreturn attempt(bar, done, total, width)"
+      }
+    ]
+  }
+]

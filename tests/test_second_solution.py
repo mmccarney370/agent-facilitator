@@ -184,6 +184,17 @@ async def test_a_fault_at_one_exact_number_is_found_and_becomes_an_example() -> 
 
 
 @needs_image
+async def test_work_that_python_cannot_read_is_judged_and_differs() -> None:
+    """A worker that ran out of time left a file cut off in the middle."""
+    cut = {"fee.py": RIGHT["fee.py"] + "    if amount:\n"}
+    good = [await t.run_trials(files, [TRIAL], NUMBERS, seeds=20) for files in (RIGHT, OTHER)]
+    opinion, work = await t.judge(cut, [TRIAL], NUMBERS, good, seeds=20, cover=True)
+    assert opinion.state == "differs"
+    assert {case.kind for case in opinion.cases} == {"unfinished"}
+    assert t.branches(cut, work) == (0, 0)
+
+
+@needs_image
 async def test_how_a_case_went_is_told_apart() -> None:
     files = {
         "odd.py": """import os, random, sys, time

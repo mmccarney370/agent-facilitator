@@ -349,13 +349,18 @@ def numbers_in(text: str, codes: Iterable[str]) -> list[float]:
 def branches(files: Files, runs: Runs) -> tuple[int, int]:
     """How many ways out of each `if`, `while` and `for` were taken, and how many there are.
 
-    One whose body is on the same line cannot be told apart, and is left out.
+    One whose body is on the same line cannot be told apart, and is left out. So is a file that
+    Python cannot read: none of it ever ran.
     """
     taken = total = 0
     for name, text in files.items():
         if not name.endswith(".py"):
             continue
-        for node in ast.walk(ast.parse(text)):
+        try:
+            tree = ast.parse(text)
+        except (SyntaxError, ValueError):
+            continue
+        for node in ast.walk(tree):
             if not isinstance(node, ast.If | ast.While | ast.For):
                 continue
             body = node.body[0].lineno

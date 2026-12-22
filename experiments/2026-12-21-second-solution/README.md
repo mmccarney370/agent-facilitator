@@ -250,6 +250,13 @@ were.
 4. **The score counts as the fourth amendment says:** a row for tasks where nothing was usable, the bar under both ways of
    counting, and the reason for each rejected reply.
 
+### A fix during the scored run, before any score
+
+5. **Work that Python cannot read no longer stops the comparison.** `pages-3`, a run by Qwen that ran out of time, ends in
+   the middle of an `else`. The count of branches could not read it, and the script stopped after 2 of the 16 tasks.
+   That count is only a description and plays no part in a verdict. All checks, second solutions and trials were already
+   written and stay as they are. The two finished tasks were kept. Nothing had been scored.
+
 ### The work and the examples of the scored run
 
 - **The work:** 128 pieces, 64 written by us and 64 by Qwen3.5 9B. 47 are correct and 81 wrong.
