@@ -123,13 +123,14 @@ another test by task. The owner chose 150, replaced that test, and added the rul
   work. Every disagreement is settled by the task's text, by a session that has not seen the verifier's verdict. If the text
   does not settle it, the task is reworded or dropped. All this happens before the verifier runs. **Afterwards no label
   changes.** A wrong label that turns up later is reported beside the score.
-- **We start with 10 tasks,** and report how much of the plan's limits they used, how many were reworded or dropped, and how many
+- **We start with 10 tasks and then stop** until the owner answers. We report how much of the plan's limits they used, how many were reworded or dropped, and how many
   wrong pieces the agents gave. Counts only, and nobody opens the tasks.
 - **Code reads the transcripts of the sessions,** for any use of files or the web outside their folder. If a session looked at this project, its tasks
   are thrown out.
-- [`authors.py`](authors.py) starts them. Each works in an empty folder outside of the home folder, may run Python and nothing else, and cannot open
-  the home folder with its file tools or reach the web. We tried that on a session without a task: all five attempts were refused. Its Python code
-  could still look elsewhere, and that is what the check of the transcripts is for. What they hand in has [this form](how-to-hand-in.md).
+- [`authors.py`](authors.py) starts them. Each works in an empty folder outside of the home folder. **Its Python runs in our own container, which holds only
+  that folder and has no network,** by [`boxed.py`](boxed.py). It may run nothing else, and its file tools are kept to its folder. A test in
+  the suite tries to read this project from inside, and so did a session without a task: neither found it. The transcripts are still checked,
+  as a second lock. What they hand in has [this form](how-to-hand-in.md).
 - We see only counts until the run is over. The set stays out of the repository until then, and is published after.
 
 ### What is in it

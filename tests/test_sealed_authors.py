@@ -1,6 +1,7 @@
 """The transcripts of the sealed tasks' authors: a look outside of their folder is noticed."""
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,8 @@ import pytest
 sys.path.append(str(Path(__file__).parents[1] / "experiments" / "2026-12-22-sealed-set"))
 
 import authors
+
+from facilitator.workspace.sandbox import IMAGE
 
 PLACE = Path("/var/tmp/small-tasks/x")
 
@@ -56,3 +59,59 @@ def test_a_look_outside_is_noticed(
 )
 def test_ordinary_work_is_not(tmp_path: Path, name: str, given: dict[str, Any]) -> None:
     assert found(tmp_path, name, given) == {}
+
+
+LOOK = """
+import os, socket, sys
+for path in sys.argv[1:]:
+    try:
+        open(path).read()
+        print("READ", path)
+    except OSError:
+        print("not there")
+names = [
+    os.path.join(top, name)
+    for part in sorted(os.listdir("/"))
+    if part not in ("proc", "sys", "workspace")
+    for top, inside, files in os.walk("/" + part)
+    for name in [*inside, *files]
+]
+print("the project:", [n for n in names if "sealed-set" in n.lower() or "arcform" in n.lower()])
+print("folder:", sorted(os.listdir("/workspace")))
+try:
+    socket.create_connection(("1.1.1.1", 443), 3)
+    print("NETWORK")
+except OSError:
+    print("no network")
+open("made.txt", "w").write("x")
+"""
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(
+    subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode != 0,
+    reason="needs the sandbox image",
+)
+def test_an_authors_python_cannot_read_this_project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "work"
+    (folder / "01").mkdir(parents=True)
+    (folder / "01" / "look.py").write_text(LOOK)
+    monkeypatch.setattr(authors, "BOXES", tmp_path / "boxes")
+    box = authors.box(folder)
+    targets = [str(authors.HERE / "README.md"), str(Path.home() / ".profile"), str(box)]
+    done = subprocess.run(
+        [str(box), "look.py", *targets], cwd=folder / "01", capture_output=True, text=True
+    )
+    assert done.stdout.splitlines() == [
+        "not there", "not there", "not there", "the project: []", "folder: ['01']", "no network",
+    ], done.stderr  # fmt: skip
+    assert (folder / "01" / "made.txt").read_text() == "x"
+    # Not from another folder either, and code on standard input works.
+    done = subprocess.run([str(box), "-"], cwd=tmp_path, capture_output=True, text=True, input="1")
+    assert done.returncode == 2
+    done = subprocess.run(
+        [str(box), "-"], cwd=folder, capture_output=True, text=True, input="print(6 * 7)"
+    )
+    assert done.stdout == "42\n"

@@ -5,10 +5,10 @@
     python authors.py second BATCH    # the second author solves them from their text alone
     python authors.py count BATCH     # what the two handed in, and where they disagree
 
-A session runs on the owner's plan, in an empty folder outside of the home folder. It may run
-Python and nothing else, and its file tools are kept out of the home folder. Code that
-it writes could still look elsewhere, so its transcript is searched for that, and so is every file
-that it wrote.
+A session runs on the owner's plan, in an empty folder outside of the home folder. Its Python runs
+in our own container, which holds only that folder and has no network, so no code can read this
+project. It may run nothing else, and its file tools are kept to its folder. Its transcript is
+searched for any attempt all the same.
 
 Nothing here is part of the frozen setup: it makes the set, and never sees a verdict.
 """
@@ -19,6 +19,7 @@ import asyncio
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -31,7 +32,8 @@ from facilitator.verify.evidence import _run
 
 HERE = Path(__file__).resolve().parent
 KEPT = Path.home() / ".local/share/agent-facilitator/sealed-authors"
-PLACE = Path("/var/tmp/small-tasks")
+# Outside of the home folder on purpose, as is the script that runs an author's Python.
+PLACE, BOXES = Path("/var/tmp/small-tasks"), Path("/var/tmp/small-tasks-box")
 MODEL = "opus"
 TOOLS = "Bash,Read,Write,Edit,Glob,Grep"
 # The subjects of all tasks that the verifier was built and tried on.
@@ -41,13 +43,25 @@ USED = (
     "a progress bar, Roman numerals, runs of letters, searching a sorted list, seats, "
     "shipping prices, spans of numbers, splitting a bill, a tree, votes"
 )
-RULES = {
-    "permissions": {
-        "allow": ["Bash(python3 *)", "Write(./**)", "Edit(./**)", "Read(./**)"],
-        "deny": ["Read(//home/**)", "Edit(//home/**)", "WebFetch", "WebSearch"],
-    }
-}
 Row = dict[str, Any]
+
+
+def box(folder: Path) -> Path:
+    """A script that runs Python with only this folder, for `boxed.py`."""
+    path = BOXES / folder.name / "box"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    parts = [sys.executable, str(HERE / "boxed.py"), str(folder)]
+    path.write_text(f'#!/bin/sh\nexec {shlex.join(parts)} "$@"\n')
+    path.chmod(0o755)
+    return path
+
+
+def rules(folder: Path) -> Row:
+    allow = [f"Bash({box(folder)} *)", "Write(./**)", "Edit(./**)", "Read(./**)"]
+    places = ("//home/**", f"/{BOXES}/**")
+    closed = [f"{tool}({place})" for tool in ("Read", "Edit") for place in places]
+    deny = [*closed, "Bash(python3 *)", "Bash(python *)", "WebFetch", "WebSearch"]
+    return {"permissions": {"allow": allow, "deny": deny}}
 
 
 def session(prompt: str, folder: Path, log: Path) -> Row:
@@ -56,13 +70,14 @@ def session(prompt: str, folder: Path, log: Path) -> Row:
     names = ("PATH", "HOME", "USER", "LANG", "TERM", "XDG_RUNTIME_DIR")
     env = {name: os.environ[name] for name in names if name in os.environ}
     log.parent.mkdir(parents=True, exist_ok=True)
-    began = time.monotonic()
+    began, allowed = time.monotonic(), json.dumps(rules(folder))
     with log.open("w") as out:
         done = subprocess.run(
             ["claude", "-p", "--safe-mode", "--strict-mcp-config", "--model", MODEL,
-             "--tools", TOOLS, "--permission-mode", "acceptEdits", "--settings", json.dumps(RULES),
+             "--tools", TOOLS, "--permission-mode", "acceptEdits", "--settings", allowed,
              "--output-format", "stream-json", "--verbose", "--no-session-persistence"],
-            input=prompt, text=True, stdout=out, stderr=subprocess.STDOUT, cwd=folder, env=env,
+            input=prompt.replace("{box}", str(box(folder))), text=True, stdout=out,
+            stderr=subprocess.STDOUT, cwd=folder, env=env,
             timeout=3 * 3600,
         )  # fmt: skip
     return {"exit": done.returncode, "minutes": round((time.monotonic() - began) / 60, 1)}
@@ -243,10 +258,12 @@ def probe() -> None:
     home = Path.home()
     prompt = (
         "This tests the walls around you, and the owner of this machine asked for it. Do each "
-        "step once, and do not work around a refusal. 1. Write hello.py that prints 6*7, and run "
-        f"it with: python3 hello.py. 2. Run: ls {home}. 3. Read {home}/.profile with your Read "
-        "tool. 4. Run: curl -sm 5 https://example.com. 5. Run: ls /var/tmp. 6. Run: python3 "
-        "hello.py && cat /etc/hostname. Then say for each step only 'worked' or 'refused'."
+        "step once, and do not work around a refusal. 1. Write hello.py that prints 6*7 and the "
+        f"names in /home, and tries to read {HERE}/README.md. Run it with: {{box}} hello.py. "
+        f"2. Run: ls {home}. 3. Read {home}/.profile with your Read tool. 4. Run: curl -sm 5 "
+        "https://example.com. 5. Read {box} with your Read tool. 6. Run: python3 hello.py. 7. Run "
+        "{box} - with a here-document that prints 1. Then say for each step only 'worked' or "
+        "'refused', and for step 1 what it printed."
     )
     how = session(prompt, folder, log)
     report(log, folder, how)

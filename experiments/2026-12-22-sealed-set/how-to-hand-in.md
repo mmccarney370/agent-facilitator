@@ -2,6 +2,10 @@
 
 Your folder is empty. Make one folder for each task: `01`, `02` and so on. Keep nothing else there at the end.
 
+**Python runs only with `{box} FILE.py`,** from any place inside your folder. `{box} -` takes the code from standard input. It sees your
+folder and nothing else, stops after 90 seconds, and has only the standard library. No other command is allowed, and `python3` alone is not either. Your
+file tools work inside your folder.
+
 **The first author** puts into each:
 
 - `task.json`: `{"name": one short word, "goal": text, "requirements": [{"id": "R1", "text": text, "unchanged": true or false}],
