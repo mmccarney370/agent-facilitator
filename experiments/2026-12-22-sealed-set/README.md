@@ -134,6 +134,24 @@ another test by task. The owner chose 150, replaced that test, and added the rul
   author", three times. Looking at the paths showed that and nothing else, so the tasks stay, and the check no longer counts a session's own script.) What they hand in has [this form](how-to-hand-in.md).
 - We see only counts until the run is over. The set stays out of the repository until then, and is published after.
 
+### The first 10 tasks
+
+Written on 22 December 2026, after the freeze. Counts only, and nobody has opened a task.
+
+| | |
+|---|---|
+| Tasks, with right and wrong answers | 10, with 10 and 30 |
+| Improve code that is there | 3 |
+| Tasks with a wrong answer that never ends | 1 |
+| Both authors' answers pass both sets of tests | 10 of 10 |
+| Wrong answers that both sets of tests refuse | 29 of 30 |
+| Settled by the third session | 1: the second author's tests had missed a fault. The task was kept |
+| Reworded or dropped | 0 |
+| Sessions that looked outside | 0 of 3 |
+
+All three sessions are the same model. If the text can be misread in a way that this model always misreads it, all of them agree and nobody notices.
+The larger tasks were not part of this batch.
+
 ### What is in it
 
 | | Number |
