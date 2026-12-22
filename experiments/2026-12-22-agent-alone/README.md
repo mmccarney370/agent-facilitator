@@ -1,6 +1,6 @@
 # Is the local agent good enough for the main study?
 
-**Status: ready to run. The projects, the limits and the prediction below were published before any run. The part "How it runs" was
+**Status: running. The projects, the limits and the prediction below were published before any run. The part "How it runs" was
 added on 22 December, also before any run.**
 
 The [main study](../../docs/research-plan.md#the-main-study-does-supervision-help) asks whether supervision helps. It can
@@ -34,6 +34,8 @@ answers, which pass all 81, 216 and 89 tests of the last steps.
 - **It was stopped once, by a fault of ours.** On December 22, after three steps of the first project, other work filled the machine's memory and our
   run was ended. It only watched the card. No hidden test had run on those steps. Steps 2 and 3 had both been stopped at 40 minutes. The
   project starts again from step 1, as the rule says, and the runner now also waits and unloads the model when under 10 GB of memory are free.
+- **The order was nearly changed.** On December 22 the owner asked for the agents' work on the [sealed tasks](../2026-12-22-sealed-set/README.md#part-two-what-the-agents-have-to-give) to
+  come before the third project. By then two of its four steps were done. Only a fault of ours may stop a project, so it went on without a break.
 - A test counts if a right answer passes it. If the program does not start, all of them count as failed.
 - The texts of the benchmark and what the agent did stay out of this repository, because the benchmark asks that they
   never end up in training data.

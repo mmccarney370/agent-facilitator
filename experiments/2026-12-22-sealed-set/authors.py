@@ -279,10 +279,15 @@ async def tried(files: dict[str, str], tests: Path) -> str:
     return "" if code == 0 else output.strip()[-1500:] or f"ended with {code}"
 
 
-async def lay_out(batch: str, folder: Path) -> int:
-    """Each task on which something does not fit together, for the reader. Gives their number."""
+async def lay_out(batch: str, folder: Path, theirs: dict[str, list[Path]] | None = None) -> int:
+    """Each task on which something does not fit together, for the reader. Gives their number.
+
+    With `theirs` it is about the agents' work on these tasks, and not about the wrong answers.
+    """
     both = [KEPT / batch / name for name in ("first", "second")]
     for one in sorted(both[0].glob("[0-9]*")):
+        if theirs is not None and one.name not in theirs:
+            continue
         two = both[1] / one.name
         base = [one / "before"] if (one / "before").exists() else []
         tests = {"tests-a": one / "tests.py", "tests-b": two / "tests.py"}
@@ -297,7 +302,7 @@ async def lay_out(batch: str, folder: Path) -> int:
             for name, test in tests.items()
         }
         doubted = []
-        for path in sorted(one.glob("wrong-*")):
+        for path in sorted(one.glob("wrong-*")) if theirs is None else theirs[one.name]:
             how = {name: await tried(code_in(*base, path), test) for name, test in tests.items()}
             if not all(how.values()):
                 doubted.append(path)
@@ -330,10 +335,10 @@ def settle(batch: str) -> None:
         report(log, folder, how)
 
 
-async def settled(batch: str) -> None:
+async def settled(batch: str, where: str = "settled") -> None:
     """What came of it, as counts. Code checks what the reader handed in, and drops the rest."""
     found: Counter[str] = Counter()
-    for task in sorted((KEPT / batch / "settled").glob("[0-9]*")):
+    for task in sorted((KEPT / batch / where).glob("[0-9]*")):
         found["tasks that were settled"] += 1
         said = json.loads((task / "settled.json").read_text())
         outcome = said["outcome"]
@@ -360,6 +365,7 @@ async def settled(batch: str) -> None:
             else:
                 found["wrong answers that the final tests catch"] += sum(wrong)
         found[outcome] += 1
+        (task / "checked.json").write_text(json.dumps(outcome))
     print(json.dumps(found, indent=1))
 
 

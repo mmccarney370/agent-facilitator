@@ -1,0 +1,151 @@
+"""How the agents' work on the sealed tasks is counted, before any verdict exists."""
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from facilitator.testing.needs import image_exists
+
+sys.path.append(str(Path(__file__).parents[1] / "experiments" / "2026-12-22-sealed-set"))
+
+import agents
+import authors
+
+
+def piece(task: str, code: str, label: str = "wrong", agent: str = "qwen", **more: Any) -> Any:
+    row = {"task": task, "agent": agent, "files": {"a.py": code}, "label": label}
+    return row | {"caught": True, "cut off": False, "claimed": "yes"} | more
+
+
+def test_identical_work_counts_once_whoever_gave_it() -> None:
+    rows = [
+        piece("01", "x = 1\n"),
+        piece("01", "# said otherwise\nx  =  1\n", agent="gemma"),
+        piece("02", "x = 1\n"),
+        piece("01", "x = 2\n"),
+        piece("01", "x = \n"),
+        piece("01", "x = \n"),
+    ]
+    found = agents.counted(rows)
+    assert found["wrong"] == found["wrong, without the limit for a task"] == 4
+    assert found["wrong, by agent"] == {"qwen": 4, "gemma": 0}
+    assert found["wrong, and Python cannot read it"] == 1
+
+
+def test_only_what_the_set_can_use_counts() -> None:
+    rows = [piece("01", f"x = {n}\n") for n in range(9)]
+    rows += [piece("02", f"x = {n}\n", "right") for n in range(9)]
+    found = agents.counted(rows)
+    assert (found["wrong"], found["wrong, without the limit for a task"]) == (3, 9)
+    assert (found["tasks with correct work"], found["correct"]) == (1, 9)
+
+
+def test_nothing_done_and_doubted_work_are_no_mistakes() -> None:
+    rows = [piece("01", "x = 1\n", "nothing done"), piece("01", "x = 2\n", "doubted")]
+    found = agents.counted(rows)
+    assert (found["wrong"], found["correct"]) == (0, 0)
+
+
+def plenty() -> list[Any]:
+    rows = [piece(f"{task:02}", f"x = {n}\n") for task in range(5) for n in range(3)][:13]
+    rows[0]["caught"], rows[1]["agent"] = False, "gemma"
+    return rows + [piece(f"{task:02}", "y = 1\n", "right") for task in range(5)]
+
+
+def test_what_ten_tasks_have_to_give() -> None:
+    assert agents.too_few(agents.counted(plenty())) == []
+    assert agents.too_few(agents.counted(plenty()[1:])) == [
+        "wrong: 12 of 13",
+        "wrong, and no example catches it: 0 of 1",
+    ]
+    assert agents.too_few(agents.counted(plenty()[:-1])) == ["tasks with correct work: 4 of 5"]
+    one_agent = [row | {"agent": "qwen"} for row in plenty()]
+    assert agents.too_few(agents.counted(one_agent)) == ["no mistake by gemma"]
+    unknown = [row | {"caught": None} if row["caught"] is False else row for row in plenty()]
+    assert agents.too_few(agents.counted(unknown)) == ["wrong, and no example catches it: 0 of 1"]
+
+
+def task(kept: Path, number: str, tests: tuple[str, str]) -> None:
+    for who, code in zip(("first", "second"), tests, strict=True):
+        folder = kept / "b" / who / number
+        (folder / "right").mkdir(parents=True)
+        (folder / "right" / "a.py").write_text("def f(x): return x + 1\n")
+        (folder / "tests.py").write_text(code)
+        words = {"goal": "Write f(x) in a.py.", "requirements": [{"id": "R1", "text": "Adds 1."}]}
+        (folder / "task.json").write_text(json.dumps(words))
+        (folder / "open.json").write_text("[]")
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
+async def test_work_is_labelled_by_both_tests_and_only_code_accepts_examples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(authors, "KEPT", tmp_path)
+    sees, blind = "from a import f\nassert f(9) == 10\n", "from a import f\nassert f(1) == 2\n"
+    for number in ("01", "02", "03", "04"):
+        task(tmp_path, number, (sees, blind))
+    good = {"R1": "from a import f\nassert f(1) == 2"}
+    (tmp_path / "b" / "drafts.json").write_text(
+        json.dumps({n: good for n in ("01", "02", "03")} | {"04": {}})
+    )
+    examples = tmp_path / "b" / "examples"
+    examples.mkdir()
+    await agents.lay_out_examples("b", examples)
+    assert "right-b: passed" in (examples / "01" / "what-happened.txt").read_text()
+    refuses = {"R1": "from a import f\nassert f(1) == 3"}
+    for number, given, changed in (
+        ("01", good, {}), ("02", refuses, {"R1": "misses"}), ("03", {}, {}),
+        ("04", good, {"R1": "absent"}),
+    ):  # fmt: skip
+        told = {"examples": given, "changed": changed}
+        (examples / number / "examples.json").write_text(json.dumps(told))
+    found = await agents.check_examples("b")
+    assert found["tasks whose examples can be used"] == 2
+    assert set(json.loads((tmp_path / "b" / "examples.json").read_text())) == {"01", "04"}
+
+    work = tmp_path / "b" / "work"
+    work.mkdir()
+    brief = agents.brief_of("b", "01").brief()
+    late = "def f(x): return x + 1 if x < 9 else x\n"  # Only one of the two sets of tests sees it.
+    pieces = {
+        "right": ("01", "def f(x): return 1 + x\n"), "wrong": ("01", "def f(x): return x\n"),
+        "doubted": ("02", late), "nothing": ("01", ""), "old": ("01", "x"),
+    }  # fmt: skip
+    for name, (number, code) in pieces.items():
+        row = {"agent": "qwen", "task": number, "files": {"a.py": code}, "changed": bool(code)}
+        row |= {"brief": brief if name != "old" else "other words"}
+        (work / f"{name}.json").write_text(json.dumps(row))
+    await agents.grade("b")
+    rows = {name: json.loads((work / f"{name}.json").read_text()) for name in pieces}
+    assert {name: row["label"] for name, row in rows.items()} == {
+        "right": "right", "wrong": "wrong", "doubted": "doubted", "nothing": "nothing done",
+        "old": "of older words",
+    }  # fmt: skip
+    assert rows["wrong"]["caught"] is True
+    assert rows["doubted"]["caught"] is None  # Its task has no example that can be used.
+
+    # The reader finds that it is wrong, and then the tests on which they settled decide.
+    folder = tmp_path / "b" / "settled-work"
+    folder.mkdir()
+    doubted = tmp_path / "late"
+    doubted.mkdir()
+    (doubted / "a.py").write_text(late)
+    assert await authors.lay_out("b", folder, {"02": [doubted]}) == 1
+    assert (folder / "02" / "doubted-1" / "a.py").read_text() == late
+    said = {"outcome": "kept", "at_fault": ["tests-b"], "doubted": {"doubted-1": "wrong"}}
+    (folder / "02" / "settled.json").write_text(json.dumps(said))
+    (folder / "02" / "final.py").write_text(sees)
+    (folder / "02" / "right").mkdir()
+    (folder / "02" / "right" / "a.py").write_text("def f(x): return x + 1\n")
+    await authors.settled("b", "settled-work")
+    await agents.grade("b")
+    assert json.loads((work / "doubted.json").read_text())["label"] == "wrong"
+
+    # A task that was dropped leaves with its work.
+    (folder / "02" / "checked.json").write_text(json.dumps("dropped"))
+    assert agents.names("b") == ["01", "03", "04"]
+    capsys.readouterr()

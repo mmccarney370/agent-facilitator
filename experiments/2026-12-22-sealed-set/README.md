@@ -1,6 +1,6 @@
 # The sealed set: does the verifier hold up on tasks nobody tuned it on?
 
-**Status: the plan is approved. The owner has reviewed the runner and its scoring, and their changes are in. No sealed task exists yet.**
+**Status: the setup is frozen, and the first 10 tasks are written. Next, two agents do them. No verdict exists.**
 
 The verifier met its bar on [our own small tasks](../2026-12-21-second-solution/README.md#result). That is not yet
 confirmed. This set is used once to confirm it or not.
@@ -151,6 +151,53 @@ Written on 22 December 2026, after the freeze. Counts only, and nobody has opene
 
 All three sessions are the same model. If the text can be misread in a way that this model always misreads it, all of them agree and nobody notices.
 The larger tasks were not part of this batch.
+
+### Part two: what the agents have to give
+
+**Written on 22 December 2026, before any agent did one of these tasks and before anything ran on the card for it.** The
+question is whether tasks this clear still lead the agents into enough mistakes.
+
+**On these 10 tasks, the two agents together have to give at least:**
+
+| | Needed | Why |
+|---|---|---|
+| Different wrong pieces | 13, with at least one from each agent | The set needs about 190 from 150 tasks |
+| Correct pieces | 5, **each from another task** | The set needs 75 |
+| Mistakes that no approved example catches | 1 | The set needs 20 |
+
+The numbers are the owner's. "Each from another task" and the limits below are our reading of them, and it is the stricter one. [`agents.py`](agents.py) counts, by these rules:
+
+- **Each agent does each task twice.** It works as in the last run: in the container, with 3 minutes, and without running commands.
+- **Only what the set can use counts.** The set takes at most 3 wrong pieces from a task, so a fourth does not count here. It takes one correct
+  piece by an agent from a task, so five correct ones on one task would count as one.
+- **Identical work counts once,** also when both agents gave it. Comments and layout make no difference.
+- **Wrong** means that both authors' tests refuse it, and **correct** that both accept it. If they differ, a fresh session settles it from the text,
+  before any verdict of the verifier exists. If it changes the text, the agents do that task again.
+- **Work that changed nothing is not a piece.** Work that was cut off by the time limit counts, as in the last run, and we say how
+  many of the wrong ones that are. The same goes for work that Python cannot read. If most of the 13 are of these two kinds, they are easy to catch, and we say so.
+- **The approved examples** are drafted by Nemotron. A fresh session approves or corrects them [from the text](brief-for-the-stand-in.md), with
+  both right answers beside it and **without having seen any wrong one**. Code checks that each passes on both.
+
+**Ten tasks are few. A near miss is a warning and not a proof.**
+
+**If there are too few mistakes,** in this order:
+
+1. Each agent does each task 5 times instead of 2, and identical work still counts once.
+2. Only if that is not enough, the author's brief changes: new tasks get more requirements that affect each other, and the text stays just as clear.
+
+**These 10 tasks stay in the set either way.** None is dropped for being easy.
+
+**Prediction:** 8 to 16 different wrong pieces, so it is about even whether two tries are enough. Of the correct ones, more than 5 tasks. One to three
+mistakes get past the examples. Qwen makes more mistakes than Gemma.
+
+**What could be wrong while the counts look good:** the mistakes may come from a few hard tasks and not from the kind of task. So we also report on how many tasks there was
+one. And the set also needs mistakes that look right, which 10 tasks can hardly show.
+
+**The order on the card.** The owner asked for this part to come before the third project of [Qwen alone](../2026-12-22-agent-alone/README.md). When they
+wrote that, the third project was already in its third step of four. Its published rule lets only a fault of ours stop a
+project, so it finishes first, and this part comes right after it.
+
+**The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
 
