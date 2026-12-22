@@ -36,8 +36,8 @@ The default in the code is shadow mode, so acting has to be switched on.
   fewer than 1 in 20 wrong pieces "done".
 - **It can be trusted on this project.** This comes from the project's own work and says nothing about any other:
   - At least 20 correct stops judged, with no more than 1 in 20 rejected.
-  - At least 10 real wrong stops judged with none called done, or at least 20 with no more than 1 in 20, and at least
-    half of them caught.
+  - Of the real wrong stops, fewer than 1 in 5 called done, with 95% confidence, and at least half caught. The count is
+    looked at after every stop, so that takes 17 with none called done, 29 with one or 40 with two.
   - Faults planted in copies of the project's own verified work: a test that holds however often one looks shows with
     95% confidence that fewer than 1 in 20 are called done. That takes 74 without a miss, or 123 with one. At least half
     are caught.
@@ -47,7 +47,7 @@ neither a catch nor a miss.
 
 - Afterwards it keeps counting. If it rejects more than 3 of the last 30 correct stops, or calls done more than 1 of the
   last 20 real wrong stops or of the last 20 planted faults, it goes back to shadow mode and has to earn its place again
-  from zero. Ten or 20 real stops are a minimum and not proof.
+  from zero. The real stops alone never prove the stricter 1 in 20.
 - Changing the verifier starts the count again.
 
 **Who decides what was right** (`core/labels.py`):

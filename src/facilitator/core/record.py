@@ -88,6 +88,7 @@ class Result(_Part):
 class FullPass(_Part):
     """Everything checked again on one commit: every step, its examples and the standing rules."""
 
+    start: str  # Git's name for the files before any step. The rules are checked against them.
     commit: str
     tree: str
     charter: str
@@ -359,6 +360,8 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
             problems.append(f"{what} was changed")
         elif one.commit not in place or sources.commits[place[one.commit]].tree != one.tree:
             problems.append(f"{what} is about files that were never committed")
+        elif one.start != sources.commits[0].tree:
+            problems.append(f"{what} started from other files than the project did")
         else:
             look(place[one.commit], what, name, one, one.steps)
 
@@ -500,8 +503,16 @@ def _differences(kept: Any, true: Any, place: str) -> Iterator[str]:
 def check(stored: str, sources: Sources, action: str | None = None) -> list[str]:
     """Everything wrong with the stored record, its sources and the action about to be taken.
 
-    It takes the record as text, exactly as stored. Any problem means stop and ask the owner.
+    It takes the record as text, exactly as stored. Any problem means stop and ask the owner. So
+    does a crash in here: a source that nobody expected must never look like no problem.
     """
+    try:
+        return _check(stored, sources, action)
+    except Exception as error:
+        return [f"the check itself failed, so nothing is known: {type(error).__name__}: {error}"]
+
+
+def _check(stored: str, sources: Sources, action: str | None) -> list[str]:
     true, problems = derive(sources)
     correct = true.model_dump(mode="json")
     try:

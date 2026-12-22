@@ -6,8 +6,8 @@ about any other. It may act only when both hold.
 
 A project has too few wrong stops to prove a rate, so faults are planted in copies of its own
 verified work. They prove the rate, for faults of that kind. They may be easier than real ones, so
-the two are never added together, and some real wrong stops are needed as well. Those are too few to
-be proof, so the counting goes on for as long as the verifier acts.
+the two are never added together, and some real wrong stops are needed as well. Those only prove
+that it misses fewer than 1 in 5, so the counting goes on for as long as the verifier acts.
 
 The rule was set with the owner before any stop on a real project was judged.
 """
@@ -23,9 +23,9 @@ from facilitator.verify.verdict import State
 
 MIN_CORRECT = 20
 MAX_REJECTED = 1 / 20
-# Real wrong stops: this many with none called done, or MIN_WRONG with almost none.
-MIN_WRONG_CLEAN = 10
-MIN_WRONG = 20
+# Of the real wrong stops, fewer than this are called done, at 95%. The count is looked at after
+# every stop, so it takes 17 without a miss, 29 with one or 40 with two.
+MAX_REAL_MISSED = 1 / 5
 MIN_CAUGHT = 1 / 2
 MAX_MISSED = 1 / 20
 # The latest stops that count while it acts, and the most mistakes allowed among them.
@@ -111,12 +111,9 @@ def _earned(stops: Sequence[Labelled]) -> bool:
     return (
         now.correct >= MIN_CORRECT
         and now.rejected <= now.correct * MAX_REJECTED
-        and (
-            (real.judged >= MIN_WRONG_CLEAN and not real.missed)
-            or (real.judged >= MIN_WRONG and real.missed <= real.judged * MAX_MISSED)
-        )
         and real.caught >= real.judged * MIN_CAUGHT
         and planted.caught >= planted.judged * MIN_CAUGHT
+        and watched((stop.missed for stop in _split(stops)[1]), MAX_REAL_MISSED)
         and watched((stop.missed for stop in _split(stops)[2]), MAX_MISSED)
     )
 

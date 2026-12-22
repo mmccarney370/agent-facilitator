@@ -252,7 +252,12 @@ def full(
         if state
     ]
     one = FullPass(
-        commit=at.name, tree=at.tree, charter=digest(charter), rules_kept=rules, steps=tuple(steps)
+        start=hexed("0"),
+        commit=at.name,
+        tree=at.tree,
+        charter=digest(charter),
+        rules_kept=rules,
+        steps=tuple(steps),
     )
     return {one.name(): one}
 
@@ -531,13 +536,32 @@ def test_a_commit_is_worth_what_its_checks_say(name: str) -> None:
     assert bool(problems) == (name == "a failed example")
 
 
+def test_a_full_pass_is_tied_to_the_files_the_project_started_from() -> None:
+    """The charter is checked against them, so with other ones it shows nothing."""
+    start = Commit(hexed("0"), hexed("9"), "Starting point")
+    moved = replace(SMALL, commits=[start, *SMALL.commits[1:]], passes=full(DONE_TWO))
+    record, problems = derive(moved)
+    assert "started from other files" in problems[0]
+    assert next_action(record) != "finished"
+
+
+@pytest.mark.parametrize("left", ["x", None, 0])
+def test_a_crash_in_the_check_is_a_problem(left: Any) -> None:
+    odd = replace(SMALL.commits[-1], left=left)
+    sources = replace(SMALL, commits=[*SMALL.commits[:-1], odd])
+    record = derive(SMALL)[0]
+    found = check(record.model_dump_json(), sources, next_action(record))
+    assert len(found) == 1
+    assert "the check itself failed" in found[0]
+
+
 def test_a_full_pass_has_to_run_the_very_same_checks() -> None:
     other = ran()[1].model_copy(update={"check": "d" * 16})
     for checks in ((), ran()[:2], (*ran(), other), (*ran()[:2], other)):
         steps = (*again("S1"), Recheck(step="S2", text=named(PLAN["S2"]), ran=checks))
         one = FullPass(
-            commit=DONE_TWO.name, tree=DONE_TWO.tree, charter=digest(CHARTER), rules_kept=True,
-            steps=steps,
+            start=hexed("0"), commit=DONE_TWO.name, tree=DONE_TWO.tree,
+            charter=digest(CHARTER), rules_kept=True, steps=steps,
         )  # fmt: skip
         record, problems = derive(replace(SMALL, passes={one.name(): one}))
         assert "did not run the same checks for S2" in problems[0]

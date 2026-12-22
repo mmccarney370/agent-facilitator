@@ -225,7 +225,11 @@ The smoke test had begun when this was written. Both trials written so far had b
    rejected, and the script did not keep why. Asked again, the same question gave a good script with one `}` after its
    last line, so Python could not read it. The script now drops lines at the very end that hold only closing brackets,
    quotes or a code fence, and only if the code cannot be read otherwise. The same goes for solutions.
-2. **Rejected replies are kept,** so that we can say why.
+2. **Rejected replies are kept,** so that we can say why. The scored run also counts how many replies were repaired and how
+   many rejected.
+
+No published result can change through this. Only second solutions and their trials are read this way, and none had been
+scored. The models that write checks have their own reader, which is as it was.
 
 The smoke test started again from the beginning after these. The prompts, the voting rule and the thresholds are as they
 were.

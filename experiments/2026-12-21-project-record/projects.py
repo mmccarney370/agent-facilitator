@@ -217,6 +217,7 @@ class Project:
             self.shown[id] = (state, charter, last.name)
         self.rules_broken = "rules" in notes
         one = FullPass(
+            start=now.commits[0].tree,
             commit=last.name, tree=last.tree, charter=charter, rules_kept=not self.rules_broken,
             steps=tuple(steps),
         )  # fmt: skip

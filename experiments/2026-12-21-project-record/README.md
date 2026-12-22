@@ -36,8 +36,21 @@ crash instead of naming a problem. The other 68:
 The full output is in [`results.txt`](results.txt).
 
 **Since the score:** the gap is closed in the code, with three new kinds of case: every check by the model crashed, every
-one is missing, and only one group of them is left. This version has only been run on the practice project, so the
-numbers above do not cover it.
+one is missing, and only one group of them is left. A crash inside the check now counts as a problem, so the owner is asked. And a full pass now names the files that the
+project started from. This version has only been run on the practice project, so the numbers above do not cover it.
+
+**Which of the 68 could matter on a real project?** One kind: other files at the starting commit, 9 cases. A full pass
+checks the charter by comparing the project with those files. With other ones, something that was changed against the
+rules could look as if it had always been so. That is what the new field closes, once a full pass has been made. The
+rest change nothing that the tool decides:
+
+| Not noticed | How many | On a real project |
+|---|---|---|
+| Other files at the starting commit | 9 | **Could matter.** Now noticed once there is a full pass |
+| Name, message or notes of the starting commit | 14 | Nothing is decided from them |
+| A decision repeated, or one that a later decision replaced | 27 | The owner's last word is the same. The chained history shows any such change |
+| A later commit's message, an undo note without an undo, a copied commit | 5 | Nothing is decided from the first two, and git cannot hold the same commit twice |
+| A check result stored again under an unused name | 13 | Nothing uses it |
 
 The study has two parts, each with its own result:
 

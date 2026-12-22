@@ -34,6 +34,12 @@ def test_watching_a_score_takes_more_cases_than_one_look(missed: int, enough: in
     assert not watched([1] * missed + [0] * (enough - missed - 1), 1 / 20)
 
 
+@pytest.mark.parametrize(("missed", "enough"), [(0, 17), (1, 29), (2, 40), (3, 49)])
+def test_a_looser_bar_takes_fewer(missed: int, enough: int) -> None:
+    assert watched([1] * missed + [0] * (enough - missed), 1 / 5)
+    assert not watched([1] * missed + [0] * (enough - missed - 1), 1 / 5)
+
+
 def test_looking_after_every_case_does_not_make_a_lucky_pass_likely() -> None:
     rng = random.Random(1)
     runs = [[float(rng.random() < 0.05) for _ in range(300)] for _ in range(1000)]

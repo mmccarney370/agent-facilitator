@@ -114,6 +114,7 @@ class Store:
                 kept = kept and not broke and not already
         last = sources.commits[-1]
         whole = FullPass(
+            start=sources.commits[0].tree,
             commit=last.name,
             tree=last.tree,
             charter=digest(sources.charter),

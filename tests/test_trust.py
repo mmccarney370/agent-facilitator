@@ -15,7 +15,7 @@ PLANT = Labelled("not_done", False, "planted")
 PLANT_MISSED = Labelled("done", False, "planted")
 PLANT_FLAGGED = Labelled("unproven", False, "planted")
 PLANTS = [PLANT] * 74
-REAL = [OK] * 20 + [CAUGHT] * 10
+REAL = [OK] * 20 + [CAUGHT] * 17
 EARNED = REAL + PLANTS
 
 
@@ -29,7 +29,7 @@ def acting(stops: list[Labelled]) -> bool:
         ([], False),
         (EARNED, True),
         (EARNED[1:], False),  # 19 correct stops.
-        ([OK] * 20 + [CAUGHT] * 9 + PLANTS, False),  # 9 real wrong stops.
+        ([OK] * 20 + [CAUGHT] * 16 + PLANTS, False),  # 16 real wrong stops.
         ([OK] * 20 + PLANTS * 5, False),  # Planted faults never stand in for real ones.
         ([OK] * 20 + [CAUGHT] * 200, False),  # And real ones do not stand in for them.
         (EARNED[:-1], False),  # 73 planted faults.
@@ -37,13 +37,13 @@ def acting(stops: list[Labelled]) -> bool:
         ([*REAL, PLANT_MISSED, *[PLANT] * 122], True),  # One miss takes 123.
         (REAL + [PLANT] * 37 + [PLANT_FLAGGED] * 37, True),
         (REAL + [PLANT] * 36 + [PLANT_FLAGGED] * 38, False),  # "unproven" is not a catch.
-        ([OK] * 20 + [CAUGHT] * 5 + [FLAGGED] * 5 + PLANTS, True),
-        ([OK] * 20 + [CAUGHT] * 4 + [FLAGGED] * 6 + PLANTS, False),
-        ([OK] * 20 + [MISSED] + [CAUGHT] * 18 + PLANTS, False),  # One miss needs 20 real ones.
-        ([OK] * 20 + [MISSED] + [CAUGHT] * 19 + PLANTS, True),
-        ([OK] * 20 + [CAUGHT] * 18 + [MISSED] * 2 + PLANTS, False),
-        ([OK] * 19 + [FALSE_ALARM] + [CAUGHT] * 10 + PLANTS, True),
-        ([OK] * 18 + [FALSE_ALARM] * 2 + [CAUGHT] * 10 + PLANTS, False),
+        ([OK] * 20 + [CAUGHT] * 9 + [FLAGGED] * 8 + PLANTS, True),
+        ([OK] * 20 + [CAUGHT] * 8 + [FLAGGED] * 9 + PLANTS, False),
+        ([OK] * 20 + [MISSED] + [CAUGHT] * 27 + PLANTS, False),  # One miss takes 29.
+        ([OK] * 20 + [MISSED] + [CAUGHT] * 28 + PLANTS, True),
+        ([OK] * 20 + [MISSED] * 2 + [CAUGHT] * 38 + PLANTS, True),
+        ([OK] * 19 + [FALSE_ALARM] + [CAUGHT] * 17 + PLANTS, True),
+        ([OK] * 18 + [FALSE_ALARM] * 2 + [CAUGHT] * 17 + PLANTS, False),
         ([OK] * 20 + [SUITE] * 20 + PLANTS, False),  # The project's tests caught these.
     ],
 )

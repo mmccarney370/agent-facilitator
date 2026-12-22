@@ -11,6 +11,7 @@ is to find faults in this code and counts for nothing.
 from __future__ import annotations
 
 import argparse
+import ast
 import asyncio
 import json
 import os
@@ -88,6 +89,17 @@ def kept(ask: Any, replies: list[Any]) -> Any:
     return also
 
 
+def broken(reply: Any) -> bool:
+    """Whether any code in a reply cannot be read as it came."""
+    codes = [item["code"] for item in reply["files"]] if "files" in reply else [reply["code"]]
+    try:
+        for code in codes:
+            ast.parse(code)
+    except (SyntaxError, ValueError):
+        return True
+    return False
+
+
 async def second(url: str) -> None:
     rows = load("second")
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
@@ -105,6 +117,10 @@ async def second(url: str) -> None:
             seconds = [round(between - start, 1), round(time.monotonic() - between, 1)]
             rows.append({"seed": seed, "task": task.name, "solution": solution, "trial": trial})
             rows[-1]["seconds"] = seconds
+            rows[-1]["repaired"] = [
+                bool(used) and broken(reply)
+                for reply, used in zip(replies, (solution, trial), strict=True)
+            ]
             if not (solution and trial):
                 rows[-1]["rejected"] = [
                     reply
@@ -308,6 +324,13 @@ def score() -> None:
         real = [p for p in wrong if p["checks"] == "done" and "1 a real fault" in p["groups"]]
         failed = len(real) * 2 < before or len(held) * 3 > len(right)
         print(f"The method: {'FAILS' if failed else 'holds'} ({len(real)} of {before} for a fault)")
+
+    for at, kind in enumerate(("solution", "trial")):
+        repaired = [row["repaired"][at] for row in written if "repaired" in row]
+        print(
+            f"\nReplies, {kind}: {len(written)}, rejected {sum(not r[kind] for r in written)}, "
+            f"repaired {sum(repaired) if repaired else 'not recorded'}"
+        )
 
     print("\nFlagged pieces by what they show, whatever the checks said:")
     for label, part in (("wrong", wrong), ("correct", right)):
