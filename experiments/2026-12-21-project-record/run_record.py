@@ -3,6 +3,7 @@
 `practice` uses one project that is never scored. `count` shows how many cases there are, without
 running the check. `score` runs it. `again` is the second version, with a third part and twelve
 other projects. `third` is the third version, with a fourth part and twelve more.
+`fourth` is the fourth version, with twelve more again.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import random
 import sys
 from collections import Counter
 from collections.abc import Mapping
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,6 +22,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from fourth_projects import HISTORIES as FOURTH
+from fourth_projects import STARTS as FOURTH_STARTS
 from more_projects import HISTORIES as UNSEEN
 from mutate import mutate
 from orders import Orders, orders
@@ -211,6 +215,7 @@ def score_fourth(found: dict[str, Orders]) -> None:
     for start, one in found.items():
         print(f"| {start} | {one.right.total()} | {len(one.wrong)} | {one.refused.total()} |")
     for start, one in found.items():
+        print(f"{start}: {one.repeated} of them have two or more full passes on the last commit")
         print(f"{start}: by next action {dict(one.ends)}, refused {dict(one.refused)}")
         for row in one.wrong[:50]:
             print("- wrong:", row)
@@ -244,9 +249,10 @@ def _given(case: Case) -> tuple[str, Sources, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["practice", "count", "score", "again", "third"])
+    parser.add_argument("stage", choices=["practice", "count", "score", "again", "third", "fourth"])
     stage = parser.parse_args().stage
-    used = {"practice": PRACTICE, "count": THIRD, "again": UNSEEN, "third": THIRD}
+    used = {"practice": PRACTICE, "count": FOURTH, "again": UNSEEN, "third": THIRD}
+    used["fourth"] = FOURTH
     histories = used.get(stage, HISTORIES)
     found = cases(histories)
     second = list(unsupported(histories))
@@ -263,8 +269,11 @@ def main() -> None:
             with TemporaryDirectory(prefix="facilitator-resume-") as temp:
                 changes = CHANGES if stage == "again" else LATER_CHANGES
                 score_third(list(resumed(histories, Path(temp), changes)), changes)
-        if stage == "third":
-            score_fourth({name: orders(start, LONGEST) for name, start in STARTS.items()})
+        if stage in ("third", "fourth"):
+            starts = STARTS if stage == "third" else FOURTH_STARTS
+            with ProcessPoolExecutor(3) as pool:
+                every = pool.map(orders, starts.values(), [LONGEST] * len(starts))
+                score_fourth(dict(zip(starts, every, strict=True)))
 
 
 if __name__ == "__main__":

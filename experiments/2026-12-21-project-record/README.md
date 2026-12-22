@@ -228,6 +228,28 @@ Only code that writes every order could find this. None of the 36 projects in th
 **What next:** the record should name the newest full pass, which needs an order of the passes that it can prove. After
 that, a fourth version needs other starts.
 
+## Fourth version, 22 December 2026, before its score
+
+**What is new in the code under test:** each full pass names the one before it on the same commit. So their order can be
+proven, and the record names the newest. If two claim the same place, or one is gone that a later one names, that is a problem. The code
+is frozen at commit `f785639`.
+
+**What is new in the test:**
+
+- **Twelve projects and three starts that are new,** in [fourth_projects.py](fourth_projects.py), written after the freeze. All twelve
+  projects have two or more full passes on one commit, because that is where the third version missed. Until the score, only our own bookkeeping
+  has run on them. A few rewritten steps were added after the first count, which had too few cases of two kinds.
+- Part 4 also says how many of its orders have two or more full passes on the last commit.
+- **Every order from the starts that are used up is now in the normal test suite,** with all seven events. With six, the
+  fault of the third version is not found. We put that fault back in, and four of these tests failed.
+
+**Prediction:** all four parts are met. For part 4 we are about 85% sure, since each of the last two versions missed on an order.
+
+**Rule:** as before, scored once. By the owner's decision, this is reopened afterwards only for a fault that shows in real use.
+
+**What could be wrong while everything passes?** The same as for the third version. Also, if the newest full pass itself is lost, the sources
+alone do not show it. Only the kept record and the history do, which part 3 tests.
+
 ## How to run
 
 ```sh
@@ -237,4 +259,5 @@ python run_record.py count      # how many cases, without running the check
 python run_record.py score      # the first version's projects
 python run_record.py again      # the second version
 python run_record.py third      # the third version
+python run_record.py fourth     # the fourth version
 ```

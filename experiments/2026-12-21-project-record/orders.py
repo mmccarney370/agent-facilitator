@@ -30,6 +30,7 @@ class Orders:
     ends: Counter[str] = field(default_factory=Counter)  # By the true next action.
     refused: Counter[str] = field(default_factory=Counter)
     wrong: list[tuple[str, str]] = field(default_factory=list)
+    repeated: int = 0  # With two or more full passes on the last commit.
 
 
 def can_follow(project: Project) -> Iterator[str]:
@@ -71,6 +72,8 @@ def _look(project: Project, events: list[str], found: Orders) -> None:
     else:
         found.right[len(events)] += 1
     found.ends[action] += 1
+    last = project.now.commits[-1].name
+    found.repeated += sum(one.commit == last for one in project.now.passes.values()) > 1
 
 
 def _refuse(project: Project, events: list[str], found: Orders) -> None:
