@@ -56,6 +56,7 @@ study, and the owner decides whether to pay for a stronger one.
 - **Projects:** three of the 20 projects of SlopCodeBench that run offline, drawn by lot: `file_query_tool` with 5 steps,
   `cfgpipe` with 6 and `file_backup` with 4. That is `random.Random("Qwen alone, 22 December 2026").sample(names, 3)` on the
   sorted names. **They are not used again,** not in the pilot, not in the study, and not to tune anything.
+  *Added on 22 December, after the result, on the owner's wish:* what the agent left is kept, and may later be [material for the job "find what is missing"](../../docs/research-plan.md#5-find-what-is-missing). It counts as seen, and never tunes the verifier.
 - **A step gets 40 minutes.** Then its files stay as they are, and the next step begins.
 - **What we count.** The benchmark has no list of requirements, so its hidden tests stand in for them. The share of a
   project is the share of the last step's tests that pass, which include those of the earlier steps. If the program does

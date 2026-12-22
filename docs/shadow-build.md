@@ -35,7 +35,8 @@ All of it holds in shadow mode too, because no model decides them.
 
 - **Files that steer the tests,** such as `pytest.ini`. They are put back before a run, and each change is a question to the owner.
 - **Names of files.** A new `random.py` or `types.py` hides Python's own and breaks things far away from it. The same goes for `game/random.py` if `game` is no package or holds a script that is run directly,
-  because Python then looks in that folder first. The work is held back, and the agent is told why.
+  because Python then looks in that folder first. The work is held back, and the agent is told why. **Not noticed:** a script inside a package that is run directly but has no line
+  `if __name__ == "__main__":`.
 
 **What is still open here:**
 

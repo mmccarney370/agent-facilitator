@@ -97,6 +97,22 @@ and takes 4 to 11 hours. With a stronger one it costs $15 to $30. It shows wheth
 anything, and those projects are not used again. **Done on 22 December 2026: the free agent is too weak.** On average, 11.4% of the tests passed at the end. The limit was 20%. So the
 study needs a stronger agent, and the owner decides about that.
 
+**Options for a stronger agent,** gathered on 22 December 2026. Nothing has been started or spent. The cost is for the pilot's 450 steps, between 360 and 540:
+
+| Agent | Cost of the pilot | Agent's time | How it would run | How good it is |
+|---|---|---|---|---|
+| Local, [Qwen3.6 35B A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B), 23 GB | None, apart from power | A guess of 150 to 300 hours, on the card that the verifier also needs | Our server, partly from the computer's memory | Its maker says 73.4% on SWE-bench Verified. No result on this benchmark |
+| Claude Opus 5.6, through a plan that somebody already has | No extra money, but part of the plan's weekly limit | 40 to 130 hours | A login in our container. That was never tried ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Opus 5.5 solved the core tests of 74% of the steps, and every test of 14% |
+| Claude Opus 5.6, paid by use | About $450, between $350 and $540 | The same | A key that the container never holds, as now | The same |
+
+- **The $450:** the [leaderboard](https://snorkel.ai/leaderboard/slopcode-bench/) measured $0.99 a step for Opus 5.5 at medium effort, and Opus 5.6 has the [same prices](https://platform.claude.com/docs/en/about-claude/pricing).
+  At its highest effort it was $4.17, so about $1,900, and it did no better. This replaces the $580 above.
+- **Some plans include [credits for the API](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)** of $100 or $200 a month. They cover the Agent SDK but not Claude Code. We have not tried whether our setup counts as the first.
+- **Local speed:** people report 24 to 47 tokens a second for this model on a desktop card with 12 GB. We have not measured it here. Qwen3-Coder-Next is larger, with 52 GB, and does not fit beside other work.
+- **Every option first needs the test that Qwen 3.5 9B failed,** on three projects that nobody has used: about 15 steps, so about $15 with Opus. An agent can also be too strong, and nobody has published
+  the share of tests that these models pass.
+- **The projects run short.** Of the 20 that work offline, 3 are used. Another such test takes 3 and the pilot 8, which leaves 6 for the study itself. So it needs projects of our own, whatever the agent.
+
 Not settled yet:
 
 - How hard they are for our agent. The best published agent passes every test at 14.8% of the steps, so we would count
@@ -434,6 +450,9 @@ at least 20 projects, which takes 96 of 100. No requirement left out in 59 instr
 - The right decision for a wrong reason. We keep the reasons and read a sample.
 
 ## 5. Find what is missing
+
+**Possible material, kept since 22 December 2026:** the three projects that [Qwen left unfinished](../experiments/2026-12-22-agent-alone/README.md). They are real, incomplete work with known hidden tests. They
+have been seen: we read their results, and ran one of them by hand. So they can help to build this job, but cannot be its final test. They are never used to tune the verifier.
 
 **Question:** if features are taken out of a finished project, how many does the proofreader notice, and how many false
 gaps does it report?
