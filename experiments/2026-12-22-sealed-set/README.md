@@ -56,7 +56,10 @@ container image, Python and two packages. Each start compares them all, and refu
 - **It waits while the machine is busy.** The verifier stops code that takes too long, so other work could change a verdict. It
   starts only when the load is under three quarters of the processors. If the load goes above all of them meanwhile, the comparison is done
   again, up to five times. The load alone decides that, before anybody has seen a verdict.
-- We rehearsed it on two old tasks with the real model: it was killed midway, went on, and refused a changed file and an early score.
+- We rehearsed it on two old tasks with the real model. It was killed midway and went on. Then we changed one word of a prompt, one
+  setting and one label, and asked for an early score. Each was refused.
+- **It takes longer than planned.** The two tasks took 22 and 33 minutes on a busy machine. At that rate, 150 tasks take 55 to 82 hours of card
+  time and not 43. Quiet nights should be faster.
 - It runs from a separate copy of the repository at the frozen commit, so that other work can go on.
 
 **What the score says about made-up verifiers,** with 380 wrong and 450 correct pieces in 150 tasks:
