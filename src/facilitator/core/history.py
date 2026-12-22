@@ -18,11 +18,11 @@ import os
 from collections.abc import Collection
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from facilitator.core.record import Decision
+from facilitator.core.record import Decision, Tried
 from facilitator.verify.reviewer import Ask
 
 START = "0" * 64
@@ -36,6 +36,14 @@ class OwnerSaid(_Part):
     kind: Literal["owner"] = "owner"
     decision: Decision
     reason: str = ""
+
+
+class TryEnded(_Part):
+    """A try that the owner asked for ended, and the unproven commit stayed."""
+
+    kind: Literal["tried"] = "tried"
+    tried: Tried
+    ended: str
 
 
 class Answer(_Part):
@@ -79,7 +87,7 @@ class Outcome(_Part):
     tokens: int = 0
 
 
-Body = Annotated[OwnerSaid | Answer | Choice | Outcome, Field(discriminator="kind")]
+Body = Annotated[OwnerSaid | TryEnded | Answer | Choice | Outcome, Field(discriminator="kind")]
 _BODY: TypeAdapter[Body] = TypeAdapter(Body)
 
 
@@ -88,6 +96,12 @@ class Entry(_Part):
     before: str  # The digest of the entry before this one.
     time: str
     body: Body
+
+
+class Decided(NamedTuple):
+    decisions: list[Decision]
+    tries: list[Tried]
+    until: str  # The digest of the last entry that was looked at.
 
 
 class Broken(Exception):
@@ -160,8 +174,10 @@ class History:
             os.fsync(file.fileno())
         return entry.number
 
-    def decisions(self, seen: Collection[str] = (), until: str = "") -> tuple[list[Decision], str]:
-        """What the owner decided, up to the entry with the digest `until` or up to the newest.
+    def decisions(self, seen: Collection[str] = (), until: str = "") -> Decided:
+        """What the owner decided, and the tries that gave nothing better.
+
+        Up to the entry with the digest `until`, or up to the newest.
 
         Also gives the digest of the last entry that was looked at.
         """
@@ -170,7 +186,11 @@ class History:
         if missing := {*seen, until} - set(digests):
             raise Broken(f"entries are gone: nothing has the digest {min(missing)[:16]}")
         taken = entries[: digests.index(until)]
-        return [one.body.decision for one in taken if isinstance(one.body, OwnerSaid)], until
+        return Decided(
+            [one.body.decision for one in taken if isinstance(one.body, OwnerSaid)],
+            [one.body.tried for one in taken if isinstance(one.body, TryEnded)],
+            until,
+        )
 
 
 def recorded(ask: Ask, history: History, purpose: str, model: str, settings: dict[str, Any]) -> Ask:

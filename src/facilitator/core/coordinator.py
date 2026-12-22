@@ -14,14 +14,25 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 
 from facilitator.agents.turn import Decide
-from facilitator.core.history import Choice
-from facilitator.core.record import CHECK_ALL, Record, Sources, derive, next_action
+from facilitator.core.history import Choice, TryEnded
+from facilitator.core.record import (
+    CHECK_ALL,
+    MAX_TRIES,
+    Record,
+    Sources,
+    Tried,
+    answers,
+    derive,
+    next_action,
+    retries,
+    tree_before,
+)
 from facilitator.core.session import (
     Prove,
     Report,
@@ -34,10 +45,9 @@ from facilitator.core.session import (
 from facilitator.core.store import RunChecks, Store, Suite
 from facilitator.policy.charter import Charter
 from facilitator.verify.step import Step
+from facilitator.verify.verdict import settle
 from facilitator.workspace.snapshots import Snapshots
 
-# Fixes of one step before the owner is asked. Two steps can break each other forever.
-MAX_FIXES = 2
 ASK = "stop and ask the owner"
 
 
@@ -49,7 +59,7 @@ class Ended:
     mode the plan is followed in its own order, and the end is "steps_done" and never "finished".
     """
 
-    outcome: Literal["finished", "needs_owner", "stuck", "blocked", "steps_done"]
+    outcome: Literal["finished", "needs_owner", "stuck", "blocked", "steps_done", "no_better"]
     question: str = ""
     reports: tuple[Report, ...] = ()
 
@@ -74,6 +84,26 @@ def _broken(sources: Sources, id: str) -> str:
     )
 
 
+def _again(sources: Sources, record: Record, id: str) -> tuple[Tried, str]:
+    """The try that the owner asked for, and what the session is told about it."""
+    said = answers(sources, id, record.full_pass)
+    step = sources.plan[id]
+    ran = next(one.ran for one in sources.passes[record.full_pass].steps if one.step == id)
+    open_ = [
+        f"- {item.id}: {item.text}"
+        for item in step.requirements
+        if settle(replace(step, requirements=(item,)), ran) != "done"
+    ]
+    note = f"\n\nThe owner adds:\n{said[-1].note}" if said[-1].note else ""
+    return Tried(step=id, digest=record.full_pass, answer=retries(said)), (
+        "\n\nThis step was done before, and the files hold that work. Nothing showed it to be "
+        "wrong, but these could not be shown to hold:\n"
+        + "\n".join(open_)
+        + "\nMend what is wrong, and "
+        f"add a test to the project for each of them.{note}"
+    )
+
+
 class _Follow:
     """What the record says at each point, with a trace in the history."""
 
@@ -95,7 +125,7 @@ class _Follow:
         sources, record, action, problems = self.look()
         problems = [*self._store.compare(sources), *problems]
         chose = ASK if problems else action
-        ways = [f"{do} {id}" for id in self._plan for do in ("work on", "fix")]
+        ways = [f"{do} {id}" for id in self._plan for do in ("work on", "fix", "try again on")]
         self._store.history.add(
             Choice(
                 state={"record": record.model_dump(mode="json")},
@@ -144,7 +174,9 @@ async def run_project(
         follow = _Follow(charter, plan, snapshots, store)
         reports: list[Report] = []
 
-        async def session(steps: Sequence[Step], note: str = "") -> Report:
+        async def session(
+            steps: Sequence[Step], note: str = "", better: bool = False, start: Path | None = None
+        ) -> Report:
             def goes_on(step: Step) -> bool:
                 """After each commit: whether the record agrees with the next step."""
                 if shadow:
@@ -156,10 +188,16 @@ async def run_project(
             report = await run_plan(
                 steps, work, snapshots, start_agent, verify, decide, store, limits,
                 shadow=shadow, charter=charter, review=review, prove=prove, note=note,
-                goes_on=goes_on,
+                goes_on=goes_on, better_only=better, judged_from=start,
             )  # fmt: skip
             reports.append(report)
             return report
+
+        async def mend(id: str, note: str, sources: Sources, better: bool = False) -> Report:
+            with TemporaryDirectory(prefix="facilitator-before-") as temp:
+                start = Path(temp)
+                snapshots.write_tree(tree_before(sources, id), start)
+                return await session([plan[id]], note, better, start)
 
         if shadow:
             follow.choose(acted=False)
@@ -167,7 +205,7 @@ async def run_project(
             follow.choose(acted=False)
             return Ended(report.outcome, "", tuple(reports))
 
-        fixes: Counter[str] = Counter()
+        tries: Counter[str] = Counter()  # Of mending each step, in this run.
         checked = ""  # The commit that the last full pass here was about.
         while True:
             sources, record, action, problems = follow.choose(acted=True)
@@ -195,15 +233,29 @@ async def run_project(
                 if report.outcome != "steps_done":
                     return Ended(report.outcome, _why(report), tuple(reports))
             elif do == "fix":
-                if fixes[id] == MAX_FIXES:
-                    why = f"{id} was fixed {MAX_FIXES} times and is broken again"
+                if tries[id] == MAX_TRIES:
+                    why = f"{id} was fixed {MAX_TRIES} times and is broken again"
                     return Ended("needs_owner", why, tuple(reports))
-                fixes[id] += 1
-                report = await session([plan[id]], _broken(sources, id))
+                tries[id] += 1
+                report = await mend(id, _broken(sources, id), sources)
                 if report.outcome != "steps_done":
                     return Ended(report.outcome, _why(report), tuple(reports))
+            elif do == "try again on":
+                if tries[id] == MAX_TRIES:
+                    why = f"{id} was mended {MAX_TRIES} times in this run and is still unproven"
+                    return Ended("needs_owner", why, tuple(reports))
+                tries[id] += 1
+                tried, told = _again(sources, record, id)
+                report = await mend(id, told, sources, better=True)
+                if report.outcome != "steps_done":
+                    # The unproven commit stays, and the record knows that this try was used.
+                    store.history.add(TryEnded(tried=tried, ended=report.outcome))
+                    if report.outcome in ("blocked", "needs_owner"):
+                        return Ended(report.outcome, _why(report), tuple(reports))
+                    snapshots.restore(work)
             else:
-                return Ended("needs_owner", action, tuple(reports))
+                more = ", or to try again" if action.endswith(" unproven") else ""
+                return Ended("needs_owner", action + more, tuple(reports))
             follow.keep()
 
 

@@ -302,7 +302,8 @@ What could be wrong while every check still passes? Each of these is a group of 
 | A full pass ran fewer or other checks than the step had | A problem |
 | A removal changed no files | A problem |
 | A removal left some of the step's lines | Show them to the owner and ask |
-| A step is still unproven at the end | Ask the owner whether to accept it, for exactly this full pass |
+| A step is still unproven at the end | Ask the owner whether to accept it or to try again, for exactly this full pass |
+| A step was tried again | Its second commit needs that answer, a change in the files and proof. Otherwise it is a problem |
 
 Until evidence can be followed by function, any later commit makes the full pass necessary again.
 

@@ -8,12 +8,15 @@ import pytest
 
 from facilitator.core.message import Lines, write
 from facilitator.core.record import (
+    CHECK_ALL,
+    MAX_TRIES,
     Commit,
     Decision,
     FullPass,
     Recheck,
     Result,
     Sources,
+    Tried,
     check,
     derive,
     next_action,
@@ -379,6 +382,38 @@ def test_an_unproven_step_needs_the_owner_for_exactly_this_pass() -> None:
     again = full(DONE_TWO, S2="unproven", charter=new)
     changed = replace(unproven, charter=new, decisions=decisions, passes=seen | again)
     assert comes_next(changed) == ask
+
+
+def test_another_try_needs_the_owners_answer_a_change_and_proof() -> None:
+    seen = full(TWO, S2="unproven")
+    asked = Decision(about="S2", digest=next(iter(seen)), says="retry")
+    base = replace(
+        SMALL, commits=SOURCES.commits, results=SOURCES.results, passes=seen,
+        decisions=[*SMALL.decisions, asked],
+    )  # fmt: skip
+    assert comes_next(base) == "try again on S2"
+    used = Tried(step="S2", digest=asked.digest, answer=1)
+    ask = "ask the owner whether to accept S2 unproven"
+    assert comes_next(replace(base, tries=[used])) == "try again on S2"
+    assert comes_next(replace(base, tries=[used] * MAX_TRIES)) == ask
+    # Tries of another step or another answer do not count.
+    other = [used.model_copy(update={"step": "S1"}), used.model_copy(update={"answer": 2})]
+    assert comes_next(replace(base, tries=other * MAX_TRIES)) == "try again on S2"
+
+    def second(sign: str, state: str = "done", tree: str = "") -> Sources:
+        result = work("S2", tree or sign, state)
+        commit = Commit(hexed(sign), hexed(tree or sign), commit_message("Again", result))
+        results = {**base.results, result.name(): result}
+        return replace(base, commits=[*base.commits, commit], results=results)
+
+    assert comes_next(second("7")) == CHECK_ALL
+    for sources, text in (
+        (second("7", "unproven"), "without being proven"),
+        (second("7", tree="2"), "without a change"),
+        (replace(second("7"), decisions=SMALL.decisions), "twice without a failed check"),
+        (replace(second("7"), passes={}), "twice without a failed check"),
+    ):
+        assert any(text in problem for problem in derive(sources)[1]), text
 
 
 def test_a_full_pass_that_does_not_hold_up_is_a_problem() -> None:

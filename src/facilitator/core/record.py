@@ -38,7 +38,11 @@ class _Part(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-Says = Literal["approve", "withdraw", "keep", "remove", "accept"]
+Says = Literal["approve", "withdraw", "keep", "remove", "accept", "retry"]
+
+# Tries to mend one step before the owner is asked: after later work broke it, or because the owner
+# asked for another try at an unproven one. Two steps can break each other forever.
+MAX_TRIES = 2
 
 
 class Decision(_Part):
@@ -48,12 +52,22 @@ class Decision(_Part):
     - "keep" and "remove" are about the code of a withdrawn step, and name its last commit. That is
       the removal itself, if git still finds some of the code after it.
     - "accept" is about a step that is still unproven at the end, and names the full pass that
-      says so.
+      says so. "retry" names it too, and sends the step back to work. Of these two, the last one
+      said about a full pass counts, and a retry never counts as accepting.
     """
 
     about: str  # "charter", or the id of a step.
     digest: str  # Of the exact text that the owner saw, or of the commit's name. Or the full pass.
     says: Says
+    note: str = ""  # With "retry": what the owner wants the session to know.
+
+
+class Tried(_Part):
+    """One try that the owner asked for, and that gave nothing better. The tool writes this."""
+
+    step: str
+    digest: str  # The full pass that the owner's answer named.
+    answer: int  # Which of the owner's answers "retry" about that full pass, counted from 1.
 
 
 class Recheck(_Part):
@@ -119,6 +133,7 @@ class Sources:
     commits: Sequence[Commit]  # The oldest first.
     results: Mapping[str, Result]  # By the name each was stored under.
     passes: Mapping[str, FullPass] = field(default_factory=dict)  # The same.
+    tries: Sequence[Tried] = ()
 
 
 Status = Literal[
@@ -143,6 +158,7 @@ class StepRecord(_Part):
     result: str = ""
     left: tuple[str, ...] = ()  # Its lines that are still there after it was removed.
     accepted: bool = False  # The owner accepted it unproven, having seen this very full pass.
+    tries_left: int = 0  # Or asked for another try, and this many are left.
 
 
 class Record(_Part):
@@ -271,6 +287,36 @@ def _in_place(rows: Sequence[_Row], ids: Collection[str]) -> dict[str, list[_Row
     return code
 
 
+def tree_before(sources: Sources, id: str) -> str:
+    """Git's name for the files from before a step was built as its text is now.
+
+    Mending the step is judged against these. Against the files just before the mending, most of its
+    checks pass already, and a check that passes before the work shows nothing about it. Only call
+    this if the sources do not contradict each other.
+    """
+    rows = [
+        _Row(at, commit, sources.results[read(commit.message).result])
+        for at, commit in enumerate(sources.commits)
+        if at
+    ]
+    text = digest(sources.plan[id].text())
+    first = next(row for row in _in_place(rows, sources.plan)[id] if row.result.text == text)
+    return sources.commits[first.at - 1].tree
+
+
+def answers(sources: Sources, id: str, full_pass: str) -> list[Decision]:
+    """What the owner said about a step that this full pass shows as unproven, in order."""
+    return [
+        one
+        for one in sources.decisions
+        if one.about == id and one.digest == full_pass and one.says in ("accept", "retry")
+    ]
+
+
+def retries(said: Sequence[Decision]) -> int:
+    return sum(one.says == "retry" for one in said)
+
+
 _WORST: tuple[State, ...] = ("done", "unproven", "not_done")
 
 
@@ -379,8 +425,14 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
     for id, rows in code.items():
         for old, new in pairwise(row for row in rows if row.result.text == texts[id]):
             between = [one for one in seen if old.at <= one.at < new.at]
-            if not any(not one.rules_kept or failed(id, one) for one in between):
+            if any(not one.rules_kept or failed(id, one) for one in between):
+                continue
+            if not any((id, "retry", one.name) in allowed for one in between if one.name):
                 problems.append(f"{id} was committed twice without a failed check between")
+            elif settle(sources.plan[id], new.result.ran) != "done":
+                problems.append(f"{id} was tried again and committed without being proven")
+            elif new.commit.tree == sources.commits[new.at - 1].tree:
+                problems.append(f"{id} was tried again and committed without a change")
 
     def standing(id: str, row: _Row) -> Status:
         """What the newest evidence says. On the same files, the worst answer counts."""
@@ -438,15 +490,22 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
     rules_broken = any(not one.rules_kept for one in final)
     tests_broken = any(one.tests_failed for one in final)
     full_pass = min(full) if full and not rules_broken and not tests_broken else ""
+
+    def answered(step: StepRecord) -> StepRecord:
+        """With what the owner last said about it being unproven, for exactly this full pass."""
+        said = answers(sources, step.id, full_pass)
+        if step.status != "unproven" or not full_pass or not said:
+            return step
+        if said[-1].says == "accept":
+            return step.model_copy(update={"accepted": True})
+        used = Tried(step=step.id, digest=full_pass, answer=retries(said))
+        left = max(0, MAX_TRIES - list(sources.tries).count(used))
+        return step.model_copy(update={"tries_left": left})
+
     record = Record(
         charter=charter,
         charter_approved=approved("charter", sources.charter),
-        steps=tuple(
-            step.model_copy(update={"accepted": True})
-            if step.status == "unproven" and full_pass and (step.id, "accept", full_pass) in allowed
-            else step
-            for step in steps
-        ),
+        steps=tuple(map(answered, steps)),
         finished=len(must),
         last_commit=last,
         rules_broken=rules_broken,
@@ -489,6 +548,8 @@ def next_action(record: Record) -> str:
     if not record.full_pass:
         return CHECK_ALL
     for step in record.steps:
+        if step.status == "unproven" and step.tries_left:
+            return f"try again on {step.id}"
         if step.status == "unproven" and not step.accepted:
             return f"ask the owner whether to accept {step.id} unproven"
     return "finished"

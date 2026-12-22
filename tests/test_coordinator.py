@@ -212,7 +212,7 @@ async def test_it_goes_on_after_the_owner_accepts_unproven_work(tmp_path: Path) 
     vague = replace(PLAN["S2"], requirements=(Requirement("R1", "two() gives 2"),))
     project = Project(tmp_path, {"S1": PLAN["S1"], "S2": vague})
     ended, _ = await project.go()
-    assert ended.question == "ask the owner whether to accept S2 unproven"
+    assert ended.question == "ask the owner whether to accept S2 unproven, or to try again"
     project.says("S2", project.last().full_pass, "accept")
     assert (await project.go())[0].outcome == "finished"
 

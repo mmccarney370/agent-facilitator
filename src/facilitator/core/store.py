@@ -164,7 +164,7 @@ class Store:
         if gone := {*kept.results, *kept.passes} - {*sources.results, *sources.passes}:
             return [f"the kept record knows a check result that is gone: {min(gone)}"]
         try:
-            decisions, _ = self.history.decisions(until=kept.history)
+            decisions, tries, _ = self.history.decisions(until=kept.history)
         except Broken as error:
             return [str(error)]
         then = Sources(
@@ -174,6 +174,7 @@ class Store:
             sources.commits[: at + 1],
             {name: sources.results[name] for name in kept.results},
             {name: sources.passes[name] for name in kept.passes},
+            tries,
         )
         return [f"the kept record: {problem}" for problem in check(kept.record, then)]
 
@@ -195,8 +196,9 @@ class Store:
         }
         commits = read_commits(snapshots, results)
         seen = {read(commit.message).history for commit in commits} - {""}
-        decisions, point = self.history.decisions(seen)
-        return Sources(charter_text(charter), plan, decisions, commits, results, passes), point
+        decisions, tries, point = self.history.decisions(seen)
+        text = charter_text(charter)
+        return Sources(text, plan, decisions, commits, results, passes, tries), point
 
     def verified(
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots

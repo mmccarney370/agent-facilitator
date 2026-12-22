@@ -36,7 +36,12 @@ from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Charter, Findings
 from facilitator.verify.step import Step, digest, named
 from facilitator.verify.verdict import State, Verdict
-from facilitator.workspace.snapshots import Snapshots, changed_lines, replace_contents
+from facilitator.workspace.snapshots import (
+    Snapshots,
+    changed_files,
+    changed_lines,
+    replace_contents,
+)
 
 
 class SessionAdapter(AgentAdapter, Protocol):
@@ -56,7 +61,8 @@ Review = Callable[[Path, Path], Awaitable[tuple[str, ...]]]
 Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]]]
 # "blocked": the session changed something that is never its to change, and that was thrown away.
 # "needs_owner": the owner must decide. The change is left in the work folder, uncommitted.
-Outcome = Literal["steps_done", "stuck", "blocked", "needs_owner"]
+# "no_better": with `better_only`, the work was not proven, and was thrown away.
+Outcome = Literal["steps_done", "stuck", "blocked", "needs_owner", "no_better"]
 
 
 @dataclass(frozen=True)
@@ -241,7 +247,7 @@ def _choose(
 ) -> str:
     """What the rules make of a stop, whether or not they may act on it."""
     if ending is not None:
-        return "stop and throw away" if ending == "blocked" else "ask the owner"
+        return "ask the owner" if ending == "needs_owner" else "stop and throw away"
     if stop.state == "done":
         return "go on"
     if stop.state == "unproven":
@@ -267,6 +273,8 @@ async def run_plan(
     prove: Prove | None = None,
     note: str = "",
     goes_on: Callable[[Step], bool] | None = None,
+    better_only: bool = False,
+    judged_from: Path | None = None,
 ) -> Report:
     """Run every step, or end early when the owner is needed. `snapshots` must be started.
 
@@ -281,6 +289,12 @@ async def run_plan(
 
     `note` is added to the first message. `goes_on` is asked before each further step, after the
     last one was committed. If it says no, the run ends there with "steps_done".
+
+    `better_only` is for another try at work that was committed unproven. Only a change that is
+    proven is committed. Passing new checks with the same files is no better.
+
+    `judged_from` holds the files that the checks of the first step must fail on, if those are not
+    the last verified ones. Mending a step needs the files from before it was built.
 
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
@@ -348,9 +362,8 @@ async def run_plan(
                     async with nullcontext() if gone else agent.command.frozen():
                         replace_contents(work, copy)
                         checking = time.monotonic()
-                        verdict = await verify(
-                            plan[number], snapshots.verified, copy, _claims_done(turn)
-                        )
+                        start = judged_from if judged_from and number == 0 else snapshots.verified
+                        verdict = await verify(plan[number], start, copy, _claims_done(turn))
                         checked = time.monotonic()
                         found = Findings()
                         if charter is not None:
@@ -379,6 +392,11 @@ async def run_plan(
                                 commit = accept(
                                     copy, plan[number], message, verdict, not found.broken
                                 )
+                        elif better_only and (
+                            (state == "done" and not changed_files(snapshots.verified, copy))
+                            or (state == "unproven" and (asked or gone))
+                        ):
+                            ending = "no_better"
                         elif state == "done":
                             commit = accept(
                                 copy, plan[number], plan[number].goal, verdict, not found.broken
@@ -433,7 +451,7 @@ async def run_plan(
                         break
         # The agent is gone now, so nothing can write to the folder while it is put back.
         if ending is not None:
-            if ending == "blocked":
+            if ending != "needs_owner":
                 snapshots.restore(work)
             return Report(ending, tuple(stops))
         if stops[-1].commit is None:
