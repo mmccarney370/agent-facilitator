@@ -200,6 +200,23 @@ Still no model has seen a task or the method. This changes how "no second opinio
 4. **Branches are counted in a separate run** of the first 100 cases of each trial. Following every line makes code many
    times slower. In a trial run with stand-in solutions, that made correct but slow work run out of time.
 
+## Fourth amendment, 21 December 2026, during the smoke test and before the scored run
+
+The smoke test had begun when this was written. Both trials written so far had been unusable, and we did not know why.
+
+1. **The smoke test may change the script and nothing else.** It may fix faults in how the script asks, reads, runs or
+   counts. It may not change the prompts, the voting rule or the thresholds. Every fix made between the smoke test and
+   the scored run is listed here.
+2. If it flags fewer than 3 of the 4 known misses and the script is sound, the scored test runs anyway, and we report
+   both.
+3. We also report how many of the 49 correct pieces the smoke test holds back.
+4. **What comes next is decided now.** If second solutions meet the bar on the 16 new tasks, the setup is frozen and we
+   prepare the sealed set at the size that the 95% rule needs. If they miss it, we first publish what the misses have in
+   common, before we try anything else.
+5. **A new row, which cannot win:** a requirement needs usable checks from at least two of the three sets, or it is
+   "unproven". Under the committed rule, the approved example alone is enough when every check by the model crashed or
+   is missing. Real projects use the stricter rule. The row shows what it costs in correct work.
+
 ## Added arm: solutions from different models, 21 December 2026, before any run
 
 The run above stays as committed, and this arm cannot change its result.
