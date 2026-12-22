@@ -250,6 +250,33 @@ is frozen at commit `f785639`.
 **What could be wrong while everything passes?** The same as for the third version. Also, if the newest full pass itself is lost, the sources
 alone do not show it. Only the kept record and the history do, which part 3 tests.
 
+### Fourth version: result
+
+**Missed, on parts 1, 3 and 4, all from one cause.** Scored once, at commit `1b6fe20`, after the prediction had landed on GitHub. We
+predicted that all four would be met. The full output is in [`results-fourth.txt`](results-fourth.txt).
+
+| Part | Result | |
+|---|---|---|
+| 1. The record matches its sources | 2,306 of 2,306 planned and 600 of 600 random errors found. **5 false alarms in 177** | **Missed** |
+| 2. The sources support the claim | 480 of 480, and 12 of 12 finished projects allowed to say so | Met |
+| 3. A project goes on | All 609 changes to the past noticed. **5 of 480 unchanged projects were stopped** | **Missed** |
+| 4. Every order of answers and tries | **14 wrong of 33,533 orders.** All 6,054 commits that should be refused were | **Missed** |
+
+**The cause.** A full pass covers step A. Then A is withdrawn, a second full pass runs without it, and A is approved again,
+with the same text and unchanged files. Now the first pass covers everything again, and the second does not.
+
+- **The code** takes the newest full pass *that covers every step*, so the first one counts again and it says "finished".
+- **Our bookkeeping** only ever looks at the newest one, so it wants another full pass.
+
+**We had not decided which is right before the score, so this is a miss and stays one.** The code's answer is not a false "finished": the
+pass that it names checked every approved step on these very files and under this charter. The cost of the other rule would be one more
+full pass. The fault of the third version did not come back: 20,429 of the orders have two or more full passes on the last commit.
+
+**Random changes to the sources**, not judged: 427 of 600 were noticed.
+
+**What next:** nothing here. By the owner's decision, made before this score, it is only reopened for a fault that shows in real
+use. The code stays as it is, and tracking the project has not met its bar.
+
 ## How to run
 
 ```sh
