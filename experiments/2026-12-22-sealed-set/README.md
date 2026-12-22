@@ -226,6 +226,23 @@ tries say little about how good either agent is with enough time.
 within the minute and accepted no result. So its rules for waiting and repeating hold at this priority. The other half, on a calm machine, is still to be tried. The priority does not reach our containers: Docker starts them at the normal one,
 with 2 processors each at most. So it is a busy machine that can slow the checks, and not our priority.
 
+**The agents' time from now on, decided on 22 December 2026 before any work was graded.** The owner decided it, because 28 of the 40 tries ran into the 3 minutes. Unfinished work is easy to recognise
+as wrong. If most of the set's mistakes were of that kind, the verifier could pass and little would be proven. The set needs mistakes that look finished. So:
+
+- **These 10 tasks and their 40 tries stay as they are,** under the rule published above.
+- **Every try after them gets more time,** the same for both agents. How much is measured on 8 of the [16 old tasks](../2026-12-21-second-solution), which are not in the set, on a calm machine, with 20 minutes for each try. The limit is the shortest
+  of 5, 10, 15 and 20 minutes with which **at least 3 in 4 tries of each agent end by themselves**. If none does, the owner decides. We look only at the time and not at how good the work is. The owner's guess is 10.
+- **If part two needs five tries,** the extra ones get the new limit and are reported apart.
+- **In the full set, at least half of the agents' own wrong pieces come from tries that ended by themselves.** If there are too few, more tasks are written before the run. The pieces are still drawn by lot.
+- "Ended by itself" means that the agent stopped working. Work that was cut off is not, and neither is work that broke off with an error. If two tries gave identical work and one of them ended by itself, it is finished work.
+- **The verifier's result is reported apart for finished and for cut-off work.** The main claim stays as published, over all pieces.
+- **The report on part two** gives the wrong pieces in the same two groups, and says plainly if most were cut off.
+
+**The quiet hours.** The owner's own work comes first, so from now on our long runs only use 11 PM to 7 AM, and only once the machine is calm. [`hours.py`](hours.py) starts and stops them. It starts when
+less than a quarter of the processors were in use for five minutes and nobody else uses the card. It stops for other work, and at 7. The sealed run then takes about 6 to 11 nights, at 48 to 82 hours. It was stopped
+twice in the middle, with a real process and a made-up set, both the soft and the hard way. It went on each time, lost no finished task, and every result had the same fingerprints. A task that is cut off starts again
+from its beginning. To avoid that, after 6:20 the run stops once a task is finished.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

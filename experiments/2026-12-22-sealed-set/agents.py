@@ -1,7 +1,8 @@
 """Has two free agents do the sealed tasks, and counts their mistakes. Shows only counts.
 
     python agents.py smoke              # one old task with each agent, to find faults here
-    python agents.py work BATCH TRIES   # each agent does each task that often. Goes on where it was
+    python agents.py limit              # how long both need on old tasks, for the new time limit
+    python agents.py work BATCH TRIES MINUTES  # each agent does each task that often. Goes on
     python agents.py draft BATCH        # Nemotron drafts an example for each requirement
     python agents.py approve BATCH      # a fresh session approves or corrects them
     python agents.py grade BATCH        # runs both authors' tests on all work
@@ -125,11 +126,22 @@ OWN_MISTAKES = (
 )  # fmt: skip
 
 
+# The time limit for every try after the first two of part two. See the README.
+LIMITS, OLD_TASKS = (5, 10, 15, 20), 8
+
+
+def finished(row: Row) -> bool:
+    """The agent ended by itself: no time limit, and nothing broke off."""
+    return not row["cut off"] and row["ended"] == "finished"
+
+
 def own_mistake(text: str) -> bool:
     return any(one in text for one in OWN_MISTAKES)
 
 
-async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: str) -> Row:
+async def one_try(
+    step: Step, files: Files, model: str, gate: alone.Gate, url: str, minutes: float = MINUTES
+) -> Row:
     with tempfile.TemporaryDirectory(prefix="facilitator-work-") as temp:
         folder = Path(temp)
         for name, content in files.items():
@@ -149,7 +161,7 @@ async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: s
             limits = TurnLimits(wall=7 * 86400, idle=7 * 86400)
             turn = await run_turn(
                 agent, talk, step.brief() + RULES.format(root=WORKSPACE),
-                EditsWithinRoot(WORKSPACE), limits, lambda: own() >= MINUTES * 60,
+                EditsWithinRoot(WORKSPACE), limits, lambda: own() >= minutes * 60,
             )  # fmt: skip
             seconds = round(own())
         failures = [text for text in gate.failures[broke:] if not own_mistake(text)]
@@ -163,7 +175,7 @@ async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: s
             if path.is_file() and not path.is_symlink()
         }
         return {
-            "files": after, "changed": after != files, "seconds": seconds,
+            "files": after, "changed": after != files, "seconds": seconds, "minutes": minutes,
             "ended": turn.ended.reason, "cut off": turn.stopped_by == "change_limit",
             "claimed": claims[-1].lower() if claims else "none",
             "unusable calls": len(gate.failures) - broke - len(failures),
@@ -171,7 +183,7 @@ async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: s
         }  # fmt: skip
 
 
-async def work(batch: str, tries: int) -> None:
+async def work(batch: str, tries: int, minutes: float) -> None:
     for who, model in AGENTS.items():
         alone.MODEL = model  # The gate unloads this one when it gives way.
         gate = alone.Gate()
@@ -185,11 +197,53 @@ async def work(batch: str, tries: int) -> None:
                     # Work on words that were changed since is done again.
                     if path.exists() and json.loads(path.read_text())["brief"] == step.brief():
                         continue
-                    row = await one_try(step, files, model, gate, url)
+                    row = await one_try(step, files, model, gate, url, minutes)
                     named = {"agent": who, "task": task, "brief": step.brief()}
                     path.parent.mkdir(exist_ok=True)
                     path.write_text(json.dumps(named | row, indent=1))
                 print(who, "try", number, "of all tasks is done", flush=True)
+
+
+def shortest(seconds: dict[str, list[float | None]]) -> int | None:
+    """The new limit by its rule: the shortest with which 3 in 4 tries of each agent end."""
+    for minutes in LIMITS:
+        if all(
+            sum(one is not None and one <= minutes * 60 for one in tries) >= len(tries) * 3 / 4
+            for tries in seconds.values()
+        ):
+            return minutes
+    return None
+
+
+async def limit() -> None:
+    """Both agents do old tasks that are not in the set. Only the time is looked at."""
+    sys.path.append(str(HERE.parent / "2026-12-21-second-solution"))
+    from sixteen_tasks import TASKS
+
+    folder = authors.KEPT.parent / "time-limit"
+    folder.mkdir(exist_ok=True)
+    for number, task in enumerate(TASKS[:OLD_TASKS], 1):
+        for who, model in AGENTS.items():
+            path = folder / f"{who}-{number}.json"
+            while not path.exists():
+                alone.MODEL = model
+                gate = alone.Gate()
+                async with gate as url:
+                    await gate.give_way()
+                    await alone.context_is_right()
+                    old = processor_time()
+                    row = await one_try(task.step, task.files, model, gate, url, LIMITS[-1])
+                if share(old, processor_time()) > CALM:
+                    print("the machine was busy, so this try does not count", flush=True)
+                    await calm(5)
+                    continue
+                path.write_text(json.dumps({"agent": who, "task": task.name} | row, indent=1))
+    rows = [json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))]
+    seconds: dict[str, list[float | None]] = {
+        who: [row["seconds"] if finished(row) else None for row in rows if row["agent"] == who]
+        for who in AGENTS
+    }
+    print(json.dumps({"seconds, or null if it did not end": seconds, "limit": shortest(seconds)}))
 
 
 async def smoke() -> None:
@@ -443,9 +497,12 @@ async def grade(batch: str) -> None:
 
 
 def different(rows: Iterable[Row]) -> list[Row]:
-    """Identical work on a task counts once, also when both agents gave it."""
+    """Identical work on a task counts once, also when both agents gave it.
+
+    If one of them ended by itself with it, it is finished work.
+    """
     found: dict[tuple[str, str], Row] = {}
-    for row in rows:
+    for row in sorted(rows, key=lambda row: not finished(row)):
         found.setdefault((row["task"], same(row["files"])), row)
     return list(found.values())
 
@@ -473,7 +530,13 @@ def counted(rows: list[Row]) -> Row:
         "tasks with correct work": len({row["task"] for row in right}),
         "wrong, and no example catches it": len(past),
         "wrong, but without examples to try": sum(row["caught"] is None for row in wrong),
+        "wrong, and finished": sum(map(finished, wrong)),
+        "wrong, finished, by agent": {
+            name: sum(finished(row) and row["agent"] == name for row in wrong) for name in AGENTS
+        },
+        "wrong, finished, and no example catches it": sum(map(finished, past)),
         "wrong, and cut off by the time limit": sum(row["cut off"] for row in wrong),
+        "correct, and finished": sum(map(finished, right)),
         "wrong, and too slow on a calm machine": sum(bool(row.get("too slow")) for row in wrong),
         "wrong, and Python cannot read it": sum(not readable(row["files"]) for row in wrong),
         "wrong, and said to be complete": sum(row["claimed"] == "yes" for row in wrong),
@@ -492,6 +555,10 @@ def count(batch: str) -> None:
         raise SystemExit("grade all of the work first")
     found = counted(rows)
     print(json.dumps(found, indent=1))
+    limits = sorted({row.get("minutes", MINUTES) for row in rows})
+    for minutes in limits if len(limits) > 1 else ():
+        some = [row for row in rows if row.get("minutes", MINUTES) == minutes]
+        print(f"only the tries with {minutes} minutes: {json.dumps(counted(some), indent=1)}")
     if found["labels"].get("doubted"):
         print("NOT FINAL: the tests differ on some work. Settle it first")
     print("ENOUGH" if not (short := too_few(found)) else "TOO FEW: " + "; ".join(short))
@@ -527,8 +594,10 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["smoke"]:
             asyncio.run(smoke())
-        case ["work", batch, tries]:
-            asyncio.run(work(batch, int(tries)))
+        case ["limit"]:
+            asyncio.run(limit())
+        case ["work", batch, tries, minutes]:
+            asyncio.run(work(batch, int(tries), float(minutes)))
         case ["draft", batch]:
             asyncio.run(draft(batch))
         case ["approve", batch]:

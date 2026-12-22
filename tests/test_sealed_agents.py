@@ -18,7 +18,7 @@ import authors
 
 def piece(task: str, code: str, label: str = "wrong", agent: str = "qwen", **more: Any) -> Any:
     row = {"task": task, "agent": agent, "files": {"a.py": code}, "label": label}
-    return row | {"caught": True, "cut off": False, "claimed": "yes"} | more
+    return row | {"caught": True, "cut off": False, "ended": "finished", "claimed": "yes"} | more
 
 
 def test_identical_work_counts_once_whoever_gave_it() -> None:
@@ -219,3 +219,39 @@ async def test_it_waits_until_the_machine_is_calm(monkeypatch: pytest.MonkeyPatc
 
 def test_the_authors_script_compares_in_the_same_way() -> None:
     assert vars(authors)["tried"] is agents.tried
+
+
+def test_finished_and_cut_off_mistakes_are_counted_apart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    cut: Any = {"cut off": True, "ended": "cancelled"}
+    rows = [
+        piece("01", "x = 1\n", **cut),
+        piece("01", "x = 1\n", agent="gemma"),  # The same, and finished.
+        piece("02", "x = 1\n", caught=False),
+        piece("03", "x = 1\n", ended="error"),  # Broken off, so neither.
+        piece("04", "x = 1\n", **cut),
+        piece("05", "x = 1\n", "right", minutes=10.0, **cut),
+    ]
+    found = agents.counted(rows)
+    assert (found["wrong"], found["wrong, and finished"]) == (4, 2)
+    assert found["wrong, finished, by agent"] == {"qwen": 1, "gemma": 1}
+    assert found["wrong, finished, and no example catches it"] == 1
+    assert found["wrong, and cut off by the time limit"] == 1
+    assert (found["correct"], found["correct, and finished"]) == (1, 0)
+    # Tries with another time limit are also told apart.
+    monkeypatch.setattr(agents, "place", lambda batch: tmp_path)
+    (tmp_path / "work").mkdir()
+    for number, row in enumerate(rows):
+        (tmp_path / "work" / f"{number}.json").write_text(json.dumps(row))
+    agents.count("b")
+    said = capsys.readouterr().out
+    assert "only the tries with 3 minutes" in said and "only the tries with 10.0 minutes" in said
+
+
+def test_the_rule_for_the_new_time_limit() -> None:
+    fast: list[float | None] = [60.0] * 8
+    assert agents.shortest({"a": fast, "b": fast}) == 5
+    # Three in four of each agent, and not of both together.
+    assert agents.shortest({"a": fast, "b": [60.0] * 5 + [550.0] + [None] * 2}) == 10
+    assert agents.shortest({"a": fast, "b": [60.0] * 5 + [None] * 3}) is None
