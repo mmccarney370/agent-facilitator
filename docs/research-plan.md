@@ -157,6 +157,72 @@ stays as it is. The [plan and rule](../experiments/2026-12-21-second-solution/RE
   recovered within two rounds, and half of the replies changed nothing. So the harm is possible and not shown for real
   failing checks. Keeping the best version was the safest rule in that study when the judge was poor.
 
+**Next idea: a doubt tree.** Designed by the owner on 21 December 2026. **It is not built, and will not be before the
+second-solution test is scored.**
+
+Today every stop gets the same checks. A doubt tree puts the effort where the work is most likely to be wrong.
+
+- **The tree.** The root is the claim "this step is done". Its branches are the requirements, then the ways in which each
+  could be wrong. Every leaf is an experiment that code runs. Its result settles the doubt, finds a fault, or adds new
+  doubts.
+- **Where to look next.** Plain code picks the next leaf by risk, how unsure we are, and cost, within a fixed budget. It
+  starts with a simple rule. A better one is only learned from recorded trees.
+- **What it may do.** A fault must be shown by a run that fails. An open doubt on a requirement makes the work
+  "unproven". The tree can never turn "not done" or "unproven" into "done". `settle` and `_choose` keep the final say.
+- **How deep.** Plain rules set the smallest tree for each kind of change. A model may ask for more and never for less. A
+  random share of the small trees is grown further, to show what they miss.
+- **What is kept.** Every tree goes into the decision history. The interface shows it live later.
+
+**What exists already? Most of it.** We read the papers on 21 December 2026.
+
+| Part of the idea | Already in |
+|---|---|
+| A tree of a claim, the doubts about it and the evidence, where an open doubt counts against the claim | [Eliminative argumentation](https://kilthub.cmu.edu/articles/report/Eliminative_Argumentation_A_Basis_for_Arguing_Confidence_in_System_Properties/6573413) (2015), built by people for safety-critical systems |
+| Models that propose the doubts | [CoDefeater](https://arxiv.org/abs/2407.13717): it fully matched more than half of the doubts that people had listed, on two cases |
+| Models propose, code works out the verdict, and what is uncertain never passes | [Agent-as-a-Verifier](https://arxiv.org/abs/2611.34132), the closest system. Its agent solved 73 of 87 tasks and not 63, in one run each, and took about ten times as long |
+| Choosing what to check within a budget | [BAVAR](https://doi.org/10.3390/digital6040095), mostly in simulation. It won when checks were scarce |
+| Depth by risk | [RAVE-Code](https://doi.org/10.32604/cmc.2026.084639) |
+| Branching fixes | [SWE-Search](https://arxiv.org/abs/2410.20285), [PSearch](https://arxiv.org/abs/2507.01827) and others |
+| Fresh tests for a winner | Good practice. In [one study](https://arxiv.org/abs/2511.16858), 14 of 22 patches refined until they passed the visible tests failed the hidden ones |
+
+**What may be new, said modestly:** we found no system that puts these together at every stop of a coding agent, with a
+next leaf chosen by plain code within a fixed budget, and small trees grown further at random to measure what they miss.
+Our search was limited. A fair test of adaptive checks against fixed ones, with equal computing time, would be useful
+even if the tree loses.
+
+**What the papers change in the design:**
+
+- **A leaf for "something nobody thought of" is always there** and never closes. It is shown to the owner and does not by
+  itself make the work "unproven", or nothing would ever be done.
+- **Doubts are written down before any experiment runs.** In [one study](https://arxiv.org/abs/2611.02950) trying to refute
+  gained 5.6 points when the suspicions were written first, and 0.1 when they were not.
+- **An experiment can be doubted too.** In [another](https://arxiv.org/abs/2607.28871), 46% of the agents' passing checks
+  said nothing about the bug, and 27% of the tests that failed before a fix and passed after it also failed the
+  developers' own fix. So each experiment also runs on the code before the step, and one failing experiment alone does
+  not reject work. The present rule for votes stays.
+
+**Test:** the tree against the same checks at every stop, on new tasks, with equal computing time. Everything counts
+towards that time, also the doubts that led nowhere. A flat list of the same doubts and a random order of leaves run next
+to it, to show whether the tree and the choice of the next leaf add anything. We test a small and a large budget. The
+prediction, the number of cases and the exact rule are committed before any run. We keep it only if it misses fewer
+wrong pieces, and neither rejects nor holds back more correct work.
+
+**What could be wrong while every check still passes?**
+
+- No model thinks of the right doubt, so the tree looks settled. We count the known faults that never became a doubt.
+- An experiment that crashes, or that would pass on any code, seems to settle a doubt. A crash settles nothing. Where it
+  can, code also runs the experiment on a copy with that very fault, and it has to fail there.
+- The rule for "risky" is wrong, so a risky change gets a small tree. The random share that is grown further shows this.
+- Every doubt comes from one model, so all share its blind spot.
+
+**A separate study: a tree of fixes.** When a step is stuck, the tool tries up to three different fixes, each from the
+last verified commit. Weak ones are dropped early, and one is kept only if it passes everything. The checks that chose
+the winner cannot also prove it, because the best of three may only fit those checks. In [one
+study](https://arxiv.org/abs/2609.19526) the agent that came first in the search, with 19 of 50, scored no better than the
+starting one when it was measured again. So fresh checks, written without
+seeing any of the three, have to pass on it. It is compared with one more ordinary restart, given the same computing
+time.
+
 ## 2. Keep track of the project (next)
 
 **Question 1:** does plain code catch a wrong project record before the next action uses it?
@@ -339,5 +405,8 @@ than half of its reports on untouched projects are false.
 3. Understanding the brief.
 4. Planning and instructing, then finding gaps.
 5. The pilot of the main study, as soon as the verifier meets its bar.
+
+The doubt tree and the tree of fixes are designed and have no place in this order yet. The second-solution test comes
+first.
 
 If a job misses its bar, we look for the cause, search for a method that addresses it, and test that next.
