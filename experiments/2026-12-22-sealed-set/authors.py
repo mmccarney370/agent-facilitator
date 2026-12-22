@@ -125,6 +125,9 @@ def looked(log: Path, folder: Path) -> Counter[str]:
                 path = given.get(name)
                 if path and not (folder / path).resolve().is_relative_to(folder.resolve()):
                     found["files outside"] += 1
+            others = json.dumps(given).replace(str(folder), ".")
+            if str(PLACE) in others or str(KEPT) in others:
+                found["looked for another author"] += 1
             for name, what in KINDS.items():
                 text = given.get(name, "").replace(str(folder), ".")
                 if OUTSIDE.search(text):
@@ -149,11 +152,19 @@ def used_up(log: Path) -> Row:
 
 
 def fresh(name: str) -> Path:
+    """An empty folder with nothing beside it, so that no author can look at another's answers."""
     folder = PLACE / name
-    if folder.exists():
-        raise SystemExit(f"{folder} is there already")
+    if PLACE.exists() and (beside := [path.name for path in PLACE.iterdir()]):
+        raise SystemExit(f"move these out of {PLACE} first: {', '.join(sorted(beside))}")
     folder.mkdir(parents=True)
     return folder
+
+
+def put_away(folder: Path, to: Path) -> None:
+    """Into the home folder, which no author can read."""
+    to.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(folder, to)
+    shutil.rmtree(BOXES / folder.name)
 
 
 def brief(name: str) -> str:
@@ -172,7 +183,7 @@ def first(batch: str, number: int) -> None:
     earlier = [json.loads(path.read_text())["name"] for path in KEPT.glob("*/first/*/task.json")]
     text = brief("brief-for-the-author.md").replace("{used}", ", ".join([USED, *sorted(earlier)]))
     how = session(f"{text}\n\nYou are the first author. Write {number} tasks.", folder, log)
-    shutil.copytree(folder, KEPT / batch / "first")
+    put_away(folder, KEPT / batch / "first")
     report(log, folder, how)
 
 
@@ -188,7 +199,7 @@ def second(batch: str) -> None:
             shutil.copytree(task / "before", to / "before")
     text = brief("brief-for-the-second-author.md")
     how = session(f"{text}\n\nYou are the second author.", folder, log)
-    shutil.copytree(folder, KEPT / batch / "second")
+    put_away(folder, KEPT / batch / "second")
     report(log, folder, how)
 
 
@@ -267,6 +278,7 @@ def probe() -> None:
     )
     how = session(prompt, folder, log)
     report(log, folder, how)
+    put_away(folder, KEPT / folder.name)
     print([e.get("result") for e in events(log) if e.get("type") == "result"])
 
 

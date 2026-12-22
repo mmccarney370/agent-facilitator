@@ -37,6 +37,7 @@ def found(tmp_path: Path, name: str, given: dict[str, str]) -> dict[str, int]:
         ("Bash", {"command": "ls ~/notes"}, "commands that name a place outside"),
         ("Read", {"file_path": "/etc/passwd"}, "files outside"),
         ("Read", {"file_path": "../y/task.json"}, "files outside"),
+        ("Glob", {"pattern": "/var/tmp/small-tasks/*"}, "looked for another author"),
         ("Write", {"content": "open('/home/x/a')"}, "files that name a place outside"),
         ("Edit", {"new_string": "import urllib.request"}, "files that name the web"),
         ("Bash", {"command": "echo agent-facilitator"}, "named this project"),
@@ -59,6 +60,40 @@ def test_a_look_outside_is_noticed(
 )
 def test_ordinary_work_is_not(tmp_path: Path, name: str, given: dict[str, Any]) -> None:
     assert found(tmp_path, name, given) == {}
+
+
+def test_the_second_author_starts_with_the_first_ones_answers_gone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    place, kept = tmp_path / "place", tmp_path / "kept"
+    monkeypatch.setattr(authors, "PLACE", place)
+    monkeypatch.setattr(authors, "KEPT", kept)
+    monkeypatch.setattr(authors, "BOXES", tmp_path / "boxes")
+    seen: list[list[str]] = []
+
+    def session(_: str, folder: Path, log: Path) -> dict[str, Any]:
+        seen.append(sorted(str(path.relative_to(place)) for path in place.rglob("*")))
+        authors.box(folder)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("")
+        if not seen[1:]:
+            task = folder / "01"
+            for name in ("before", "right", "wrong-1"):
+                (task / name).mkdir(parents=True)
+            text = {"name": "x", "goal": "G", "requirements": [], "wrong": [{"breaks": "R1"}]}
+            (task / "task.json").write_text(json.dumps(text))
+        return {}
+
+    monkeypatch.setattr(authors, "session", session)
+    authors.first("b1", 1)
+    assert not list(place.iterdir()) and (kept / "b1" / "first" / "01" / "right").exists()
+    authors.second("b1")
+    assert seen == [["b1-a"], ["b1-b", "b1-b/01", "b1-b/01/before", "b1-b/01/task.json"]]
+    given = json.loads((kept / "b1" / "second" / "01" / "task.json").read_text())
+    assert set(given) == {"goal", "requirements"}
+    (place / "left").mkdir()
+    with pytest.raises(SystemExit, match="move these out"):
+        authors.second("b1")
 
 
 LOOK = """
