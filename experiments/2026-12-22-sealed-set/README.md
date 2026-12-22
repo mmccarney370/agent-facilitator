@@ -120,7 +120,7 @@ another test by task. The owner chose 150, replaced that test, and added the rul
 - **A second fresh session** writes another right answer and its own tests for each task, [from the task's text alone](brief-for-the-second-author.md).
 - Both run on the owner's existing plan, and nothing is bought. A first batch shows how much of its limits they use.
 - **The answer key is settled first.** Both answers and both sets of tests run against each other and against all agents'
-  work. Every disagreement is settled by the task's text, by a session that has not seen the verifier's verdict. If the text
+  work. Every disagreement is settled by the task's text, by [a third session](brief-for-the-reader.md) that has not seen the verifier's verdict. If the text
   does not settle it, the task is reworded or dropped. All this happens before the verifier runs. **Afterwards no label
   changes.** A wrong label that turns up later is reported beside the score.
 - **We start with 10 tasks and then stop** until the owner answers. We report how much of the plan's limits they used, how many were reworded or dropped, and how many

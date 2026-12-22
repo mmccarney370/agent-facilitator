@@ -8,6 +8,8 @@ from typing import Any
 
 import pytest
 
+from facilitator.testing.needs import image_exists
+
 sys.path.append(str(Path(__file__).parents[1] / "experiments" / "2026-12-22-sealed-set"))
 
 import authors
@@ -152,3 +154,52 @@ def test_an_authors_python_cannot_read_this_project(
         [str(box), "-"], cwd=folder, capture_output=True, text=True, input="print(6 * 7)"
     )
     assert done.stdout == "42\n"
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
+async def test_the_reader_gets_only_what_does_not_fit_and_code_checks_the_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    kept, folder = tmp_path / "kept", tmp_path / "reader"
+    monkeypatch.setattr(authors, "KEPT", kept)
+    folder.mkdir()
+    right, wrong = "def f(x): return x + 1\n", "def f(x): return x + 1 if x < 9 else x\n"
+    sees, blind = "from a import f\nassert f(9) == 10\n", "from a import f\nassert f(1) == 2\n"
+    odd = "from a import f\nassert f(1) == 3\n"  # Asks for something that the text does not say.
+    for number, theirs in (("01", sees), ("02", blind), ("03", odd), ("04", odd)):
+        for who, tests in (("first", sees), ("second", theirs)):
+            task = kept / "b" / who / number
+            (task / "right").mkdir(parents=True)
+            (task / "right" / "a.py").write_text(right)
+            (task / "tests.py").write_text(tests)
+            (task / "task.json").write_text(json.dumps({"goal": "G", "by": who}))
+            (task / "open.json").write_text("[]")
+        (kept / "b" / "first" / number / "wrong-1").mkdir()
+        (kept / "b" / "first" / number / "wrong-1" / "a.py").write_text(wrong)
+    assert await authors.lay_out("b", folder) == 3
+    assert sorted(path.name for path in folder.iterdir()) == ["02", "03", "04"]  # 01 fits.
+    names = {"task.json", "open.json", "right-a", "right-b", "tests-a.py", "tests-b.py"}
+    names |= {"what-happened.txt"}
+    assert {path.name for path in (folder / "02").iterdir()} == {*names, "doubted-1"}
+    assert {path.name for path in (folder / "03").iterdir()} == names
+    assert json.loads((folder / "02" / "task.json").read_text())["by"] == "second"
+    for number, final in (("02", sees), ("03", sees), ("04", odd)):
+        told = {"outcome": "kept", "at_fault": ["tests-b"], "doubted": {}, "why": ""}
+        if number == "02":
+            told["doubted"] = {"doubted-1": "wrong"}
+        (folder / number / "settled.json").write_text(json.dumps(told))
+        (folder / number / "final.py").write_text(final)
+        (folder / number / "right").mkdir()
+        (folder / number / "right" / "a.py").write_text(right)
+    folder.rename(kept / "b" / "settled")
+    capsys.readouterr()
+    await authors.settled("b")
+    assert json.loads(capsys.readouterr().out) == {
+        "tasks that were settled": 3,
+        "at fault: tests-b": 3,
+        "wrong answers that turned out right": 0,
+        "wrong answers that the final tests catch": 2,
+        "kept": 2,
+        "dropped by code, because the final tests do not fit": 1,
+    }

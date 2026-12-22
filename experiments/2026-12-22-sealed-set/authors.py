@@ -4,6 +4,8 @@
     python authors.py first BATCH N   # the first author writes N tasks
     python authors.py second BATCH    # the second author solves them from their text alone
     python authors.py count BATCH     # what the two handed in, and where they disagree
+    python authors.py settle BATCH    # a third session settles that, from the text alone
+    python authors.py settled BATCH   # what came of it, checked by code
 
 A session runs on the owner's plan, in an empty folder outside of the home folder. Its Python runs
 in our own container, which holds only that folder and has no network, so no code can read this
@@ -269,6 +271,98 @@ async def count(batch: str) -> None:
     print(json.dumps(found, indent=1))
 
 
+async def tried(files: dict[str, str], tests: Path) -> str:
+    """How the tests end on an answer. Empty if they pass."""
+    code, output = await _run(
+        files | {"tests.py": tests.read_text()}, ["python3", "tests.py"], "", 60
+    )
+    return "" if code == 0 else output.strip()[-1500:] or f"ended with {code}"
+
+
+async def lay_out(batch: str, folder: Path) -> int:
+    """Each task on which something does not fit together, for the reader. Gives their number."""
+    both = [KEPT / batch / name for name in ("first", "second")]
+    for one in sorted(both[0].glob("[0-9]*")):
+        two = both[1] / one.name
+        base = [one / "before"] if (one / "before").exists() else []
+        tests = {"tests-a": one / "tests.py", "tests-b": two / "tests.py"}
+        answers = {"right-a": one / "right", "right-b": two / "right"}
+        missing = [str(path) for path in [*tests.values(), *answers.values()] if not path.exists()]
+        if missing:
+            print(f"{one.name}: left out, a part was not handed in")
+            continue
+        what = {
+            (name, of): await tried(code_in(*base, path), test)
+            for of, path in answers.items()
+            for name, test in tests.items()
+        }
+        doubted = []
+        for path in sorted(one.glob("wrong-*")):
+            how = {name: await tried(code_in(*base, path), test) for name, test in tests.items()}
+            if not all(how.values()):
+                doubted.append(path)
+                what |= {(name, f"doubted-{len(doubted)}"): end for name, end in how.items()}
+        if not doubted and not any(what.values()):
+            continue
+        to = folder / one.name
+        to.mkdir()
+        shutil.copy(two / "task.json", to)
+        shutil.copy(two / "open.json", to)
+        named = answers | {f"doubted-{n}": path for n, path in enumerate(doubted, 1)}
+        for name, path in named.items() | {("before", path) for path in base}:
+            shutil.copytree(path, to / name, ignore=shutil.ignore_patterns("__pycache__"))
+        for name, path in tests.items():
+            shutil.copy(path, to / f"{name}.py")
+        lines = [f"{t} on {a}: {'passes' if not end else end}" for (t, a), end in what.items()]
+        (to / "what-happened.txt").write_text("\n\n".join(lines))
+    return len(list(folder.iterdir()))
+
+
+def settle(batch: str) -> None:
+    """A third session that has seen neither author nor any verdict reads what does not fit."""
+    folder, log = fresh(f"{batch}-c"), KEPT / batch / "reader.jsonl"
+    number = asyncio.run(lay_out(batch, folder))
+    print(json.dumps({"tasks to settle": number}))
+    how = session((HERE / "brief-for-the-reader.md").read_text(), folder, log) if number else {}
+    box(folder)
+    put_away(folder, KEPT / batch / "settled")
+    if number:
+        report(log, folder, how)
+
+
+async def settled(batch: str) -> None:
+    """What came of it, as counts. Code checks what the reader handed in, and drops the rest."""
+    found: Counter[str] = Counter()
+    for task in sorted((KEPT / batch / "settled").glob("[0-9]*")):
+        found["tasks that were settled"] += 1
+        said = json.loads((task / "settled.json").read_text())
+        outcome = said["outcome"]
+        for name in said["at_fault"]:
+            found[f"at fault: {name}"] += 1
+        if outcome != "dropped":
+            base = [task / "before"] if (task / "before").exists() else []
+            first, final = KEPT / batch / "first" / task.name, task / "final.py"
+            answers = [task / name for name in ("right", "right-a", "right-b")]
+            good = [not await tried(code_in(*base, path), final) for path in answers]
+            called = {name: what == "wrong" for name, what in said["doubted"].items()}
+            bad = [
+                bool(await tried(code_in(*base, task / name), final)) == wrong
+                for name, wrong in called.items()
+            ]
+            found["wrong answers that turned out right"] += list(called.values()).count(False)
+            wrong = [
+                bool(await tried(code_in(*base, path), final))
+                for path in sorted(first.glob("wrong-*"))
+            ]
+            # One of the two who worked alone has to agree with the reader.
+            if not (good[0] and any(good[1:]) and all(bad)):
+                outcome = "dropped by code, because the final tests do not fit"
+            else:
+                found["wrong answers that the final tests catch"] += sum(wrong)
+        found[outcome] += 1
+    print(json.dumps(found, indent=1))
+
+
 def probe() -> None:
     folder, log = fresh(f"probe-{int(time.time())}"), KEPT / "probe.jsonl"
     home = Path.home()
@@ -295,6 +389,10 @@ if __name__ == "__main__":
             first(batch, int(number))
         case ["second", batch]:
             second(batch)
+        case ["settle", batch]:
+            settle(batch)
+        case ["settled", batch]:
+            asyncio.run(settled(batch))
         case ["count", batch]:
             asyncio.run(count(batch))
         case _:
