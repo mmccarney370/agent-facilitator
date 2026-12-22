@@ -28,7 +28,7 @@ from facilitator.core.record import (
     read_commits,
 )
 from facilitator.policy.charter import Charter
-from facilitator.policy.proposal import Answered
+from facilitator.policy.proposal import ABOUT_TESTS, Answered
 from facilitator.verify.evidence import CheckResult, Files, RequirementCheck
 from facilitator.verify.opinion import base_of
 from facilitator.verify.step import Requirement, Step, digest
@@ -54,7 +54,7 @@ def changed_tests(answered: Sequence[Answered]) -> frozenset[str]:
     return frozenset(
         one.proposal.digest()
         for one in answered
-        if one.says == "allow" and one.proposal.about == "older test"
+        if one.says == "allow" and one.proposal.about in ABOUT_TESTS
     )
 
 

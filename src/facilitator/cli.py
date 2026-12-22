@@ -23,10 +23,11 @@ from facilitator.core.control import Halted
 from facilitator.core.session import SessionAdapter
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.policy.proposal import Proposal
-from facilitator.verify.judge import Judge, Suite
+from facilitator.verify.judge import Judge
 from facilitator.verify.probes import prover
 from facilitator.verify.reviewer import ollama
 from facilitator.verify.step import Step
+from facilitator.verify.suite import Suite
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
 
@@ -198,6 +199,15 @@ def shown(build: Build, one: Proposal) -> str:
             f"\n--- {one.step} wants to use something from outside: {one.name} ---\n"
             f"First named in {one.new}. If you allow it, that holds for the whole project.\n"
             "The tool cannot install it. It has to be in the container already, or be added there."
+        )
+    if one.about == "test settings":
+        old, new = (indent(text.strip("\n"), "    ") for text in (one.old, one.new))
+        return (
+            f"\n--- {one.step} changes how the tests are run: {one.name} ---\n"
+            f"As it was:\n{old or '    (there was none)'}\n\n"
+            f"As it would be:\n{new or '    (it would be removed)'}\n\n"
+            "Such a file can leave out tests or put something in their place. A yes covers this "
+            "file only, exactly as shown. The old version stays in the project's history."
         )
     plan, origin = build.plan().named(), build.origin(one)
     before = _rules(origin) if origin else "  (the test was there before the build)"

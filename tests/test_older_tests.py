@@ -20,11 +20,12 @@ from facilitator.core.record import derive
 from facilitator.core.store import changed_tests
 from facilitator.policy.proposal import Answered, Proposal
 from facilitator.testing.needs import image_exists
-from facilitator.verify.judge import Judge, Said, Suite
+from facilitator.verify.judge import Judge, Said
 from facilitator.verify.older import changes, put_in
 from facilitator.verify.reviewer import NoAnswer
 from facilitator.verify.step import Step
 from facilitator.verify.stop import Evidence, OlderTests
+from facilitator.verify.suite import Suite
 
 __all__ = ["project"]  # A fixture.
 

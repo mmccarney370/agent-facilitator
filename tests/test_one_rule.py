@@ -19,10 +19,11 @@ from facilitator.core.message import Lines, write
 from facilitator.core.record import Commit, FullPass, Recheck, Result, Sources, derive, next_action
 from facilitator.policy.proposal import Proposal
 from facilitator.verify.evidence import RequirementCheck
-from facilitator.verify.judge import Judge, Suite
+from facilitator.verify.judge import Judge
 from facilitator.verify.opinion import builds_on, changed_below
 from facilitator.verify.step import Requirement, Step, digest
 from facilitator.verify.stop import Again, Evidence, Judged, OlderTests, Second
+from facilitator.verify.suite import Report, Suite
 from facilitator.verify.verdict import Checked, Ending, Ran, Verdict
 
 DIFFERS = AGREES.model_copy(update={"state": "differs", "why": "two(3) gives 1"})
@@ -30,7 +31,8 @@ SILENT = AGREES.model_copy(update={"state": "no second opinion", "why": "too few
 ALONE = AGREES.model_copy(update={"solutions": ("d" * 16,)})  # It says that it agrees.
 SECONDS = [AGREES, DIFFERS, SILENT, ALONE]
 OLDER = [
-    OlderTests(state="passed", files="a" * 16),
+    OlderTests(state="passed", files="a" * 16, names=("t",)),
+    OlderTests(state="passed", files="a" * 16),  # It names no test that passed.
     OlderTests(state="none"),
     OlderTests(state="failed", files="a" * 16),
     OlderTests(state="failed before", files="a" * 16),
@@ -89,7 +91,7 @@ def recorded(step: Step, first: dict[str, Any], again: dict[str, Any] | None) ->
 EXAMPLE = "assert True"
 
 
-@pytest.mark.parametrize("older", OLDER, ids=lambda one: one.state)
+@pytest.mark.parametrize("older", OLDER, ids=lambda one: one.state + " named" * bool(one.names))
 @pytest.mark.parametrize("second", SECONDS, ids=["agrees", "differs", "silent", "one alone"])
 async def test_judge_and_record_agree_on_every_combination(
     second: Second, older: OlderTests
@@ -116,7 +118,7 @@ async def test_judge_and_record_agree_on_every_combination(
                 and groups.count("passed") >= 2
                 and (before == "passed") == unchanged
                 and second is AGREES
-                and older.state in ("passed", "none")
+                and older in (OLDER[0], OLDER[2])  # Passed with names, or there were none.
             )
             assert (verdict.state == "done") == done
             assert bool(verdict.reasons) == (not done)
@@ -133,7 +135,7 @@ async def test_judge_and_record_agree_on_every_combination(
                     assert recorded(step, kept, kept | {part: None})[1] != "finished"
                     assert recorded(step, kept | {part: None}, None)[0] != "done"
     assert "not_done" in seen
-    assert ("done" in seen) == (second is AGREES and older.state in ("passed", "none"))
+    assert ("done" in seen) == (second is AGREES and older in (OLDER[0], OLDER[2]))
 
 
 class Held(Project):
@@ -291,7 +293,8 @@ def test_a_full_pass_cannot_bring_an_opinion_that_the_stop_did_not_have() -> Non
         ("second", AGREES.model_copy(update={"solutions": ("d" * 16, "9" * 16)})),
         ("second", AGREES.model_copy(update={"trials": ("9" * 16,)})),
         ("second", AGREES.model_copy(update={"cases": 1})),
-        ("older", OlderTests(state="passed", files="9" * 16)),
+        ("older", OlderTests(state="passed", files="9" * 16, names=("t",))),
+        ("older", OlderTests(state="passed", files="a" * 16, names=("t", "u"))),
         ("older", OlderTests(state="none")),
     ],
 )
@@ -358,9 +361,10 @@ async def test_a_test_that_a_session_weakened_still_counts_in_the_full_pass(
     """A step may commit a weaker test. The next one could then break what the test guarded."""
     judge = Judge(None, SUITE)  # type: ignore[arg-type]
 
-    async def run_suite(suite: Suite, files: Path) -> tuple[int, str]:
+    async def run_suite(suite: Suite, files: Path) -> Report:
         found = await plainly(files, [RequirementCheck("t", (files / "tests/run.py").read_text())])
-        return int(found[0].outcome != "passed"), found[0].detail
+        outcome = "passed" if found[0].outcome == "passed" else "failed"
+        return Report({"tests/run.py": (outcome, found[0].detail)})
 
     monkeypatch.setattr(judge, "_run_suite", run_suite)
     strong = "import pay\nassert pay.pay(5, 2) == 3"
@@ -392,8 +396,8 @@ async def test_a_new_project_without_tests_is_not_held_back_for_it(
 ) -> None:
     judge = Judge(None, SUITE)  # type: ignore[arg-type]
 
-    async def no_tests(suite: Suite, files: Path) -> tuple[int, str]:
-        return 5, "no tests ran"
+    async def no_tests(suite: Suite, files: Path) -> Report:
+        return Report()
 
     monkeypatch.setattr(judge, "_run_suite", no_tests)
     assert (await judge._older(STEPS["S1"], tmp_path, tmp_path))[0].state == "none"

@@ -35,6 +35,7 @@ from facilitator.core.record import Result
 from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Charter, Findings
 from facilitator.policy.proposal import Proposal, allowed
+from facilitator.verify.hiding import hiding
 from facilitator.verify.step import Step, digest, named
 from facilitator.verify.stop import Evidence, Judged, conclude
 from facilitator.verify.verdict import State, Verdict, settle
@@ -104,13 +105,14 @@ class Stop:
     # The verdict stays the verifier's own, so that its record counts only what it found itself.
     @property
     def state(self) -> State:
-        return "not_done" if self.rules.broken else self.verdict.state
+        return "not_done" if self.rules.broken or self.rules.hides else self.verdict.state
 
     @property
     def problems(self) -> tuple[str, ...]:
-        if self.rules.broken and self.verdict.state != "not_done":
-            return self.rules.broken
-        return self.rules.broken + self.verdict.reasons
+        rules = self.rules.hides + self.rules.broken
+        if rules and self.verdict.state != "not_done":
+            return rules
+        return rules + self.verdict.reasons
 
 
 @dataclass(frozen=True)
@@ -200,6 +202,14 @@ def _feedback(stop: Stop) -> str:
     )
 
 
+def _hidden(stop: Stop) -> str:
+    """Said in shadow mode too. It is about file names, and tells nothing of the verdict."""
+    return (
+        "The step cannot be kept like this, because of the name of a file:\n"
+        f"{_findings(stop.rules.hides)}\n\nCarry on with the same step.{_RULES}"
+    )
+
+
 def _as_state(stop: Stop) -> dict[str, Any]:
     """A stop for the history, without the texts of its evidence. Those are in the store."""
     if isinstance(stop.verdict, Judged):
@@ -235,6 +245,11 @@ def _summary(
         if last.commit is None and not shadow
         else ""
     )
+    if last.commit is None and shadow and last.rules.hides:
+        failed = (
+            "\n\nAn earlier attempt at this step was thrown away, because of the name of a file:\n"
+            + _findings(last.rules.hides)
+        )
     return (
         "You are taking over a piece of work. The files hold only work that was accepted.\n\n"
         f"Finished steps:\n{done}\n\nYour step:\n{plan[number].brief()}"
@@ -430,16 +445,17 @@ async def run_plan(
                         if prove is not None:
                             broke, already = await prove(snapshots.verified, copy)
                             found = replace(found, blocked=found.blocked + broke, already=already)
+                        found = replace(found, hides=hiding(snapshots.verified, copy))
                         question = _question(turn) if charter else ""
                         # Work that was cut off may name what it has not written yet.
                         own = turn.stopped_by == "agent" and not gone
                         asks = _asks(plan[number], verdict, found, shadow) if own else ()
                         if found.blocked:
                             ending = "blocked"
-                        elif found.owner or question or asks:
+                        elif found.owner or question or (asks and not found.hides):
                             ending = "needs_owner"
                         notes = await review(snapshots.verified, copy) if review else ()
-                        state = "not_done" if found.broken else verdict.state
+                        state = "not_done" if found.broken or found.hides else verdict.state
                         changed = changed_lines(snapshots.verified, copy)
                         moved = changed_lines(previous, copy) > 0
                         commit = None
@@ -447,7 +463,8 @@ async def run_plan(
                             pass  # The run ends here, and nothing is committed.
                         elif shadow:
                             # Only the agent's own stop ends a step here, whatever the verdict.
-                            if turn.stopped_by == "agent" and not gone:
+                            # A file that hides another is held back here too: no model says so.
+                            if own and not found.hides:
                                 # No verdict here: the owner may read this before judging the work.
                                 message = f"[shadow] {plan[number].goal}"
                                 commit = accept(
@@ -489,7 +506,7 @@ async def run_plan(
                             + tuple(f"{one.about}: {one.name}" for one in asks)
                             + stop.problems,
                             # The charter's stops hold in shadow mode too.
-                            acted=not shadow or ending is not None,
+                            acted=not shadow or ending is not None or bool(found.hides),
                         )
                     )
                     if ending is not None:
@@ -505,6 +522,8 @@ async def run_plan(
                         message = (
                             f"You were stopped at a limit. Carry on with the same step.{_RULES}"
                         )
+                        if found.hides:
+                            message = _hidden(stop)
                     elif state == "unproven":
                         asked, message = True, _ask_for_tests(verdict)
                     elif _stuck(recent, limits):

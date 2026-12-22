@@ -49,7 +49,7 @@ def agreeing() -> Evidence:
         names.append(name)
         kept |= more
     second = Second(state="agrees", solutions=tuple(names), trials=(digest("a script"),), cases=300)
-    return Evidence(second, OlderTests(state="passed", files=digest(OLD_TESTS)), kept)
+    return Evidence(second, OlderTests(state="passed", files=digest(OLD_TESTS), names=("t",)), kept)
 
 
 async def still(step: Step, kept: Evidence, then: Path, now: Path) -> Evidence:

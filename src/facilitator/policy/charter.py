@@ -218,6 +218,8 @@ class Findings:
     already: tuple[str, ...] = ()
     # What the work would add, for the owner to allow one by one.
     asks: tuple[Proposal, ...] = ()
+    # New files that hide another module, of Python or of the project.
+    hides: tuple[str, ...] = ()
 
 
 def _one_command(rule: tuple[str, ...]) -> tuple[str, ...]:

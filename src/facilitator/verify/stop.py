@@ -53,6 +53,18 @@ class OlderTests(_Part):
     # The owner's answers that were used, by the digest of what they allowed. `files` stays the
     # tests as they were before.
     allowed: tuple[str, ...] = ()
+    # Every test that passed before the step, by name. Each has to show that it passes again.
+    names: tuple[str, ...] = ()
+
+    @property
+    def tests(self) -> tuple[str, tuple[str, ...]]:
+        """What a full pass has to ask again."""
+        return self.files, self.names
+
+    @property
+    def holds(self) -> bool:
+        """That tests passed, without the name of a single one, shows nothing."""
+        return self.state == "none" or (self.state == "passed" and bool(self.names))
 
 
 @dataclass(frozen=True)
@@ -93,7 +105,7 @@ def conclude(
     state = settle(step, ran)
     if state != "done":
         return state
-    tested = older is not None and older.state in ("passed", "none")
+    tested = older is not None and older.holds
     return "done" if tested and second is not None and second.holds else "unproven"
 
 
@@ -106,6 +118,8 @@ def held_back(second: Second | None, older: OlderTests | None) -> list[str]:
         found.append(f"the project's older tests fail: {older.why}")
     elif older.state == "failed before":
         found.append("the project's own tests failed before this step already")
+    elif not older.holds:
+        found.append("it was not kept which of the project's older tests passed")
     if second is None:
         found.append("no second opinion was kept")
     elif second.state == "differs":

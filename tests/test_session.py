@@ -1,6 +1,6 @@
 import asyncio
 import subprocess
-from collections.abc import AsyncGenerator, AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -36,7 +36,7 @@ from facilitator.workspace.snapshots import Snapshots
 MARKED = "go on, marked unproven"
 PLAN = [Step(name, (Requirement("R1", f"{name}.txt says good"),)) for name in ("one", "two")]
 # What the agent does in one turn: file name to text. None means it crashes afterwards.
-Turn = dict[str, str] | None
+Turn = Mapping[str, str | None] | None
 
 
 class Scripted:
@@ -87,7 +87,10 @@ class Scripted:
         self.prompts.append((self.started, text))
         turn = self.turns.pop(0)
         for name, content in (turn or {}).items():
-            (self.work / name).write_text(content)
+            if content is None:
+                (self.work / name).unlink()
+            else:
+                (self.work / name).write_text(content)
         for call in self.calls:
             yield call
         yield MessageChunk(text="COMPLETE: yes")
@@ -454,6 +457,27 @@ async def test_the_owner_is_asked_about_a_dependency_once_the_agent_stops_by_its
         tmp_path / "cut", [one], limits, chatty=True, charter=charter, shadow=shadow
     )
     assert report.outcome == "stuck" and report.stops[0].asks == ()
+
+
+@pytest.mark.parametrize("shadow", [True, False])
+async def test_a_file_that_hides_one_of_pythons_is_told_and_held_back(
+    tmp_path: Path, shadow: bool
+) -> None:
+    bad: Turn = {"one.txt": "good", "random.py": "x = 1\n"}
+    plan = PLAN[:1]
+    report, agent, record = await run(
+        tmp_path / "a", [bad, {"random.py": None}], shadow=shadow, plan=plan
+    )
+    assert [stop.commit is None for stop in report.stops] == [True, False]
+    assert report.outcome == "steps_done" and len(log(record)) == 1
+    assert "random.py hides Python's own module random" in agent.prompts[1][1]
+    first, second = choices(tmp_path / "a")
+    assert first.acted and second.acted != shadow
+    # It never gives in, and a new session hears of it too.
+    limits = SessionLimits(stops_per_step=2, restarts_per_step=1)
+    report, agent, record = await run(tmp_path / "b", [bad] * 4, limits, shadow=shadow, plan=plan)
+    assert report.outcome == "stuck" and log(record) == []
+    assert "thrown away" in agent.prompts[2][1] and "random.py" in agent.prompts[2][1]
 
 
 def test_outside_of_shadow_mode_a_test_is_asked_about_only_once_the_rest_holds() -> None:

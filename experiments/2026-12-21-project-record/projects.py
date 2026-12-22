@@ -106,7 +106,9 @@ def evidence(state: str) -> dict[str, Any]:
         state="differs" if differs else "agrees", why="f(1)" if differs else "",
         solutions=("d" * 16, "e" * 16), trials=("f" * 16,), cases=300,
     )  # fmt: skip
-    older = OlderTests(state="failed" if broke else "passed", files="a" * 16)
+    older = OlderTests(
+        state="failed" if broke else "passed", files="a" * 16, names=("t",)
+    )  # fmt: skip
     return {"ran": ran("done" if by_opinion else state), "second": second, "older": older}
 
 

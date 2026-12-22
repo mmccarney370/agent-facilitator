@@ -66,7 +66,10 @@ def ran(state: str = "done") -> tuple[Ran, ...]:
 
 
 AGREES = Second(state="agrees", solutions=("d" * 16, "e" * 16), trials=("f" * 16,), cases=300)
-OPINION: dict[str, Any] = {"second": AGREES, "older": OlderTests(state="passed", files="a" * 16)}
+OPINION: dict[str, Any] = {
+    "second": AGREES,
+    "older": OlderTests(state="passed", files="a" * 16, names=("t",)),
+}
 
 
 def named(text: str | Step) -> str:

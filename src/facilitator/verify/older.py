@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from facilitator.policy.proposal import Proposal
+from facilitator.verify.suite import is_setting, settings
 
 Tests = Mapping[str, bytes]
 
@@ -55,6 +56,8 @@ def changes(step: str, old: Tests, new: Tests) -> list[Proposal]:
     """Each older test that is no longer as it was, as something to ask the owner about."""
     found = []
     for path, content in old.items():
+        if is_setting(path):
+            continue
         was, now = _tests(content), _tests(new.get(path, b""))
         if was is None or now is None:
             continue
@@ -70,6 +73,19 @@ def changes(step: str, old: Tests, new: Tests) -> list[Proposal]:
     return found
 
 
+def changed_settings(step: str, old: Tests, new: Tests) -> list[Proposal]:
+    """Each file that steers the tests, if the work adds, changes or removes what it says."""
+    return [
+        Proposal(
+            about="test settings", step=step, name=path,
+            old=old.get(path, b"").decode(errors="replace"),
+            new=new.get(path, b"").decode(errors="replace"),
+        )
+        for path in sorted({*old, *new})
+        if is_setting(path) and settings(path, old.get(path)) != settings(path, new.get(path))
+    ]  # fmt: skip
+
+
 def put_in(tests: Tests, allowed: Sequence[Proposal]) -> tuple[dict[str, bytes], tuple[str, ...]]:
     """The tests with each allowed change, and which of them fitted.
 
@@ -77,6 +93,13 @@ def put_in(tests: Tests, allowed: Sequence[Proposal]) -> tuple[dict[str, bytes],
     """
     found, fitted = dict(tests), []
     for change in allowed:
+        if change.about == "test settings":
+            if found.get(change.name, b"").decode(errors="replace") == change.old:
+                found[change.name] = change.new.encode()
+                if not change.new:
+                    del found[change.name]
+                fitted.append(change.digest())
+            continue
         path, _, name = change.name.partition("::")
         test = (_tests(found.get(path, b"")) or {}).get(name)
         if test is None or test.source != change.old:

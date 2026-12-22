@@ -281,7 +281,7 @@ def _other_evidence(old: Result, new: Recheck) -> str:
         return "checks"
     if new.second and (not old.second or new.second.made_with != old.second.made_with):
         return "second solutions"
-    if new.older and (not old.older or new.older.files != old.older.files):
+    if new.older and (not old.older or new.older.tests != old.older.tests):
         return "older tests"
     return ""
 

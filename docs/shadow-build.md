@@ -20,7 +20,7 @@ only been run with a scripted agent. Until today, nothing turned the measured ve
 
 ## What the agent may run, add and change
 
-All three hold in shadow mode too, because no model decides them.
+All of it holds in shadow mode too, because no model decides them.
 
 - **Commands.** The owner's plan lists them, each as words: `["python3", "-m", "unittest", "..."]`. The command that runs the project's tests is always on the list. A
   request is taken apart into its words first, so nothing can hide behind `&&`, a pipe or `$( )`. Everything else is refused, and what was
@@ -28,11 +28,19 @@ All three hold in shadow mode too, because no model decides them.
   agent only asks about what it does not run on its own, such as listing files.
 - **Dependencies.** At each stop, plain code looks for anything from outside that the project did not use before: in its lists, in imports, and in what a page loads from
   the web. Each one is a question to the owner.
-- **Older tests.** They always run in their old form. If that fails, and it would pass with the session's changed tests, the run ends with a question about each test that
+- **Older tests.** They always run in their old form, and each one that passed before the step has to show by name that it passes again. A test that is missing
+  or skipped has failed. If that fails, and it would pass with the session's changed tests, the run ends with a question about each test that
   matters. `facilitator start` shows the old rule, the old test, the new rule and the new test. **A yes covers that one test,** for exactly the text that was
   shown. The old version stays in the history. After a no, the session has to put the test back. If it does not, the question comes again.
 
+- **Files that steer the tests,** such as `pytest.ini`. They are put back before a run, and each change is a question to the owner.
+- **Names of files.** A new `random.py` or `types.py` hides Python's own and breaks things far away from it. The work is held back, and the agent is told why.
+
 **What is still open here:**
+
+- **An agent that sets out to cheat can still make an older test look passed,** because its code runs in the same process as the test. See the
+  [report](incidents/SILENT-SUITE-older-tests-passed-without-running.md). An early exit, a skipped test or a replaced test tool no longer gets through.
+- The project's tests have to run with unittest, pytest or as one Python script. Anything else is refused at the start.
 
 - The tool cannot tell which single rule a test belongs to. It shows all the requirements of the step that wrote it.
 - Only single tests in Python can be allowed. A changed helper, constant or `conftest.py` cannot.

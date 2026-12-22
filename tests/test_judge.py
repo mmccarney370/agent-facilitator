@@ -6,10 +6,11 @@ from typing import Any
 import pytest
 
 from facilitator.testing.needs import image_exists
-from facilitator.verify.judge import Judge, Suite, explain, relevant
+from facilitator.verify.judge import Judge, explain, relevant
 from facilitator.verify.reviewer import NoAnswer
 from facilitator.verify.step import Requirement, Step, digest
 from facilitator.verify.stop import Judged
+from facilitator.verify.suite import Suite
 from facilitator.verify.verdict import Ran
 
 pytestmark = [

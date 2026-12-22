@@ -19,6 +19,7 @@ message are enough for those.
 | [STUCK-RECORD](STUCK-RECORD-the-owners-answer-looked-like-a-wrong-record.md) | The owner's answer looked like a wrong record | 2026-12-21 | Fixed before use |
 | [LOST-DOUBT](LOST-DOUBT-work-that-was-held-back-counted-as-done.md) | Work that was held back counted as done | 2026-12-22 | Fixed before use |
 | [MENDED-UNPROVEN](MENDED-UNPROVEN-a-right-fix-could-not-be-proven.md) | A right fix could not be proven | 2026-12-22 | Fixed before use |
+| [SILENT-SUITE](SILENT-SUITE-older-tests-passed-without-running.md) | Older tests passed without running | 2026-12-22 | Fixed before use |
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
 
 ## Writing a report

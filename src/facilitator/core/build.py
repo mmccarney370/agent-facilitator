@@ -13,8 +13,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from facilitator.agents.turn import Decide
 from facilitator.core.control import Budgets, Button, Clock, Halted, controlled
@@ -25,10 +26,11 @@ from facilitator.core.record import Decision
 from facilitator.core.session import Prove, StartAgent
 from facilitator.core.store import Store, charter_text
 from facilitator.policy.charter import Area, Charter
-from facilitator.policy.proposal import Answered, Proposal, allowed, latest
+from facilitator.policy.proposal import ABOUT_TESTS, Answered, Proposal, allowed, latest
 from facilitator.verify.evidence import run_requirement_checks
-from facilitator.verify.judge import Judge, Said, Suite
+from facilitator.verify.judge import Judge, Said
 from facilitator.verify.step import Requirement, Step, digest, named
+from facilitator.verify.suite import Suite, how
 from facilitator.workspace.snapshots import Snapshots, replace_contents
 
 # These steer the agent itself, and could let it allow its own commands.
@@ -57,8 +59,14 @@ class PlannedStep(_Part):
     may_change: tuple[str, ...] = ()  # Areas of the charter that this step may touch.
 
 
+def _can_be_run(command: tuple[str, ...]) -> tuple[str, ...]:
+    how(command)
+    return command
+
+
 class Tests(_Part):
-    command: tuple[str, ...] = Field(min_length=1)
+    # Only with unittest, pytest or one script: we have to see which tests ran.
+    command: Annotated[tuple[str, ...], AfterValidator(_can_be_run)] = Field(min_length=1)
     files: tuple[str, ...] = Suite.files  # type: ignore[assignment]
     seconds: float = Field(default=300, gt=0)
 
@@ -213,7 +221,7 @@ class Build:
 
     def _said(self) -> Said:
         answered = self.store.history.decisions().answered
-        return Said(allowed(answered, "older test"), self._built())
+        return Said(allowed(answered, *ABOUT_TESTS), self._built())
 
     def _answers_told(self) -> str:
         """For the session that goes on with the work: what the owner said about it."""
@@ -224,6 +232,8 @@ class Build:
                 lines.append(f"- Allowed: {what}, exactly as it is now.")
             elif one.proposal.about == "older test":
                 lines.append(f"- Not allowed: changing {what}. Put it back, and make it pass.")
+            elif one.proposal.about == "test settings":
+                lines.append(f"- Not allowed: changing {what}. Put it back as it was.")
             else:
                 lines.append(f"- Not allowed: {what}. Do without it.")
         if not lines:

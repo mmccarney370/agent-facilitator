@@ -18,7 +18,7 @@ class _Part(BaseModel):
 
 
 class Proposal(_Part):
-    about: Literal["older test", "dependency"]
+    about: Literal["older test", "test settings", "dependency"]
     step: str
     name: str  # Such as "tests/test_shop.py::test_shipping", or "pygame".
     old: str = ""  # The source of the test as it was. Empty for a dependency.
@@ -45,9 +45,13 @@ def latest(answers: Sequence[Answered]) -> list[Answered]:
     return list(found.values())
 
 
-def allowed(answers: Sequence[Answered], about: str) -> list[Proposal]:
+# What the record has to know about: each changes what the project's older tests say.
+ABOUT_TESTS = ("older test", "test settings")
+
+
+def allowed(answers: Sequence[Answered], *about: str) -> list[Proposal]:
     return [
         one.proposal
         for one in latest(answers)
-        if one.says == "allow" and one.proposal.about == about
+        if one.says == "allow" and one.proposal.about in about
     ]
