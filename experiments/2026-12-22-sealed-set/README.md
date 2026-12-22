@@ -197,10 +197,11 @@ one. And the set also needs mistakes that look right, which 10 tasks can hardly 
 wrote that, the third project was already in its third step of four. Its published rule lets only a fault of ours stop a
 project, so it finishes first, and this part comes right after it.
 
-**Stopped once, on 22 December 2026 at 14:52, with nothing counted yet.** All 20 tries by Qwen were done. In Gemma's first try, it wrote a tool call that
+**Stopped twice, on 22 December 2026 at 14:52 and shortly after 15:00, with nothing counted yet.** All 20 tries by Qwen were done. In Gemma's first try, it wrote a tool call that
 nobody can read. The model server answers that with an error, and our script took every error of the server for a fault of ours and stopped. By the
 [published rule](../2026-12-22-agent-alone/README.md) it is none: the model was reached. If such tries were thrown away, the ones in which Gemma struggles would be missing. So now they count, and we report
-how many there were. That one try was not kept and is done again. Nobody has looked at it.
+how many there were. The second time, Gemma repeated the same words without end and the server cut it off. It is the same kind of thing, so we went through all of the server's messages and
+listed those of this kind in [`agents.py`](agents.py). A server that crashed or ran out of memory stays a fault of ours. These two tries were not kept and are done again. Nobody has looked at them.
 
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 

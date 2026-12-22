@@ -149,3 +149,14 @@ async def test_work_is_labelled_by_both_tests_and_only_code_accepts_examples(
     (folder / "02" / "checked.json").write_text(json.dumps("dropped"))
     assert agents.names("b") == ["01", "03", "04"]
     capsys.readouterr()
+
+
+def test_what_the_model_wrote_is_its_own_mistake_and_a_crash_is_ours() -> None:
+    error = '/v1/messages 500 {"type":"error","error":{"type":"api_error","message":"%s"}}'
+    own = (
+        "invalid arguments in call to tool 'Write'",
+        "prediction aborted, token repeat limit reached",
+    )
+    ours = ("model runner has unexpectedly stopped", "model requires more system memory")
+    assert all(agents.own_mistake(error % one) for one in own)
+    assert not any(agents.own_mistake(error % one) for one in ours)

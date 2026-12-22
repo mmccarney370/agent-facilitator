@@ -107,10 +107,15 @@ async def test_agent_that_ignores_cancel_is_killed_with_its_children(
     result = await turn(make("stubborn"), tmp_path, TurnLimits(idle=0.5, cancel_grace=0.3))
     assert result.killed
     child = int(text(result))
-    deadline = time.monotonic() + 5
+    # A busy machine can take long to clear it away. One that was missed would sleep for 300 s.
+    deadline = time.monotonic() + 30
     while _running(child) and time.monotonic() < deadline:
         await asyncio.sleep(0.05)
-    assert not _running(child)
+    assert not _running(child), _status(child)
+
+
+def _status(pid: int) -> str:
+    return Path(f"/proc/{pid}/status").read_text()
 
 
 def _running(pid: int) -> bool:

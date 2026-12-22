@@ -117,8 +117,15 @@ def tests_of(batch: str, task: str) -> list[Path]:
 # The agents' work
 
 
-# The model was reached and wrote a tool call that nobody can read. The server says so with a 500.
-OWN_MISTAKE = "invalid arguments in call to tool"
+# The model was reached and wrote what nobody can use: a tool call that cannot be read, or the same
+# words without end. The server says so with a 500. These are all of its messages of that kind.
+OWN_MISTAKES = (
+    "invalid arguments in call to tool", "error parsing tool call", "token repeat limit reached",
+)  # fmt: skip
+
+
+def own_mistake(text: str) -> bool:
+    return any(one in text for one in OWN_MISTAKES)
 
 
 async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: str) -> Row:
@@ -144,7 +151,7 @@ async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: s
                 EditsWithinRoot(WORKSPACE), limits, lambda: own() >= MINUTES * 60,
             )  # fmt: skip
             seconds = round(own())
-        failures = [text for text in gate.failures[broke:] if OWN_MISTAKE not in text]
+        failures = [text for text in gate.failures[broke:] if not own_mistake(text)]
         if gate.requests == asked or any(re.search(r"\s5\d\d\s", text[:80]) for text in failures):
             raise SystemExit(f"a fault of ours: the model was not reached properly: {failures}")
         said = "".join(e.text for e in turn.events if isinstance(e, MessageChunk))
