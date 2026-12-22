@@ -6,6 +6,9 @@ It waits for 11 PM and a calm machine. If other work starts, it stops the comman
 and waits again. At 7 AM it stops it for the day. Then the command starts anew, so it has to go on
 where it was, as `agents.py` and `sealed_run.py` do.
 
+In the quiet hours it keeps the computer from going to sleep, also while it waits. If the computer
+sleeps anyway, what was in progress is stopped and starts again.
+
 --needs    does not start it with less time than this left before 7.
 --whole    does not stop it for other work, only at 7. For what gives way itself or cannot go on.
 --after    in the last 40 minutes, stops it as soon as there is a new file in this folder. So a task
@@ -94,6 +97,34 @@ def stop(work: subprocess.Popen[bytes]) -> None:
         os.killpg(work.pid, signal.SIGKILL)  # What it started, if anything is left.
 
 
+def slept() -> float:
+    """For how many seconds the computer has slept since it was started."""
+    return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
+
+
+class Awake:
+    """Keeps the computer from going to sleep in the quiet hours, and only then."""
+
+    LOCK = (
+        "systemd-inhibit", "--what=sleep:idle", "--who=Agent Facilitator", "--why=A night run",
+        "--mode=block", "sleep", "infinity",
+    )  # fmt: skip
+
+    def __init__(self) -> None:
+        self.lock: subprocess.Popen[bytes] | None = None
+
+    def hold(self, wanted: bool) -> None:
+        if wanted and (self.lock is None or self.lock.poll() is not None):
+            if self.lock is not None:
+                say("the sleep lock was lost, so it is taken again")
+            self.lock = subprocess.Popen(self.LOCK, start_new_session=True)
+        elif not wanted and self.lock is not None:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(self.lock.pid, signal.SIGTERM)
+            self.lock.wait()
+            self.lock = None
+
+
 def say(text: str) -> None:
     print(f"{datetime.now():%d %b %H:%M} {text}", flush=True)
 
@@ -106,10 +137,22 @@ def run(
     command: list[str], needs: float = 5, *, whole: bool = False, after: Path | None = None,
     clock: Callable[[], datetime] = datetime.now, sleep: Callable[[float], None] = time.sleep,
 ) -> int:  # fmt: skip
+    awake = Awake()
+    try:
+        return in_turns(command, needs, whole, after, clock, sleep, awake)
+    finally:
+        awake.hold(False)
+
+
+def in_turns(
+    command: list[str], needs: float, whole: bool, after: Path | None,
+    clock: Callable[[], datetime], sleep: Callable[[float], None], awake: Awake,
+) -> int:  # fmt: skip
     while True:
         load = Load()
         while True:
             share = load.now()
+            awake.hold(left(clock()) >= needs)
             if (
                 left(clock()) >= needs and share is not None and share < CALM
                 and not others_on_the_card()
@@ -118,12 +161,15 @@ def run(
             sleep(EVERY)
         say(f"starts: {' '.join(command)[-100:]}")
         work = subprocess.Popen(command, start_new_session=True)
-        load, had, why = Load(), files(after), ""
+        load, had, why, asleep = Load(), files(after), "", slept()
         try:
             while work.poll() is None:
                 sleep(EVERY)
                 share, time_left = load.now(), left(clock())
-                if time_left == 0:
+                awake.hold(time_left > 0)
+                if slept() - asleep > 2:
+                    why = "the computer slept"
+                elif time_left == 0:
                     why = "the quiet hours are over"
                 elif after and time_left <= LAST and files(after) - had:
                     why = "a task was just finished, and there is no time for another"
@@ -148,6 +194,7 @@ def run(
         unload()
         say(f"stopped: {why}")
         if "no time" in why:
+            awake.hold(False)
             while left(clock()):
                 sleep(EVERY)
 

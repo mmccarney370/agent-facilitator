@@ -34,7 +34,7 @@ import aiohttp
 import authors
 from authors import code_in, fresh, put_away, session
 from pydantic import SecretStr
-from sealed_run import CALM, processor_time, share
+from sealed_run import CALM, processor_time, put, share
 
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent / "2026-12-22-agent-alone"))
@@ -200,7 +200,7 @@ async def work(batch: str, tries: int, minutes: float) -> None:
                     row = await one_try(step, files, model, gate, url, minutes)
                     named = {"agent": who, "task": task, "brief": step.brief()}
                     path.parent.mkdir(exist_ok=True)
-                    path.write_text(json.dumps(named | row, indent=1))
+                    put(path, named | row)
                 print(who, "try", number, "of all tasks is done", flush=True)
 
 
@@ -237,7 +237,7 @@ async def limit() -> None:
                     print("the machine was busy, so this try does not count", flush=True)
                     await calm(5)
                     continue
-                path.write_text(json.dumps({"agent": who, "task": task.name} | row, indent=1))
+                put(path, {"agent": who, "task": task.name} | row)
     rows = [json.loads(path.read_text()) for path in sorted(folder.glob("*.json"))]
     seconds: dict[str, list[float | None]] = {
         who: [row["seconds"] if finished(row) else None for row in rows if row["agent"] == who]
@@ -277,7 +277,7 @@ async def draft(batch: str) -> None:
             if task not in drafts:
                 step = brief_of(batch, task)
                 drafts[task] = await draft_examples(ask, step, before(batch, task), 1)
-                path.write_text(json.dumps(drafts, indent=1))
+                put(path, drafts)
     asked = sum(len(brief_of(batch, task).requirements) for task in names(batch))
     print(json.dumps({"requirements": asked, "drafts": sum(map(len, drafts.values()))}))
 
@@ -411,7 +411,7 @@ async def check_examples(batch: str) -> dict[str, int]:
             unusable.append(task)
     found["tasks whose examples can be used"] = len(kept)
     found["tasks whose examples cannot"] = len(unusable)
-    (place(batch) / "examples.json").write_text(json.dumps(kept, indent=1))
+    put(place(batch) / "examples.json", kept)
     return found
 
 
@@ -489,7 +489,7 @@ async def grade(batch: str) -> None:
                     ends = await outcomes(row["files"], examples)
                 row["caught"] = set(ends.values()) != {"passed"}
         found[row["label"]] += 1
-        path.write_text(json.dumps(row, indent=1))
+        put(path, row)
 
     await asyncio.gather(*map(one, sorted((place(batch) / "work").glob("*.json"))))
     print(json.dumps(found, indent=1))

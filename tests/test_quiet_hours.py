@@ -41,6 +41,7 @@ class Machine:
         monkeypatch.setattr(hours, "others_on_the_card", lambda: self.card(self.time))
         monkeypatch.setattr(hours, "unload", self.unload)
         monkeypatch.setattr(hours, "STRETCH", 5)
+        monkeypatch.setattr(hours.Awake, "LOCK", ("sleep", "infinity"))
 
     def processors(self) -> tuple[int, int]:
         self.all += 1000
@@ -215,3 +216,51 @@ def test_the_sealed_run_stops_every_morning_and_loses_nothing(
         assert noted[str(int(name[:3]))]["sha256"] == hashlib.sha256(text).hexdigest()
     prints = {json.dumps(json.loads(text)["fingerprints"]) for text in before.values()}
     assert len(prints) == 1 and not (tmp_path / "set" / "tries").exists()
+
+
+def test_the_computer_is_kept_awake_only_in_the_quiet_hours(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    machine = Machine(monkeypatch, "2026-12-22T22:00:00")
+    # The builds go on until 1, and the command does not end before 7.
+    machine.busy = lambda now: 0.5 if now.day == 22 or now.hour < 1 else 0.1
+    held: dict[str, bool] = {}
+    real, locks = hours.Awake.hold, []
+
+    def hold(self: hours.Awake, wanted: bool) -> None:
+        real(self, wanted)
+        locks.append(self)
+        held[f"{machine.time:%d %H}"] = self.lock is not None and self.lock.poll() is None
+
+    monkeypatch.setattr(hours.Awake, "hold", hold)
+    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
+    hours.run(noting(tmp_path, then), clock=lambda: machine.time, sleep=machine.sleep)
+    assert not held["22 22"] and held["22 23"] and held["23 00"] and held["23 03"]
+    assert not held["23 07"] and not held["23 15"]
+    assert locks[-1].lock is None  # And not after the end.
+
+
+def test_a_lost_lock_is_taken_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(hours.Awake, "LOCK", ("sleep", "infinity"))
+    awake = hours.Awake()
+    awake.hold(True)
+    assert awake.lock
+    first = awake.lock
+    first.kill()
+    first.wait()
+    awake.hold(True)
+    assert awake.lock and awake.lock is not first and awake.lock.poll() is None
+    awake.hold(False)
+    assert awake.lock is None
+
+
+def test_what_was_in_progress_when_the_computer_slept_starts_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    machine = Machine(monkeypatch, "2026-12-22T23:00:00")
+    one = datetime.fromisoformat("2026-12-23T01:00:00")
+    monkeypatch.setattr(hours, "slept", lambda: 5000 if machine.time > one else 100)
+    then = f"time.sleep(0 if len(open({str(tmp_path / 'starts')!r}).read()) > 1 else 60)"
+    assert hours.run(noting(tmp_path, then), whole=True, clock=lambda: machine.time,
+                     sleep=machine.sleep) == 0  # fmt: skip
+    assert starts(tmp_path) == 2 and "the computer slept" in capsys.readouterr().out

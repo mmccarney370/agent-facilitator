@@ -243,6 +243,13 @@ less than a quarter of the processors were in use for five minutes and nobody el
 twice in the middle, with a real process and a made-up set, both the soft and the hard way. It went on each time, lost no finished task, and every result had the same fingerprints. A task that is cut off starts again
 from its beginning. To avoid that, after 6:20 the run stops once a task is finished.
 
+In the quiet hours the script also keeps the computer from going to sleep. If it sleeps anyway, or restarts, what was in progress is thrown away and done again. A result is written in one go, so a file is either complete or
+not there.
+
+**The order, changed by the owner on 22 December 2026.** After this part comes the [small watched build](../2026-12-22-watched-build), and only then the other 140 tasks and the sealed run. The build is short, and a fault that it shows in
+the verifier should be known before 10 to 20 nights are spent. The frozen setup stays as it is. If the build shows that it should change, we stop and the owner decides. Such a change is only possible until the first
+sealed task runs, with a dated note.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
