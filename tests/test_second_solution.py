@@ -7,6 +7,7 @@ import pytest
 from facilitator.testing.needs import image_exists
 from facilitator.verify import trials as t
 from facilitator.verify.evidence import run_requirement_checks
+from facilitator.verify.reviewer import NoAnswer
 from facilitator.verify.second import meets_examples, with_opinion, write_solution, write_trial
 from facilitator.verify.step import Requirement, Step
 from facilitator.verify.verdict import State, Verdict
@@ -192,6 +193,43 @@ async def test_work_that_python_cannot_read_is_judged_and_differs() -> None:
     assert opinion.state == "differs"
     assert {case.kind for case in opinion.cases} == {"unfinished"}
     assert t.branches(cut, work) == (0, 0)
+
+
+async def test_a_reply_that_cannot_be_used_is_asked_for_once_more() -> None:
+    """With another seed and the same question. Whoever keeps the replies sees both."""
+    seen: list[tuple[str, int]] = []
+
+    def asks(*replies: Any) -> Any:
+        left = list(replies)
+        seen.clear()
+
+        async def ask(prompt: str, schema: Any, seed: int) -> Any:
+            seen.append((prompt, seed))
+            reply = left.pop(0)
+            if reply is None:
+                raise NoAnswer
+            return reply
+
+        return ask
+
+    cut, good = {"code": "def trial(rng"}, {"code": TRIAL}
+    for first in (cut, None, {"code": "def test(rng): pass"}):
+        assert await write_trial(asks(first, good), STEP, {}, 2) == TRIAL
+        assert [seed for _, seed in seen] == [2, 5002]
+        assert seen[0][0] == seen[1][0]
+    assert await write_trial(asks(good), STEP, {}, 2) == TRIAL
+    assert await write_trial(asks(cut, cut), STEP, {}, 2) is None
+    assert await write_trial(asks(cut), STEP, {}, 2, again=False) is None
+
+    def solved(code: str) -> Any:
+        return {"files": [{"path": "fee.py", "code": code}]}
+
+    for first in (solved("def fee("), None, {"files": [{"path": "other.py", "code": ""}]}):
+        assert await write_solution(asks(first, solved("x = 1")), STEP, {}, 1) == {
+            "fee.py": "x = 1"
+        }
+        assert [seed for _, seed in seen] == [1, 5001]
+    assert await write_solution(asks(None, None), STEP, {}, 1) is None
 
 
 @needs_image

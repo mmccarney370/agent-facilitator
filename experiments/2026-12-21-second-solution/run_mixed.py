@@ -49,7 +49,7 @@ async def write(url: str) -> None:
             step = first.with_examples(task.name, task.step)
             await wait_for_gpu()
             start = time.monotonic()
-            solution = await write_solution(ask, step, task.files, seed)
+            solution = await write_solution(ask, step, task.files, seed, again=False)
             rows.append({"model": name, "seed": seed, "task": task.name, "solution": solution})
             rows[-1]["seconds"] = round(time.monotonic() - start, 1)
             main_run.save("mixed-solutions", rows)

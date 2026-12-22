@@ -22,6 +22,10 @@ from facilitator.verify.trials import Case, Opinion
 from facilitator.verify.verdict import Verdict
 from facilitator.workspace.sandbox import Sandbox
 
+# Added to the seed when a reply cannot be used and the model is asked once more. `ollama` adds
+# thousands for its own attempts, so this stays clear of those.
+AGAIN = 5000
+
 _TEXT = {"type": "string"}
 _SOLUTION: dict[str, Any] = {
     "type": "object",
@@ -107,13 +111,25 @@ def _tidy(code: str) -> str:
     raise AssertionError("unreachable")
 
 
-async def write_solution(ask: Ask, step: Step, before: Files, seed: int) -> dict[str, str] | None:
-    """The project's files with a second solution in them, or None if it cannot be used."""
+async def write_solution(
+    ask: Ask, step: Step, before: Files, seed: int, *, again: bool = True
+) -> dict[str, str] | None:
+    """The project's files with a second solution in them, or None if it cannot be used.
+
+    With `again`, a reply that cannot be used is asked for once more, with another seed.
+    """
     prompt = _SOLVE.format(brief=step.brief(), files=_show(before))
-    try:
-        reply = await ask(prompt, _SOLUTION, seed)
-    except NoAnswer:
-        return None
+    for one in (seed, seed + AGAIN)[: 1 + again]:
+        try:
+            files = _solution(await ask(prompt, _SOLUTION, one), step, before)
+        except NoAnswer:
+            continue
+        if files is not None:
+            return files
+    return None
+
+
+def _solution(reply: dict[str, Any], step: Step, before: Files) -> dict[str, str] | None:
     files = dict(before)
     for item in reply["files"]:
         path = item["path"].strip().removeprefix("./")
@@ -128,16 +144,20 @@ async def write_solution(ask: Ask, step: Step, before: Files, seed: int) -> dict
     return None if files == dict(before) else files
 
 
-async def write_trial(ask: Ask, step: Step, before: Files, seed: int) -> str | None:
-    """A script with `trial(rng)`, or None if it cannot be used."""
+async def write_trial(
+    ask: Ask, step: Step, before: Files, seed: int, *, again: bool = True
+) -> str | None:
+    """A script with `trial(rng)`, or None if it cannot be used. `again` is as above."""
     prompt = _TRY.format(brief=step.brief(), files=_show(before))
-    try:
-        code = _tidy(str((await ask(prompt, _TRIAL, seed))["code"]))
-        nodes = ast.parse(code).body
-    except (NoAnswer, SyntaxError, ValueError):
-        return None
-    named = any(isinstance(node, ast.FunctionDef) and node.name == "trial" for node in nodes)
-    return code if named else None
+    for one in (seed, seed + AGAIN)[: 1 + again]:
+        try:
+            code = _tidy(str((await ask(prompt, _TRIAL, one))["code"]))
+            nodes = ast.parse(code).body
+        except (NoAnswer, SyntaxError, ValueError):
+            continue
+        if any(isinstance(node, ast.FunctionDef) and node.name == "trial" for node in nodes):
+            return code
+    return None
 
 
 async def meets_examples(

@@ -111,9 +111,9 @@ async def second(url: str) -> None:
             await wait_for_gpu()
             start = time.monotonic()
             replies: list[Any] = []
-            solution = await write_solution(kept(ask, replies), step, task.files, seed)
+            solution = await write_solution(kept(ask, replies), step, task.files, seed, again=False)
             between = time.monotonic()
-            trial = await write_trial(kept(ask, replies), step, task.files, seed)
+            trial = await write_trial(kept(ask, replies), step, task.files, seed, again=False)
             seconds = [round(between - start, 1), round(time.monotonic() - between, 1)]
             rows.append({"seed": seed, "task": task.name, "solution": solution, "trial": trial})
             rows[-1]["seconds"] = seconds
