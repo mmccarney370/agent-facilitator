@@ -264,3 +264,13 @@ def test_what_was_in_progress_when_the_computer_slept_starts_again(
     assert hours.run(noting(tmp_path, then), whole=True, clock=lambda: machine.time,
                      sleep=machine.sleep) == 0  # fmt: skip
     assert starts(tmp_path) == 2 and "the computer slept" in capsys.readouterr().out
+
+
+def test_the_owner_can_open_one_evening_earlier() -> None:
+    def left(at: str) -> float:
+        opened = datetime.fromisoformat("2026-12-22T18:45:00")
+        return hours.left(datetime.fromisoformat(f"2026-12-{at}:00"), opened)
+
+    assert left("22T18:44") == 0 and left("22T18:45") == 735 and left("22T23:00") == 480
+    assert left("23T06:59") == 1 and left("23T07:00") == left("23T18:50") == 0
+    assert left("23T23:00") == 480

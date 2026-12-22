@@ -1,6 +1,6 @@
 """Runs a command only in the quiet hours, and only while nobody else needs the machine.
 
-    python hours.py [--needs MINUTES] [--whole] [--after FOLDER] -- COMMAND...
+    python hours.py [--needs MINUTES] [--whole] [--after FOLDER] [--open TIME] -- COMMAND...
 
 It waits for 11 PM and a calm machine. If other work starts, it stops the command, frees the card
 and waits again. At 7 AM it stops it for the day. Then the command starts anew, so it has to go on
@@ -11,6 +11,7 @@ sleeps anyway, what was in progress is stopped and starts again.
 
 --needs    does not start it with less time than this left before 7.
 --whole    does not stop it for other work, only at 7. For what gives way itself or cannot go on.
+--open     the owner allowed it from this time on, for this one night: 2026-12-22T18:45
 --after    in the last 40 minutes, stops it as soon as there is a new file in this folder. So a task
            that was just finished is the last one, and none is thrown away.
 """
@@ -33,15 +34,17 @@ from pathlib import Path
 
 URL = "http://127.0.0.1:11435"
 START, STOP = 23, 7
-# Shares of all processors over five minutes. Our own work uses less than half of them.
-CALM, BUSY = 0.25, 0.75
+# Shares of all processors over five minutes. Our own work uses about a quarter.
+CALM, BUSY = 0.25, 0.50
 EVERY, STRETCH = 15, 20  # Seconds, and how many of these make five minutes.
 LAST = 40  # Minutes. The longest task so far took 33.
 
 
-def left(now: datetime) -> float:
+def left(now: datetime, opened: datetime | None = None) -> float:
     """Minutes until the quiet hours end, or 0 outside them."""
-    if STOP <= now.hour < START:
+    # Only in the evening of that very day.
+    early = opened is not None and opened <= now and opened.date() == now.date()
+    if STOP <= now.hour < START and not (early and opened and opened.hour >= STOP):
         return 0
     end = now.replace(hour=STOP, minute=0, second=0, microsecond=0)
     return ((end if now.hour < STOP else end + timedelta(days=1)) - now).total_seconds() / 60
@@ -134,27 +137,28 @@ def files(folder: Path | None) -> set[str]:
 
 
 def run(
-    command: list[str], needs: float = 5, *, whole: bool = False, after: Path | None = None,
+    command: list[str], needs: float = 5, *, whole: bool = False,
+    after: Path | None = None, opened: datetime | None = None,
     clock: Callable[[], datetime] = datetime.now, sleep: Callable[[float], None] = time.sleep,
 ) -> int:  # fmt: skip
     awake = Awake()
     try:
-        return in_turns(command, needs, whole, after, clock, sleep, awake)
+        return in_turns(command, needs, whole, after, lambda: left(clock(), opened), sleep, awake)
     finally:
         awake.hold(False)
 
 
 def in_turns(
     command: list[str], needs: float, whole: bool, after: Path | None,
-    clock: Callable[[], datetime], sleep: Callable[[float], None], awake: Awake,
+    remaining: Callable[[], float], sleep: Callable[[float], None], awake: Awake,
 ) -> int:  # fmt: skip
     while True:
         load = Load()
         while True:
             share = load.now()
-            awake.hold(left(clock()) >= needs)
+            awake.hold(remaining() >= needs)
             if (
-                left(clock()) >= needs and share is not None and share < CALM
+                remaining() >= needs and share is not None and share < CALM
                 and not others_on_the_card()
             ):  # fmt: skip
                 break
@@ -165,7 +169,7 @@ def in_turns(
         try:
             while work.poll() is None:
                 sleep(EVERY)
-                share, time_left = load.now(), left(clock())
+                share, time_left = load.now(), remaining()
                 awake.hold(time_left > 0)
                 if slept() - asleep > 2:
                     why = "the computer slept"
@@ -195,7 +199,7 @@ def in_turns(
         say(f"stopped: {why}")
         if "no time" in why:
             awake.hold(False)
-            while left(clock()):
+            while remaining():
                 sleep(EVERY)
 
 
@@ -205,7 +209,10 @@ if __name__ == "__main__":
     parser.add_argument("--needs", type=float, default=5)
     parser.add_argument("--whole", action="store_true")
     parser.add_argument("--after", type=Path)
+    parser.add_argument("--open", type=datetime.fromisoformat)
     parser.add_argument("command", nargs="+")
     told = parser.parse_args()
     os.nice(19)
-    raise SystemExit(run(told.command, told.needs, whole=told.whole, after=told.after))
+    raise SystemExit(
+        run(told.command, told.needs, whole=told.whole, after=told.after, opened=told.open)
+    )
