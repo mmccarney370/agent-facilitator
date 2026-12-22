@@ -24,15 +24,16 @@ import sys
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Coroutine, Iterable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import aiohttp
 import authors
-from authors import code_in, fresh, put_away, session, tried
+from authors import code_in, fresh, put_away, session
 from pydantic import SecretStr
+from sealed_run import CALM, processor_time, share
 
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent / "2026-12-22-agent-alone"))
@@ -240,11 +241,69 @@ def right_answers(batch: str, task: str) -> dict[str, Files]:
     return found
 
 
+# What says that a time limit ended it: ours, or one in the tests themselves.
+LATE = ("timed out", "TimeoutExpired", "TimeoutError")
+late: Counter[str] = Counter()
+
+
+async def busy_until(done: asyncio.Task[Any], seconds: float) -> bool:
+    """Whether the processors were busy in any stretch of time before `done` was."""
+    busy, old = False, processor_time()
+    while not done.done():
+        await asyncio.wait({done}, timeout=seconds)
+        new = processor_time()
+        if new[1] - old[1] >= 100:  # A second of one processor. Less says nothing.
+            busy, old = busy or share(old, new) > CALM, new
+    return busy
+
+
+async def calm(seconds: float) -> None:
+    while True:
+        old = processor_time()
+        await asyncio.sleep(seconds)
+        if share(old, processor_time()) <= CALM:
+            return
+
+
+async def fairly[T](
+    compare: Callable[[], Coroutine[Any, Any, T]], texts: Callable[[T], Iterable[str]],
+    seconds: float = 5,
+) -> T:  # fmt: skip
+    """Run it. If a time limit ended it while the machine was busy, wait and run it again.
+
+    The same for right and for wrong work. Only the time limit and the machine decide it.
+    """
+    while True:
+        work = asyncio.create_task(compare())
+        busy = await busy_until(work, seconds)
+        result = await work
+        if not any(sign in text for text in texts(result) for sign in LATE):
+            return result
+        if not busy:
+            late["timeouts on a calm machine, which count"] += 1
+            return result
+        late["timeouts on a busy machine, done again"] += 1
+        print("a timeout on a busy machine: it is done again when it is calm", flush=True)
+        await calm(seconds)
+
+
+_tried = authors.tried
+
+
+async def tried(files: Files, tests: Path) -> str:
+    return await fairly(lambda: _tried(files, tests), lambda end: [end])
+
+
+vars(authors)["tried"] = tried  # Also where the authors' script compares.
+
+
 async def outcomes(files: Files, examples: dict[str, str]) -> dict[str, str]:
     checks = [RequirementCheck(name, code) for name, code in examples.items()]
     if not checks:
         return {}
-    ran = await run_requirement_checks(files, checks)
+    ran = await fairly(
+        lambda: run_requirement_checks(files, checks), lambda all: [one.detail for one in all]
+    )
     return {check.requirement: one.outcome for check, one in zip(checks, ran, strict=True)}
 
 
@@ -309,6 +368,7 @@ def approve(batch: str) -> None:
     put_away(folder, place(batch) / "examples")
     authors.report(log, folder, how)
     print(json.dumps(asyncio.run(check_examples(batch)), indent=1))
+    print(json.dumps(late, indent=1))
 
 
 # What the work is worth
@@ -340,14 +400,19 @@ async def grade(batch: str) -> None:
     gate = asyncio.Semaphore(3)
     ready = json.loads((place(batch) / "examples.json").read_text())
     found: Counter[str] = Counter()
+    slow: set[int] = set()  # Work that a time limit ended, on a calm machine.
 
     async def passes(files: Files, tests: Path) -> bool:
         ends = []
         async with gate:
-            ends.append(not await tried(files, tests))
-            if not ends[0]:  # A busy machine must not make a mistake of it.
-                ends.append(not await tried(files, tests))
+            told = await tried(files, tests)
+            ends.append(not told)
+            if told:  # Once more, because some work ends differently each time.
+                told = await tried(files, tests)
+                ends.append(not told)
         found["tests that ended differently the second time"] += len(set(ends)) > 1
+        if any(sign in told for sign in LATE):
+            slow.add(id(files))
         return any(ends)
 
     async def one(path: Path) -> None:
@@ -362,6 +427,7 @@ async def grade(batch: str) -> None:
             tests = tests_of(batch, row["task"])
             good = await asyncio.gather(*(passes(row["files"], test) for test in tests))
             row["label"] = "right" if all(good) else "doubted" if any(good) else "wrong"
+            row["too slow"] = id(row["files"]) in slow
             examples = ready.get(row["task"])
             row["caught"] = None
             if examples:
@@ -373,6 +439,7 @@ async def grade(batch: str) -> None:
 
     await asyncio.gather(*map(one, sorted((place(batch) / "work").glob("*.json"))))
     print(json.dumps(found, indent=1))
+    print(json.dumps(late, indent=1))
 
 
 def different(rows: Iterable[Row]) -> list[Row]:
@@ -407,6 +474,7 @@ def counted(rows: list[Row]) -> Row:
         "wrong, and no example catches it": len(past),
         "wrong, but without examples to try": sum(row["caught"] is None for row in wrong),
         "wrong, and cut off by the time limit": sum(row["cut off"] for row in wrong),
+        "wrong, and too slow on a calm machine": sum(bool(row.get("too slow")) for row in wrong),
         "wrong, and Python cannot read it": sum(not readable(row["files"]) for row in wrong),
         "wrong, and said to be complete": sum(row["claimed"] == "yes" for row in wrong),
     }

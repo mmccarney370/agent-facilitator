@@ -1,5 +1,6 @@
 """How the agents' work on the sealed tasks is counted, before any verdict exists."""
 
+import asyncio
 import json
 import sys
 from pathlib import Path
@@ -160,3 +161,61 @@ def test_what_the_model_wrote_is_its_own_mistake_and_a_crash_is_ours() -> None:
     ours = ("model runner has unexpectedly stopped", "model requires more system memory")
     assert all(agents.own_mistake(error % one) for one in own)
     assert not any(agents.own_mistake(error % one) for one in ours)
+
+
+@pytest.mark.parametrize("sign", ["timed out", "subprocess.TimeoutExpired: x", "TimeoutError"])
+@pytest.mark.parametrize("passes", [True, False])
+async def test_a_timeout_on_a_busy_machine_never_counts(
+    sign: str, passes: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now, ends = {"used": 0, "all": 0, "busy": True}, [sign, sign, "" if passes else "wrong"]
+
+    def clock() -> tuple[int, int]:
+        now["all"] += 1000
+        now["used"] += 900 if now["busy"] else 100
+        return now["used"], now["all"]
+
+    async def calm(seconds: float) -> None:
+        now["calmed"] = now.get("calmed", 0) + 1
+
+    async def once() -> str:
+        await asyncio.sleep(0.02)
+        return ends.pop(0)
+
+    monkeypatch.setattr(agents, "processor_time", clock)
+    monkeypatch.setattr(agents, "calm", calm)
+    agents.late.clear()
+    # Right and wrong work alike: what it says without a timeout is what counts.
+    said = await agents.fairly(once, lambda end: [end], 0.01)
+    assert (said, ends, now["calmed"]) == ("" if passes else "wrong", [], 2)
+    assert dict(agents.late) == {"timeouts on a busy machine, done again": 2}
+    # On a calm machine it is the work that is slow.
+    now["busy"], ends[:] = False, [sign, ""]
+    assert await agents.fairly(once, lambda end: [end], 0.01) == sign
+    assert agents.late["timeouts on a calm machine, which count"] == 1
+
+
+async def test_other_failures_are_not_run_again_for_a_busy_machine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = iter(range(0, 10**6, 1000))
+    monkeypatch.setattr(agents, "processor_time", lambda: (at := next(clock), at))
+    ran = []
+
+    async def once() -> str:
+        ran.append(1)
+        return "AssertionError"
+
+    assert await agents.fairly(once, lambda end: [end], 0.01) == "AssertionError"
+    assert len(ran) == 1
+
+
+async def test_it_waits_until_the_machine_is_calm(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = iter([(0, 0), (900, 1000), (900, 1000), (1800, 2000), (1800, 2000), (1900, 3000)])
+    monkeypatch.setattr(agents, "processor_time", lambda: next(clock))
+    await agents.calm(0.001)
+    assert next(clock, None) is None
+
+
+def test_the_authors_script_compares_in_the_same_way() -> None:
+    assert vars(authors)["tried"] is agents.tried

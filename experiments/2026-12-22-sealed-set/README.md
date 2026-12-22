@@ -206,6 +206,17 @@ listed those of this kind in [`agents.py`](agents.py). A server that crashed or 
 **So Gemma's result may look slightly better than it is:** two tries were lost to our script, both while it was struggling. This is said beside the counts. The script does not change again, unless by the
 published rule there is a fault of ours. Then the try that stopped it is kept.
 
+**Timeouts, written down on 22 December 2026 before any work was graded.** The owner asked for it. Part two runs beside other work on the machine, and a slow machine can end right work at a time limit. Until now the
+authors' tests ran a second time after any failure, but the examples did not. So:
+
+- If a time limit ends a comparison while the machine is busy, the comparison does not count. It is done again once the machine is calm, however often. **That is the same for right and wrong work,** and it is decided before anybody
+  sees a result.
+- Busy means what it means in the sealed run: more than 75% of all processors in use, in any 5 seconds of it.
+- If a time limit ends it on a calm machine, it counts. Then the work is too slow, or it never ends.
+- It goes for both authors' tests and for the examples, also when the examples are checked against the right answers.
+- We report how many timeouts there were of each kind, and how many of the wrong pieces a time limit ended.
+- What this cannot see: a test that measures time itself and does not say so when it fails.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
