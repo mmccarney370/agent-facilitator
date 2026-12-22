@@ -118,11 +118,37 @@ One more project, `practice`, is for finding faults in this code and is never sc
 - A change to a source leaves no trace if nothing rests on it. The owner's decisions and every choice can now be kept in
   a chain (`facilitator.core.history`), where a missing or changed entry shows.
 
+## Second version, 21 December 2026, before its score
+
+**What is new in the code under test:** the changes listed above under "Since the score", and going on from a kept record.
+It is frozen at commit `6faeeef`.
+
+**What is new in the test:**
+
+- **Twelve projects that the code has not seen**, in [more_projects.py](more_projects.py). They were written after the freeze. Until the
+  score, only our own bookkeeping has run on them, to make sure that each one can end "finished". Parts 1 and 2 are the
+  same as before on these projects, with the four newer kinds of case.
+- **Part 3: a project goes on.** The record is kept at one random stop, and the next run starts at the same stop or a later
+  one, with a real history file. If nothing was changed, it must go on: 40 cases for each project. If the past was
+  changed, it must stop: ten kinds of change, five cases of each for each project. They are changes to the kept record,
+  charter or plan, a lost commit, check result or full pass, and a decision that was removed, added or altered.
+
+**Prediction:** all three parts are met, with no miss and no false alarm. The code and these cases come from the same
+people, so a failure would mean a plain mistake.
+
+**Rule:** as before, for each part: no miss among the judged cases, no false alarm, and enough cases for 95%
+confidence. Scored once. Random changes to the sources are again only reported.
+
+**What could be wrong while everything passes?** The cases are made up, and we wrote both sides. Nobody has shown that real
+projects go through these events. Cut-off runs are not in here: they are tested with the real coordinator in
+`tests/test_coordinator.py`. And part 3 knows only changes to the past that we thought of.
+
 ## How to run
 
 ```sh
 cd experiments/2026-12-21-project-record
 python run_record.py practice
 python run_record.py count      # how many cases, without running the check
-python run_record.py score
+python run_record.py score      # the first version's projects
+python run_record.py again      # the second version
 ```

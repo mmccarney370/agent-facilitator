@@ -1,7 +1,8 @@
 """Tests whether plain code finds errors in the project's record. See the README.
 
 `practice` uses one project that is never scored. `count` shows how many cases there are, without
-running the check. `score` runs it.
+running the check. `score` runs it. `again` is the second version, with a third part and twelve
+other projects.
 """
 
 from __future__ import annotations
@@ -14,14 +15,17 @@ from collections import Counter
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from more_projects import HISTORIES as UNSEEN
 from mutate import mutate
 from planned import PLANNED
 from projects import HISTORIES, PRACTICE, stops
 from pydantic import TypeAdapter
+from resume import CHANGES, Resumed, resumed
 from unsupported import Unsupported, unsupported
 
 from facilitator.core.bars import surely_below
@@ -195,25 +199,50 @@ def score_second(found: list[Unsupported], histories: Mapping[str, str]) -> None
     print(f"\nPart 2, the sources support the claim: {'MISSED' if wrong or late else 'met'}")
 
 
+def score_third(found: list[Resumed]) -> None:
+    print("\n| Going on from a kept record | Right | Of |\n|---|---|---|")
+    wrong = []
+    for kind in ("nothing was changed", *CHANGES):
+        some = [case for case in found if case.kind == kind]
+        bad = [case for case in some if bool(case.problems) != (kind in CHANGES)]
+        wrong += bad
+        print(f"| {kind} | {len(some) - len(bad)} | {len(some)} |")
+    changed = [case for case in found if case.kind in CHANGES]
+    missed = sum(not case.problems for case in changed)
+    sure = surely_below(missed, len(changed), 1 / 20)
+    print(f"\n95% sure under 1 in 20 changes missed: {'yes' if sure else 'NO'}")
+    for case in wrong:
+        print("- wrong:", case)
+    print(
+        f"\nPart 3, a project goes on, and stops if its past was changed: "
+        f"{'MISSED' if wrong or not sure else 'met'}"
+    )
+
+
 def _given(case: Case) -> tuple[str, Sources, str]:
     return case.stored, case.sources, case.action
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["practice", "count", "score"])
+    parser.add_argument("stage", choices=["practice", "count", "score", "again"])
     stage = parser.parse_args().stage
-    found = cases(PRACTICE if stage == "practice" else HISTORIES)
-    second = list(unsupported(PRACTICE if stage == "practice" else HISTORIES))
+    used = {"practice": PRACTICE, "count": UNSEEN, "again": UNSEEN}
+    histories = used.get(stage, HISTORIES)
+    found = cases(histories)
+    second = list(unsupported(histories))
     first_enough, second_enough = count(found), count_second(second)
     enough = first_enough and second_enough
     if stage == "count":
         print("enough" if enough else "NOT ENOUGH")
     else:
-        if stage == "score" and not enough:
+        if stage != "practice" and not enough:
             raise SystemExit("too few cases for the bar")
         score(found)
-        score_second(second, PRACTICE if stage == "practice" else HISTORIES)
+        score_second(second, histories)
+        if stage != "score":
+            with TemporaryDirectory(prefix="facilitator-resume-") as temp:
+                score_third(list(resumed(histories, Path(temp))))
 
 
 if __name__ == "__main__":
