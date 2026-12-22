@@ -4,6 +4,7 @@
 - [Research plan](research-plan.md): the five reasoning jobs, what is measured, and the bar for each.
 - [Decisions](decisions.md): choices made so far, and why.
 - [The long session](two-shapes.md): how the facilitator and the coding session work together, and why.
+- [What a full shadow build still needs](shadow-build.md): the missing parts, and in what order.
 - [Incident reports](incidents/README.md): what went wrong, why, and how it is prevented.
 - [Lessons](../lessons/README.md): mistakes that could happen in any project, and how a lesson earns its place.
 - [Discoveries](discoveries/README.md): what we have learned about how agents behave.

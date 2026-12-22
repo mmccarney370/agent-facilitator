@@ -1,0 +1,58 @@
+# What a full shadow build still needs
+
+**Status: a list for the owner, 22 December 2026. Nothing on it is built yet.** Next is a new project with an engine in Python and a
+thin browser screen. In a shadow build a real agent builds it from the brief. The tool judges every stop and tells the agent nothing.
+
+**The short answer: the parts exist, but nothing joins them.** `facilitator setup` is the only command. The session loop and the coordinator have
+only been run with a scripted agent. In the code, nothing turns the measured verifier into the judge that the loop calls.
+
+## Needed before the first step is built
+
+| | What is missing | What there is |
+|---|---|---|
+| 1 | **The judge of a stop.** Checks from three groups, second solutions, trials, the owner's examples and the project's own tests, joined into one verdict on a whole project folder | Each part, joined only in experiments and on small tasks |
+| 2 | **A command that starts, stops and goes on with a build,** and says in plain words where it is | Only `setup` |
+| 3 | **From the brief to a signed charter and a plan.** Intake drafts what the brief commits to. Nothing splits it into steps with requirements that can be tested | Intake, never tried with a real model. No planner. For the first build, the plan can be written by hand and signed by the owner |
+| 4 | **An approved example for each requirement.** The verifier met its bar with them, and did not without | Drafting works in experiments. No page where the owner corrects and approves |
+| 5 | **Hard blocks, budgets and a stop button** ([#18](https://github.com/mmccarney370/agent-facilitator/issues/18)). No unattended run on a real project comes before this | The charter's blocks, and time limits for each turn |
+| 6 | **One small build with a real agent, watched by someone** ([#11](https://github.com/mmccarney370/agent-facilitator/issues/11)), on a throwaway project | A scripted agent |
+| 7 | **An agent that is good enough.** With the free one, the run of [Qwen alone](../experiments/2026-12-22-agent-alone/README.md) will say. A paid one, or a login on a plan, has never been tried in our container ([#19](https://github.com/mmccarney370/agent-facilitator/issues/19)) | Claude Code and Codex, each with Qwen |
+
+## Needed for this kind of project
+
+| | What is missing | Why |
+|---|---|---|
+| 8 | **A way to judge the browser screen** | Our container has no browser, and the verifier has only judged Python. Until then every step on the screen is "unproven" and the owner looks at it. So the screen should be thin, and every rule should be in the engine |
+| 9 | **Checks on a project of many files** | Every score so far is from tasks with one file. The 12 larger sealed tasks give a first look |
+| 10 | **A test for how it plays** | No checker can say whether it is fun. The owner plays it at set points, and what they say goes into the record |
+
+## Needed to learn something from it
+
+| | What is missing | What there is |
+|---|---|---|
+| 11 | **Recording each stop for the owner to judge blind,** with a short summary | The record and the questions. No page or command shows them |
+| 12 | **Planting faults in the project's own finished work, during the build** | Built and tested. Nothing starts it |
+| 13 | **Tests that the owner approved and that neither the agent nor the verifier saw** | The rule. No such tests |
+
+**A shadow build can go wrong while everything looks fine:** the verdicts change nothing, so a poor project says nothing about the tool, and a good one
+says little. What counts is how often the verdicts were right. For that, 11 to 13 matter more than the finished project.
+
+## What helps in the brief
+
+- **The engine gives the same result for the same input:** a fixed step of time, chance only from a given seed, and no clock. Second solutions compare
+  results, so without this most of them say nothing.
+- **Each rule with one example,** in numbers: what goes in and what must come out.
+- **The engine never knows about the screen.** The screen only shows what the engine says, and sends the player's choices.
+- **What is fixed, and what the agent may choose.** Anything left open turns into a question or a guess.
+- **What must never happen,** such as spending more than one has. Those become standing rules, checked at every stop.
+
+## In what order
+
+1. Numbers 1, 2 and 5, tested with the scripted agent.
+2. Number 6, on a throwaway project of three or four steps.
+3. Numbers 3 and 4, on the real brief. The owner signs.
+4. Numbers 11 to 13, before the first real stop, so that no stop is lost for the score.
+5. The build.
+
+It needs no change to the frozen verifier. **It waits for the card:** Qwen alone, the agents' work on the sealed tasks and the sealed run come first.
+Steps 1 and 2 can be written meanwhile, because they hardly need it.
