@@ -13,7 +13,7 @@ Notable changes to this project are listed here.
   tried. Built and tested without a model, and not used until its experiment shows that it helps.
 - Work that may be stuck, or that could not be compared with a second solution, is held back as "unproven".
 - `core/record.py` works the project's record out again from its sources and compares the two. A project is only
-  "finished" after one full pass on the last commit. Built, and neither scored nor used by a session yet.
+  "finished" after one full pass on the last commit. It met its bar on made-up projects. No session acts on it yet.
 - `core/store.py` keeps the evidence for each commit and runs a full pass: the very same checks of every step, and the
   charter's rules, on the last commit. `run_plan` now ends with "steps_done", because only that pass can show "finished".
 - `core/message.py` is the only place that writes and reads the lines at the end of commit messages.

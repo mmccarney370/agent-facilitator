@@ -1,7 +1,39 @@
 # Does the project's record tell the truth?
 
-**Built on 21 December 2026. Not scored yet.** The question, prediction and bars are in the
-[research plan](../../docs/research-plan.md). We score one study at a time, and this one waits for the second solutions.
+**Result: both parts meet their bar, on cases that we made ourselves.** Scored once, on 21 December 2026, with the code
+frozen at commit `120d730`. The question, prediction and bars are in the [research plan](../../docs/research-plan.md).
+
+| Part 1: the record matches its sources | Found | Of |
+|---|---|---|
+| Planned errors, 22 kinds | 1,499 | 1,499 |
+| Random errors | 600 | 600 |
+| False alarms on clean stops | 0 | 116 |
+
+| Part 2: the sources support the claim | | Of |
+|---|---|---|
+| Not finished, and the right reason or next action given, 18 kinds | 392 | 392 |
+| Really finished, and allowed to say so | 12 | 12 |
+
+**How much this shows:** that the code does what we meant it to, and little more. We wrote the code, the projects and the
+cases, and fixed the code on a practice project until it passed. Reviews had found seven of the ways to be wrong in part
+2, and each became a case only afterwards. So the cases say nothing about ways that nobody has thought of. It has not
+been used on a real project.
+
+**A gap we knew of when we scored it:** a step counts as done with only the owner's example passed, even if every check by
+the model crashed or is missing. No case covers that. It goes into the next version, which is tested again as a new
+version.
+
+**Random changes to the sources**, reported and not judged: 530 of 600 were noticed. Two of the others made the check
+crash instead of naming a problem. The other 68:
+
+| Where | How many | Why it was not noticed |
+|---|---|---|
+| Owner's decisions | 27 | The same decision twice, or an older one that a later one had replaced. The record is right either way. In real use they come from a chain where any such change shows |
+| The starting commit | 23 | Nothing depends on its name, files or message. In real use they come from git |
+| Later commits | 5 | An undo note where there is no undo, an extra copy of a commit, or a goal's text. Also from git |
+| Check results | 13 | A result stored a second time under a name that nothing uses |
+
+The full output is in [`results.txt`](results.txt).
 
 The study has two parts, each with its own result:
 

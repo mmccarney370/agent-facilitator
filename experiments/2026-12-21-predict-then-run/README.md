@@ -86,6 +86,12 @@ So "half as many" is about one task. The difference in misses is one piece of wo
 and `limiter-R1`, were missed with examples whether the model predicted first or not. No check looked for them, and
 predicting does not make the model look. That is what [second solutions](../2026-12-21-second-solution/README.md) are for.
 
+**The other arm looked better, and that is only a lead.** Without examples, correct work passed went from 41 to 49 of 49,
+and misses from 4 to 3 of 39. All 8 of those correct pieces come from **one task**, `limiter`, where a single wrong check
+had held them back. The misses changed on three tasks: `split-R2` and `overlay-1` were no longer missed, and `limiter-R1`
+newly was. This arm was not chosen to decide, so it changes nothing. The method stays off, and could only come back
+through a new test on new tasks with its own rule.
+
 It also costs time: about 1 to 1.5 minutes more for each set of checks.
 
 ## Limitations

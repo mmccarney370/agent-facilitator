@@ -1,0 +1,118 @@
+clean: 116 cases, 12 projects, at most 9% from one
+planned: 1499 cases, 12 projects, at most 10% from one
+random: 600 cases, 12 projects, at most 8% from one
+source: 600 cases, 12 projects, at most 8% from one
+planned: a full pass that never was 99, unproven, and accepted by nobody 8, count one too high 116, count one too low 83, an event is missing 116, received shown as approved 82, older text of a step 39, approval of an older version 6, approval without a decision 47, withdrawn shown as valid 44, done and not recorded 83, recorded and never done 47, unproven shown as done 9, wrong commit 85, wrong last commit 87, check result of other files 85, committed although the checks failed 85, failed check shown as passed 81, charter differs from the signed text 115, next action does not follow 116, two errors, and the count still fits 19, two errors that agree 47
+not finished: 392 cases, 12 projects, at most 9% from one
+not finished: later work, not checked again 22, the charter changed 22, the charter changed, and a step fails under it 22, withdrawn, and its code is in 22, reworded and withdrawn, and its code is in 22, to be removed, and its code is in 22, unproven, and nobody accepted it 22, accepted unproven, and then the files changed 22, the rules are broken 22, later work broke another step 20, an undo that holds other files 22, an undo that was never checked 22, an undo broke another step 20, done, and its own example failed 22, done, and nothing was checked 22, the full pass left out a check 22, a removal that changed nothing 22, a removal that left some code 22
+
+| Cases | Found | Of | 95% sure under 1 in 20 missed |
+|---|---|---|---|
+| planned | 1499 | 1499 | yes |
+| random | 600 | 600 | yes |
+| source | 530 | 600 | NO |
+
+False alarms: 0 of 116
+- missed: source, change message, plain, stop 1
+- missed: source, repeat 1, all approved first, stop 10
+- missed: source, swap 1, all approved first, stop 2
+- missed: source, repeat 1, all approved first, stop 9
+- missed: source, repeat 1, all approved first, stop 2
+- missed: source, repeat a0fff49d0aa0bd0b, some unproven, stop 9
+- missed: source, repeat a0fff49d0aa0bd0b, some unproven, stop 5
+- missed: source, repeat 2, some unproven, stop 5
+- missed: source, repeat a0fff49d0aa0bd0b, some unproven, stop 5
+- missed: source, change message, some unproven, stop 1
+- missed: source, repeat a0fff49d0aa0bd0b, some unproven, stop 3
+- missed: source, change undo_tree, some unproven, stop 6
+- missed: source, change message, some unproven, stop 1
+- missed: source, repeat 0, undone, stop 1
+- missed: source, change left, undone, stop 3
+- missed: source, swap 0, undone and brought back, stop 7
+- missed: source, change tree, undone and brought back, stop 9
+- missed: source, change undo_tree, undone and brought back, stop 4
+- missed: source, swap 0, undone and brought back, stop 4
+- missed: source, repeat a95a2c4ac232d5b2, undone and brought back, stop 7
+- missed: source, repeat 158c084de4839255, undone and brought back, stop 6
+- missed: source, repeat 2, undone and brought back, stop 5
+- missed: source, repeat 1, undone and brought back, stop 1
+- missed: source, repeat 3, undone and brought back, stop 6
+- missed: source, swap 1, undone and brought back, stop 3
+- missed: source, repeat a95a2c4ac232d5b2, undone and brought back, stop 2
+- missed: source, repeat 2, undone and brought back, stop 5
+- missed: source, repeat 1, a step dropped, stop 2
+- missed: source, change undo_tree, a step dropped, stop 4
+- missed: source, repeat 0, a step dropped, stop 2
+- missed: source, repeat 1, a step dropped, stop 1
+- missed: source, repeat 3, a step dropped, stop 3
+- missed: source, repeat 2, a step dropped, stop 5
+- missed: source, change message, a step dropped, stop 5
+- missed: source, change undo_tree, dropped after the work, stop 10
+- missed: source, change message, dropped after the work, stop 6
+- missed: source, change message, dropped after the work, stop 3
+- missed: source, change tree, dropped after the work, stop 9
+- missed: source, change tree, changed their mind, stop 6
+- missed: source, remove 2, changed their mind, stop 10
+- crashed: 1 validation error for StepRecord
+left
+  Input should be a valid tuple [type=tuple_type, input_value='x', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type: source, change left, changed their mind, stop 9
+- missed: source, change name, changed their mind, stop 9
+- missed: source, repeat 2f3cdbf56ea0e1f4, changed their mind, stop 5
+- missed: source, change tree, a step changed early, stop 10
+- missed: source, change tree, a step changed early, stop 5
+- missed: source, swap name, a step changed early, stop 8
+- missed: source, repeat 0, a step changed early, stop 5
+- missed: source, repeat 1904f0a8d5e2781e, a step changed after the work, stop 3
+- missed: source, change undo_tree, a step changed after the work, stop 1
+- missed: source, swap 3, a step changed after the work, stop 8
+- missed: source, repeat 1, a step changed after the work, stop 3
+- missed: source, change tree, a step changed after the work, stop 2
+- missed: source, repeat 0, a step changed after the work, stop 1
+- missed: source, repeat 0, a step changed after the work, stop 5
+- crashed: 1 validation error for StepRecord
+left
+  Input should be a valid tuple [type=tuple_type, input_value='x', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type: source, change left, a step changed after the work, stop 6
+- missed: source, repeat b8031b1a60a605c5, a step changed after the work, stop 7
+- missed: source, repeat 1904f0a8d5e2781e, a step changed after the work, stop 7
+- missed: source, change tree, a step changed after the work, stop 3
+- missed: source, change name, a step changed after the work, stop 4
+- missed: source, repeat 2, a step changed after the work, stop 4
+- missed: source, repeat 1904f0a8d5e2781e, a step changed after the work, stop 3
+- missed: source, change message, a step changed after the work, stop 8
+- missed: source, repeat 0, the charter changed, stop 3
+- missed: source, change name, the charter changed, stop 3
+- missed: source, repeat 0, the charter changed, stop 2
+- missed: source, change message, broken by later work, stop 7
+- missed: source, repeat ed88ec5404e3d1d3, broken by later work, stop 10
+- missed: source, change tree, broken by later work, stop 5
+- missed: source, swap undo_tree, broken by later work, stop 1
+- missed: source, swap 3, broken by later work, stop 5
+
+Part 1, the record matches its sources: met
+
+| Not finished, because | Noticed | Of |
+|---|---|---|
+| later work, not checked again | 22 | 22 |
+| the charter changed | 22 | 22 |
+| the charter changed, and a step fails under it | 22 | 22 |
+| withdrawn, and its code is in | 22 | 22 |
+| reworded and withdrawn, and its code is in | 22 | 22 |
+| to be removed, and its code is in | 22 | 22 |
+| unproven, and nobody accepted it | 22 | 22 |
+| accepted unproven, and then the files changed | 22 | 22 |
+| the rules are broken | 22 | 22 |
+| later work broke another step | 20 | 20 |
+| an undo that holds other files | 22 | 22 |
+| an undo that was never checked | 22 | 22 |
+| an undo broke another step | 20 | 20 |
+| done, and its own example failed | 22 | 22 |
+| done, and nothing was checked | 22 | 22 |
+| the full pass left out a check | 22 | 22 |
+| a removal that changed nothing | 22 | 22 |
+| a removal that left some code | 22 | 22 |
+
+Really finished, and allowed to say so: 12 of 12
+
+Part 2, the sources support the claim: met

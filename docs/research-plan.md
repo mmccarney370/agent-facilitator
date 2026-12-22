@@ -10,7 +10,7 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Job | Measured? | Latest result | Bar |
 |---|---|---|---|
 | Understand the brief | No | None | Below |
-| Keep track of the project | No | None | Below |
+| Keep track of the project | **First question** | **Met, on made-up projects.** No miss in 2,099 wrong records and 392 false "finished". The second question, changed requirements, is not measured | Below |
 | Plan and instruct | No | None | Below |
 | Verify the work | **Yes** | **Missed.** 4 of 39 wrong pieces called "done" | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
