@@ -46,6 +46,8 @@ def place(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(s, "give_way", at_once)
     monkeypatch.setattr(s, "quiet", at_once)
     monkeypatch.setattr(os, "nice", lambda _: 0)
+    # A busy machine would make it compare again, as it should.
+    monkeypatch.setattr(os, "getloadavg", lambda: (0.0, 0.0, 0.0))
     asyncio.run(s.freeze(write_it=True))
     return there
 
