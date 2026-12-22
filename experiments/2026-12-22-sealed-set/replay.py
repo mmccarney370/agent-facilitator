@@ -97,6 +97,7 @@ def show(files: list[Path]) -> None:
     rows = [row for file in files for row in json.loads(file.read_text())]
     v.show(rows, "The last run again, by the sealed runner")
     v.claim(rows)
+    r.use_new_tasks()
     old = then()
     assert len(old) == len(rows)
     print("\n## Piece by piece\n")

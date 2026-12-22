@@ -1,0 +1,82 @@
+{
+ "verifier": {
+  "model": {
+   "name": "nemotron-cascade-3:30b",
+   "digest": "a879b50fe64632c0e1055b0d083951db955b26aaadfb06304baa36d5f4926cbe",
+   "template": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+   "parameters": "8d9c0fef17b69f755a7cae6829e0fe0c7794f1b244ce322ad422d71d4a36f3d3"
+  },
+  "server": {
+   "version": "0.40.25",
+   "OLLAMA_CONTEXT_LENGTH": "65536",
+   "OLLAMA_KEEP_ALIVE": "3m",
+   "OLLAMA_MAX_LOADED_MODELS": "1",
+   "OLLAMA_NUM_PARALLEL": "1"
+  },
+  "settings": {
+   "think": true,
+   "context": 32768,
+   "temperature": 0.6,
+   "longest reply": 20000,
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "seed added when asked again": 5000,
+   "cases of each trial": 300,
+   "least share compared": 0.5,
+   "seconds before it counts as stuck": 10.0,
+   "containers at a time": 3,
+   "groups that must have checks": 2,
+   "rule that counts": "strict"
+  },
+  "prompts": {
+   "checks": "4f488faa2ea88a5b089a337d1a8c631cf97c889b5373ae75a601e2fe1d91332c",
+   "second solution": "a890379d902b9cfe09927731272f0c7e8532068f48ee74d21610b6e878890f99",
+   "trial": "879adc67e16cefa78252f14b2760df0000f331f1da4e1b7d0b7010fe063aa83a"
+  },
+  "code": {
+   "experiments/2026-12-22-sealed-set/chance.py": "c94292998f9a45a4efdcefa3391f0b7e3f621df31d49648be5110f1f261b3015",
+   "experiments/2026-12-22-sealed-set/sealed_verifier.py": "d8b76d5d46413738d422e590064c32b9936ee35e8779c086dc44ebbad670c165",
+   "src/facilitator/__init__.py": "4c76246d888e453ada6a0ded04e6cb525693ca432a73d9085e7f2deaa0965bbb",
+   "src/facilitator/agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "src/facilitator/agents/process.py": "a41f451d777c6da5e4a216634528a264cd459df9454d9b075c6df9dee503afe5",
+   "src/facilitator/core/__init__.py": "1a79bd742318d4220b4d59a1ba3fd130a60f3756a4a67ce28619082433ac0ec5",
+   "src/facilitator/core/bars.py": "4caf8c6cb6e6a60cc07058e4272fdf38cce67e82d2b00dbb4bdd5a963efeb788",
+   "src/facilitator/verify/__init__.py": "8781ad2bef62b73a837cc39d9fca4415eeca232418737baea746a24c6a8094c2",
+   "src/facilitator/verify/calling_card.py": "a8bcd75c9da666914f952b30463b729615b1ee6e424d468887d10ba7db4191e3",
+   "src/facilitator/verify/evidence.py": "cadb0a96b3564526c17854eedac4411f707704cf825b20a66e512d7b0926e490",
+   "src/facilitator/verify/reviewer.py": "00da245fdbc6880c8e3515dbd86de19c960d8809e4d5e7562eed4fa85ee4e374",
+   "src/facilitator/verify/second.py": "478de71e934f1bbda49d857942fab08ccb6b1dcf6da80adc4212564db2f3bba6",
+   "src/facilitator/verify/step.py": "560308834306f893f89fb6317776eda3d60f9b37726639a35f0c4c97cd0d41fd",
+   "src/facilitator/verify/trials.py": "5947fe9730d869fa9dbcaaecd15b34a6bd670da496c63e9ef19972a52c4ac6b4",
+   "src/facilitator/verify/verdict.py": "1c93a4d563151d2d39695c5d2e841e8ca13c0d8642971671be876e60349b9aa1",
+   "src/facilitator/workspace/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "src/facilitator/workspace/sandbox.py": "0a5f402746b16303eb4c53fddd310dce9f6f2068d4036d70d37a671bb5e232c6",
+   "src/facilitator/workspace/snapshots.py": "37e33c1f257d985093828473749dd21de33d0aba1cc6a217aa003af18c789087"
+  },
+  "container": "sha256:c8540878810b9eddebfc44921e87821ad7236ae6c778262d2373b7797336edd2",
+  "python": "3.12.3",
+  "packages": {
+   "aiohttp": "3.14.5",
+   "idna": "3.22",
+   "attrs": "26.1.0",
+   "agent-facilitator": "0.1.0",
+   "annotated-types": "0.8.0",
+   "propcache": "0.5.4",
+   "typing_extensions": "4.16.0",
+   "frozenlist": "1.8.0",
+   "multidict": "7.3.0",
+   "aiohappyeyeballs": "2.7.1",
+   "agent-client-protocol": "1.1.0",
+   "typing-inspection": "0.4.5",
+   "pydantic_core": "2.50.5",
+   "yarl": "1.25.1",
+   "aiosignal": "1.4.0",
+   "pip": "24.0",
+   "pydantic": "2.14.4"
+  }
+ },
+ "schedule": "12b865e98a6fae613958a40cff68ce6dd2f6fd2f1d6a95754c12b1dac51af7e0"
+}

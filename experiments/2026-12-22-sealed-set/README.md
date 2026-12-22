@@ -53,7 +53,7 @@ It has two parts, and `setup.json` holds the fingerprints of both:
   run had its own copy of the rule.
 - **It gives the same verdicts as the last run.** [`replay.py`](replay.py) sends the replies that were saved then through it.
   Piece by piece and under all three rules, 0 of 528 verdicts differ. Everything is in [`replay.txt`](replay.txt). It ends in
-  "NOT CONFIRMED", as it has to: 16 tasks are far fewer than the plan asks for. This is a check of the script and not a new score. That was before the changes below. The changed runner is replayed again before the freeze.
+  "NOT CONFIRMED", as it has to: 16 tasks are far fewer than the plan asks for. This is a check of the script and not a new score. The older runner gave the same. This is the reviewed one, at `5afdda5`, which was then frozen on 22 December 2026: [`setup.json`](setup.json). Three tasks were disturbed by a busy machine and repeated, as planned. The comparison script needed one more line after the split into two halves, to load the sixteen tasks. It is not part of what is frozen.
 - **The verifier never sees which pieces are wrong.** The answer key is a file of its own. The run only compares its fingerprint.
 - **The set is sealed by code.** It counts the pieces and refuses a set with less than the plan asks for. Then it writes down
   the fingerprints of the tasks and the key.

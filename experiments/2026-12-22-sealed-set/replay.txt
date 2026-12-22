@@ -1,19 +1,19 @@
-replayed shipping 11
-replayed spans 11
-replayed pages 11
-replayed runs 11
-replayed clock 11
-replayed votes 11
-replayed editor 11
-replayed coins 11
-replayed cache 11
-replayed grades 11
-replayed dates 11
-replayed maze 11
-replayed playlist 11
-replayed anagrams 11
-replayed progress 11
-replayed search 11
+replayed shipping 11 disturbed by nothing
+replayed pages 11 disturbed by nothing
+replayed clock 11 disturbed by nothing
+replayed editor 11 disturbed by nothing
+replayed grades 11 disturbed by ['the processors are busy']
+replayed dates 11 disturbed by nothing
+replayed maze 11 disturbed by nothing
+replayed anagrams 11 disturbed by nothing
+replayed spans 11 disturbed by nothing
+replayed runs 11 disturbed by nothing
+replayed votes 11 disturbed by nothing
+replayed coins 11 disturbed by nothing
+replayed cache 11 disturbed by ['the processors are busy']
+replayed search 11 disturbed by nothing
+replayed playlist 11 disturbed by nothing
+replayed progress 11 disturbed by ['the processors are busy']
 
 ## The last run again, by the sealed runner
 
@@ -36,12 +36,13 @@ replayed search 11
 
 ## The claim
 
-- the set has the wrong pieces that the plan asks for: NO
+- the set has the pieces that the plan asks for: NO
 - by piece, surely under 1 in 20 wrong called done: yes
 - by task, the stake grew to 3.4 and has to reach 20: NO
 - at least half of the wrong ones caught: yes
 - at most 1 in 10 correct ones rejected: yes
 - at least half of the correct ones called done: yes
+- at most 3 tasks that it could not judge: yes
 
 The verifier is NOT CONFIRMED
 
