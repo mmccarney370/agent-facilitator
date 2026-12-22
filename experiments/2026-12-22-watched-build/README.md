@@ -26,6 +26,7 @@ answer of our own: it fails before its step and passes after it, or holds both t
 - Does the question about the older test come, with the right old and new rule, and only about tests that matter?
 - `facilitator stop`, `stop --now` and going on after each. We press them once during step 2 and once during step 4.
 - How long are the agent, the model that writes the checks, and the checks themselves? How long does the change from one model to the other take on the one card?
+- **How many hours of the graphics card does one build step need for our checks?** Measured for each step, apart from the agent's own time. The owner wants it to plan the larger work that follows.
 
 ## What we expect
 

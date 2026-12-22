@@ -250,6 +250,9 @@ not there.
 the verifier should be known before 10 to 20 nights are spent. The frozen setup stays as it is. If the build shows that it should change, we stop and the owner decides. Such a change is only possible until the first
 sealed task runs, with a dated note.
 
+The agents' tries on the other 140 tasks may fill nights in which the build has to wait, because they do not use the verifier. The owner allowed that on the same day, on two conditions: the time limit is measured and written down
+here, and the owner has seen the counts of this part. If these call for five tries or for another author's brief, we ask first.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
