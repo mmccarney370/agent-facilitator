@@ -1,16 +1,16 @@
 # What a full shadow build still needs
 
-**Status: a list for the owner, 22 December 2026. Nothing on it is built yet.** Next is a new project with an engine in Python and a
+**Status: 22 December 2026. The owner approved the order below. Number 1 is built and tested with scripted replies.** Next is a new project with an engine in Python and a
 thin browser screen. In a shadow build a real agent builds it from the brief. The tool judges every stop and tells the agent nothing.
 
 **The short answer: the parts exist, but nothing joins them.** `facilitator setup` is the only command. The session loop and the coordinator have
-only been run with a scripted agent. In the code, nothing turns the measured verifier into the judge that the loop calls.
+only been run with a scripted agent. Until today, nothing turned the measured verifier into the judge that the loop calls.
 
 ## Needed before the first step is built
 
 | | What is missing | What there is |
 |---|---|---|
-| 1 | **The judge of a stop.** Checks from three groups, second solutions, trials, the owner's examples and the project's own tests, joined into one verdict on a whole project folder | Each part, joined only in experiments and on small tasks |
+| 1 | ~~The judge of a stop~~ **Built:** [`judge.py`](../src/facilitator/verify/judge.py) joins checks from three groups, second solutions, trials, the owner's examples and the project's own older tests into one verdict on a whole folder. Still missing: the record [does not know the second opinion](https://github.com/mmccarney370/agent-facilitator/issues/36), and it does not yet wait or repeat when the machine is overloaded, as the sealed run does | No score on a project of many files |
 | 2 | **A command that starts, stops and goes on with a build,** and says in plain words where it is | Only `setup` |
 | 3 | **From the brief to a signed charter and a plan.** Intake drafts what the brief commits to. Nothing splits it into steps with requirements that can be tested | Intake, never tried with a real model. No planner. For the first build, the plan can be written by hand and signed by the owner |
 | 4 | **An approved example for each requirement.** The verifier met its bar with them, and did not without | Drafting works in experiments. No page where the owner corrects and approves |
