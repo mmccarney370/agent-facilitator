@@ -50,6 +50,7 @@ URL, MODEL, CONTEXT = "http://127.0.0.1:11435", "qwen3.5:9b", 65536
 AGENT_IMAGE, TEST_IMAGE = "scb-agent:py312", "scb-offline:py312"
 MINUTES = 40
 MAX_CELSIUS = 78
+LEAST_FREE, ROOM_TO_RETURN = 10, 24  # GB of memory
 MOST_LOAD = 0.6  # Of the processors, when the tests start.
 TEST_SECONDS = 1800  # For all tests of a step. A broken program can make each one wait.
 Row = dict[str, Any]
@@ -82,8 +83,15 @@ def nvidia(query: str) -> list[str]:
     return done.stdout.split("\n")[:-1]
 
 
+def free_memory() -> float:
+    """How many GB other programs could still take."""
+    found = re.search(r"^MemAvailable: *(\d+)", Path("/proc/meminfo").read_text(), re.M)
+    assert found
+    return int(found[1]) / 2**20
+
+
 class Gate:
-    """Stands before the model server. Holds each request while other work needs the card.
+    """Stands before the model server. Holds each request while other work needs the card or memory.
 
     That time is counted, so that giving way does not cost the agent any of its own.
     """
@@ -103,10 +111,16 @@ class Gate:
         while True:
             users = nvidia("--query-compute-apps=process_name")
             others = [name for name in users if "agent-facilitator" not in name]
-            if not others and int(nvidia("--query-gpu=temperature.gpu")[0]) < MAX_CELSIUS:
+            # The model takes 8 GB. Once it gave them back, there has to be room for it again.
+            short = free_memory() < (ROOM_TO_RETURN if freed else LEAST_FREE)
+            if (
+                not others
+                and not short
+                and int(nvidia("--query-gpu=temperature.gpu")[0]) < MAX_CELSIUS
+            ):
                 break
             self.waiting_since = self.waiting_since or time.monotonic()
-            if others and not freed:
+            if (others or short) and not freed:
                 body = {"model": MODEL, "keep_alive": 0}
                 async with self.http.post(f"{URL}/api/generate", json=body):
                     freed = True
