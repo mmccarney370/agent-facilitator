@@ -1,11 +1,13 @@
 """Does the sealed runner give the verdicts of the last run, from the replies saved then?
 
-python replay.py            # all sixteen tasks of the last run, no model needed
+python replay.py part 0 2 FILE    # every second of the sixteen tasks, from the first. No model
+python replay.py show FILE FILE   # what they give together, next to the last run
 """
 
 import asyncio
 import json
 import sys
+import tempfile
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -14,8 +16,10 @@ HERE = Path(__file__).parent
 LAST = HERE.parent / "2026-12-21-second-solution"
 sys.path[:0] = [str(HERE), str(LAST)]
 
+import aiohttp  # noqa: E402
 import run_second as r  # noqa: E402
 import sealed_run as s  # noqa: E402
+import sealed_verifier as v  # noqa: E402
 
 from facilitator.verify.reviewer import NoAnswer  # noqa: E402
 
@@ -45,14 +49,15 @@ def then() -> dict[str, dict[str, str]]:
     return found
 
 
-async def main() -> None:
+async def replay(first_one: int, step_by: int, out: Path) -> None:
+    s.SET = Path(tempfile.mkdtemp())  # Not the sealed set.
     r.use_new_tasks()
     checks = json.loads((LAST / "checks-examples.json").read_text())
     second = r.load("second")
     key = {item["id"]: item["correct"] for item in json.loads(first.WORK.read_text())}
-    rows, gate = [], asyncio.Semaphore(2)
+    rows, waiting = [], s.Waiting()
 
-    async def one(task: Any) -> None:
+    async def one(task: Any, http: aiohttp.ClientSession) -> None:
         step = first.with_examples(task.name, task.step)
         mine = {row["seed"]: row for row in second if row["task"] == task.name}
         sets = {row["seed"]: row for row in checks if row["task"] == task.name}
@@ -74,18 +79,24 @@ async def main() -> None:
             "name": task.name, "files": task.files, "goal": step.goal, "work": work,
             "requirements": [vars(item) for item in step.requirements],
         }  # fmt: skip
-        async with gate:
-            written = await s.write(ask, s.step_of(data), task.files)
-            found, _ = await s.undisturbed(partial(s.verify, data, written))
+        written = await v.write(ask, v.step_of(data), task.files)
+        found, why = await s.undisturbed(partial(v.verify, data, written), http, waiting)
         for name, item in found.items():
             extra = {"correct": key.get(name, True), "source": "planted", "endless": False}
             extra |= {"past the examples": not item["example fails"], "large": False}
             rows.append(item | extra | {"id": name, "task": task.name})
-        print("replayed", task.name, len(found), flush=True)
+        print("replayed", task.name, len(found), "disturbed by", why or "nothing", flush=True)
 
-    await asyncio.gather(*map(one, r.tasks()))
-    s.show(rows, "The last run again, by the sealed runner")
-    s.claim(rows)
+    async with aiohttp.ClientSession() as http:
+        for task in list(r.tasks())[first_one::step_by]:
+            await one(task, http)
+    out.write_text(json.dumps(rows))
+
+
+def show(files: list[Path]) -> None:
+    rows = [row for file in files for row in json.loads(file.read_text())]
+    v.show(rows, "The last run again, by the sealed runner")
+    v.claim(rows)
     old = then()
     assert len(old) == len(rows)
     print("\n## Piece by piece\n")
@@ -93,12 +104,15 @@ async def main() -> None:
         f"- {row['id']}, {rule}: {old[row['id']][rule]} then, {row['states'][rule]} now. "
         f"{row['why']}"
         for row in rows
-        for rule in s.RULES
+        for rule in v.RULES
         if row["states"][rule] != old[row["id"]][rule]
     ]
-    print(f"{len(other)} of {len(rows) * len(s.RULES)} verdicts differ")
+    print(f"{len(other)} of {len(rows) * len(v.RULES)} verdicts differ")
     print("\n".join(other))
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    if sys.argv[1] == "part":
+        asyncio.run(replay(int(sys.argv[2]), int(sys.argv[3]), Path(sys.argv[4])))
+    else:
+        show([Path(name) for name in sys.argv[2:]])

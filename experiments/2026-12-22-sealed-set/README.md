@@ -1,7 +1,6 @@
 # The sealed set: does the verifier hold up on tasks nobody tuned it on?
 
-**Status: the plan is approved. The runner and its scoring are up for the owner's review, and nothing is frozen. No sealed task
-exists yet.**
+**Status: the plan is approved. The owner has reviewed the runner and its scoring, and their changes are in. No sealed task exists yet.**
 
 The verifier met its bar on [our own small tasks](../2026-12-21-second-solution/README.md#result). That is not yet
 confirmed. This set is used once to confirm it or not.
@@ -40,27 +39,52 @@ report how many become usable, and for a trial also whether it gives results on 
 
 ## The setup that gets frozen
 
-[`sealed_run.py`](sealed_run.py) runs the verifier on the set. When it is frozen, `setup.json` holds the fingerprint of everything that can
-change a verdict: the model's digest, the server's version and settings, the prompts, seeds and thresholds, the code, the
-container image, Python and two packages. Each start compares them all, and refuses if one differs.
+The owner reviewed the runner on 22 December 2026. **They found the scoring, the bet and the locks right, and asked for the eight changes
+below.** All of them were made before the freeze, and before any sealed task existed.
+
+It has two parts, and `setup.json` holds the fingerprints of both:
+
+| | What it is | After the freeze |
+|---|---|---|
+| **The verifier,** [`sealed_verifier.py`](sealed_verifier.py) | The model's digest, the server's version and settings, prompts, seeds, thresholds, the code, the container image, Python and all its packages, the scoring | **Never changes** |
+| **The schedule,** [`sealed_run.py`](sealed_run.py) | When a task runs, when it waits, how it is saved | May be repaired by a published note, which holds the exact change. Finished tasks stay valid |
 
 - **It uses the verdict rule of a real session,** `settle` in `verify/verdict.py` and `with_opinion` in `verify/second.py`. The last
   run had its own copy of the rule.
 - **It gives the same verdicts as the last run.** [`replay.py`](replay.py) sends the replies that were saved then through it.
   Piece by piece and under all three rules, 0 of 528 verdicts differ. Everything is in [`replay.txt`](replay.txt). It ends in
-  "NOT CONFIRMED", as it has to: 16 tasks are far fewer than the plan asks for. This is a check of the script and not a new score.
+  "NOT CONFIRMED", as it has to: 16 tasks are far fewer than the plan asks for. This is a check of the script and not a new score. That was before the changes below. The changed runner is replayed again before the freeze.
 - **The verifier never sees which pieces are wrong.** The answer key is a file of its own. The run only compares its fingerprint.
 - **The set is sealed by code.** It counts the pieces and refuses a set with less than the plan asks for. Then it writes down
-  the fingerprints of the tasks and the key. A changed label is refused at every start and at the score.
-- **The score is tested on made-up verdicts,** in [`test_sealed_run.py`](../../tests/test_sealed_run.py), without a model. See below.
-- **It waits while the machine is busy.** The verifier stops code that takes too long, so other work could change a verdict. It
-  starts only when the load is under three quarters of the processors. If the load goes above all of them meanwhile, the comparison is done
-  again, up to five times. The load alone decides that, before anybody has seen a verdict.
-- We rehearsed it on two old tasks with the real model. It was killed midway and went on. Then we changed one word of a prompt, one
-  setting and one label, and asked for an early score. Each was refused.
-- **It takes longer than planned.** The two tasks took 22 and 33 minutes on a busy machine. At that rate, 150 tasks take 55 to 82 hours of card
-  time and not 43. Quiet nights should be faster.
-- It runs from a separate copy of the repository at the frozen commit, so that other work can go on.
+  the fingerprints of the tasks and the key.
+- **It takes longer than planned.** Three old tasks with the real model took 19, 22 and 33 minutes. At that rate, 150 tasks take 48 to 82 hours of
+  card time and not 43.
+
+### The changes from the review
+
+1. **Each result gets a fingerprint when it is finished.** After each night the list goes to GitHub, with the number of each task and no
+   verdict. The score compares the results with that list, and refuses if an earlier version of the list said anything else.
+2. **A disturbed comparison never counts.** It is stopped and done again, however often. The old rule accepted the sixth.
+   If a task has waited 6 hours, the owner is told why.
+3. **It gives way when memory runs short.** Under 10 GB, it unloads the model and waits for 24. A comparison starts only with 24 GB
+   free, because three containers may take 12. It is stopped below 8 GB, and repeated if the computer ended any program for lack of memory,
+   or if Docker failed or was restarted.
+4. **The code that runs is what gets the fingerprint.** It takes the files that Python really loaded. Before, a copy could be checked
+   while the main folder ran. It refuses if anything comes from outside its own folder.
+5. **It runs from a separate copy with its own Python environment,** so daily work cannot touch it. The setup is compared before and after each
+   task, and not only at the start.
+6. **The set needs correct pieces too:** at least 400, and 75 of them by agents. Without any, the limits on correct work would have passed on
+   nothing. In the last run, 11 of 16 tasks had correct work by an agent, which would be about 100 of 150.
+7. **The schedule can be repaired,** as said above. Before, any repair would have thrown away every finished task.
+8. **A task that breaks the verifier twice is "unproven" for every piece,** is named in the result, and the run goes on. With more
+   than 3 of them, nothing is confirmed. A model server or Docker that is down does not count as a try, up to five times for each task.
+
+**Our own containers could have caused endless waiting.** The old measure was the load, which counts processes that want to run. Work that
+starts 1,200 of them drove it to 236, while its containers used the six processors that they may have. So now it measures
+the share of all processors in use. Six of 32 can never look like an overload, and the same work passes undisturbed.
+
+**Work that fills its own container is not a disturbance.** The kernel's log says which limit was hit. A piece that takes more than its
+4 GB fails every time, and that is its own fault.
 
 **What the score says about made-up verifiers,** with 380 wrong and 450 correct pieces in 150 tasks:
 
@@ -76,9 +100,13 @@ container image, Python and two packages. Each start compares them all, and refu
 | Calls 224 of the 450 correct pieces "done" | Not confirmed. With 225 it is | Both |
 | Calls everything "unproven" | Not confirmed | Not confirmed |
 
-**The locks,** tested the same way: a killed run goes on after the last finished task. A changed prompt, setting, task, label or
-scoring code is refused, and so is a score before the end. We put 16 faults into the scoring and the locks, one at a time, and the
-tests noticed each.
+| Perfect, but the set has no correct pieces | Refused when sealed, and not confirmed | Both |
+| Perfect, but it cannot judge 3 tasks | Confirmed | Confirmed |
+| Perfect, but it cannot judge 4 tasks | Not confirmed | Not confirmed |
+
+**The locks,** tested the same way: a killed run goes on after the last finished task. A changed prompt, setting, task, label, result or scoring code is
+refused, and so is a change to the schedule without a published note, or a score before the end. We put 51 faults into the scoring, the locks
+and the waiting, one at a time, and the tests notice each. Three of them were only noticed after we had added tests.
 
 ## Plan for the sealed run
 
@@ -99,6 +127,9 @@ another test by task. The owner chose 150, replaced that test, and added the rul
   wrong pieces the agents gave. Counts only, and nobody opens the tasks.
 - **Code reads the transcripts of the sessions,** for any use of files or the web outside their folder. If a session looked at this project, its tasks
   are thrown out.
+- [`authors.py`](authors.py) starts them. Each works in an empty folder outside of the home folder, may run Python and nothing else, and cannot open
+  the home folder with its file tools or reach the web. We tried that on a session without a task: all five attempts were refused. Its Python code
+  could still look elsewhere, and that is what the check of the transcripts is for. What they hand in has [this form](how-to-hand-in.md).
 - We see only counts until the run is over. The set stays out of the repository until then, and is published after.
 
 ### What is in it
@@ -113,7 +144,7 @@ another test by task. The owner chose 150, replaced that test, and added the rul
 | Own mistakes that no approved example catches | At least 20 |
 | All wrong pieces that no approved example catches | At least 40 |
 | Tasks with an endless loop among the wrong pieces | At least 10 |
-| Correct pieces | 3 from each task, of which one by an agent if there is one |
+| Correct pieces | 3 from each task, of which one by an agent if there is one. At least 400, and 75 by agents |
 | Larger tasks, with 3 to 6 files | 12, **reported apart** and not part of the claim |
 
 - **Which pieces are used is drawn by lot** where a task has more than three. If an agent gives the same work twice, it counts once.
@@ -172,7 +203,8 @@ From [`chance.py`](chance.py), 4,000 made-up runs each, with both tests. "Clumps
 - **Each start compares every fingerprint** of the setup and the set. If one differs, it stops and does nothing.
 - **No score and no verdict is shown until everything is done.** The program only prints how many tasks are finished. A
   scoring step refuses to run before the last one.
-- If a fault in the script stops it, the fix may not touch the frozen setup. It is described here, and no finished task runs again.
+- If a fault in the schedule stops it, it is repaired by a published note with the exact change, and no finished task runs again. **The verifier is
+  never repaired.**
 - It gives way to other work on the machine, so it may take several nights.
 
 ### Proof of the order
@@ -182,7 +214,11 @@ Each of these is pushed, and we check that it has landed, before the next begins
 1. This plan, the prediction and both briefs, before any task is written.
 2. The result of the retry and the fingerprint of the frozen setup.
 3. The fingerprint of the finished set with its counts, before the verifier sees it.
-4. The score.
+4. After each night, the fingerprints of the finished results, without a verdict.
+5. The score.
+
+The run refuses to start if the setup, the set or a repair is not on GitHub as it is here. Until the first sealed task runs, the setup may still be
+changed by a dated note. After that it may not.
 
 **Nothing learned from other work changes the frozen setup until the score is published.**
 

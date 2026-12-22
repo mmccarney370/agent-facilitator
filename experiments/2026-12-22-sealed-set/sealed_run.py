@@ -1,10 +1,16 @@
 """Runs the frozen verifier on the sealed set, once. See the README.
 
-    python sealed_run.py freeze    # writes down every fingerprint of the setup, before any task
-    python sealed_run.py check     # says whether the setup is still the frozen one
-    python sealed_run.py seal      # writes down the fingerprints of the set, if it is as planned
-    python sealed_run.py run       # goes on after the last finished task. Shows no result
-    python sealed_run.py score     # refuses until every task is finished
+    python sealed_run.py freeze         # writes down every fingerprint, before any task exists
+    python sealed_run.py check          # says whether everything is still as frozen
+    python sealed_run.py seal           # writes down the fingerprints of the set, if as planned
+    python sealed_run.py run            # goes on after the last finished task. Shows no result
+    python sealed_run.py publish PLACE  # writes the hashes of the finished results there, to push
+    python sealed_run.py repair WHY     # notes a change to this file, with the change itself
+    python sealed_run.py score          # refuses until all is finished and its hashes are pushed
+
+The verdicts and the score come from `sealed_verifier.py`, which never changes after the freeze.
+This file says when a task runs, waits for other work, and saves. It may change, by a published
+note.
 
 The answer key is another file. `seal` counts what is in it and `score` uses it. `run` only
 compares its fingerprint, and gives the verifier nothing from it.
@@ -13,137 +19,69 @@ compares its fingerprint, and gives the verifier nothing from it.
 from __future__ import annotations
 
 import asyncio
-import hashlib
-import importlib.metadata
+import contextlib
+import difflib
+import errno
 import json
 import os
-import platform
+import re
 import subprocess
 import sys
 import time
-from collections import Counter
-from collections.abc import Callable, Coroutine, Iterable
+import traceback
+from collections.abc import Callable, Coroutine
+from datetime import datetime
 from functools import partial
 from pathlib import Path
 from typing import Any
 
 import aiohttp
+import sealed_verifier as v
+from sealed_verifier import Row, differences, sha
 
-from facilitator.core.bars import surely_below
-from facilitator.verify import reviewer, second, trials, verdict
-from facilitator.verify.evidence import Files, RequirementCheck, run_requirement_checks
-from facilitator.verify.reviewer import Ask, ollama, write_checks
-from facilitator.verify.second import meets_examples, with_opinion, write_solution, write_trial
-from facilitator.verify.step import Requirement, Step, digest
-from facilitator.verify.verdict import Ran, State, Verdict, ending, settle
-from facilitator.workspace.sandbox import IMAGE
+from facilitator.verify import evidence, trials
+from facilitator.verify.reviewer import ollama
 
-HERE = Path(__file__).parent
-ROOT = HERE.parents[1]
 SET = Path.home() / ".local/share/agent-facilitator/sealed-set"
-URL = "http://127.0.0.1:11435"
-MODEL, CONTEXT = "nemotron-cascade-3:30b", 32768
-SEEDS = (1, 2, 3)  # Each is one group of checks, one second solution and one trial.
-PARALLEL = 3
 MAX_CELSIUS = 78
-MOST_LOAD = 0.75  # Of the processors. Above it, a time limit could change a verdict.
-RULES = ("strict", "main", "checks alone")  # The first one is the rule that counts.
-Row = dict[str, Any]
-SMALL_TASKS, MOST_WRONG, MOST_CORRECT = 150, 3, 3
-# The least of each kind among the wrong pieces of the small tasks, from the plan.
-LEAST = {"wrong": 375, "past the examples": 40, "own past the examples": 20, "loop tasks": 10}
+# Shares of all processors in use. Above the first nothing starts. Above the second there is no room
+# for our containers, and a time limit could change a verdict. They can use 6 processors at most, so
+# they cannot reach either alone. The load average is no measure: work with many processes drives it
+# up without using more.
+CALM, FULL, WINDOW = 0.75, 0.94, 10
+# GB of memory that other programs could still take. The model needs about 11. Three containers may
+# take 12, so what starts with ROOM cannot get below SHORT alone.
+LEAST_FREE, ROOM, SHORT = 10, 24, 8
+ALERT_AFTER = 6 * 3600
+TRIES, OUTAGES = 2, 5
+FULL_DISK = (errno.ENOSPC, errno.EDQUOT, errno.ENOMEM, errno.EMFILE, errno.ENFILE)
 
 
-# The setup, and whether it is still the same
+def read(name: str) -> Any:
+    return json.loads((SET / name).read_bytes())
 
 
-def sha(data: bytes | str) -> str:
-    return hashlib.sha256(data.encode() if isinstance(data, str) else data).hexdigest()
+def put(path: Path, value: Any) -> None:
+    """The file is either complete or not there."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(value, indent=1) + "\n")
+    part.replace(path)
 
 
-def code_files() -> list[Path]:
-    source = ROOT / "src" / "facilitator"
-    others = [source / "core" / "bars.py", source / "workspace" / "sandbox.py"]
-    return [*sorted((source / "verify").glob("*.py")), *others, HERE / "chance.py", Path(__file__)]
+def now() -> str:
+    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
-def code_prints() -> dict[str, str]:
-    return {str(path.relative_to(ROOT)): sha(path.read_bytes()) for path in code_files()}
+# The locks
 
 
-def server_settings() -> dict[str, str]:
-    """The settings of our own server, from its process. Nothing else in there is kept."""
-    found = {}
-    for folder in Path("/proc").glob("[0-9]*"):
-        try:
-            command = (folder / "cmdline").read_bytes().split(b"\0")
-            if b"agent-facilitator" not in command[0] or b"serve" not in command:
-                continue
-            for item in (folder / "environ").read_bytes().split(b"\0"):
-                name, _, value = item.decode().partition("=")
-                if name.startswith("OLLAMA_") and name not in ("OLLAMA_MODELS", "OLLAMA_HOST"):
-                    found[name] = value
-        except OSError:
-            continue
-    return dict(sorted(found.items()))
-
-
-def image_id() -> str:
-    done = subprocess.run(
-        ["docker", "image", "inspect", IMAGE, "--format", "{{.Id}}"],
-        check=True, capture_output=True, text=True,
-    )  # fmt: skip
-    return done.stdout.strip()
-
-
-async def setup(http: aiohttp.ClientSession) -> Row:
-    async def get(path: str) -> Row:
-        async with http.get(f"{URL}{path}") as reply:
-            reply.raise_for_status()
-            found: Row = await reply.json()
-            return found
-
-    models = (await get("/api/tags"))["models"]
-    async with http.post(f"{URL}/api/show", json={"model": MODEL}) as reply:
-        shown = await reply.json()
-    prompts = {
-        "checks": vars(reviewer)["_WRITE"],
-        "second solution": vars(second)["_SOLVE"],
-        "trial": vars(second)["_TRY"],
-    }
-    return {
-        "model": {
-            "name": MODEL,
-            "digest": next(one["digest"] for one in models if one["name"] == MODEL),
-            "template": sha(shown.get("template", "")),
-            "parameters": sha(shown.get("parameters", "")),
-        },
-        "server": {"version": (await get("/api/version"))["version"], **server_settings()},
-        "settings": {
-            "think": True, "context": CONTEXT, "temperature": 0.6, "longest reply": 20000,
-            "seeds": list(SEEDS), "seed added when asked again": second.AGAIN,
-            "cases of each trial": trials.SEEDS, "least share compared": trials.MIN_COMPARED,
-            "seconds before it counts as stuck": trials.LONG,
-            "most load": MOST_LOAD,
-            "groups that must have checks": verdict.MIN_GROUPS, "rule that counts": RULES[0],
-        },
-        "prompts": {name: sha(text) for name, text in prompts.items()},
-        "code": code_prints(),
-        "container": image_id(),
-        "python": platform.python_version(),
-        "packages": {name: importlib.metadata.version(name) for name in ("aiohttp", "pydantic")},
-    }  # fmt: skip
-
-
-def differences(old: Any, new: Any, where: str = "") -> list[str]:
-    if isinstance(old, dict) and isinstance(new, dict):
-        names = dict.fromkeys([*old, *new])
-        return [d for n in names for d in differences(old.get(n), new.get(n), f"{where}/{n}")]
-    return [] if old == new else [f"{where}: {old!r} was frozen, and now it is {new!r}"]
+def own_print() -> str:
+    return sha(Path(__file__).read_bytes())
 
 
 def frozen() -> Row:
-    found: Row = json.loads((HERE / "setup.json").read_text())
+    found: Row = json.loads((v.HERE / "setup.json").read_text())
     return found
 
 
@@ -153,204 +91,213 @@ def refuse(changed: list[str]) -> None:
 
 
 async def must_be_frozen(http: aiohttp.ClientSession) -> None:
-    refuse(differences(frozen(), await setup(http)))
+    refuse(differences(frozen()["verifier"], await v.setup(http)))
+    must_be_noted()
+
+
+def repairs() -> list[Row]:
+    path = v.HERE / "repairs.json"
+    return json.loads(path.read_text()) if path.exists() else []
+
+
+def kept(fingerprint: str) -> str:
+    """This file as it was then. A copy is kept at the freeze and at each repair."""
+    text = (SET / "schedule" / f"{fingerprint}.py").read_text()
+    if sha(text) != fingerprint:
+        raise SystemExit("a kept copy of the schedule was changed")
+    return text
+
+
+def keep() -> str:
+    text = Path(__file__).read_text()
+    path = SET / "schedule" / f"{sha(text)}.py"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return sha(text)
+
+
+def change(old: str, new: str) -> str:
+    before, after = (kept(one).splitlines(keepends=True) for one in (old, new))
+    return "".join(difflib.unified_diff(before, after, "before", "after"))
+
+
+def must_be_noted() -> None:
+    """This file is the frozen one, or every change since then is noted in full."""
+    last = frozen()["schedule"]
+    for one in repairs():
+        if one["from"] != last or not one["why"] or one["change"] != change(last, one["to"]):
+            raise SystemExit("the notes on repairs do not follow from the frozen file")
+        last = one["to"]
+    if own_print() != last:
+        raise SystemExit("sealed_run.py was changed without a note")
+
+
+def repair(why: str) -> None:
+    notes = repairs()
+    last = notes[-1]["to"] if notes else frozen()["schedule"]
+    if own_print() == last or not why.strip():
+        raise SystemExit("nothing was changed, or it does not say why")
+    row = {"when": now(), "why": why, "from": last, "to": keep()}
+    put(v.HERE / "repairs.json", [*notes, row | {"change": change(last, row["to"])}])
+    print("noted. Push repairs.json before the next run")
+
+
+def git(*args: str) -> str:
+    done = subprocess.run(
+        ["git", "-C", str(v.ROOT), *args], check=True, capture_output=True, text=True, timeout=120
+    )
+    return done.stdout
+
+
+def fetch() -> None:
+    git("fetch", "--quiet", "origin", "main")
+
+
+def pushed(name: str) -> list[str]:
+    """Every version of a file of this experiment on GitHub, the newest first."""
+    path = f"{v.HERE.relative_to(v.ROOT)}/{name}"
+    commits = git("log", "--format=%H", "FETCH_HEAD", "--", path).split()
+    return [git("show", f"{commit}:{path}") for commit in commits]
+
+
+def must_be_pushed() -> None:
+    """What was promised before the run is on GitHub, as it is here."""
+    fetch()
+    for name in ("setup.json", "set.json", "repairs.json"):
+        path = v.HERE / name
+        if path.exists() and pushed(name)[:1] != [path.read_text()]:
+            raise SystemExit(f"{name} is not on GitHub as it is here")
 
 
 def fingerprints() -> dict[str, str]:
     """Of the set and the frozen setup, as they are now."""
-    files = (SET / "tasks.json", SET / "key.json", HERE / "setup.json")
+    files = (SET / "tasks.json", SET / "key.json", v.HERE / "setup.json")
     return {path.name: sha(path.read_bytes()) for path in files}
 
 
 def must_be_sealed() -> dict[str, str]:
-    published = json.loads((HERE / "set.json").read_text())["fingerprints"]
-    now = fingerprints()
-    for name, value in now.items():
+    published = json.loads((v.HERE / "set.json").read_text())["fingerprints"]
+    found = fingerprints()
+    for name, value in found.items():
         if value != published[name]:
             raise SystemExit(f"{name} is not the sealed one")
-    return now
-
-
-def read(name: str) -> Any:
-    return json.loads((SET / name).read_bytes())
-
-
-# The set
-
-
-def counts(pieces: Iterable[Row]) -> Row:
-    """What the plan asks for, counted over the wrong pieces of the small tasks."""
-    wrong = [piece for piece in pieces if not piece["correct"] and not piece["large"]]
-    own = [piece for piece in wrong if piece["source"] != "planted"]
-    return {
-        "wrong": len(wrong),
-        "own": len(own),
-        "agents": dict(sorted(Counter(piece["source"] for piece in own).items())),
-        "past the examples": sum(piece["past the examples"] for piece in wrong),
-        "own past the examples": sum(piece["past the examples"] for piece in own),
-        "loop tasks": len({piece["task"] for piece in wrong if piece["endless"]}),
-    }
-
-
-def short_of(found: Row) -> list[str]:
-    """Where the set has less than the plan asks for."""
-    short = [f"{name}: {found[name]} of {least}" for name, least in LEAST.items()
-             if found[name] < least]  # fmt: skip
-    if found["own"] * 2 < found["wrong"]:
-        short.append(f"an agent's own: {found['own']} of {found['wrong']}, and it has to be half")
-    if len(found["agents"]) < 2:
-        short.append("the agents' own mistakes come from fewer than two agents")
-    return short
-
-
-def malformed(tasks: list[Row], key: dict[str, Row]) -> list[str]:
-    wrong = []
-    ids = [name for task in tasks for name in task["work"]]
-    if len(set(ids)) != len(ids) or set(ids) != set(key):
-        wrong.append("the pieces and the answer key do not match one to one")
-        return wrong
-    if len({task["name"] for task in tasks}) != len(tasks):
-        wrong.append("two tasks have the same name")
-    small = 0
-    for task in tasks:
-        mine = [key[name] for name in task["work"]]
-        if any(piece["task"] != task["name"] for piece in mine):
-            wrong.append(f"{task['name']}: the key names another task")
-        if len({piece["large"] for piece in mine}) != 1:
-            wrong.append(f"{task['name']}: has to be small or large, with at least one piece")
-        elif not mine[0]["large"]:
-            small += 1
-            bad = sum(not piece["correct"] for piece in mine)
-            if bad > MOST_WRONG or len(mine) - bad > MOST_CORRECT:
-                wrong.append(f"{task['name']}: too many pieces")
-        if not all(item["example"] for item in task["requirements"]):
-            wrong.append(f"{task['name']}: a requirement has no approved example")
-    if small != SMALL_TASKS:
-        wrong.append(f"{small} small tasks, and the plan has {SMALL_TASKS}")
-    return wrong
+    return found
 
 
 def seal() -> None:
-    if (HERE / "set.json").exists():
+    if (v.HERE / "set.json").exists():
         raise SystemExit("it is sealed already")
     if (SET / "results").exists():
         raise SystemExit("there are results already")
     tasks, key = read("tasks.json"), read("key.json")
-    found = counts(key.values())
-    if wrong := malformed(tasks, key) + short_of(found):
+    found = v.counts(key.values())
+    if wrong := v.malformed(tasks, key) + v.short_of(found):
         raise SystemExit("not what the plan asks for:\n" + "\n".join(wrong))
-    found["tasks"], found["correct"] = len(tasks), sum(piece["correct"] for piece in key.values())
-    row = {"fingerprints": fingerprints(), "counts": found}
-    (HERE / "set.json").write_text(json.dumps(row, indent=2) + "\n")
+    row = {"fingerprints": fingerprints(), "counts": found | {"tasks": len(tasks)}}
+    put(v.HERE / "set.json", row)
     print(json.dumps(row, indent=2))
 
 
-# One task
+# The results. Each has a number and not a name in what is published, and its verdict is not shown
 
 
-def step_of(task: Row) -> Step:
-    return Step(task["goal"], tuple(Requirement(**item) for item in task["requirements"]))
+def result(number: int) -> Path:
+    return SET / "results" / f"{number:03}.json"
 
 
-async def write(ask: Ask, step: Step, before: Files) -> Row:
-    """Everything the model writes for a task. It never sees the work."""
-    replies: list[Row] = []
-
-    async def also(prompt: str, schema: Any, seed: int) -> Row:
-        replies.append({"seed": seed, "reply": None})
-        found = await ask(prompt, schema, seed)
-        replies[-1]["reply"] = found
-        return found
-
-    checks, solutions, scripts = [], [], []
-    for seed in SEEDS:
-        kept, _ = await write_checks(also, step, before, seed)
-        checks.append([vars(check) for check in kept])
-        solutions.append(await write_solution(also, step, before, seed))
-        scripts.append(await write_trial(also, step, before, seed))
-    return {"checks": checks, "solutions": solutions, "trials": scripts, "replies": replies}
+def hashes() -> dict[str, Row]:
+    path = SET / "hashes.json"
+    return json.loads(path.read_text()) if path.exists() else {}
 
 
-async def verify(task: Row, written: Row) -> dict[str, Row]:
-    """The verdict on each piece of work under every rule. No model is involved."""
-    gate, step, before = asyncio.Semaphore(PARALLEL), step_of(task), task["files"]
-    examples = [RequirementCheck(item.id, item.example) for item in step.requirements]
-    groups = [[RequirementCheck(**one) for one in group] for group in written["checks"]]
-    every = [("owner", 0, one) for one in examples]
-    every += [
-        ("model", seed, one) for seed, part in zip(SEEDS, groups, strict=True) for one in part
-    ]
-
-    async def outcomes(files: Files) -> list[Any]:
-        # Each group in its own container, as in a session.
-        found = []
-        for part in (examples, *groups):
-            async with gate:
-                found += await run_requirement_checks(files, part)
-        return found
-
-    usable = [
-        files for files in written["solutions"] if files and await meets_examples(files, examples)
-    ]
-    codes = [code for files in usable for name, code in files.items() if name.endswith(".py")]
-    scripts = [code for code in written["trials"] if code]
-    numbers = trials.numbers_in(step.brief(), codes)
-
-    async def tried(files: Files) -> trials.Runs:
-        async with gate:
-            return await trials.run_trials(files, scripts, numbers)
-
-    others = await asyncio.gather(*map(tried, usable)) if scripts else []
-    old = await outcomes(before)
-
-    async def piece(files: Files) -> Row:
-        new = await outcomes(files)
-        ran = [
-            Ran(
-                requirement=one.requirement, check=digest(one.code), source=source, group=group,  # type: ignore[arg-type]
-                before=ending(was), after=ending(now),
-            )
-            for (source, group, one), was, now in zip(every, old, new, strict=True)
-        ]  # fmt: skip
-        if scripts:
-            async with gate:
-                opinion, _ = await trials.judge(files, scripts, numbers, others)
-        else:
-            opinion = trials.Opinion(0)
-        return {
-            "states": {rule: state(step, ran, opinion, rule) for rule in RULES},
-            "example fails": any(o.source == "owner" and o.after != "passed" for o in ran),
-            "opinion": opinion.state, "why": opinion.why, "late": opinion.late,
-            "solutions": opinion.solutions, "compared": opinion.compared, "total": opinion.total,
-            "shortest": [vars(case) for case in opinion.cases[:1]],
-            "ran": [one.model_dump() for one in ran],
-        }  # fmt: skip
-
-    names = list(task["work"])
-    found = await asyncio.gather(*(piece(task["work"][name]) for name in names))
-    return dict(zip(names, found, strict=True))
+def save(number: int, row: Row) -> None:
+    text = json.dumps(row, indent=1) + "\n"
+    put(SET / "hashes.json", hashes() | {str(number): {"sha256": sha(text), "finished": now()}})
+    path = result(number)
+    part = path.with_suffix(".part")
+    part.write_text(text)
+    part.replace(path)  # A task is either finished or not there.
 
 
-def state(step: Step, ran: Iterable[Ran], opinion: trials.Opinion, rule: str) -> State:
-    """`strict` is the rule of a real project. `main` is the one of the last run."""
-    strict = rule == "strict"
-    found = settle(step, list(ran)) if strict else without_groups(step, list(ran))
-    if rule == "checks alone":
-        return found
-    return with_opinion(Verdict(found, (), false_claim=False), opinion, strict=strict).state
+def finished(tasks: list[Row]) -> dict[str, Row]:
+    """The hashes of the finished tasks, if every result is still as it was saved."""
+    noted, found = hashes(), {}
+    for number in range(1, len(tasks) + 1):
+        if result(number).exists():
+            one = noted.get(str(number), {})
+            if one.get("sha256") != sha(result(number).read_bytes()):
+                raise SystemExit(f"result {number} is not as it was saved")
+            found[str(number)] = one
+    return found
 
 
-def without_groups(step: Step, ran: list[Ran]) -> State:
-    """The same rule, but one group with usable checks is enough, or the example alone."""
-    kept = verdict.MIN_GROUPS
-    try:
-        verdict.MIN_GROUPS = 0
-        return settle(step, ran)
-    finally:
-        verdict.MIN_GROUPS = kept
+def published_hashes() -> dict[str, Row]:
+    """The newest list on GitHub, if no earlier one said anything else."""
+    fetch()
+    versions = [json.loads(text) for text in pushed("hashes.json")]
+    if not versions:
+        return {}
+    for older in versions[1:]:
+        if any(versions[0].get(number) != one for number, one in older.items()):
+            raise SystemExit("the list of hashes on GitHub was changed afterwards")
+    return dict(versions[0])
 
 
-# The run
+def publish(place: Path) -> None:
+    must_be_sealed()
+    path = place / "hashes.json"
+    found = finished(read("tasks.json"))
+    for number, one in (json.loads(path.read_text()) if path.exists() else {}).items():
+        if found.get(number) != one:
+            raise SystemExit(f"result {number} is not the one that was published")
+    put(path, found)
+    print(f"{len(found)} hashes are in {path}")
+
+
+# Giving way
+
+
+class Disturbed(Exception):
+    """Something outside of the work may have changed what it did."""
+
+
+class Waiting:
+    """How long a task has waited and for what. Tells the owner when that gets long."""
+
+    def __init__(self) -> None:
+        self.begin(0)
+
+    def begin(self, number: int) -> None:
+        self.number, self.alerts = number, 0
+        self.reasons: dict[str, float] = {}
+
+    def add(self, reason: str, seconds: float) -> None:
+        self.reasons[reason] = self.reasons.get(reason, 0) + seconds
+        total = sum(self.reasons.values())
+        so_far = {name: round(number) for name, number in self.reasons.items()}
+        status = {"task": self.number, "waits for": reason, "at": now(), "seconds so far": so_far}
+        put(SET / "status.json", status)
+        if total >= ALERT_AFTER * (self.alerts + 1):
+            self.alerts += 1
+            longest = sorted(self.reasons.items(), key=lambda one: -one[1])
+            parts = ", ".join(f"{k} {n / 3600:.1f} h" for k, n in longest)
+            alert(f"task {self.number} has waited {total / 3600:.1f} hours: {parts}")
+
+    async def nap(self, reason: str, seconds: float = 15) -> None:
+        began = time.monotonic()
+        await asyncio.sleep(seconds)
+        self.add(reason, time.monotonic() - began)
+
+
+def alert(text: str) -> None:
+    """On the desktop, in a file, and in the output, where the session that watches passes it on."""
+    print(f"ALERT {text}", flush=True)
+    with (SET / "alerts.txt").open("a") as file:
+        file.write(f"{now()} {text}\n")
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        subprocess.run(
+            ["notify-send", "--urgency=critical", "Sealed run", text], timeout=10, check=False
+        )
 
 
 def nvidia(query: str) -> list[str]:
@@ -360,171 +307,268 @@ def nvidia(query: str) -> list[str]:
     return done.stdout.split("\n")[:-1]
 
 
-async def give_way(http: aiohttp.ClientSession) -> None:
-    """Wait while another program computes on the card or it is hot, and free its memory first."""
+def free_memory() -> float:
+    found = re.search(r"^MemAvailable: *(\d+)", Path("/proc/meminfo").read_text(), re.M)
+    assert found
+    return int(found[1]) / 2**20
+
+
+def processor_time() -> tuple[int, int]:
+    """How long all processors were in use since the machine started, and the time in all."""
+    found = [int(one) for one in Path("/proc/stat").read_text().split("\n", 1)[0].split()[1:9]]
+    return sum(found) - found[3] - found[4], sum(found)
+
+
+def share(old: tuple[int, int], new: tuple[int, int]) -> float:
+    return (new[0] - old[0]) / max(1, new[1] - old[1])
+
+
+async def unload(http: aiohttp.ClientSession) -> None:
+    with contextlib.suppress(aiohttp.ClientError):
+        async with http.post(f"{v.URL}/api/generate", json={"model": v.MODEL, "keep_alive": 0}):
+            pass
+
+
+async def give_way(http: aiohttp.ClientSession, waiting: Waiting) -> None:
+    """Before each question to the model: wait while other work needs the card or the memory."""
     freed = False
     while True:
-        others = [n for n in nvidia("--query-compute-apps=process_name") if "agent-facil" not in n]
-        if not others and int(nvidia("--query-gpu=temperature.gpu")[0]) < MAX_CELSIUS:
-            return
-        if others and not freed:
-            async with http.post(f"{URL}/api/generate", json={"model": MODEL, "keep_alive": 0}):
-                freed = True
-        await asyncio.sleep(15)
-
-
-async def quiet() -> None:
-    """Wait while other work keeps the processors busy."""
-    while os.getloadavg()[0] > MOST_LOAD * (os.cpu_count() or 1):  # noqa: ASYNC110
-        await asyncio.sleep(15)
-
-
-async def undisturbed(compare: Callable[[], Coroutine[Any, Any, Any]]) -> tuple[Any, list[float]]:
-    """Compare while the machine is quiet, and again if it was overloaded meanwhile.
-
-    That is decided by the load alone, before anybody has seen a verdict. The sixth time counts.
-    """
-    loads: list[float] = []
-    while True:
-        await quiet()
-        most = [os.getloadavg()[0]]
-
-        async def watch(most: list[float] = most) -> None:
-            while True:
-                await asyncio.sleep(5)
-                most.append(os.getloadavg()[0])
-
-        watcher = asyncio.create_task(watch())
         try:
-            found = await compare()
+            users = nvidia("--query-compute-apps=process_name")
+            hot = int(nvidia("--query-gpu=temperature.gpu")[0]) >= MAX_CELSIUS
+        except (OSError, IndexError, ValueError):
+            await waiting.nap("the card does not answer")
+            continue
+        loaded = any("agent-facil" in one for one in users)
+        if any("agent-facil" not in one for one in users):
+            reason = "other work on the card"
+        elif free_memory() < (LEAST_FREE if loaded else ROOM):
+            reason = "memory"
+        elif hot:
+            await waiting.nap("the card is hot")
+            continue
+        else:
+            return
+        if not freed:
+            await unload(http)
+            freed = True
+        await waiting.nap(reason)
+
+
+async def calm(waiting: Waiting, seconds: float = 5) -> None:
+    """Wait while other work keeps the processors busy."""
+    while True:
+        old = processor_time()
+        await asyncio.sleep(seconds)
+        if share(old, processor_time()) <= CALM:
+            return
+        await waiting.nap("the processors are busy")
+
+
+async def room(http: aiohttp.ClientSession, waiting: Waiting) -> None:
+    """Before a comparison: calm processors, and memory for our containers."""
+    while True:
+        await calm(waiting)
+        if free_memory() >= ROOM:
+            return
+        await unload(http)
+        await asyncio.sleep(3)
+        if free_memory() >= ROOM:
+            continue
+        await waiting.nap("memory")
+
+
+def said(*command: str) -> str:
+    return subprocess.run(command, capture_output=True, text=True, timeout=60).stdout
+
+
+def docker_since() -> str:
+    return said("systemctl", "show", "docker", "-p", "ActiveEnterTimestampMonotonic")
+
+
+def killed_since(moment: float) -> bool:
+    """Did the computer end a program because it had no memory left?
+
+    Work that takes more than its own container may have is ended too. That is its own fault,
+    happens every time, and does not count here.
+    """
+    since = f"--since=@{int(moment)}"
+    kernel = said("journalctl", "-k", since, "--no-pager", "-o", "cat")
+    guard = said("journalctl", "-u", "systemd-oomd", since, "--no-pager", "-o", "cat")
+    lines = [one for one in kernel.split("\n") if "oom-kill:constraint=" in one]
+    return any("CONSTRAINT_MEMCG" not in one for one in lines) or "Killed" in guard
+
+
+async def watch(broken: list[str]) -> None:
+    """Ends with `Disturbed` as soon as memory or processors run short, or something broke."""
+    seen = [processor_time()]
+    while True:
+        await asyncio.sleep(1)
+        if broken:
+            raise Disturbed(broken[0])
+        if free_memory() < SHORT:
+            raise Disturbed("memory")
+        seen = [*seen, processor_time()][-WINDOW - 1 :]
+        if len(seen) > WINDOW and share(seen[0], seen[-1]) > FULL:
+            raise Disturbed("the processors are busy")
+
+
+@contextlib.contextmanager
+def docker_is_heard(broken: list[str]) -> Any:
+    """A container that Docker could not start must not look like work that failed."""
+    real: Any = vars(evidence)["_run"]
+
+    async def heard(*args: Any, **more: Any) -> tuple[int, str]:
+        code, output = await real(*args, **more)
+        if code == 125:  # Docker's own, and not from what ran inside.
+            broken.append("Docker")
+            await asyncio.Event().wait()  # Until the comparison is stopped.
+        return code, output
+
+    places: tuple[Any, ...] = (evidence, trials)
+    for place in places:
+        place._run = heard
+    try:
+        yield
+    finally:
+        for place in places:
+            place._run = real
+
+
+async def undisturbed(
+    compare: Callable[[], Coroutine[Any, Any, Any]], http: aiohttp.ClientSession, waiting: Waiting
+) -> tuple[Any, list[str]]:
+    """Compare, and again if anything outside disturbed it. A disturbed comparison never counts.
+
+    Only the state of the machine decides that. Nobody has seen a verdict, and it is thrown away.
+    """
+    reasons: list[str] = []
+    while True:
+        await room(http, waiting)
+        began, moment, docker = time.monotonic(), time.time(), docker_since()
+        broken: list[str] = []
+        before = asyncio.all_tasks()
+        work, watcher = asyncio.create_task(compare()), asyncio.create_task(watch(broken))
+        try:
+            with docker_is_heard(broken):
+                await asyncio.wait((work, watcher), return_when=asyncio.FIRST_COMPLETED)
+            # Also if the comparison broke, because that may be the reason.
+            if broken or killed_since(moment):
+                raise Disturbed(broken[0] if broken else "memory")
+            if docker_since() != docker:
+                raise Disturbed("Docker")
+            if watcher.done():
+                watcher.result()
+            return work.result(), reasons
+        except Disturbed as why:
+            reasons.append(str(why))
+            waiting.add(f"disturbed: {why}", time.monotonic() - began)
         finally:
-            watcher.cancel()
-        loads.append(max(most))
-        if loads[-1] <= (os.cpu_count() or 1) or len(loads) == 6:
-            return found, loads
+            # With every container that is still at work.
+            left = asyncio.all_tasks() - before
+            for one in left:
+                one.cancel()
+            await asyncio.gather(*left, return_exceptions=True)
+        await waiting.nap(reasons[-1])
+
+
+# The run
+
+
+def outage(error: Exception) -> bool:
+    """Is it the model server, Docker or the disk, and not the task?"""
+    if isinstance(error, aiohttp.ClientError | TimeoutError | subprocess.SubprocessError):
+        return True
+    return isinstance(error, MemoryError) or (
+        isinstance(error, OSError) and error.errno in FULL_DISK
+    )
+
+
+async def healthy(http: aiohttp.ClientSession, waiting: Waiting) -> None:
+    while True:
+        try:
+            async with http.get(f"{v.URL}/api/version") as reply:
+                reply.raise_for_status()
+            v.image_id()
+            return
+        except (aiohttp.ClientError, TimeoutError, OSError, subprocess.SubprocessError):
+            await waiting.nap("the model server or Docker is down", 60)
+
+
+async def judge(http: aiohttp.ClientSession, number: int, task: Row, waiting: Waiting) -> Row:
+    """The result of one task. If it breaks the verifier twice, nothing about it is proven."""
+    model = ollama(http, v.URL, v.MODEL, think=True, context=v.CONTEXT)
+
+    async def ask(prompt: str, schema: Row, seed: int) -> Row:
+        await give_way(http, waiting)
+        await calm(waiting)
+        return await model(prompt, schema, seed)
+
+    noted = SET / "tries" / f"{number:03}.json"
+    tries: list[str] = json.loads(noted.read_text()) if noted.exists() else []
+    began, outages = time.monotonic(), 0
+    row: Row = {"task": task["name"], "schedule": own_print()}
+    while len(tries) < TRIES:
+        try:
+            await healthy(http, waiting)
+            await must_be_frozen(http)
+            row["fingerprints"] = must_be_sealed()
+            written = await v.write(ask, v.step_of(task), task["files"])
+            work, disturbed = await undisturbed(partial(v.verify, task, written), http, waiting)
+            await healthy(http, waiting)
+            await must_be_frozen(http)  # Nothing was changed meanwhile either.
+            must_be_sealed()
+            row |= {"written": written, "work": work, "disturbed": disturbed}
+            break
+        except Exception as error:
+            if outage(error) and outages < OUTAGES:
+                outages += 1
+                await waiting.nap("the model server or Docker failed", 60)
+                continue
+            tries.append("".join(traceback.format_exception(error)))
+            put(noted, tries)
+    else:
+        row |= {"work": v.lost(task), "lost": tries, "fingerprints": must_be_sealed()}
+    row["waited"] = {reason: round(seconds) for reason, seconds in waiting.reasons.items()}
+    return row | {"seconds": round(time.monotonic() - began)}
 
 
 async def run() -> None:
     os.nice(15)
-    results = SET / "results"
-    results.mkdir(exist_ok=True)
+    if not said("journalctl", "-k", "-n", "1", "-o", "cat").strip():
+        raise SystemExit("the log of the kernel cannot be read, so a kill would go unnoticed")
+    waiting = Waiting()
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=4 * 3600)) as http:
         await must_be_frozen(http)
-        prints = must_be_sealed()
+        must_be_sealed()
+        must_be_pushed()
         tasks: list[Row] = read("tasks.json")
-        model = ollama(http, URL, MODEL, think=True, context=CONTEXT)
-
-        async def ask(prompt: str, schema: Row, seed: int) -> Row:
-            await give_way(http)
-            await quiet()
-            return await model(prompt, schema, seed)
-
-        for task in tasks:
-            saved = results / f"{task['name']}.json"
-            if saved.exists():
+        (SET / "results").mkdir(exist_ok=True)
+        done = len(finished(tasks))
+        for number, task in enumerate(tasks, 1):
+            if result(number).exists():
                 continue
-            began = time.monotonic()
-            written = await write(ask, step_of(task), task["files"])
-            work, loads = await undisturbed(partial(verify, task, written))
-            row = {"task": task["name"], "written": written, "work": work, "loads": loads}
-            row["fingerprints"] = prints
-            row["seconds"] = round(time.monotonic() - began)
-            part = saved.with_suffix(".part")
-            part.write_text(json.dumps(row, indent=1) + "\n")
-            part.replace(saved)  # A task is either finished or not there.
-            print(f"{len(list(results.glob('*.json')))} of {len(tasks)} finished", flush=True)
-
-
-# The score
-
-
-def by_task(tasks: Iterable[tuple[int, int]]) -> float:
-    sys.path.insert(0, str(HERE))
-    from chance import by_task as bet
-
-    return bet(list(tasks))
+            waiting.begin(number)
+            save(number, await judge(http, number, task, waiting))
+            done += 1
+            print(f"{done} of {len(tasks)} finished", flush=True)
 
 
 def score() -> None:
-    refuse(differences(frozen()["code"], code_prints(), "/code"))
+    refuse(differences(frozen()["verifier"]["code"], v.code_prints(), "/code"))
+    must_be_noted()
     prints = must_be_sealed()
-    tasks, results = read("tasks.json"), SET / "results"
-    if left := [task for task in tasks if not (results / f"{task['name']}.json").exists()]:
-        raise SystemExit(f"{len(left)} tasks are not finished, so nothing is shown")
-    key = read("key.json")
-    pieces: list[Row] = []
-    for task in tasks:
-        row = json.loads((results / f"{task['name']}.json").read_text())
-        if row["fingerprints"] != prints or set(row["work"]) != set(task["work"]):
-            raise SystemExit(f"the result of {task['name']} is from another set or setup")
-        pieces += [item | key[name] | {"id": name} for name, item in row["work"].items()]
-    small = [piece for piece in pieces if not piece["large"]]
-    show(small, "The small tasks, which the claim is about")
-    show([piece for piece in pieces if piece["large"]], "The larger tasks, apart")
-    claim(small)
-
-
-def count(pieces: list[Row], rule: str, *, correct: bool) -> Counter[str]:
-    return Counter(p["states"][rule] for p in pieces if p["correct"] == correct)
-
-
-def show(pieces: list[Row], title: str) -> None:
-    kinds: dict[str, Callable[[Row], bool]] = {
-        "all": lambda p: True,
-        "an agent's own": lambda p: p["source"] != "planted",
-        "planted": lambda p: p["source"] == "planted",
-        "no example catches it": lambda p: p["past the examples"],
-        "own, and no example catches it": lambda p: (
-            p["source"] != "planted" and p["past the examples"]
-        ),
-        "endless loop": lambda p: p["endless"],
-        **{f"by {who}": lambda p, who=who: p["source"] == who
-           for who in sorted({p["source"] for p in pieces} - {"planted"})},
-    }  # fmt: skip
-    print(f"\n## {title}\n")
-    print("| Rule | Wrong pieces | Caught | Unproven | Called done |\n|---|---|---|---|---|")
-    for rule in RULES:
-        for kind, inside in kinds.items():
-            if rule != RULES[0] and kind != "all":
-                continue
-            some = count([p for p in pieces if inside(p)], rule, correct=False)
-            cells = [some.total(), some["not_done"], some["unproven"], some["done"]]
-            print(f"| {rule}, {kind} | {' | '.join(map(str, cells))} |")
-    print("\n| Rule | Correct pieces | Rejected | Unproven | Called done |\n|---|---|---|---|---|")
-    for rule in RULES:
-        some = count(pieces, rule, correct=True)
-        cells = [some.total(), some["not_done"], some["unproven"], some["done"]]
-        print(f"| {rule} | {' | '.join(map(str, cells))} |")
-    for piece in pieces:
-        found = piece["states"][RULES[0]]
-        if found == ("not_done" if piece["correct"] else "done"):
-            what = "rejected, and correct" if piece["correct"] else "called done, and wrong"
-            print(f"- {what}: {piece['task']} {piece['id']} ({piece['source']})")
-
-
-def claim(pieces: list[Row]) -> bool:
-    rule = RULES[0]
-    wrong, right = (count(pieces, rule, correct=correct) for correct in (False, True))
-    tasks: dict[str, list[bool]] = {}
-    for piece in pieces:
-        if not piece["correct"]:
-            tasks.setdefault(piece["task"], []).append(piece["states"][rule] == "done")
-    money = by_task((len(missed), sum(missed)) for missed in tasks.values())
-    short = short_of(counts(pieces))
-    held = {
-        "the set has the wrong pieces that the plan asks for": not short,
-        "by piece, surely under 1 in 20 wrong called done":
-            surely_below(wrong["done"], wrong.total(), 1 / 20),
-        f"by task, the stake grew to {money:.1f} and has to reach 20": money >= 20,
-        "at least half of the wrong ones caught": wrong["not_done"] * 2 >= wrong.total(),
-        "at most 1 in 10 correct ones rejected": right["not_done"] * 10 <= right.total(),
-        "at least half of the correct ones called done": right["done"] * 2 >= right.total(),
-    }  # fmt: skip
-    print("\n## The claim\n")
-    for what, holds in held.items():
-        print(f"- {what}: {'yes' if holds else 'NO'}")
-    print(f"\nThe verifier is {'CONFIRMED' if all(held.values()) else 'NOT CONFIRMED'}")
-    return all(held.values())
+    tasks = read("tasks.json")
+    if left := len(tasks) - len(finished(tasks)):
+        raise SystemExit(f"{left} tasks are not finished, so nothing is shown")
+    must_be_pushed()
+    if published_hashes() != finished(tasks):
+        raise SystemExit("the results are not the ones whose hashes are on GitHub")
+    rows = [json.loads(result(number).read_text()) for number in range(1, len(tasks) + 1)]
+    for row in rows:
+        if row["fingerprints"] != prints:
+            raise SystemExit(f"the result of {row['task']} is from another set or setup")
+    v.report(tasks, read("key.json"), rows)
 
 
 async def freeze(*, write_it: bool) -> None:
@@ -533,22 +577,25 @@ async def freeze(*, write_it: bool) -> None:
             await must_be_frozen(http)
             print("the setup is the frozen one")
             return
-        if (HERE / "setup.json").exists():
+        if (v.HERE / "setup.json").exists():
             raise SystemExit("it is frozen already")
-        found = json.dumps(await setup(http), indent=2) + "\n"
-        (HERE / "setup.json").write_text(found)
-        print(f"frozen, fingerprint {sha(found)}")
+        put(v.HERE / "setup.json", {"verifier": await v.setup(http), "schedule": keep()})
+        print(f"frozen, fingerprint {sha((v.HERE / 'setup.json').read_bytes())}")
 
 
 if __name__ == "__main__":
-    stage = sys.argv[1] if len(sys.argv) == 2 else ""
-    if stage in ("freeze", "check"):
-        asyncio.run(freeze(write_it=stage == "freeze"))
-    elif stage == "run":
-        asyncio.run(run())
-    elif stage == "seal":
-        seal()
-    elif stage == "score":
-        score()
-    else:
-        raise SystemExit(__doc__)
+    match sys.argv[1:]:
+        case ["freeze" | "check" as stage]:
+            asyncio.run(freeze(write_it=stage == "freeze"))
+        case ["run"]:
+            asyncio.run(run())
+        case ["seal"]:
+            seal()
+        case ["publish", place]:
+            publish(Path(place))
+        case ["repair", why]:
+            repair(why)
+        case ["score"]:
+            score()
+        case _:
+            raise SystemExit(__doc__)
