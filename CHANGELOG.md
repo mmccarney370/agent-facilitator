@@ -26,7 +26,8 @@ Notable changes to this project are listed here.
 - "Done" now needs usable checks from at least two groups for each requirement, besides the owner's example.
 - A crash while checking the project record counts as a problem, so the owner is asked.
 - One rule for leaving shadow mode, in the code, the spec and the README: the setup passed the sealed set, and it earned
-  trust on this project with real stops and planted faults. Planting them is not built yet.
+  trust on this project with real stops and planted faults. `verify/plant.py` plants them, in
+  copies only. It has not been used on a real project.
 - `core/commands.py` checks a command before a person is asked to run it.
 
 ## 0.1.0 (21 December 2026)

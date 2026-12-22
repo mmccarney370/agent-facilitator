@@ -20,6 +20,7 @@ from facilitator.verify.evidence import (
     RequirementCheck,
     run_requirement_checks,
 )
+from facilitator.verify.plant import Piece, faults, with_stored_checks
 from facilitator.verify.step import Requirement, Step, digest, named
 from facilitator.verify.verdict import Checked, Ran, Verdict, ending, settle
 from facilitator.workspace.snapshots import Snapshots
@@ -161,3 +162,22 @@ async def test_a_check_whose_code_was_changed_is_not_run(tmp_path: Path) -> None
     next((tmp_path / "store" / "checks").iterdir()).write_text("pass")
     with pytest.raises(Exception, match="was changed"):
         await run.check_everything()
+
+
+async def test_faults_can_be_planted_in_the_work_that_the_record_calls_done(tmp_path: Path) -> None:
+    run = Run(tmp_path, plainly)
+    await run.session([{"a.py": ONE}, {"a.py": ONE + TWO}], [*PLAN.values()])
+    first, second = run.store.verified(run.charter, PLAN, run.snapshots)
+    assert (first.before["a.py"], first.after["a.py"]) == ("", ONE)
+    assert (second.before["a.py"], second.after["a.py"]) == (ONE, ONE + TWO)
+    # Only the step's own line is changed, and the stored checks can judge it.
+    assert {fault.line for fault in faults(second.before, second.after)} == {4}
+    piece = Piece(second.step, second.before, second.after, ())
+    judge = with_stored_checks(second.ran, second.codes, None)
+    if image_exists():
+        assert await judge(piece, second.after) == "done"
+        broken = {**second.after, "a.py": faults(second.before, second.after)[0].code}
+        assert await judge(piece, broken) == "not_done"
+    next((tmp_path / "store" / "checks").iterdir()).write_text("pass")
+    with pytest.raises(Exception, match="was changed"):
+        run.store.verified(run.charter, PLAN, run.snapshots)

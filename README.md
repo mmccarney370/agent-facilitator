@@ -269,7 +269,7 @@ sets a question, a prediction and a bar for each. Leaving shadow mode takes two 
   with 95% confidence.
 - **It can be trusted on your project:** it shows the same on faults planted in copies of your own verified work, and
   also does well on at least 20 correct and 17 wrong real stops. The [full rule](docs/two-shapes.md#shadow-mode-comes-first)
-  is in the code. Planting the faults is not built yet.
+  is in the code. Planting the faults is built and tested, and has not been used on a real project.
 
 | Milestone | What it adds | State |
 |---|---|---|

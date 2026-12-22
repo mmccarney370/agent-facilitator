@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import os
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from facilitator.core.history import Broken, History
 from facilitator.core.message import read
 from facilitator.core.record import FullPass, Recheck, Result, Sources, derive, read_commits
 from facilitator.policy.charter import Charter
-from facilitator.verify.evidence import CheckResult, RequirementCheck
+from facilitator.verify.evidence import CheckResult, Files, RequirementCheck
 from facilitator.verify.step import Step, digest
 from facilitator.verify.verdict import Checked, Ran, ending
 from facilitator.workspace.snapshots import Snapshots
@@ -21,6 +23,28 @@ Prove = Callable[[Path, Path], Awaitable[tuple[tuple[str, ...], tuple[str, ...]]
 
 def charter_text(charter: Charter | None) -> str:
     return charter.model_dump_json() if charter else "no charter"
+
+
+@dataclass(frozen=True)
+class Verified:
+    """One step that is done: the files before and after it, and the checks that it passed."""
+
+    step: Step
+    before: Files
+    after: Files
+    ran: tuple[Ran, ...]
+    codes: Mapping[str, str]  # The code of each check, by its digest.
+
+
+def _texts(folder: Path) -> dict[str, str]:
+    found = {}
+    for path in sorted(folder.rglob("*")):
+        if path.is_file() and not path.is_symlink():
+            try:
+                found[str(path.relative_to(folder))] = path.read_text()
+            except UnicodeDecodeError:
+                continue  # Not text, so no fault can be put there.
+    return found
 
 
 class Store:
@@ -69,6 +93,34 @@ class Store:
         seen = {read(commit.message).history for commit in commits} - {""}
         decisions = self.history.decisions(seen)
         return Sources(charter_text(charter), plan, decisions, commits, results, passes)
+
+    def verified(
+        self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots
+    ) -> list[Verified]:
+        """The steps that are done, each with its files and checks, to plant faults in copies."""
+        sources = self.sources(charter, plan, snapshots)
+        record, problems = derive(sources)
+        if problems:
+            raise Broken("; ".join(problems))
+        codes = self._all("checks")
+        found = []
+        for step in record.steps:
+            if step.status != "done":
+                continue
+            at = next(i for i, one in enumerate(sources.commits) if one.name == step.commit)
+            with TemporaryDirectory(prefix="facilitator-plant-") as temp:
+                texts = []
+                for name in ("before", "after"):
+                    folder = Path(temp, name)
+                    folder.mkdir()
+                    snapshots.write_tree(sources.commits[at - (name == "before")].tree, folder)
+                    texts.append(_texts(folder))
+            ran = sources.results[step.result].ran
+            wanted = {one.check: codes.get(one.check, "") for one in ran}
+            if any(digest(code) != name for name, code in wanted.items()):
+                raise Broken(f"the code of a check of {step.id} is gone or was changed")
+            found.append(Verified(plan[step.id], texts[0], texts[1], ran, wanted))
+        return found
 
     async def check_everything(
         self,
