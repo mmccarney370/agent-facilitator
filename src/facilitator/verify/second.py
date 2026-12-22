@@ -84,6 +84,26 @@ the task leaves open, such as the wording of a message.
 - Do not work out what the right answer is, and assert nothing."""
 
 
+def _tidy(code: str) -> str:
+    """The code without what the reply's wrapping left after its end: lone brackets or a fence.
+
+    It only touches code that does not parse, and never anything but such lines at the end.
+    Raises if it still does not parse.
+    """
+    lines = code.split("\n")
+    while True:
+        try:
+            ast.parse("\n".join(lines))
+        except (SyntaxError, ValueError):
+            if len(lines) < 2 or lines[-1].strip(' \t\r`}]"') != "":
+                break
+            lines.pop()
+        else:
+            return "\n".join(lines)
+    ast.parse(code)
+    raise AssertionError("unreachable")
+
+
 async def write_solution(ask: Ask, step: Step, before: Files, seed: int) -> dict[str, str] | None:
     """The project's files with a second solution in them, or None if it cannot be used."""
     prompt = _SOLVE.format(brief=step.brief(), files=_show(before))
@@ -98,7 +118,7 @@ async def write_solution(ask: Ask, step: Step, before: Files, seed: int) -> dict
             continue  # The task does not name it.
         if path.endswith(".py"):
             try:
-                ast.parse(item["code"])
+                item = item | {"code": _tidy(item["code"])}
             except (SyntaxError, ValueError):
                 return None
         files[path] = item["code"]
@@ -109,7 +129,7 @@ async def write_trial(ask: Ask, step: Step, before: Files, seed: int) -> str | N
     """A script with `trial(rng)`, or None if it cannot be used."""
     prompt = _TRY.format(brief=step.brief(), files=_show(before))
     try:
-        code = str((await ask(prompt, _TRIAL, seed))["code"])
+        code = _tidy(str((await ask(prompt, _TRIAL, seed))["code"]))
         nodes = ast.parse(code).body
     except (NoAnswer, SyntaxError, ValueError):
         return None

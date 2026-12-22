@@ -219,6 +219,17 @@ The smoke test had begun when this was written. Both trials written so far had b
    first written: on the 88 pieces of the
    examples experiment it changes nothing: all 49 correct ones still pass and the same 4 are missed.
 
+### Fixes made between the smoke test and the scored run
+
+1. **A lone closing bracket after the code no longer spoils a reply.** Both trials that the smoke test had written were
+   rejected, and the script did not keep why. Asked again, the same question gave a good script with one `}` after its
+   last line, so Python could not read it. The script now drops lines at the very end that hold only closing brackets,
+   quotes or a code fence, and only if the code cannot be read otherwise. The same goes for solutions.
+2. **Rejected replies are kept,** so that we can say why.
+
+The smoke test started again from the beginning after these. The prompts, the voting rule and the thresholds are as they
+were.
+
 ## Added arm: solutions from different models, 21 December 2026, before any run
 
 The run above stays as committed, and this arm cannot change its result.

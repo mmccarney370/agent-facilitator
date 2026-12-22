@@ -282,6 +282,13 @@ async def test_a_second_solution_may_only_write_what_the_task_names() -> None:
 
 async def test_a_trial_must_define_trial() -> None:
     assert await write_trial(asks({"code": TRIAL}), STEP, {}, 1) == TRIAL
+    # What the reply's wrapping leaves behind the code is dropped, and nothing else is.
+    for rest in ("\n}", "\n}\n", "\n```", '\n"}', "\n\n}\n```\n"):
+        assert (await write_trial(asks({"code": TRIAL + rest}), STEP, {}, 1) or "").strip() == (
+            TRIAL.strip()
+        )
+    for bad in (TRIAL + "\n}\nx = (", "}\n" + TRIAL, TRIAL + "\nreturn }"):
+        assert await write_trial(asks({"code": bad}), STEP, {}, 1) is None
     assert await write_trial(asks({"code": "def test(rng): pass"}), STEP, {}, 1) is None
     assert await write_trial(asks({"code": "def trial(rng"}), STEP, {}, 1) is None
 

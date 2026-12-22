@@ -77,6 +77,17 @@ def load(name: str) -> list[Row]:
     return json.loads(path(name).read_text()) if path(name).exists() else []
 
 
+def kept(ask: Any, replies: list[Any]) -> Any:
+    """`ask`, with every reply put aside, so that a rejected one can be read."""
+
+    async def also(prompt: str, schema: Any, seed: int) -> Any:
+        replies.append(None)
+        replies[-1] = await ask(prompt, schema, seed)
+        return replies[-1]
+
+    return also
+
+
 async def second(url: str) -> None:
     rows = load("second")
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
@@ -87,12 +98,19 @@ async def second(url: str) -> None:
             step = first.with_examples(task.name, task.step)
             await wait_for_gpu()
             start = time.monotonic()
-            solution = await write_solution(ask, step, task.files, seed)
+            replies: list[Any] = []
+            solution = await write_solution(kept(ask, replies), step, task.files, seed)
             between = time.monotonic()
-            trial = await write_trial(ask, step, task.files, seed)
+            trial = await write_trial(kept(ask, replies), step, task.files, seed)
             seconds = [round(between - start, 1), round(time.monotonic() - between, 1)]
             rows.append({"seed": seed, "task": task.name, "solution": solution, "trial": trial})
             rows[-1]["seconds"] = seconds
+            if not (solution and trial):
+                rows[-1]["rejected"] = [
+                    reply
+                    for reply, used in zip(replies, (solution, trial), strict=True)
+                    if not used
+                ]
             save("second", rows)
             state = f"solution {'yes' if solution else 'NO'}, trial {'yes' if trial else 'NO'}"
             print("second", seed, task.name, state, *seconds, flush=True)
