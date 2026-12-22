@@ -117,6 +117,10 @@ def tests_of(batch: str, task: str) -> list[Path]:
 # The agents' work
 
 
+# The model was reached and wrote a tool call that nobody can read. The server says so with a 500.
+OWN_MISTAKE = "invalid arguments in call to tool"
+
+
 async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: str) -> Row:
     with tempfile.TemporaryDirectory(prefix="facilitator-work-") as temp:
         folder = Path(temp)
@@ -140,7 +144,7 @@ async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: s
                 EditsWithinRoot(WORKSPACE), limits, lambda: own() >= MINUTES * 60,
             )  # fmt: skip
             seconds = round(own())
-        failures = gate.failures[broke:]
+        failures = [text for text in gate.failures[broke:] if OWN_MISTAKE not in text]
         if gate.requests == asked or any(re.search(r"\s5\d\d\s", text[:80]) for text in failures):
             raise SystemExit(f"a fault of ours: the model was not reached properly: {failures}")
         said = "".join(e.text for e in turn.events if isinstance(e, MessageChunk))
@@ -154,6 +158,7 @@ async def one_try(step: Step, files: Files, model: str, gate: alone.Gate, url: s
             "files": after, "changed": after != files, "seconds": seconds,
             "ended": turn.ended.reason, "cut off": turn.stopped_by == "change_limit",
             "claimed": claims[-1].lower() if claims else "none",
+            "unusable calls": len(gate.failures) - broke - len(failures),
             "transcript": alone.transcript(turn.events),
         }  # fmt: skip
 
