@@ -330,6 +330,22 @@ looked at. Our own run used at most 11% in a trial, so it cannot throw out a try
 - **The examples miss 25 of 59 mistakes.** We had expected about 1 in 8, from the last run. So the set will be harder for the verifier than we thought, and our 60% for passing may be too high. We leave that number as it was predicted.
 - **Our prediction was wrong again.** We expected correct work on 2 tasks, 25 to 40 wrong pieces, and 4 to 8 past the examples. It was right that most would be finished and that few tries would be thrown out.
 
+**The other 140 tasks, decided by the owner on 23 December 2026, before the first of them was written.** They are written like the first ten, in 14 batches. If that uses more than 8% of the owner's weekly limit, we stop and ask. Then each
+agent does each task **3 times**, with 5 minutes a try and the same rules for a stuck server and a busy machine. Two tries would be enough for the mistakes. But the set needs a correct piece by an agent from 75 tasks: from the first ten we expect
+about 80 of 150 with two tries, and about 98 with three. The verifier and our prediction of 60% stay as they are.
+
+**A check of the grades, written down on 23 December 2026, before any of these tasks is graded.** The owner asked for it: among the first ten tasks, an author's tests were at fault more than once. If both authors are wrong in the same way, nobody notices.
+
+- **When:** after everything is graded and settled, and before the fingerprints of the set are published. So a mended grade is in them.
+- **From what:** all different pieces by the agents, right or wrong, on which both authors' tests agree. Not from tasks that a session settled, because those have been read already.
+- **Which 20:** first a list of the pieces, sorted by their fingerprint, and its own fingerprint is published. The draw then uses the SHA-256 of the commit that published it, so nobody can choose them. At most one from a task.
+- **How:** a fresh session gets the task's text and the piece, and no tests, grade, agent or other answer. It may run code. It says right or wrong for each, and which requirement decides it.
+- **Disputed** is a piece on which it does not agree with the grade. A second fresh session then reads those pieces in the same way, mixed with as many others, and is not told which are disputed.
+- **A wrong grade** is one that both sessions reject. Then that task is settled as any other: from its text, for all of its pieces. A disputed piece that is not a wrong grade stays as it is, and is counted.
+- **If one grade or more of the 20 is wrong,** 40 more are drawn and read in the same way. **If more than 3 of the 60 are wrong, the sealed run does not start,** and the owner decides.
+- **We report** how many were disputed and how many were wrong, whatever comes out.
+- **What it can show is little:** with no wrong grade among 20, up to about 14% could still be wrong, at 95% confidence. And these sessions are the same kind of model as the authors, so they can share a misreading.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

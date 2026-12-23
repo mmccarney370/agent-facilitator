@@ -74,6 +74,7 @@ async def sandboxed_claude(
     cloud: bool = False,
     base: Sandbox | None = None,
     spending: Spending | None = None,
+    effort: str | None = None,
 ) -> AsyncIterator[Started]:
     """Yields a started Claude. `model` is needed when the upstream is not Anthropic's.
 
@@ -90,6 +91,9 @@ async def sandboxed_claude(
         # The longest possible reply is set aside each time. The usual 128,000 tokens would stop
         # the work while there is still money left.
         env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = "32000"
+    if effort is not None:
+        # Said each time: for a model that it does not know yet, Claude would take "high".
+        env["CLAUDE_CODE_EFFORT_LEVEL"] = effort
     if model is not None:
         # Claude also uses smaller models for side tasks, so name the same one for all.
         for name in ("MODEL", "DEFAULT_OPUS_MODEL", "DEFAULT_SONNET_MODEL", "DEFAULT_HAIKU_MODEL"):

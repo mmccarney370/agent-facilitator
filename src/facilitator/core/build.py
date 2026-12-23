@@ -290,6 +290,10 @@ class Build:
             self._open.unlink()
         return ended
 
+    def ended_by(self, why: str) -> None:
+        """What `status` says about the last run, if more is known than the run itself knew."""
+        self._last.write_text(why)
+
     def running(self) -> bool:
         try:
             with self.store.only_run():

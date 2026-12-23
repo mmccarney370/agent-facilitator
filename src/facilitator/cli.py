@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import getpass
 import json
 import sys
 from collections.abc import AsyncIterator, Callable, Sequence
@@ -17,6 +19,7 @@ import aiohttp
 from pydantic import SecretStr, ValidationError
 
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
+from facilitator.core import paid as p
 from facilitator.core import setup as s
 from facilitator.core.build import Build, told
 from facilitator.core.control import Halted
@@ -30,6 +33,7 @@ from facilitator.verify.step import Step
 from facilitator.verify.suite import Suite
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
+from facilitator.workspace.spending import Spending
 from facilitator.workspace.whereabouts import LOOPBACK, check
 
 Ask = Callable[[str], str]
@@ -263,16 +267,25 @@ async def _start(build: Build, project: Path) -> int:
         # Also the roles that no build uses yet.
         if any(model.key == picked.model and model.cloud for model in models):
             raise ValueError(f"{picked.model} for the {role.replace('_', ' ')} runs in the cloud")
-    worker, writer = (
-        _local(str(agent["model"]), models),
-        _local(roles["check_writer"].model, models),
-    )
-    key, url = SecretStr("ollama"), f"http://{worker.address}"
+    writer, money = _local(roles["check_writer"].model, models), p.paid(build.folder)
+    key, sum_ = SecretStr("ollama"), None
+    if money:
+        if agent["program"] != "claude":
+            raise ValueError("a paid model can only be used with claude as the agent")
+        key, sum_ = p.key(), p.spending(build.folder)
+    else:
+        worker = _local(str(agent["model"]), models)
+        url = f"http://{worker.address}"
 
     @asynccontextmanager
     async def start_agent() -> AsyncIterator[SessionAdapter]:
         base = container(build)
-        if agent["program"] == "claude":
+        if money:
+            started = sandboxed_claude(
+                build.work, ANTHROPIC, key, money.model, cloud=True, base=base, spending=sum_,
+                effort="medium",
+            )  # fmt: skip
+        elif agent["program"] == "claude":
             upstream = replace(ANTHROPIC, base_url=url)
             started = sandboxed_claude(build.work, upstream, key, worker.name, base=base)
         elif agent["program"] == "codex":
@@ -301,11 +314,65 @@ async def _start(build: Build, project: Path) -> int:
 
         print("Shadow mode: the verdicts are recorded and change nothing.")
         print("To stop it from another terminal: facilitator stop, or facilitator stop --now")
-        ended = await build.run(
-            project, start_agent, judge, EditsWithinRoot(WORKSPACE),
-            prover(probes) if probes else None,
-        )  # fmt: skip
-    print(f"Stopped: {ended.why}" if isinstance(ended, Halted) else f"It ended: {told(ended)}")
+        watch = asyncio.create_task(_until_spent(sum_, build)) if sum_ else None
+        try:
+            ended = await build.run(
+                project, start_agent, judge, EditsWithinRoot(WORKSPACE),
+                prover(probes) if probes else None,
+            )  # fmt: skip
+        finally:
+            if watch:
+                watch.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await watch
+    if sum_ and sum_.stopped:
+        # Never to be mistaken for something that the agent failed at.
+        why = f"the money, and not the agent, ended it: {sum_.stopped}"
+        build.ended_by(why)
+        print(f"Stopped: {why}")
+    else:
+        print(f"Stopped: {ended.why}" if isinstance(ended, Halted) else f"It ended: {told(ended)}")
+    if sum_:
+        print(f"Spent so far, by our own count: ${sum_.spent:.2f} of ${sum_.dollars:.2f}")
+    return 0
+
+
+async def _until_spent(money: Spending, build: Build) -> None:
+    """Cut the run off once nothing more goes out. An agent without a model looks like a bad one."""
+    while not money.stopped:  # noqa: ASYNC110 - it is set from code that knows no loop
+        await asyncio.sleep(0.5)
+    build.button.press("now")
+
+
+def allow_paid(build: Build, args: argparse.Namespace, ask: Ask) -> bool:
+    asked = p.wanted(build.folder, args.paid, args.limit)
+    if asked is None or p.paid(build.folder):
+        return True
+    p.key()  # Before the question, so that a yes is not for nothing.
+    print(
+        f"\n--- a paid model for this build only ---\n{asked.model}, at medium effort, builds. "
+        f"The project's files are sent to Anthropic.\nIt may cost ${asked.dollars:.2f} in all, and "
+        "then the build stops. This sum cannot be raised later.\nIt uses only your API key, and "
+        "never a login. We cannot see the account: the tool cannot tell whether it is\n"
+        "credits or money that is spent, so leave auto-reload off there."
+    )
+    if ask("Do you allow this? Type yes: ").strip().lower() != "yes":
+        print("Not allowed, so nothing was started.")
+        return False
+    p.allow(build.folder, asked)
+    return True
+
+
+def key(args: argparse.Namespace) -> int:
+    """The owner types the key into their own terminal. It is not shown, and never printed."""
+    if args.remove:
+        p.key_path().unlink(missing_ok=True)
+        print("There is no key on this machine any more. Delete it in the Console as well.")
+        return 0
+    if not (sys.stdin.isatty() and sys.stderr.isatty()):
+        raise ValueError("run this yourself in a terminal: the key must not pass through a chat")
+    path = p.keep_key(getpass.getpass("Paste the API key (it is not shown), then press Enter: "))
+    print(f"Saved. Only your account can read it: {path}")
     return 0
 
 
@@ -313,7 +380,8 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
     if args.plan:
         build.take_plan(Path(args.plan).read_text())
-    if not approve(build, ask or input) or not answer(build, ask or input):
+    ask = ask or input
+    if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
     return asyncio.run(_start(build, project))
 
@@ -346,6 +414,9 @@ def status(args: argparse.Namespace) -> int:
         print(f"Waiting for your answer: {one.step}, {one.about} {one.name}")
     if now.questions:
         print("To see each and answer: facilitator start")
+    if p.paid(build.folder):
+        money = p.spending(build.folder)
+        print(f"Spent, by our own count: ${money.spent:.2f} of ${money.dollars:.2f}")
     print(f"The files: {build.work}")
     return 0
 
@@ -378,10 +449,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         more.add_argument("project", nargs="?", default=".", help="the project folder")
         if name == "start":
             more.add_argument("--plan", help="a new plan for the project, as a file")
+            more.add_argument(
+                "--paid", metavar="MODEL", help="let this paid model build, for this build only"
+            )
+            more.add_argument(
+                "--limit", type=float, metavar="DOLLARS", help="the most that it may cost in all"
+            )
         if name == "stop":
             more.add_argument(
                 "--now", action="store_true", help="do not wait for the end of the step"
             )
+    one = commands.add_parser("key", help="keep the API key for a paid model on this machine")
+    one.add_argument("--remove", action="store_true", help="delete it from this machine")
     args = parser.parse_args(argv)
     if args.command == "setup":
         try:
@@ -390,7 +469,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("\nNothing was saved.", file=sys.stderr)
             return 1
     try:
-        return {"start": start, "stop": stop, "status": status}[args.command](args)
+        return {"start": start, "stop": stop, "status": status, "key": key}[args.command](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)
     except ValidationError as error:

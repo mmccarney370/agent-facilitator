@@ -20,6 +20,8 @@ class SeenRequest:
     query: str
     headers: dict[str, str]
     tools: int = 0
+    model: str = ""
+    effort: str = ""
 
 
 @dataclass
@@ -71,6 +73,8 @@ class FakeModel:
         self._see(request)
         body = await request.json()
         self.seen[-1].tools = len(body.get("tools", []))
+        self.seen[-1].model = body.get("model", "")
+        self.seen[-1].effort = (body.get("output_config") or {}).get("effort", "")
         block = self._reply(body)
         stop = "tool_use" if block["type"] == "tool_use" else "end_turn"
         message = {

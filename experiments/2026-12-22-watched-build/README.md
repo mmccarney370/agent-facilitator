@@ -1,6 +1,6 @@
 # The first build with a real agent, watched
 
-**Status: planned on 22 December 2026. Nothing has run.** It waits for the graphics card and for the owner, who approves the plan and the agent.
+**Status: planned on 22 December 2026. Nothing has run.** It waits for the graphics card and for the owner, who approves the texts.
 
 So far, only scripted agents have run the [session loop](../../src/facilitator/core/session.py) and the
 [start, stop and status commands](../../docs/shadow-build.md). This is a small throwaway project, to find what breaks with a real one.
@@ -41,6 +41,8 @@ compare it with the verdicts.
 
 ## Rules
 
-- In the container without a network. Only models on this machine, unless the owner says otherwise.
+- In the container without a network. The models that check the work run on this machine.
+- **The agent, decided by the owner on 23 December 2026, for this build only:** Claude Opus 5.6 at medium effort, with an API key. Our own limit is $15 for the whole build, and it stops there. It never uses a login or anything else.
+  If the money ends the build, that is no failure of the agent. The Claude in our container is older than this model and does not know its name, so we tell it the effort each time. A scripted model saw the right name and effort arrive.
 - **The owner approves the texts and answers the questions.** We never answer for them.
 - It gives way to other work on the machine.
