@@ -63,7 +63,20 @@ def test_the_key_is_kept_for_the_owner_alone_and_never_shown(
     assert cli.main(["key", "--remove"]) == 0 and not p.key_path().exists()
 
 
-@pytest.mark.parametrize("wrong", ["sk-ant-oat01-" + "x" * 40, "", "sk-proj-" + "x" * 40])
+@pytest.mark.parametrize("kind", ["api03", "api04", "usr"])
+def test_the_kinds_of_keys_for_the_api_are_taken(project: Path, kind: str) -> None:
+    p.keep_key(f"sk-ant-{kind}-" + "x1" * 20)
+    assert p.key().get_secret_value().startswith(f"sk-ant-{kind}-")
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        f"sk-ant-{kind}-" + "x" * 40
+        for kind in ("oat01", "ort01", "sid01", "admin01", "admin", "new")
+    ]
+    + ["", "sk-proj-" + "x" * 40],
+)
 def test_a_login_or_another_key_is_refused_without_being_shown(project: Path, wrong: str) -> None:
     with pytest.raises(ValueError, match="not a key for the API") as error:
         p.keep_key(wrong)
@@ -186,15 +199,60 @@ async def test_the_real_agent_asks_for_this_model_at_medium_effort(
     assert not money.stopped and 0 < money.spent < 1
 
 
+# Any kind, also one that does not exist yet. Those made up for tests are shorter or put together.
+REAL = re.compile(rb"sk-ant-[A-Za-z0-9_-]{30,}")
+
+
+def keys_in(repository: Path) -> list[str]:
+    """Git's names of all that it keeps, in every commit, message and file, that hold a key."""
+    git = ["git", "-C", str(repository)]
+    listed = subprocess.run(
+        [*git, "rev-list", "--objects", "--all"], capture_output=True, check=True
+    ).stdout
+    names = b"\n".join(line.split(b" ")[0] for line in listed.splitlines())
+    kept = subprocess.run([*git, "cat-file", "--batch"], input=names, capture_output=True).stdout
+    found, at = [], 0
+    while at < len(kept):
+        end = kept.index(b"\n", at)
+        name, _, size = kept[at:end].split(b" ")
+        at = end + 1 + int(size) + 1
+        if REAL.search(kept, end, at):
+            found.append(name.decode())
+    return found
+
+
+@pytest.mark.parametrize("kind", ["api03", "usr", "usr01", "oat01", "admin01", "sid01", "new"])
+def test_a_real_key_of_any_kind_would_be_seen(kind: str) -> None:
+    assert REAL.search(f"key = 'sk-ant-{kind}-{'aB3_-' * 8}'".encode())
+
+
 def test_nothing_that_git_keeps_looks_like_a_real_key() -> None:
-    """Runs before each push as well. A real key is far longer than the ones made up for tests."""
+    """Runs before each push as well, over every file and the whole history."""
     root = Path(__file__).parents[1]
     listed = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
-    real = re.compile(rb"sk-ant-[a-z]+\d\d-[\w-]{60,}")
-    assert real.search(b"sk-ant-api03-" + b"x" * 95)
     files = [root / name.decode() for name in listed.stdout.split(b"\0") if name]
     assert len(files) > 100
-    assert not [path for path in files if path.is_file() and real.search(path.read_bytes())]
+    assert not [path for path in files if path.is_file() and REAL.search(path.read_bytes())]
+    assert keys_in(root) == []
+
+
+def test_a_key_that_was_deleted_is_still_found_in_the_history(tmp_path: Path) -> None:
+    def git(*args: str) -> None:
+        who = ["-c", "user.name=t", "-c", "user.email=t@localhost"]
+        subprocess.run(["git", "-C", str(tmp_path), *who, *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    (tmp_path / "a.txt").write_text("nothing\n")
+    git("add", "-A")
+    git("commit", "-qm", "one")
+    assert keys_in(tmp_path) == []
+    (tmp_path / "a.txt").write_text("sk-ant-usr-" + "made-up" * 8)
+    git("commit", "-qam", "two")
+    (tmp_path / "a.txt").write_text("nothing\n")
+    git("commit", "-qam", "three")
+    assert len(keys_in(tmp_path)) == 1
+    git("commit", "-q", "--allow-empty", "-m", "sk-ant-api03-" + "made-up" * 8)
+    assert len(keys_in(tmp_path)) == 2
 
 
 def holding(folder: Path, word: str) -> list[Path]:

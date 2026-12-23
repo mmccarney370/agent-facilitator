@@ -44,5 +44,7 @@ compare it with the verdicts.
 - In the container without a network. The models that check the work run on this machine.
 - **The agent, decided by the owner on 23 December 2026, for this build only:** Claude Opus 5.6 at medium effort, with an API key. Our own limit is $15 for the whole build, and it stops there. It never uses a login or anything else.
   If the money ends the build, that is no failure of the agent. The Claude in our container is older than this model and does not know its name, so we tell it the effort each time. A scripted model saw the right name and effort arrive.
+- **One tiny request before the build, on 23 December 2026,** so that a fault in our setup is not taken for one of the agent. It went through the same container, proxy and settings, with the real key. The provider named `claude-opus-5-6` in its reply. It does not name the effort,
+  but the request that it accepted said "medium". It reported 2 tokens read, 16,929 written to its cache and 4 written by the model. By its prices that is $0.0847, and our own count says the same. It counts as part of the $15.
 - **The owner approves the texts and answers the questions.** We never answer for them.
 - It gives way to other work on the machine.

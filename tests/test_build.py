@@ -283,3 +283,57 @@ def test_the_commands_say_what_is_missing(
     assert "no plan yet" in capsys.readouterr().err
     assert cli.main(["stop", str(project)]) == 0
     assert "Nothing is running" in capsys.readouterr().out
+
+
+MADE_UP = {
+    "notes/key.txt": ("sk-ant-usr-" + "aB3" * 20, "Anthropic key"),
+    "b.py": ("k = 'sk-proj-" + "aB3" * 20 + "'", "API key"),
+    ".env": ("A=1", "secret by name"),
+    "settings.ini": ("DB_PASSWORD=" + "aB3" * 8, "unquoted secret"),
+    "id_rsa": ("x", "secret by name"),
+}
+
+
+@pytest.mark.parametrize("name", MADE_UP)
+def test_a_project_with_a_secret_is_not_copied(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], name: str
+) -> None:
+    text, kind = MADE_UP[name]
+    build = planned(project)
+    (project / name).parent.mkdir(exist_ok=True)
+    (project / name).write_text(text)
+    # Git ignores it, but the copy would not.
+    (project / ".gitignore").write_text(name)
+
+    def never(*_: Any) -> str:
+        raise AssertionError("a question was asked")
+
+    monkeypatch.setattr("builtins.input", never)
+    capsys.readouterr()
+    assert cli.main(["start", str(project)]) == 1
+    said = capsys.readouterr()
+    assert f"{name}: {kind}" in said.err and (len(text) < 5 or text not in said.out + said.err)
+    assert "aB3aB3" not in said.out + said.err
+    assert not build.begun() and not build.work.exists()
+
+
+async def test_it_is_looked_at_again_when_it_is_copied(project: Path) -> None:
+    """The file can come while the owner answers the questions."""
+    build = planned(project)
+    build.no_secrets(project)
+    (project / "key.txt").write_text(MADE_UP["notes/key.txt"][0])
+    with pytest.raises(ValueError, match=r"key\.txt: Anthropic key"):
+        await go(build, project)
+    assert not build.begun() and not build.work.exists()
+
+
+def test_only_what_would_be_copied_is_looked_at(project: Path, tmp_path: Path) -> None:
+    build, secret = planned(project), MADE_UP["notes/key.txt"][0]
+    (tmp_path / "outside").write_text(secret)
+    (project / "link").symlink_to(tmp_path / "outside")  # Only the link itself is copied.
+    (project / ".venv").mkdir()
+    (project / ".venv" / "a").write_text(secret)
+    build.no_secrets(project)
+    (project / "wide.txt").write_bytes(secret.encode("utf-16"))
+    with pytest.raises(ValueError, match=r"wide\.txt: Anthropic key"):
+        build.no_secrets(project)

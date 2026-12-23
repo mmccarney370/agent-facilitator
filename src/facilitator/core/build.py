@@ -32,7 +32,8 @@ from facilitator.verify.judge import Judge, Said
 from facilitator.verify.step import Requirement, Step, digest, named
 from facilitator.verify.stop import OlderTests
 from facilitator.verify.suite import Suite, how
-from facilitator.workspace.snapshots import Snapshots, replace_contents
+from facilitator.workspace.fresh_copy import find_secrets
+from facilitator.workspace.snapshots import Snapshots, all_files, replace_contents
 
 # These steer the agent itself, and could let it allow its own commands.
 AGENT_SETTINGS = Area(
@@ -244,6 +245,20 @@ class Build:
             "The owner was asked about it and says:\n" + "\n".join(lines)
         )
 
+    def begun(self) -> bool:
+        """The project was copied. From then on, only that copy is used."""
+        return (self.folder / "record" / "record.git").exists()
+
+    def no_secrets(self, project: Path) -> None:
+        """An agent can read all that it is given, and a model elsewhere may be told of it."""
+        if found := [] if self.begun() else find_secrets(project, all_files(project)):
+            raise ValueError(
+                "Nothing was copied or started. This looks like a key or another secret:\n  "
+                + "\n  ".join(found)
+                + "\nMove it out of the project, and start again. If it is real and others could "
+                "read it, make a new one."
+            )
+
     async def run(
         self,
         project: Path,
@@ -263,7 +278,8 @@ class Build:
             raise ValueError(f"not answered yet: {', '.join(one.name for one in open_)}")
         verify = judge(suite)
         verify.said = self._said
-        if not (self.folder / "record" / "record.git").exists():
+        if not self.begun():
+            self.no_secrets(project)
             self.snapshots.start(project)
             replace_contents(self.snapshots.verified, self.work)
         elif self._open.exists():  # The last run was cut off in the middle of some work.

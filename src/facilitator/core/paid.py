@@ -16,7 +16,9 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from facilitator.workspace.spending import PRICES, Spending
 
-_KEY = re.compile(r"sk-ant-api[\w-]{20,}")
+# The two kinds that the Console makes for the API. A login of a plan (oat, ort, sid) and a key that
+# manages the organization (admin) are other kinds, and so is anything that we do not know.
+_KEY = re.compile(r"sk-ant-(api\d\d|usr)-[A-Za-z0-9_-]{20,}")
 
 
 def key_path() -> Path:
@@ -28,7 +30,9 @@ def keep_key(text: str) -> Path:
     """Only the owner's account can read the file. No message ever holds any part of the key."""
     text = text.strip()
     if not _KEY.fullmatch(text):
-        raise ValueError("this is not a key for the API, which starts with sk-ant-api")
+        raise ValueError(
+            "this is not a key for the API, which starts with sk-ant-api or sk-ant-usr"
+        )
     path = key_path()
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     part = path.with_suffix(".part")

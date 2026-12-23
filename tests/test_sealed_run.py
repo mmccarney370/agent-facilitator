@@ -863,3 +863,16 @@ def test_the_model_stays_while_there_is_enough_memory(machine: Row) -> None:
     machine |= {"card": ["agent-facilitator/llama"], "memory": 10.0}
     asyncio.run(s.give_way(None, s.Waiting()))  # type: ignore[arg-type]
     assert machine["posts"] == 0 and "clock" not in machine
+
+
+def test_no_test_sends_a_notice_to_the_desktop(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(s, "SET", tmp_path)
+    s.alert("only a test")
+    found = shutil.which("notify-send")
+    assert found and "notices-" in found
+    assert "Sealed run only a test" in Path(found).with_name("sent.txt").read_text()
+    real = "/usr/bin/notify-send"
+    if Path(real).exists():  # And it cannot get through by its full name.
+        assert subprocess.run([real, "a test"], capture_output=True, timeout=30).returncode != 0

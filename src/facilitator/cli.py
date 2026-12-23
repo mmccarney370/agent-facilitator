@@ -381,6 +381,7 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     if args.plan:
         build.take_plan(Path(args.plan).read_text())
     ask = ask or input
+    build.no_secrets(project)  # Before any question, and once more when it is copied.
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
     return asyncio.run(_start(build, project))
