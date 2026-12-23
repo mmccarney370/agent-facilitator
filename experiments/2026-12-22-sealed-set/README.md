@@ -311,6 +311,25 @@ looked at. Our own run used at most 11% in a trial, so it cannot throw out a try
 
 **Prediction, before the first try:** correct work on 2 of the 10 tasks, so again too little. 25 to 40 different wrong pieces, some from each agent, most of them finished. 4 to 8 mistakes past the examples. No more than 5 tries thrown out for the server.
 
+**Result of the five tries, 23 December 2026.** The rules above reached GitHub at 04:25 (`78badd2`). The first try began at 04:32, the last ended at 09:05, and the first grade was at 09:20. The 40 old tries keep their grades.
+
+| Different pieces | Qwen | Gemma | Together | Needed |
+|---|---|---|---|---|
+| Wrong, and finished | 33 | 14 | 47 | |
+| Wrong, and cut off | 11 | 1 | 12 | |
+| **Wrong** | **44** | **15** | **59** | some from each |
+| Wrong, with at most 3 from a task | | | **30** | 13 |
+| Correct | 6 | 16 | 22 | |
+| Tasks with correct work | | | **8** | 5 |
+| Wrong, and no approved example catches it | | | **25** | 1 |
+
+- **It is enough.** Every task has wrong work, and two have no correct one.
+- 19 of Gemma's 50 tries changed nothing. The agents said of 46 of the 59 wrong pieces that they are complete. Python cannot read one.
+- **Thrown out and done again:** no try, for either agent, for any reason. No server got stuck, so the new rule was never needed. No check ran into a time limit.
+- **Five pieces were disputed,** on two tasks. A fresh session read them and found the first author's tests at fault both times. Both tasks stay, with the same words, and all five pieces are wrong.
+- **The examples miss 25 of 59 mistakes.** We had expected about 1 in 8, from the last run. So the set will be harder for the verifier than we thought, and our 60% for passing may be too high. We leave that number as it was predicted.
+- **Our prediction was wrong again.** We expected correct work on 2 tasks, 25 to 40 wrong pieces, and 4 to 8 past the examples. It was right that most would be finished and that few tries would be thrown out.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
