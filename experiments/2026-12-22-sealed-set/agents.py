@@ -2,7 +2,7 @@
 
     python agents.py smoke              # one old task with each agent, to find faults here
     python agents.py limit              # how long both need on old tasks, for the new time limit
-    python agents.py work BATCH TRIES MINUTES  # each agent does each task that often. Goes on
+    python agents.py work BATCH 3-7 MINUTES    # tries 3 to 7 of each agent on each task. Goes on
     python agents.py draft BATCH        # Nemotron drafts an example for each requirement
     python agents.py approve BATCH      # a fresh session approves or corrects them
     python agents.py grade BATCH        # runs both authors' tests on all work
@@ -17,10 +17,12 @@ from __future__ import annotations
 
 import ast
 import asyncio
+import contextlib
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -32,6 +34,7 @@ from typing import Any
 
 import aiohttp
 import authors
+from aiohttp import web
 from authors import code_in, fresh, put_away, session
 from pydantic import SecretStr
 from sealed_run import CALM, processor_time, put, share
@@ -139,8 +142,97 @@ def own_mistake(text: str) -> bool:
     return any(one in text for one in OWN_MISTAKES)
 
 
+SERVER_LOG = Path.home() / ".local/share/agent-facilitator/server.log"
+
+
+class Guard(alone.Gate):
+    """Notices when the model server is stuck. See "A stuck server" in the README.
+
+    It goes by errors alone. What the agent wrote plays no part, and neither does which agent it is.
+    """
+
+    IN_A_ROW, ASKED, SECONDS = 3, 3, 120
+
+    def __init__(self, logs: Path) -> None:
+        super().__init__()
+        self.logs, self.in_a_row, self.stuck = logs, 0, False
+        self.checks: list[list[bool]] = []
+        self.checked, self.checking_since = 0.0, None  # type: float, float | None
+
+    def held(self) -> float:
+        since = self.checking_since
+        return super().held() + self.checked + (time.monotonic() - since if since else 0)
+
+    async def handle(self, request: web.Request) -> web.StreamResponse:
+        body, failed = await request.read(), len(self.failures)
+        if self.stuck:  # This try is over.
+            return web.Response(status=503)
+        reply: web.StreamResponse
+        try:
+            reply = await super().handle(request)
+        except aiohttp.ClientError as error:
+            self.failures.append(f"{request.path} 502 no answer: {type(error).__name__}")
+            reply = web.Response(status=502)
+        if request.path == "/v1/messages":
+            # A 4xx is no sign of a stuck server: the request itself was refused.
+            bad = any(re.search(r"\s5\d\d\s", text[:80]) for text in self.failures[failed:])
+            self.in_a_row = self.in_a_row + 1 if bad else 0
+            if self.in_a_row == self.IN_A_ROW:
+                await self.check(request.path_qs, body)
+        return reply
+
+    async def check(self, path: str, body: bytes) -> None:
+        """Saves the logs, loads the model again and sends it the same request."""
+        self.checking_since = time.monotonic()
+        try:
+            self.save(body)
+            with contextlib.suppress(aiohttp.ClientError):
+                off = {"model": alone.MODEL, "keep_alive": 0}
+                async with self.http.post(f"{alone.URL}/api/generate", json=off):
+                    pass
+                await self.unloaded()
+            self.checks.append([await self.works(path, body) for _ in range(self.ASKED)])
+            self.stuck = all(self.checks[-1])
+        finally:
+            self.checked += time.monotonic() - self.checking_since
+            self.checking_since = None
+
+    async def unloaded(self) -> None:
+        for _ in range(60):
+            async with self.http.get(f"{alone.URL}/api/ps") as reply:
+                if not (await reply.json())["models"]:
+                    return
+            await asyncio.sleep(0.5)
+
+    async def works(self, path: str, body: bytes) -> bool:
+        """No error until the reply ends, or in two minutes of writing."""
+        head = {"content-type": "application/json", "anthropic-version": "2023-06-01"}
+        try:
+            async with asyncio.timeout(self.SECONDS):
+                async with self.http.post(alone.URL + path, data=body, headers=head) as reply:
+                    text = await reply.text()
+                    return reply.status == 200 and not re.search(r"^event: error", text, re.M)
+        except TimeoutError:
+            return True
+        except aiohttp.ClientError:
+            return False
+
+    def save(self, body: bytes) -> None:
+        """For finding the cause. This holds the task's words, so it never leaves the machine."""
+        to = self.logs / time.strftime("%m-%d-%H%M%S")
+        to.mkdir(parents=True, exist_ok=True)
+        (to / "request.json").write_bytes(body)
+        (to / "failures.json").write_text(json.dumps(self.failures, indent=1))
+        with contextlib.suppress(OSError), SERVER_LOG.open("rb") as log:
+            log.seek(max(0, SERVER_LOG.stat().st_size - 20 * 2**20))
+            (to / "server.log").write_bytes(log.read())
+        with contextlib.suppress(OSError):
+            card = subprocess.run(["nvidia-smi", "-q"], capture_output=True, text=True, timeout=30)
+            (to / "card.txt").write_text(card.stdout + Path("/proc/meminfo").read_text())
+
+
 async def one_try(
-    step: Step, files: Files, model: str, gate: alone.Gate, url: str, minutes: float = MINUTES
+    step: Step, files: Files, model: str, gate: Guard, url: str, minutes: float = MINUTES
 ) -> Row:
     with tempfile.TemporaryDirectory(prefix="facilitator-work-") as temp:
         folder = Path(temp)
@@ -161,12 +253,11 @@ async def one_try(
             limits = TurnLimits(wall=7 * 86400, idle=7 * 86400)
             turn = await run_turn(
                 agent, talk, step.brief() + RULES.format(root=WORKSPACE),
-                EditsWithinRoot(WORKSPACE), limits, lambda: own() >= minutes * 60,
+                EditsWithinRoot(WORKSPACE), limits, lambda: gate.stuck or own() >= minutes * 60,
             )  # fmt: skip
             seconds = round(own())
         failures = [text for text in gate.failures[broke:] if not own_mistake(text)]
-        if gate.requests == asked or any(re.search(r"\s5\d\d\s", text[:80]) for text in failures):
-            raise SystemExit(f"a fault of ours: the model was not reached properly: {failures}")
+        ours = gate.requests == asked or any(re.search(r"\s5\d\d\s", x[:80]) for x in failures)
         said = "".join(e.text for e in turn.events if isinstance(e, MessageChunk))
         claims = re.findall(r"COMPLETE:\W*(yes|no)\b", said, re.I)
         after = {
@@ -179,29 +270,87 @@ async def one_try(
             "ended": turn.ended.reason, "cut off": turn.stopped_by == "change_limit",
             "claimed": claims[-1].lower() if claims else "none",
             "unusable calls": len(gate.failures) - broke - len(failures),
+            "server at fault": "stuck" if gate.stuck else "not reached properly" if ours else "",
+            "checks of the server": gate.checks, "errors": gate.failures[broke:],
             "transcript": alone.transcript(turn.events),
         }  # fmt: skip
 
 
-async def work(batch: str, tries: int, minutes: float) -> None:
-    for who, model in AGENTS.items():
-        alone.MODEL = model  # The gate unloads this one when it gives way.
-        gate = alone.Gate()
-        async with gate as url:
-            await gate.give_way()
-            await alone.context_is_right()
-            for number in range(1, tries + 1):
-                for task in names(batch):
-                    path = place(batch) / "work" / f"{who}-{task}-{number}.json"
-                    step, files = brief_of(batch, task), before(batch, task)
-                    # Work on words that were changed since is done again.
-                    if path.exists() and json.loads(path.read_text())["brief"] == step.brief():
-                        continue
-                    row = await one_try(step, files, model, gate, url, minutes)
-                    named = {"agent": who, "task": task, "brief": step.brief()}
-                    path.parent.mkdir(exist_ok=True)
-                    put(path, named | row)
-                print(who, "try", number, "of all tasks is done", flush=True)
+async def highest(done: asyncio.Task[Any], seconds: float) -> float:
+    """The largest share of the processors in use, in any stretch of time before `done` was."""
+    most, old = 0.0, processor_time()
+    while not done.done():
+        await asyncio.wait({done}, timeout=seconds)
+        new = processor_time()
+        if new[1] - old[1] >= 100:  # A second of one processor. Less says nothing.
+            most, old = max(most, share(old, new)), new
+    return most
+
+
+# After so many faults of the server a try is given up, and after so many given up, the run.
+FAULTS, GIVEN_UP = 4, 3
+BUSY = 0.5
+
+
+def thrown_out(batch: str, name: str = "*") -> list[Row]:
+    folder = place(batch) / "thrown-out"
+    return [json.loads(path.read_text()) for path in sorted(folder.glob(f"{name}.*.json"))]
+
+
+def throw_out(batch: str, name: str, why: str, row: Row) -> None:
+    number = len(thrown_out(batch, name)) + 1
+    put(place(batch) / "thrown-out" / f"{name}.{number}.json", {"name": name, "why": why} | row)
+
+
+async def work(batch: str, first: int, last: int, minutes: float) -> None:
+    lost = 0
+    running = place(batch) / "running.json"
+    if running.exists():
+        throw_out(batch, json.loads(running.read_text())["name"], "interrupted", {})
+        running.unlink()
+    for number in range(first, last + 1):
+        for who, model in AGENTS.items():
+            alone.MODEL = model  # The gate unloads this one when it gives way.
+            for task in names(batch):
+                name = f"{who}-{task}-{number}"
+                path = place(batch) / "work" / f"{name}.json"
+                step, files = brief_of(batch, task), before(batch, task)
+                # Work on words that were changed since is done again.
+                if path.exists() and json.loads(path.read_text())["brief"] == step.brief():
+                    continue
+                named = {"agent": who, "task": task, "brief": step.brief()}
+                while sum(r["why"] == "server" for r in thrown_out(batch, name)) < FAULTS:
+                    gate = Guard(place(batch) / "stuck")
+                    put(running, {"name": name})
+                    async with gate as url:
+                        await gate.give_way()
+                        await alone.context_is_right()
+                        waited = gate.waited
+                        trying = asyncio.create_task(
+                            one_try(step, files, model, gate, url, minutes)
+                        )
+                        most = await highest(trying, 60)
+                        row = named | await trying | {"most in use": round(most, 2)}
+                    # Decided by the load alone, and before anything else about the try.
+                    if most > BUSY or gate.waited > waited:
+                        throw_out(batch, name, "busy", row)
+                        running.unlink()
+                        await calm(5)
+                    elif row["server at fault"]:
+                        throw_out(batch, name, "server", row)
+                        running.unlink()
+                    else:
+                        path.parent.mkdir(exist_ok=True)
+                        put(path, row)
+                        running.unlink()
+                        lost = 0
+                        break
+                else:
+                    lost += 1
+                    print(f"given up after {FAULTS} faults of the server: {name}", flush=True)
+                    if lost == GIVEN_UP:
+                        raise SystemExit("ALERT: the server fails again and again")
+            print(who, "try", number, "of all tasks is done", flush=True)
 
 
 def shortest(seconds: dict[str, list[float | None]]) -> int | None:
@@ -227,7 +376,7 @@ async def limit() -> None:
             path = folder / f"{who}-{number}.json"
             while not path.exists():
                 alone.MODEL = model
-                gate = alone.Gate()
+                gate = Guard(authors.KEPT.parent / "stuck")
                 async with gate as url:
                     await gate.give_way()
                     await alone.context_is_right()
@@ -238,6 +387,8 @@ async def limit() -> None:
                     # Ours uses about a quarter. A minute with more than half is other work.
                     busy = await busy_until(trying, 60, 0.5)
                     row = await trying
+                if row.get("server at fault"):
+                    raise SystemExit(f"a fault of ours: the model was {row['server at fault']}")
                 if busy or gate.held() > held:
                     print("the machine was busy, so this try does not count", flush=True)
                     await calm(5)
@@ -258,7 +409,7 @@ async def smoke() -> None:
     task = next(task for task in TASKS if task.name == "votes")
     for model in AGENTS.values():
         alone.MODEL = model
-        gate = alone.Gate()
+        gate = Guard(authors.KEPT.parent / "stuck")
         async with gate as url:
             await alone.context_is_right()
             row = await one_try(task.step, task.files, model, gate, url)
@@ -307,13 +458,7 @@ late: Counter[str] = Counter()
 
 async def busy_until(done: asyncio.Task[Any], seconds: float, most: float = CALM) -> bool:
     """Whether the processors were busy in any stretch of time before `done` was."""
-    busy, old = False, processor_time()
-    while not done.done():
-        await asyncio.wait({done}, timeout=seconds)
-        new = processor_time()
-        if new[1] - old[1] >= 100:  # A second of one processor. Less says nothing.
-            busy, old = busy or share(old, new) > most, new
-    return busy
+    return await highest(done, seconds) > most
 
 
 async def calm(seconds: float) -> None:
@@ -476,6 +621,9 @@ async def grade(batch: str) -> None:
 
     async def one(path: Path) -> None:
         row = json.loads(path.read_text())
+        final = outcome(batch, row["task"], "settled-work") == "never settled"
+        if final and row.get("label") in ("right", "wrong", "nothing done"):
+            return  # Graded before, by the same tests.
         if row["task"] not in names(batch):
             row["label"] = "of a dropped task"
         elif row["brief"] != brief_of(batch, row["task"]).brief():
@@ -572,15 +720,19 @@ def count(batch: str) -> None:
     rows = [json.loads(path.read_text()) for path in sorted((place(batch) / "work").glob("*.json"))]
     if any("label" not in row for row in rows):
         raise SystemExit("grade all of the work first")
-    found = counted(rows)
-    print(json.dumps(found, indent=1))
     limits = sorted({row.get("minutes", MINUTES) for row in rows})
-    for minutes in limits if len(limits) > 1 else ():
-        some = [row for row in rows if row.get("minutes", MINUTES) == minutes]
-        print(f"only the tries with {minutes} minutes: {json.dumps(counted(some), indent=1)}")
-    if found["labels"].get("doubted"):
-        print("NOT FINAL: the tests differ on some work. Settle it first")
-    print("ENOUGH" if not (short := too_few(found)) else "TOO FEW: " + "; ".join(short))
+    for minutes in limits:  # Each on its own. The last one is what the plan goes by.
+        found = counted([row for row in rows if row.get("minutes", MINUTES) == minutes])
+        print(f"the tries with {minutes:g} minutes: {json.dumps(found, indent=1)}")
+        if found["labels"].get("doubted"):
+            print("NOT FINAL: the tests differ on some work. Settle it first")
+        print("ENOUGH" if not (short := too_few(found)) else "TOO FEW: " + "; ".join(short))
+    if len(limits) > 1:
+        print(f"all together: {json.dumps(counted(rows), indent=1)}")
+    thrown: dict[str, Counter[str]] = {who: Counter() for who in AGENTS}
+    for row in thrown_out(batch):
+        thrown[row["name"].split("-")[0]][row["why"]] += 1
+    print(json.dumps({"tries thrown out and done again": thrown}))
 
 
 def settle(batch: str) -> None:
@@ -616,7 +768,8 @@ if __name__ == "__main__":
         case ["limit"]:
             asyncio.run(limit())
         case ["work", batch, tries, minutes]:
-            asyncio.run(work(batch, int(tries), float(minutes)))
+            first, last = map(int, tries.split("-"))
+            asyncio.run(work(batch, first, last, float(minutes)))
         case ["draft", batch]:
             asyncio.run(draft(batch))
         case ["approve", batch]:

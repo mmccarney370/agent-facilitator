@@ -289,6 +289,28 @@ setup covers the variables. **So the fingerprint does not show this change.** Th
 One saved question about a made-up task was asked 12 times, always with the same seed. The second answer before the restart and all 10 after it, over four loads, are identical. The first one, on the old server, was different, and
 we do not know why. So the same question does not always give the same answer, and a repeat of the sealed run may differ in places.
 
+**Five tries, decided by the owner on 23 December 2026, before the first of them.** There are enough mistakes but no correct work, and Gemma's tries say little. So each agent does each of the 10 tasks 5 more times, with 5 minutes a
+try: 100 tries. They are numbered 3 to 7, and both agents take turns. The 40 old tries stay on record with their grades. **The new ones are counted on their own, and what ten tasks have to give is asked of them alone.**
+
+**A stuck server.** The same rule for both agents. It goes by the errors of the model server alone, and never by what the agent wrote:
+
+- **The sign:** three requests in a row in one try end with an error of the server (a 5xx).
+- **The check:** first the server's log, the errors and the state of the card are saved. Then the model is loaded again and gets the last of the three requests three times. The agent's time stands still meanwhile.
+- **Stuck** means that all three now go through: without an error until the end of the reply, or for two minutes. Then the server was at fault, and the try is thrown out and done again. If even one fails, the errors are the agent's own, and the try goes on.
+- A model that fails by itself half of the time would look like a stuck server in at most 1 of 64 such checks. That is the price of this rule, and it is the same for both.
+- A server that crashed, ran out of memory or did not answer is our fault as before, and the try is done again.
+- **At most 3 repeats for a fault of the server.** After the fourth fault the try is given up. It is then missing, counts neither for nor against the agent, and is reported. If three tries in a row are given up, the run stops.
+- What this cannot see: an error in the middle of a reply that had begun without one, and a server that writes nonsense without an error.
+
+**A busy machine.** A try is thrown out and done again, however often, if more than half of the processors were in use in any minute of it, or if it had to wait for the card. Code decides that from the load alone, before anything else about the try is
+looked at. Our own run used at most 11% in a trial, so it cannot throw out a try by itself, and we report the highest use. A try during which the run was stopped for the owner's work is done again as well.
+
+**What is reported:** for each agent, how many tries were thrown out for the server, for the load, and by a stop. The thrown-out ones are kept and not graded.
+
+**If there is still too little correct work, this ends here.** No more tries, and no other target. We then say why we think so, and the owner decides.
+
+**Prediction, before the first try:** correct work on 2 of the 10 tasks, so again too little. 25 to 40 different wrong pieces, some from each agent, most of them finished. 4 to 8 mistakes past the examples. No more than 5 tries thrown out for the server.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

@@ -2,11 +2,14 @@
 
 import asyncio
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
+import aiohttp
 import pytest
+from aiohttp import web
 
 from facilitator.testing.needs import image_exists
 
@@ -249,7 +252,7 @@ def test_finished_and_cut_off_mistakes_are_counted_apart(
         (tmp_path / "work" / f"{number}.json").write_text(json.dumps(row))
     agents.count("b")
     said = capsys.readouterr().out
-    assert "only the tries with 3 minutes" in said and "only the tries with 10.0 minutes" in said
+    assert "the tries with 3 minutes" in said and "the tries with 10 minutes" in said
 
 
 def test_the_rule_for_the_new_time_limit() -> None:
@@ -267,6 +270,8 @@ async def test_a_try_beside_other_work_does_not_count_for_the_time_limit(
     tries, waited = [], [0.0]
 
     class Gate:
+        def __init__(self, *_: object) -> None: ...
+
         def held(self) -> float:
             return waited[0]
 
@@ -290,7 +295,7 @@ async def test_a_try_beside_other_work_does_not_count_for_the_time_limit(
 
     async def nothing(*_: object) -> None: ...
 
-    monkeypatch.setattr(vars(agents)["alone"], "Gate", Gate)
+    monkeypatch.setattr(agents, "Guard", Gate)
     monkeypatch.setattr(vars(agents)["alone"], "context_is_right", nothing)
     monkeypatch.setattr(agents, "one_try", one_try)
     monkeypatch.setattr(agents, "busy_until", busy_until)
@@ -299,3 +304,170 @@ async def test_a_try_beside_other_work_does_not_count_for_the_time_limit(
     await agents.limit()
     said = capsys.readouterr().out
     assert len(tries) == 17 and "999" not in said and '"limit": 5' in said
+
+
+REPEATS = '{"error":{"message":"prediction aborted, token repeat limit reached"}}'
+
+
+def kept(folder: Path) -> list[Path]:
+    return list(folder.iterdir())
+
+
+async def guarded(
+    monkeypatch: pytest.MonkeyPatch, logs: Path, answers: Any, asks: int, path: str = "/v1/messages"
+) -> tuple[Any, list[int]]:
+    """What the guard makes of a server that answers by `answers(how often it was loaded, n)`."""
+    loads, asked = [1], [0]
+
+    async def messages(_: web.Request) -> web.Response:
+        asked[0] += 1
+        status, text = answers(loads[0], asked[0])
+        return web.Response(status=status, text=text)
+
+    async def unload(_: web.Request) -> web.Response:
+        loads[0] += 1
+        return web.json_response({})
+
+    async def loaded(_: web.Request) -> web.Response:
+        return web.json_response({"models": []})
+
+    app = web.Application()
+    app.router.add_post("/v1/messages", messages)
+    app.router.add_post("/v1/messages/count_tokens", messages)
+    app.router.add_post("/api/generate", unload)
+    app.router.add_get("/api/ps", loaded)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "127.0.0.1", 0).start()
+
+    async def nothing(*_: object) -> None: ...
+
+    alone = vars(agents)["alone"]
+    monkeypatch.setattr(alone, "URL", f"http://127.0.0.1:{runner.addresses[0][1]}")
+    monkeypatch.setattr(alone.Gate, "give_way", nothing)
+    monkeypatch.setattr(agents, "SERVER_LOG", logs / "none.log")
+    monkeypatch.setenv("PATH", "")  # The card is not asked.
+    gate, ends = agents.Guard(logs), []
+    async with gate as url, aiohttp.ClientSession() as http:
+        for _ in range(asks):
+            async with http.post(url + path, data=b'{"secret": 1}') as reply:
+                await reply.read()
+                ends.append(reply.status)
+    await runner.cleanup()
+    return gate, ends
+
+
+async def test_a_server_that_only_a_reload_helps_is_stuck(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate, ends = await guarded(
+        monkeypatch, tmp_path, lambda loads, n: (500, REPEATS) if loads == 1 else (200, "ok"), 4
+    )
+    assert gate.stuck and gate.checks == [[True] * 3]
+    assert ends == [500, 500, 500, 503]  # Nothing more of this try reaches the model.
+    (saved,) = kept(tmp_path)
+    assert (saved / "request.json").read_bytes() == b'{"secret": 1}'
+    assert len(json.loads((saved / "failures.json").read_text())) == 3
+    assert gate.checked > 0 and gate.held() >= gate.checked  # Not on the agent's time.
+
+
+@pytest.mark.parametrize("after", [(500, REPEATS), (200, "event: error\ndata: {}\n\n")])
+async def test_errors_that_stay_after_a_reload_are_the_agents_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, after: tuple[int, str]
+) -> None:
+    def answers(loads: int, n: int) -> tuple[int, str]:
+        if loads == 1:
+            return 500, REPEATS
+        return after if n == 5 else (200, "ok")  # One in three is enough.
+
+    gate, ends = await guarded(monkeypatch, tmp_path, answers, 4)
+    assert not gate.stuck and gate.checks == [[True, False, True]]
+    assert ends == [500, 500, 500, 200]
+
+
+async def test_only_three_errors_in_a_row_call_for_a_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gate, _ = await guarded(
+        monkeypatch, tmp_path, lambda _, n: (200, "ok") if n % 3 == 0 else (500, REPEATS), 9
+    )
+    assert not gate.checks and not gate.stuck
+    refused, _ = await guarded(monkeypatch, tmp_path, lambda *_: (400, "too long"), 5)
+    assert not refused.checks
+    counting, _ = await guarded(
+        monkeypatch, tmp_path, lambda *_: (500, ""), 5, "/v1/messages/count_tokens"
+    )
+    assert not counting.checks and not kept(tmp_path)
+
+
+async def working(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ends: Any, loads: Any = lambda n: 0.1
+) -> list[int]:
+    tries: list[int] = []
+
+    class Gate:
+        waited = 0.0
+
+        def __init__(self, *_: object) -> None: ...
+
+        async def give_way(self) -> None: ...
+
+        async def __aenter__(self) -> str:
+            return "http://nowhere"
+
+        async def __aexit__(self, *_: object) -> None: ...
+
+    async def one_try(*_: object) -> Any:
+        tries.append(1)
+        return {"files": {}, "server at fault": ends(len(tries))}
+
+    async def highest(done: Any, *_: object) -> float:
+        await done
+        return float(loads(len(tries)))
+
+    async def nothing(*_: object) -> None: ...
+
+    task(tmp_path, "01", ("", ""))
+    monkeypatch.setattr(vars(agents)["alone"], "context_is_right", nothing)
+    monkeypatch.setattr(authors, "KEPT", tmp_path)
+    monkeypatch.setattr(agents, "Guard", Gate)
+    for name, fake in (("one_try", one_try), ("highest", highest), ("calm", nothing)):
+        monkeypatch.setattr(agents, name, fake)
+    await agents.work("b", 3, 4, 5)
+    return tries
+
+
+def whys() -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    for row in agents.thrown_out("b"):
+        found.setdefault(row["name"], []).append(row["why"])
+    return found
+
+
+async def test_a_try_is_done_again_only_for_the_server_or_the_load(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    put = tmp_path / "b" / "running.json"
+    put.parent.mkdir()
+    put.write_text('{"name": "qwen-01-3"}')  # It was stopped in this try.
+    tries = await working(
+        monkeypatch, tmp_path, lambda n: "stuck" if n == 1 else "", lambda n: 0.6 if n == 2 else 0.5
+    )
+    assert len(tries) == 4 + 2
+    assert whys() == {"qwen-01-3": ["interrupted", "server", "busy"]}
+    assert {path.stem for path in (tmp_path / "b" / "work").iterdir()} == {
+        "qwen-01-3", "gemma-01-3", "qwen-01-4", "gemma-01-4",
+    }  # fmt: skip
+    assert not put.exists()
+
+
+async def test_after_four_faults_a_try_is_given_up_and_after_three_the_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    await working(monkeypatch, tmp_path, lambda n: "stuck" if n <= 4 else "")
+    assert whys() == {"qwen-01-3": ["server"] * 4}
+    assert not (tmp_path / "b" / "work" / "qwen-01-3.json").exists()
+    shutil.rmtree(tmp_path / "b")
+    with pytest.raises(SystemExit, match="ALERT"):
+        await working(monkeypatch, tmp_path, lambda _: "stuck")
+    assert sum(map(len, whys().values())) == 12
