@@ -256,6 +256,39 @@ sealed task runs, with a dated note.
 The agents' tries on the other 140 tasks may fill nights in which the build has to wait, because they do not use the verifier. The owner allowed that on the same day, on two conditions: the time limit is measured and written down
 here, and the owner has seen the counts of this part. If these call for five tries or for another author's brief, we ask first.
 
+**Result of part two, graded on 22 December 2026.** The rules above reached GitHub at 19:12 (`4ad095d`). The first grade was at 19:57.
+
+| Different pieces | Qwen | Gemma | Together | Needed |
+|---|---|---|---|---|
+| Wrong, and finished | 10 | 0 | 10 | |
+| Wrong, and cut off | 10 | 0 | 10 | |
+| **Wrong** | **20** | **0** | **20** | 13, with some from each |
+| Tasks with correct work | 0 | 0 | **0** | 5 |
+| Wrong, and no approved example catches it | 4 | 0 | 4 | 1 |
+
+- **It is not enough:** there is no correct piece and none from Gemma. The mistakes alone would do.
+- Half of the wrong pieces were cut off, and Python cannot read one of the 20. Qwen said of all 10 finished ones that they are complete.
+- No check ran into a time limit, on a busy or on a calm machine. All 10 tasks have a wrong piece, and no task had to be settled.
+- The stand-in for the owner changed 15 of the 41 drafted examples: 13 that refused right work and 2 that missed what they should catch.
+- **Is the grading at fault?** The authors' right answers went through the same grading: all 38 comparisons passed. So no.
+- **Our prediction was mostly wrong.** We expected 8 to 16 wrong pieces, correct work on more than 5 tasks, and 1 to 3 mistakes past the examples.
+
+**Gemma's 20 tries changed nothing, and we do not think that this says much about Gemma.** From 15:16 until the model was unloaded at 16:03, every request after the first in a try failed, because the model repeated itself. Waiting between
+its new attempts used up most of the 3 minutes. Above we called that Gemma's own slowness, and that was wrong. In the evening the same model did 16 throwaway tries on the same tasks, with the same settings and in one load of 40 minutes: no
+such failure, and it changed files in 8 of them. We could not bring the fault back, so the cause is not proven. The tries stay on record as they are. See the
+[incident report](../../docs/incidents/STUCK-MODEL-a-failing-server-looked-like-a-weak-agent.md). The two tries that our script lost, as said above, both fell into the time shortly before.
+
+**The new time limit is 5 minutes,** by the rule above, measured on the evening of 22 December 2026 on a calm machine. All 16 tries on old tasks ended by themselves: Qwen's after 20 to 152 seconds, Gemma's after 13 to 100. The old tasks are
+easier than these: in the 16 throwaway tries on these tasks, 3 minutes still cut Gemma off 6 times. So 5 minutes will probably cut some off as well.
+
+**The sealed run on a calm machine,** the half that was still open: with the made-up comparison, at the lowest priority, it started after 5 seconds, compared once and accepted the result.
+
+**The model server was restarted on 22 December 2026, and its cloud is off.** This is done by a settings file (`"disable_ollama_cloud": true` in a home folder that only our server reads) and not by a variable, because the fingerprint of the
+setup covers the variables. **So the fingerprint does not show this change.** The models are the same, the sealed copy still says "the setup is the frozen one", and the server refuses a cloud model.
+
+One saved question about a made-up task was asked 12 times, always with the same seed. The second answer before the restart and all 10 after it, over four loads, are identical. The first one, on the old server, was different, and
+we do not know why. So the same question does not always give the same answer, and a repeat of the sealed run may differ in places.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

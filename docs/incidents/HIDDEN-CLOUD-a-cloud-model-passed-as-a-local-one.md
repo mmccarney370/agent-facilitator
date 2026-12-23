@@ -38,4 +38,5 @@ An address says who answers. It does not say who does the work.
 ## Open
 
 - **Other local servers can pass requests on as well,** and need not say so. For those, the tool sees only the name. A build uses only Ollama.
-- Ollama can switch its cloud off, with `OLLAMA_NO_CLOUD=1`. On our server it is still on. Changing that needs a restart.
+- Since 22 December 2026 the cloud is off on our own server, by a settings file. It refuses a cloud model. Other people's servers have it on
+  unless they switch it off, so the check in the tool stays.
