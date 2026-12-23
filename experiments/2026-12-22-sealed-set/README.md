@@ -334,17 +334,25 @@ looked at. Our own run used at most 11% in a trial, so it cannot throw out a try
 agent does each task **3 times**, with 5 minutes a try and the same rules for a stuck server and a busy machine. Two tries would be enough for the mistakes. But the set needs a correct piece by an agent from 75 tasks: from the first ten we expect
 about 80 of 150 with two tries, and about 98 with three. The verifier and our prediction of 60% stay as they are.
 
-**A check of the grades, written down on 23 December 2026, before any of these tasks is graded.** The owner asked for it: among the first ten tasks, an author's tests were at fault more than once. If both authors are wrong in the same way, nobody notices.
+**A check of the grades, written down on 23 December 2026, before any of these tasks is graded.** The owner asked for it: among the first ten tasks, an author's tests were at fault more than once. If both authors are wrong in the same way, nobody
+notices. (Changed the same day, also before any grade: the draw no longer hangs on a commit, because its maker can remake that until it suits. The reader is now tested, and it is said what 1 to 3 wrong grades mean.)
 
 - **When:** after everything is graded and settled, and before the fingerprints of the set are published. So a mended grade is in them.
 - **From what:** all different pieces by the agents, right or wrong, on which both authors' tests agree. Not from tasks that a session settled, because those have been read already.
-- **Which 20:** first a list of the pieces, sorted by their fingerprint, and its own fingerprint is published. The draw then uses the SHA-256 of the commit that published it, so nobody can choose them. At most one from a task.
+- **The list first.** It has one line for each of these pieces, with its fingerprint, task and grade, in the order of the fingerprints. Above them is a random word, so that nobody can guess the list from its fingerprint. We publish the list's SHA-256, and the
+  list itself with the set after the sealed run.
+- **The draw.** The same commit names two future rounds of the public random source [drand](https://drand.love), network "quicknet": the first comes out at least two hours later, the second a day after that. If the first is out before the commit is on GitHub, both are void, and
+  new ones are named. The value of a round is SHA-256 of its signature. The pieces are put in the order of SHA-256 of `value:fingerprint`, and the first 20 are taken, at most one from a task. The code is [`gradecheck.py`](gradecheck.py).
 - **How:** a fresh session gets the task's text and the piece, and no tests, grade, agent or other answer. It may run code. It says right or wrong for each, and which requirement decides it.
-- **Disputed** is a piece on which it does not agree with the grade. A second fresh session then reads those pieces in the same way, mixed with as many others, and is not told which are disputed.
+- **The reader is tested as well.** Among its pieces are 10 controls from our [open practice tasks](../2026-12-21-second-solution), and never from sealed ones. It is not told that there are any. Five have a right grade: 3 correct pieces and 2 wrong ones. Five have a grade that we made wrong on
+  purpose: 3 wrong pieces that we call right, and 2 correct ones that we call wrong. The first round draws them as well, in the order of SHA-256 of `value:reader:name`, at most one from a task for each reader.
+- **The pass mark:** the reader catches at least 4 of the 5 wrong grades, and rejects at most 1 of the 5 right ones. **If a reader fails, the check does not count, and the sealed run waits** until the owner has decided. We do not simply ask another reader.
+- **Disputed** is a piece on which the reader does not agree with the grade. A second fresh session then reads those pieces in the same way, mixed with 10 other controls and under the same pass mark. It is not told which are which.
 - **A wrong grade** is one that both sessions reject. Then that task is settled as any other: from its text, for all of its pieces. A disputed piece that is not a wrong grade stays as it is, and is counted.
-- **If one grade or more of the 20 is wrong,** 40 more are drawn and read in the same way. **If more than 3 of the 60 are wrong, the sealed run does not start,** and the owner decides.
-- **We report** how many were disputed and how many were wrong, whatever comes out.
-- **What it can show is little:** with no wrong grade among 20, up to about 14% could still be wrong, at 95% confidence. And these sessions are the same kind of model as the authors, so they can share a misreading.
+- **If one grade or more of the 20 is wrong,** 40 more are drawn with the second round, from other tasks, and read in the same way by a new session with 10 controls of its own.
+- **If 1 to 3 of the 60 are wrong, the sealed run goes ahead.** The report gives their number and its 95% range beside the score: 1 of 60 means 0.04% to 8.9%, 2 of 60 mean 0.4% to 11.5%, and 3 of 60 mean 1.0% to 13.9%. **If more than 3 are wrong, it does not start,** and the owner decides.
+- **We report** how many were disputed and how many were wrong, whatever comes out. The results of the controls stand beside that, and do not count among the 20 or the 60.
+- **What it can show is little:** with no wrong grade among 20, up to about 14% could still be wrong, at 95% confidence. These sessions are the same kind of model as the authors, so they can share a misreading. The controls are of our own making, so their style may differ from the rest.
 
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 

@@ -3,7 +3,10 @@
 import asyncio
 import getpass
 import json
+import logging
+import re
 import stat
+import subprocess
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
@@ -181,3 +184,78 @@ async def test_the_real_agent_asks_for_this_model_at_medium_effort(
     asked = [one for one in model.seen if one.path == "/v1/messages"]
     assert asked and {(one.model, one.effort) for one in asked} == {(MODEL, "medium")}
     assert not money.stopped and 0 < money.spent < 1
+
+
+def test_nothing_that_git_keeps_looks_like_a_real_key() -> None:
+    """Runs before each push as well. A real key is far longer than the ones made up for tests."""
+    root = Path(__file__).parents[1]
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
+    real = re.compile(rb"sk-ant-[a-z]+\d\d-[\w-]{60,}")
+    assert real.search(b"sk-ant-api03-" + b"x" * 95)
+    files = [root / name.decode() for name in listed.stdout.split(b"\0") if name]
+    assert len(files) > 100
+    assert not [path for path in files if path.is_file() and real.search(path.read_bytes())]
+
+
+def holding(folder: Path, word: str) -> list[Path]:
+    return [x for x in folder.rglob("*") if x.is_file() and word.encode() in x.read_bytes()]
+
+
+SEARCH = """
+for word in "$@"; do
+  found=no
+  for file in /proc/[0-9]*/environ /proc/[0-9]*/cmdline; do
+    grep -qaF -- "$word" "$file" 2>/dev/null && case $file in /proc/$$/*) ;; *) found=yes ;; esac
+  done
+  grep -rqaF --exclude-dir=proc --exclude-dir=sys -- "$word" / 2>/dev/null && found=yes
+  echo $found
+done
+"""
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
+async def test_the_key_reaches_the_provider_and_nothing_else(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Looks for it inside of the container, in all logs, on the command line and on the disk."""
+
+    async def here(*_: Any) -> str:
+        return ""
+
+    monkeypatch.setattr(sandboxed, "check", here)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    p.keep_key(KEY)
+    caplog.set_level(logging.DEBUG)
+    model = FakeModel("GO", "Read", {"file_path": f"{WORKSPACE}/a.txt"})
+    upstream = replace(ANTHROPIC, base_url=await model.start())
+    money = Spending.create(tmp_path / "build" / "spending.json", 15)
+    work = tmp_path / "build" / "work"
+    work.mkdir()
+
+    async def docker(*args: str) -> str:
+        run = await asyncio.create_subprocess_exec(
+            "docker", *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+        )
+        return (await run.communicate())[0].decode()
+
+    try:
+        async with sandboxed_claude(
+            work, upstream, p.key(), MODEL, spending=money, effort="medium"
+        ) as (adapter, proxy):
+            session = await adapter.new_session()
+            await run_turn(adapter, session, "GO", EditsWithinRoot(WORKSPACE))
+            argv = list(adapter._command.argv)
+            name = argv[argv.index("--name") + 1]
+            # The stand-in has to be found, or the search itself does not work.
+            inside = await docker("exec", name, "sh", "-c", SEARCH, "sh", KEY, proxy.placeholder)
+            about = await docker("inspect", name)
+            shown = repr(proxy) + repr(adapter._command)
+    finally:
+        await model.close()
+    assert inside.split() == ["no", "yes"]
+    assert proxy.placeholder in about and KEY not in about
+    assert KEY not in " ".join(argv) + shown + caplog.text
+    sent = [one.headers for one in model.seen if one.path == "/v1/messages"]
+    assert sent and all(headers["x-api-key"] == KEY for headers in sent)
+    assert holding(tmp_path, KEY) == [p.key_path()]
