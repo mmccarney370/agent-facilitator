@@ -446,6 +446,20 @@ changed by a dated note. After that it may not.
 
 **Nothing learned from other work changes the frozen setup until the score is published.**
 
+### Beside the score: where checks were lost
+
+**Written down on 23 December 2026, before the first sealed task ran.** In the [first build with a real agent](../2026-12-22-watched-build/README.md) our rule threw good checks away because they were written with `unittest`,
+and second solutions were lost over a copied test file. The frozen verifier has the same rules, and it stays as it is. We have not counted how many sealed tasks this could touch, because the number would change nothing before the score and
+could only tempt us.
+
+Once the score is on GitHub, as `score.txt` in this folder, [`lost_checks.py`](lost_checks.py) counts it. Before that it refuses. It reports:
+
+- **The verdicts under the primary rule, apart for each group:** tasks whose text, examples or starting files speak of `unittest`, tasks that start with test files, and tasks with neither. A task can be in both of the first two. The
+  small and the larger tasks stay apart.
+- **What was lost, in all and for each task by its number:** groups without a check, requirements with fewer than two groups, checks thrown away, second solutions and scripts that are missing, and replies that could not be used.
+
+This needs no change to the run: it already saves every reply and what was kept of it. **The main score stays as it is, whatever this shows.** A low score is not explained away with it.
+
 ### What could be wrong while everything passes?
 
 - The author is a language model too, and so are both agents. Their mistakes may be more alike than those of people.

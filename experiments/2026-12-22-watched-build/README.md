@@ -112,8 +112,12 @@ Both planned stops worked, and the build went on after each. The agent was told 
 
 The frozen verifier has the same rule. **It cannot turn wrong work into "done".** It can leave right work "unproven" and let a mistake go uncaught. How likely is that? In our earlier experiments with written tasks, no task was left
 with fewer than two groups of checks, and none of the tasks spoke of `unittest`. [The author's brief](../2026-12-22-sealed-set/brief-for-the-author.md) does not speak of it either. So we expect little of it, but we have not looked at the sealed
-tasks, and so we do not know. The sealed run keeps every raw reply, so it can be counted afterwards. No rule was changed.
+tasks, and so we do not know. The sealed run keeps every raw reply, so it is [counted once the score is published](../2026-12-22-sealed-set/README.md#beside-the-score-where-checks-were-lost). No rule was changed.
 
 ### Which of the five jobs it measured
 
 Only checking the agent's work, and only one side of it: right work is confirmed too rarely, here one of four steps. That is no score. The other four jobs were not measured.
+
+### A repeat
+
+Not now, by the owner's decision: the plan would meet the same fault again. The build is repeated after the fixes, with the same plan, so that the two can be compared.
