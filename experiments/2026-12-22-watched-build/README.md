@@ -67,8 +67,8 @@ It ran on 23 December 2026 from 16:06 to 19:23. **Nothing was scored, and it say
 - **What the agent claimed is not known,** except at the first verdict on step 3, where it said that it was complete. The tool keeps the claim only if it calls it false. That is a gap in the record.
 - **Waiting:** 57 minutes for the owner's answers and 4 for the decision on the limit. Neither counts against the agent.
 - **The card:** busy for about 131 of the 135 minutes that the build ran. One check of a step took 12 to 29 minutes of it, on a very small project.
-- **Money:** our count says $1.99 of $15, with the small request before the build. The real sum is probably about $1.00. A request that is cut off keeps counting with the most that it could have cost. At the first planned stop that
-  was about $0.98. The limit is safe that way, but the number shown is too high.
+- **Money:** our count says $1.99 of $15, with the small request before the build. The provider's Console showed **$1.12** for the month on 24 December, so our count was $0.87 too high. A request that is cut off keeps counting with the most that it could have cost. At the first planned stop that
+  was about $0.98. Without it our count is about $1.01, and the $0.11 left over is probably what that request really cost; we can't see that per request. The limit is safe that way, but the number shown is too high.
 - The verdicts are in [`verdicts.json`](verdicts.json).
 
 **A departure from the plan:** the limit for one step was raised from 45 to 120 minutes at 18:28, with the owner's approval. Step 3 had used its 45 minutes, nearly all of them on our own checking. Nothing else was changed.
