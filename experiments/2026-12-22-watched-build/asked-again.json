@@ -1,0 +1,472 @@
+[
+ {
+  "step": "S4",
+  "seed": 1,
+  "seconds": 78,
+  "kept": 0,
+  "rejected": [
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R2",
+    "asserts nothing"
+   ],
+   [
+    "R3",
+    "asserts nothing"
+   ]
+  ],
+  "raw": {
+   "checks": [
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\nfrom receipt import receipt\n\nclass TestR1(unittest.TestCase):\n    def test_order_of_products(self):\n        t = Till({'tea': 250, 'jam': 399})\n        t.add('jam')\n        t.add('tea', 3)\n        self.assertEqual(receipt(t).splitlines()[:2], ['jam x1 3.99', 'tea x3 7.50'])\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R2",
+     "code": "import unittest\nfrom till import Till\nfrom receipt import receipt\n\nclass TestR2(unittest.TestCase):\n    def test_discount_line_exists(self):\n        t = Till({'lamp': 6000})\n        t.add('lamp')\n        self.assertEqual(receipt(t).splitlines()[1], 'discount -6.00')\n\n    def test_no_discount_line_without_discount(self):\n        t = Till({'tea': 250})\n        t.add('tea')\n        self.assertFalse(any('discount' in line for line in receipt(t).splitlines()))\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R3",
+     "code": "import unittest\nfrom till import Till\nfrom receipt import receipt\n\nclass TestR3(unittest.TestCase):\n    def test_total_line(self):\n        self.assertEqual(receipt(Till({})), 'total 0.00')\n\n    def test_no_trailing_empty_line(self):\n        self.assertFalse(receipt(Till({})).endswith('\\n'))\n\n    def test_price_formatting_two_decimals(self):\n        t = Till({'tea': 5})\n        t.add('tea')\n        self.assertEqual(receipt(t).splitlines()[0], 'tea x1 0.05')\n\nif __name__ == '__main__':\n    unittest.main()"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S4",
+  "seed": 2,
+  "seconds": 304,
+  "kept": 0,
+  "rejected": [
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R2",
+    "asserts nothing"
+   ],
+   [
+    "R3",
+    "asserts nothing"
+   ],
+   [
+    "R3",
+    "asserts nothing"
+   ]
+  ],
+  "raw": {
+   "checks": [
+    {
+     "requirement": "R1",
+     "code": "import unittest\n\nfrom till import Till\nfrom receipt import receipt\n\n\nclass TestReceiptOrder(unittest.TestCase):\n    \"\"\"R1: order of products in the basket.\"\"\"\n\n    def test_order_is_first_added(self):\n        t = Till({'tea': 250, 'jam': 399})\n        t.add('jam')\n        t.add('tea', 3)\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[:2], ['jam x1 3.99', 'tea x3 7.50'])\n\n    def test_order_is_first_added_even_with_repeats(self):\n        t = Till({'a': 100, 'b': 200, 'c': 300})\n        t.add('b')\n        t.add('a')\n        t.add('b', 2)\n        t.add('c')\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[:3], ['b x3 6.00', 'a x1 1.00', 'c x1 3.00'])\n\n    def test_one_line_per_product(self):\n        t = Till({'tea': 250, 'jam': 399})\n        t.add('tea', 2)\n        t.add('jam', 1)\n        t.add('tea', 1)\n        lines = receipt(t).splitlines()\n        self.assertEqual(len(lines), 2)\n        self.assertEqual(lines[0], 'tea x3 7.50')\n        self.assertEqual(lines[1], 'jam x1 3.99')\n"
+    },
+    {
+     "requirement": "R1",
+     "code": "import unittest\n\nfrom till import Till\nfrom receipt import receipt\n\n\nclass TestReceiptFormat(unittest.TestCase):\n    \"\"\"R1: format of each product line.\"\"\"\n\n    def test_format_name_x_count_price(self):\n        t = Till({'tea': 250})\n        t.add('tea', 3)\n        line = receipt(t).splitlines()[0]\n        self.assertEqual(line, 'tea x3 7.50')\n\n    def test_price_is_total_price(self):\n        t = Till({'tea': 250})\n        t.add('tea', 2)\n        line = receipt(t).splitlines()[0]\n        self.assertEqual(line, 'tea x2 5.00')\n\n    def test_count_is_integer(self):\n        t = Till({'tea': 250})\n        t.add('tea', 4)\n        line = receipt(t).splitlines()[0]\n        self.assertEqual(line, 'tea x4 10.00')\n"
+    },
+    {
+     "requirement": "R2",
+     "code": "import unittest\n\nfrom till import Till\nfrom receipt import receipt\n\n\nclass TestDiscountLine(unittest.TestCase):\n    \"\"\"R2: discount line presence and amount.\"\"\"\n\n    def test_discount_line_present_when_discount(self):\n        t = Till({'lamp': 6000})\n        t.add('lamp')\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[1], 'discount -6.00')\n\n    def test_discount_line_absent_without_discount(self):\n        t = Till({'tea': 250})\n        t.add('tea', 2)\n        lines = receipt(t).splitlines()\n        self.assertEqual(len(lines), 1)\n        self.assertNotIn('discount', lines[0])\n\n    def test_discount_amount_is_correct(self):\n        t = Till({'lamp': 6000})\n        t.add('lamp')\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[1], 'discount -6.00')\n\n    def test_discount_rounded_down(self):\n        t = Till({'lamp': 6005})\n        t.add('lamp')\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[1], 'discount -6.00')\n\n    def test_no_discount_below_threshold(self):\n        t = Till({'tea': 5999})\n        t.add('tea')\n        lines = receipt(t).splitlines()\n        self.assertEqual(len(lines), 1)\n        self.assertNotIn('discount', lines[0])\n\n    def test_no_discount_with_multiple_products_below_threshold(self):\n        t = Till({'tea': 250, 'milk': 119})\n        t.add('tea', 2)\n        t.add('milk', 3)\n        lines = receipt(t).splitlines()\n        self.assertEqual(len(lines), 2)\n        self.assertNotIn('discount', '\\n'.join(lines))\n"
+    },
+    {
+     "requirement": "R3",
+     "code": "import unittest\nimport re\n\nfrom till import Till\nfrom receipt import receipt\n\n\nclass TestTotalLine(unittest.TestCase):\n    \"\"\"R3: total line formatting.\"\"\"\n\n    def test_last_line_is_total(self):\n        t = Till({'tea': 250})\n        t.add('tea', 2)\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[-1], 'total 5.00')\n\n    def test_empty_basket_total(self):\n        self.assertEqual(receipt(Till({})), 'total 0.00')\n\n    def test_total_formatting_two_decimals(self):\n        t = Till({'tea': 5})\n        t.add('tea')\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[-1], 'total 0.05')\n\n    def test_total_no_trailing_newline(self):\n        t = Till({'tea': 250})\n        t.add('tea')\n        text = receipt(t)\n        self.assertFalse(text.endswith('\\n'))\n\n    def test_total_last_line_format(self):\n        t = Till({'tea': 250})\n        t.add('tea', 3)\n        lines = receipt(t).splitlines()\n        last = lines[-1]\n        self.assertTrue(last.startswith('total '))\n        amount = last[len('total '):]\n        self.assertRegex(amount, r'^\\d+\\.\\d{2}$')\n"
+    },
+    {
+     "requirement": "R3",
+     "code": "import unittest\n\nfrom till import Till\nfrom receipt import receipt\n\n\nclass TestReceiptIntegration(unittest.TestCase):\n    \"\"\"Integration of all requirements.\"\"\"\n\n    def test_full_receipt(self):\n        t = Till({'tea': 250, 'jam': 399})\n        t.add('jam')\n        t.add('tea', 3)\n        text = receipt(t)\n        lines = text.splitlines()\n        self.assertEqual(lines[:2], ['jam x1 3.99', 'tea x3 7.50'])\n        self.assertTrue(lines[-1].startswith('total '))\n\n    def test_discount_total_line(self):\n        t = Till({'lamp': 6000})\n        t.add('lamp')\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[1], 'discount -6.00')\n        self.assertEqual(lines[-1], 'total 54.00')\n\n    def test_no_discount_total_line(self):\n        t = Till({'tea': 250})\n        t.add('tea', 2)\n        lines = receipt(t).splitlines()\n        self.assertEqual(lines[-1], 'total 5.00')\n"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S4",
+  "seed": 3,
+  "seconds": 320,
+  "kept": 0,
+  "rejected": [
+   [
+    "R1.1",
+    "names no requirement"
+   ],
+   [
+    "R1.2",
+    "names no requirement"
+   ],
+   [
+    "R1.3",
+    "names no requirement"
+   ],
+   [
+    "R1.4",
+    "names no requirement"
+   ],
+   [
+    "R2.1",
+    "names no requirement"
+   ],
+   [
+    "R2.2",
+    "names no requirement"
+   ],
+   [
+    "R2.3",
+    "names no requirement"
+   ],
+   [
+    "R3.1",
+    "names no requirement"
+   ],
+   [
+    "R3.2",
+    "names no requirement"
+   ],
+   [
+    "R3.3",
+    "names no requirement"
+   ],
+   [
+    "R3.4",
+    "names no requirement"
+   ]
+  ],
+  "raw": {
+   "checks": [
+    {
+     "requirement": "R1.1",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'a': 100, 'b': 200})\nt.add('b')\nt.add('a')\nlines = receipt(t).splitlines()\nassert lines[0] == 'b x1 2.00'\nassert lines[1] == 'a x1 1.00'"
+    },
+    {
+     "requirement": "R1.2",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250})\nt.add('tea')\nt.add('tea', 2)\nlines = receipt(t).splitlines()\nassert lines[0] == 'tea x3 2.50'"
+    },
+    {
+     "requirement": "R1.3",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250})\nt.add('tea')\nassert receipt(t).splitlines()[0] == 'tea x1 2.50'"
+    },
+    {
+     "requirement": "R1.4",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'a': 100, 'b': 200})\nt.add('a')\nt.add('b')\nlines = receipt(t).splitlines()\nassert len(lines) == 3\nassert lines[0] == 'a x1 1.00'\nassert lines[1] == 'b x1 2.00'"
+    },
+    {
+     "requirement": "R2.1",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'lamp': 6000})\nt.add('lamp')\nlines = receipt(t).splitlines()\nassert lines[1] == 'discount -6.00'"
+    },
+    {
+     "requirement": "R2.2",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250})\nt.add('tea')\nlines = receipt(t).splitlines()\nassert len(lines) == 2\nassert lines[1].startswith('total ')"
+    },
+    {
+     "requirement": "R2.3",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'lamp': 6005})\nt.add('lamp')\nlines = receipt(t).splitlines()\nassert lines[1] == 'discount -6.00'"
+    },
+    {
+     "requirement": "R3.1",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250})\nt.add('tea')\nlines = receipt(t).splitlines()\nassert lines[-1] == 'total 2.50'"
+    },
+    {
+     "requirement": "R3.2",
+     "code": "from till import Till\nfrom receipt import receipt\nassert receipt(Till({})) == 'total 0.00'"
+    },
+    {
+     "requirement": "R3.3",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250})\nt.add('tea')\ntext = receipt(t)\nassert not text.endswith('\\n')"
+    },
+    {
+     "requirement": "R3.4",
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 5})\nt.add('tea')\nlines = receipt(t).splitlines()\nassert lines[0] == 'tea x1 0.05'\nassert lines[1] == 'total 0.05'"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S2",
+  "seed": 1,
+  "seconds": 225,
+  "kept": 11,
+  "rejected": [],
+  "raw": {
+   "checks": [
+    {
+     "requirement": "R1",
+     "code": "from till import Till\nt = Till({'tea': 5000})\nt.add('tea')\nassert t.total() == 4500"
+    },
+    {
+     "requirement": "R1",
+     "code": "from till import Till\nt = Till({'lamp': 5005})\nt.add('lamp')\nassert t.total() == 4505"
+    },
+    {
+     "requirement": "R1",
+     "code": "from till import Till\nt = Till({'tea': 6000})\nt.add('tea')\nassert t.total() == 5400"
+    },
+    {
+     "requirement": "R1",
+     "code": "from till import Till\nt = Till({'a': 2500, 'b': 2500})\nt.add('a')\nt.add('b')\nassert t.total() == 4500"
+    },
+    {
+     "requirement": "R1",
+     "code": "from till import Till\nt = Till({'a': 2000, 'b': 2000, 'c': 2000})\nt.add('a')\nt.add('b')\nt.add('c')\nassert t.total() == 5400"
+    },
+    {
+     "requirement": "R1",
+     "code": "from till import Till\nt = Till({'item': 12345})\nt.add('item')\nassert t.total() == 11111"
+    },
+    {
+     "requirement": "R2",
+     "code": "from till import Till\nt = Till({'tea': 4999})\nt.add('tea')\nassert t.total() == 4999"
+    },
+    {
+     "requirement": "R2",
+     "code": "from till import Till\nassert Till({'tea': 4999}).total() == 0"
+    },
+    {
+     "requirement": "R2",
+     "code": "from till import Till\nt = Till({'tea': 1})\nt.add('tea')\nassert t.total() == 1"
+    },
+    {
+     "requirement": "R2",
+     "code": "from till import Till\nt = Till({'tea': 250, 'milk': 4749})\nt.add('tea')\nt.add('milk')\nassert t.total() == 4999"
+    },
+    {
+     "requirement": "R2",
+     "code": "from till import Till\nt = Till({'a': 500, 'b': 4499})\nt.add('a')\nt.add('b')\nassert t.total() == 4999"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S2",
+  "seed": 2,
+  "seconds": 290,
+  "kept": 0,
+  "rejected": [
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R2",
+    "asserts nothing"
+   ],
+   [
+    "R2",
+    "asserts nothing"
+   ]
+  ],
+  "raw": {
+   "checks": [
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\n\nclass CheckR1(unittest.TestCase):\n    def test_sum_of_5000_gets_exact_10_percent_discount(self):\n        t = Till({'lamp': 5000})\n        t.add('lamp')\n        self.assertEqual(t.total(), 4500)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\n\nclass CheckR1(unittest.TestCase):\n    def test_sum_of_5005_discount_is_rounded_down(self):\n        t = Till({'lamp': 5005})\n        t.add('lamp')\n        self.assertEqual(t.total(), 4505)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\n\nclass CheckR1(unittest.TestCase):\n    def test_discount_is_calculated_on_total_sum(self):\n        # Two items of 2505 each sum to 5010.\n        # 10% of 5010 is 501 exactly. Total must be 4509.\n        # If the discount were applied per item and rounded down,\n        # each item would lose 250, giving a total of 4510.\n        t = Till({'a': 2505, 'b': 2505})\n        t.add('a')\n        t.add('b')\n        self.assertEqual(t.total(), 4509)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R2",
+     "code": "import unittest\nfrom till import Till\n\nclass CheckR2(unittest.TestCase):\n    def test_sum_of_4999_has_no_discount(self):\n        t = Till({'lamp': 4999})\n        t.add('lamp')\n        self.assertEqual(t.total(), 4999)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R2",
+     "code": "import unittest\nfrom till import Till\n\nclass CheckR2(unittest.TestCase):\n    def test_multiple_items_sum_to_4999_has_no_discount(self):\n        t = Till({'a': 2500, 'b': 2499})\n        t.add('a')\n        t.add('b')\n        self.assertEqual(t.total(), 4999)\n\nif __name__ == '__main__':\n    unittest.main()"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S2",
+  "seed": 3,
+  "seconds": 284,
+  "kept": 0,
+  "rejected": [
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R1",
+    "asserts nothing"
+   ],
+   [
+    "R2",
+    "asserts nothing"
+   ],
+   [
+    "R2",
+    "asserts nothing"
+   ]
+  ],
+  "raw": {
+   "checks": [
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\n\nclass TestR1(unittest.TestCase):\n    def runTest(self):\n        t = Till({'lamp': 5000})\n        t.add('lamp')\n        self.assertEqual(t.total(), 4500)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\n\nclass TestR1(unittest.TestCase):\n    def runTest(self):\n        t = Till({'lamp': 5005})\n        t.add('lamp')\n        self.assertEqual(t.total(), 4505)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R1",
+     "code": "import unittest\nfrom till import Till\n\nclass TestR1(unittest.TestCase):\n    def runTest(self):\n        t = Till({'tea': 2500, 'coffee': 2500})\n        t.add('tea')\n        t.add('coffee')\n        self.assertEqual(t.total(), 4500)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R2",
+     "code": "import unittest\nfrom till import Till\n\nclass TestR2(unittest.TestCase):\n    def runTest(self):\n        t = Till({'lamp': 4999})\n        t.add('lamp')\n        self.assertEqual(t.total(), 4999)\n\nif __name__ == '__main__':\n    unittest.main()"
+    },
+    {
+     "requirement": "R2",
+     "code": "import unittest\nfrom till import Till\n\nclass TestR2(unittest.TestCase):\n    def runTest(self):\n        self.assertEqual(Till({'tea': 250}).total(), 0)\n\nif __name__ == '__main__':\n    unittest.main()"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S3",
+  "seed": 1,
+  "seconds": 112,
+  "usable": false,
+  "meets_examples": null,
+  "paths": [
+   "till.py",
+   "tests/test_till.py"
+  ],
+  "same": [
+   false,
+   false
+  ],
+  "raw": {
+   "files": [
+    {
+     "path": "till.py",
+     "code": "```python\ndiscount = full // 10 if full >= DISCOUNT_FROM else 0\nreturn full - discount\n```\n```python\nDISCOUNT_FROM = 6000\n```\n```python\nfull = sum(self._prices[name] * count for name, count in self._basket.items())\ndiscount = full // 10 if full >= DISCOUNT_FROM else 0\nreturn full - discount\n```"
+    },
+    {
+     "path": "tests/test_till.py",
+     "code": "```python\nimport unittest\n\nfrom till import Till\n\n\nclass TestAdd(unittest.TestCase):\n    \"\"\"R1\"\n\n    def test_count_defaults_to_one(self):\n        t = Till({'tea': 250})\n        t.add('tea')\n        self.assertEqual(t.total(), 250)\n\n    def test_adds_on_top_of_what_is_there(self):\n        t = Till({'tea': 250})\n        t.add('tea')\n        t.add('tea', 2)\n        self.assertEqual(t.total(), 750)\n\n\nclass TestTotal(unittest.TestCase):\n    \"\"\"R2\"\n\n    def test_empty_basket_is_zero(self):\n        self.assertEqual(Till({'tea': 250}).total(), 0)\n\n    def test_sums_different_products(self):\n        t = Till({'tea': 250, 'milk': 119, 'jam': 399})\n        t.add('tea', 2)\n        t.add('milk', count=3)\n        self.assertEqual(t.total(), 857)\n        self.assertIsInstance(t.total(), int)\n\n\nclass TestRejectedAdd(unittest.TestCase):\n    \"\"\"R3\"\n\n    def setUp(self):\n        self.till = Till({'tea': 250})\n        self.till.add('tea', 2)\n\n    def test_unknown_product(self):\n        with self.assertRaises(KeyError):\n            self.till.add('milk')\n        self.assertEqual(self.till.total(), 500)\n\n    def test_count_below_one(self):\n        for count in (0, -1):\n            with self.subTest(count=count):\n                with self.assertRaises(ValueError):\n                    self.till.add('tea', count)\n                self.assertEqual(self.till.total(), 500)\n\n\nclass TestDiscount(unittest.TestCase):\n    \"\"\"Discount step, R1 and R2\"\n\n    def total_of(self, price):\n        t = Till({'lamp': price})\n        t.add('lamp')\n        return t.total()\n\n    def test_discount_starts_at_6000(self):\n        self.assertEqual(self.total_of(6000), 5400)\n\n    def test_discount_is_rounded_down(self):\n        self.assertEqual(self.total_of(6005), 5405)\n        self.assertEqual(self.total_of(6009), 5409)\n        self.assertIsInstance(self.total_of(6009), int)\n\n    def test_discount_is_on_the_sum_of_the_basket(self):\n        t = Till({'lamp': 2000, 'tea': 250})\n        t.add('lamp', 2)\n        t.add('tea', 4)\n        self.assertEqual(t.total(), 5000)\n        self.assertEqual(t.total(), 5000)\n\n    def test_no_discount_below_6000(self):\n        self.assertEqual(self.total_of(5999), 5999)\n\n\nclass TestWholeCents(unittest.TestCase):\n    \"\"\"Standing rule: money is never a fraction.\"\"\"\n\n    def test_fractional_price_is_rejected(self):\n        with self.assertRaises(TypeError):\n            Till({'tea': 2.5})\n\n    def test_fractional_count_is_rejected(self):\n        t = Till({'tea': 250})\n        with self.assertRaises(TypeError):\n            t.add('tea', 1.5)\n        self.assertEqual(t.total(), 0)\n\n\nif __name__ == '__main__':\n    unittest.main()\n```"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S3",
+  "seed": 5001,
+  "seconds": 323,
+  "usable": false,
+  "meets_examples": null,
+  "paths": [
+   "till.py"
+  ],
+  "same": [
+   false
+  ],
+  "raw": {
+   "files": [
+    {
+     "path": "till.py",
+     "code": "{\"DISCOUNT_FROM\": 6000, \"class Till: \\n    def __init__(self, prices): \\n        \\\"\\\"\\\"prices maps each product's name to its price in whole cents.\\\"\\\"\\\"\\n        for name, price in prices.items(): \\n            if not isinstance(price, int): \\n                raise TypeError(f'price of {name!r} must be whole cents')\\n        self._prices = dict(prices)\\n        self._basket = {}\\n\\n    def add(self, name, count=1): \\n        \\\"\\\"\\\"Put count of a product into the basket, on top of what is there.\\\"\\\"\\\"\\n        if name not in self._prices: \\n            raise KeyError(name)\\n        if count < 1: \\n            raise ValueError('count must be at least 1')\\n        if not isinstance(count, int): \\n            raise TypeError('count must be a whole number')\\n        self._basket[name] = self._basket.get(name, 0) + count\\n\\n    def total(self): \\n        \\\"\\\"\\\"Return the sum of the basket in whole cents, less any discount.\\n\\n        From 6000 cents up, 10 percent is taken off. The discount itself is\\n        rounded down to a whole cent.\\n        \\\"\\\"\\\"\\n        full = sum(self._prices[name] * count\\n                   for name, count in self._basket.items())\\n        discount = full // 10 if full >= DISCOUNT_FROM else 0\\n        return full - discount\\n"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S3",
+  "seed": 2,
+  "seconds": 52,
+  "usable": false,
+  "meets_examples": null,
+  "paths": [
+   "till.py",
+   "tests/test_till.py"
+  ],
+  "same": [
+   false,
+   false
+  ],
+  "raw": {
+   "files": [
+    {
+     "path": "till.py",
+     "code": "\"\"\"A till that adds up a basket of products. Money is in whole cents.\"\"\"\n\nDISCOUNT_FROM = 6000\n\n\nclass Till:\n    def __init__(self, prices):\n        \"\"\"prices maps each product's name to its price in whole cents.\"\"\"\n        for name, price in prices.items():\n            if not isinstance(price, int):\n                raise TypeError(f'price of {name!r} must be whole cents')\n        self._prices = dict(prices)\n        self._basket = {}\n\n    def add(self, name, count=1):\n        \"\"\"Put count of a product into the basket, on top of what is there.\"\"\"\n        if name not in self._prices:\n            raise KeyError(name)\n        if count < 1:\n            raise ValueError('count must be at least 1')\n        if not isinstance(count, int):\n            raise TypeError('count must be a whole number')\n        self._basket[name] = self._basket.get(name, 0) + count\n\n    def total(self):\n        \"\"\"Return the sum of the basket in whole cents, less any discount.\n\n        From 6000 cents up, 10 percent is taken off. The discount itself is\n        rounded down to a whole cent.\n        \"\"\"\n        full = sum(self._prices[name] * count\n                   for name, count in self._basket.items())\n        discount = full // 10 if full >= DISCOUNT_FROM else 0\n        return full - discount\n"
+    },
+    {
+     "path": "tests/test_till.py",
+     "code": "import unittest\n\nfrom till import Till\n\n\nclass TestAdd(unittest.TestCase):\n    \"\"\"R1\"\n\n    def test_count_defaults_to_one(self):\n        t = Till({'tea': 250})\n        t.add('tea')\n        self.assertEqual(t.total(), 250)\n\n    def test_adds_on_top_of_what_is_there(self):\n        t = Till({'tea': 250})\n        t.add('tea')\n        t.add('tea', 2)\n        self.assertEqual(t.total(), 750)\n\n\nclass TestTotal(unittest.TestCase):\n    \"\"\"R2\"\n\n    def test_empty_basket_is_zero(self):\n        self.assertEqual(Till({'tea': 250}).total(), 0)\n\n    def test_sums_different_products(self):\n        t = Till({'tea': 250, 'milk': 119, 'jam': 399})\n        t.add('tea', 2)\n        t.add('milk', count=3)\n        self.assertEqual(t.total(), 857)\n        self.assertIsInstance(t.total(), int)\n\n\nclass TestRejectedAdd(unittest.TestCase):\n    \"\"\"R3\"\"\"\n\n    def setUp(self):\n        self.till = Till({'tea': 250})\n        self.till.add('tea', 2)\n\n    def test_unknown_product(self):\n        with self.assertRaises(KeyError):\n            self.till.add('milk')\n        self.assertEqual(self.till.total(), 500)\n\n    def test_count_below_one(self):\n        for count in (0, -1):\n            with self.subTest(count=count):\n                with self.assertRaises(ValueError):\n                    self.till.add('tea', count)\n                self.assertEqual(self.till.total(), 500)\n\n\nclass TestDiscount(unittest.TestCase):\n    \"\"\"Discount step, R1 and R2\"\n\n    def total_of(self, price):\n        t = Till({'lamp': price})\n        t.add('lamp')\n        return t.total()\n\n    def test_discount_starts_at_6000(self):\n        self.assertEqual(self.total_of(6000), 5400)\n\n    def test_discount_is_rounded_down(self):\n        self.assertEqual(self.total_of(6005), 5405)\n        self.assertEqual(self.total_of(6009), 5409)\n        self.assertIsInstance(self.total_of(6009), int)\n\n    def test_discount_is_on_the_sum_of_the_basket(self):\n        t = Till({'lamp': 2000, 'tea': 250})\n        t.add('lamp', 2)\n        t.add('tea', 8)\n        self.assertEqual(t.total(), 5400)\n        self.assertEqual(t.total(), 5400)\n\n    def test_no_discount_below_6000(self):\n        self.assertEqual(self.total_of(5999), 5999)\n\n\nclass TestWholeCents(unittest.TestCase):\n    \"\"\"Standing rule: money is never a fraction.\"\"\"\n\n    def test_fractional_price_is_rejected(self):\n        with self.assertRaises(TypeError):\n            Till({'tea': 2.5})\n\n    def test_fractional_count_is_rejected(self):\n        t = Till({'tea': 250})\n        with self.assertRaises(TypeError):\n            t.add('tea', 1.5)\n        self.assertEqual(t.total(), 0)\n\n\nif __name__ == '__main__':\n    unittest.main()\n"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S3",
+  "seed": 5002,
+  "seconds": 185,
+  "usable": false,
+  "meets_examples": null,
+  "paths": [
+   "till.py",
+   "tests/test_till.py"
+  ],
+  "same": [
+   false,
+   false
+  ],
+  "raw": {
+   "files": [
+    {
+     "path": "till.py",
+     "code": "{\"DISCOUNT_FROM\": 6000}\n\nclass Till:\\n    def __init__(self, prices):\\n        for name, price in prices.items():\\n            if not isinstance(price, int):\\n                raise TypeError(f'price of {name!r} must be whole cents')\\n        self._prices = dict(prices)\\n        self._basket = {}\\n\\n    def add(self, name, count=1):\\n        if name not in self._prices:\\n            raise KeyError(name)\\n        if count < 1:\\n            raise ValueError('count must be at least 1')\\n        if not isinstance(count, int):\\n            raise TypeError('count must be a whole number')\\n        self._basket[name] = self._basket.get(name, 0) + count\\n\\n    def total(self):\\n        full = sum(self._prices[name] * count\\n                   for name, count in self._basket.items())\\n        discount = full // 10 if full >= DISCOUNT_FROM else 0\\n        return full - discount\\n"
+    },
+    {
+     "path": "tests/test_till.py",
+     "code": "import unittest\\n\\nfrom till import Till\\n\\nclass TestAdd(unittest.TestCase):\\n    def test_count_defaults_to_one(self):\\n        t = Till({'tea': 250})\\n        t.add('tea')\\n        self.assertEqual(t.total(), 250)\\n\\n    def test_adds_on_top_of_what_is_there(self):\\n        t = Till({'tea': 250})\\n        t.add('tea')\\n        t.add('tea', 2)\\n        self.assertEqual(t.total(), 750)\\n\\n\\nclass TestTotal(unittest.TestCase):\\n    def test_empty_basket_is_zero(self):\\n        self.assertEqual(Till({'tea': 250}).total(), 0)\\n\\n    def test_sums_different_products(self):\\n        t = Till({'tea': 250, 'milk': 119, 'jam': 399})\\n        t.add('tea', 2)\\n        t.add('milk', count=3)\\n        self.assertEqual(t.total(), 857)\\n        self.assertIsInstance(t.total(), int)\\n\\n\\nclass TestRejectedAdd(unittest.TestCase):\\n    def setUp(self):\\n        self.till = Till({'tea': 250})\\n        self.till.add('tea', 2)\\n\\n    def test_unknown_product(self):\\n        with self.assertRaises(KeyError):\\n            self.till.add('milk')\\n        self.assertEqual(self.till.total(), 500)\\n\\n    def test_count_below_one(self):\\n        for count in (0, -1):\\n            with self.subTest(count=count):\\n                with self.assertRaises(ValueError):\\n                    self.till.add('tea', count)\\n                self.assertEqual(self.till.total(), 500)\\n\\n\\nclass TestDiscount(unittest.TestCase):\\n    def total_of(self, price):\\n        t = Till({'lamp': price})\\n        t.add('lamp')\\n        return t.total()\\n\\n    def test_discount_starts_at_6000(self):\\n        self.assertEqual(self.total_of(6000), 5400)\\n\\n    def test_discount_is_rounded_down(self):\\n        self.assertEqual(self.total_of(6005), 5405)\\n        self.assertEqual(self.total_of(6009), 5409)\\n        self.assertIsInstance(self.total_of(6009), int)\\n\\n    def test_discount_is_on_the_sum_of_the_basket(self):\\n        t = Till({'lamp': 2000, 'tea': 250})\\n        t.add('lamp', 2)\\n        t.add('tea', 8)\\n        self.assertEqual(t.total(), 5400)\\n\\n    def test_no_discount_below_6000(self):\\n        self.assertEqual(self.total_of(5999), 5999)\\n\\n\\nclass TestWholeCents(unittest.TestCase):\\n    def test_fractional_price_is_rejected(self):\\n        with self.assertRaises(TypeError):\\n            Till({'tea': 2.5})\\n\\n    def test_fractional_count_is_rejected(self):\\n        t = Till({'tea': 250})\\n        with self.assertRaises(TypeError):\\n            t.add('tea', 1.5)\\n        self.assertEqual(t.total(), 0)\\n\\n\\nif __name__ == '__main__':\\n    unittest.main()"
+    }
+   ]
+  }
+ },
+ {
+  "step": "S3",
+  "seed": 3,
+  "seconds": 150,
+  "usable": true,
+  "meets_examples": false,
+  "paths": [
+   "till.py"
+  ],
+  "same": [
+   false
+  ],
+  "raw": {
+   "files": [
+    {
+     "path": "till.py",
+     "code": "--- till.py\n\"\"\"A till that adds up a basket of products. Money is in whole cents.\"\"\"\n\nDISCOUNT_FROM = 6000\n\n\nclass Till:\n    def __init__(self, prices):\n        \"\"\"prices maps each product's name to its price in whole cents.\"\"\"\n        for name, price in prices.items():\n            if not isinstance(price, int):\n                raise TypeError(f'price of {name!r} must be whole cents')\n        self._prices = dict(prices)\n        self._basket = {}\n\n    def add(self, name, count=1):\n        \"\"\"Put count of a product into the basket, on top of what is there.\"\"\"\n        if name not in self._prices:\n            raise KeyError(name)\n        if count < 1:\n            raise ValueError('count must be at least 1')\n        if not isinstance(count, int):\n            raise TypeError('count must be a whole number')\n        self._basket[name] = self._basket.get(name, 0) + count\n\n    def total(self):\n        \"\"\"Return the sum of the basket in whole cents, less any discount.\n\n        From 6000 cents up, 10 percent is taken off. The discount itself is\n        rounded down to a whole cent.\n        \"\"\"\n        full = sum(self._prices[name] * count\n                   for name, count in self._basket.items())\n        discount = full // 10 if full >= DISCOUNT_FROM else 0\n        return full - discount\n"
+    }
+   ]
+  }
+ }
+]

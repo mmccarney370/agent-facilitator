@@ -24,6 +24,8 @@ message are enough for those.
 | [HIDDEN-CLOUD](HIDDEN-CLOUD-a-cloud-model-passed-as-a-local-one.md) | A cloud model passed as a local one | 2026-12-22 | Fixed before use |
 | [STUCK-MODEL](STUCK-MODEL-a-failing-server-looked-like-a-weak-agent.md) | A failing server looked like a weak agent | 2026-12-22 | Open |
 | [KEY-IN-PROJECT](KEY-IN-PROJECT-a-key-would-have-gone-into-the-container.md) | A key would have gone into the container | 2026-12-23 | Fixed before use |
+| [UNITTEST-LOST](UNITTEST-LOST-good-checks-were-thrown-away.md) | Good checks were thrown away | 2026-12-23 | Open |
+| [SLOW-CHECKS](SLOW-CHECKS-our-checking-used-up-the-agents-time.md) | Our checking used up the agent's time | 2026-12-23 | Open |
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
 
 ## Writing a report

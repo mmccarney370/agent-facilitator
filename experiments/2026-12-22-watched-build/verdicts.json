@@ -1,0 +1,943 @@
+[
+ {
+  "time": "2026-12-23T21:18:33+00:00",
+  "ended": "finished",
+  "stopped_by": "agent",
+  "changed_lines": 96,
+  "seconds_worked": 15.365554781863466,
+  "seconds_verifying": 736.5621104799211,
+  "commit": "a0de3c5b44dc5d8e43993e674cf14b0229b94c3b",
+  "goal": "Make till.py with a class Till. Write a test for each requirement in tests/test_till.py, with unittest.",
+  "verdict": {
+   "state": "done",
+   "reasons": [],
+   "false_claim": false,
+   "checks": [
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "376788dde9b4f89b",
+      "source": "owner",
+      "group": 0,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250})\nt.add('tea')\nt.add('tea', 2)\nassert t.total() == 750"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "08de25c49e529ed8",
+      "source": "owner",
+      "group": 0,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nassert Till({'tea': 250}).total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "4c96151d3f30fb22",
+      "source": "owner",
+      "group": 0,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nraises(KeyError, Till({'tea': 250}).add, 'milk')"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "6788e5f2041e6d52",
+      "source": "model",
+      "group": 1,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\ndef test_add_accumulates_quantity():\n    t = Till({'tea': 250})\n    t.add('tea')\n    t.add('tea', 2)\n    assert t.total() == 750"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "738d3a0e8b90cc6b",
+      "source": "model",
+      "group": 1,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\ndef test_total_empty_basket():\n    assert Till({'tea': 250}).total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "c52dc66b1d7a58ae",
+      "source": "model",
+      "group": 1,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\ndef test_total_with_items():\n    t = Till({'tea': 250})\n    t.add('tea')\n    assert t.total() == 250"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "c71ae52073fe8265",
+      "source": "model",
+      "group": 1,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\ndef test_add_unknown_product_raises_keyerror():\n    t = Till({'tea': 250})\n    raises(KeyError, t.add, 'milk')\n    assert t.total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "b574feb6b42f1a1b",
+      "source": "model",
+      "group": 1,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\ndef test_add_count_below_one_raises_valueerror():\n    t = Till({'tea': 250})\n    t.add('tea')\n    assert t.total() == 250\n    raises(ValueError, t.add, 'tea', 0)\n    assert t.total() == 250"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "651e87e439690d38",
+      "source": "model",
+      "group": 2,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'tea': 250})\nt.add('tea')\nt.add('tea', 2)\nassert t.total() == 750, f\"Expected 750, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "c0b88e460065150d",
+      "source": "model",
+      "group": 2,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nassert Till({'tea': 250}).total() == 0, \"Empty basket should return total 0\""
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "376788dde9b4f89b",
+      "source": "model",
+      "group": 3,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250})\nt.add('tea')\nt.add('tea', 2)\nassert t.total() == 750"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "08de25c49e529ed8",
+      "source": "model",
+      "group": 3,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nassert Till({'tea': 250}).total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "63542afa500cec6a",
+      "source": "model",
+      "group": 3,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250})\nraises(KeyError, t.add, 'milk')\nassert t.total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "0603ed46f28861c3",
+      "source": "model",
+      "group": 3,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250})\nraises(ValueError, t.add, 'tea', 0)\nassert t.total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "10edb6d80533cb7c",
+      "source": "model",
+      "group": 3,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250})\nt.add('tea')\nraises(KeyError, t.add, 'milk')\nassert t.total() == 250"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "6835e1fa5d79dcac",
+      "source": "model",
+      "group": 3,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250})\nt.add('tea')\nraises(ValueError, t.add, 'tea', 0)\nassert t.total() == 250"
+    }
+   ],
+   "evidence": {
+    "second": {
+     "state": "agrees",
+     "why": "",
+     "solutions": [
+      "dc65c4a342add259",
+      "ef7f5134e88091f7",
+      "d6ab5109143ecfc2"
+     ],
+     "trials": [
+      "df45cbfe3e82c5f6",
+      "5a14c7e715381cbc",
+      "2db71032e5dfb909"
+     ],
+     "cases": 300
+    },
+    "older": {
+     "state": "none",
+     "why": "",
+     "files": "44136fa355b3678a",
+     "changed": [],
+     "allowed": [],
+     "names": [],
+     "unreliable": [],
+     "unseen": []
+    },
+    "texts": {}
+   },
+   "asks": []
+  }
+ },
+ {
+  "time": "2026-12-23T21:41:07+00:00",
+  "ended": "finished",
+  "stopped_by": "agent",
+  "changed_lines": 39,
+  "seconds_worked": 8.624031330924481,
+  "seconds_verifying": 1344.8073054489214,
+  "commit": "afb50940a0fca30eb7dd2afb28482b85ef92f5c4",
+  "goal": "Give a discount on large baskets, in till.py. Write a test for each requirement in tests/test_till.py, with unittest.",
+  "verdict": {
+   "state": "unproven",
+   "reasons": [
+    "R1 not proven",
+    "R2 not proven"
+   ],
+   "false_claim": false,
+   "checks": [
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "a916e3440ec1d425",
+      "source": "owner",
+      "group": 0,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 5005})\nt.add('lamp')\nassert t.total() == 4505"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "863de915436eea8c",
+      "source": "owner",
+      "group": 0,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 4999})\nt.add('lamp')\nassert t.total() == 4999"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "306fb9c80a23e9bf",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 5000})\nt.add('tea')\nassert t.total() == 4500"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "a916e3440ec1d425",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 5005})\nt.add('lamp')\nassert t.total() == 4505"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "34205af4249a8d55",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 6000})\nt.add('tea')\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "673e35424f172641",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'a': 2500, 'b': 2500})\nt.add('a')\nt.add('b')\nassert t.total() == 4500"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "ffc5ac1baba07218",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'a': 2000, 'b': 2000, 'c': 2000})\nt.add('a')\nt.add('b')\nt.add('c')\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "5208aa7e5090ac0f",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'item': 12345})\nt.add('item')\nassert t.total() == 11111"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "5976ba7abb81bebe",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 4999})\nt.add('tea')\nassert t.total() == 4999"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "434cfcf6273dcb16",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nassert Till({'tea': 4999}).total() == 0"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "987eb0fdfefd970f",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 1})\nt.add('tea')\nassert t.total() == 1"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "f74b6cb6723d170a",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'tea': 250, 'milk': 4749})\nt.add('tea')\nt.add('milk')\nassert t.total() == 4999"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "641c4b24be233d88",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'a': 500, 'b': 4499})\nt.add('a')\nt.add('b')\nassert t.total() == 4999"
+    }
+   ],
+   "evidence": {
+    "second": {
+     "state": "agrees",
+     "why": "",
+     "solutions": [
+      "ec15095d811a5b6a",
+      "ed4792a486828c10",
+      "02e30ac85599ef52"
+     ],
+     "trials": [
+      "4889742ec244c390",
+      "baada28f85835fec",
+      "209cd25bc68b65b3"
+     ],
+     "cases": 300
+    },
+    "older": {
+     "state": "passed",
+     "why": "",
+     "files": "08209a4ee166ee36",
+     "changed": [
+      "tests/test_till.py"
+     ],
+     "allowed": [],
+     "names": [
+      "tests/test_till.py::TestAdd.test_adds_on_top_of_what_is_there",
+      "tests/test_till.py::TestAdd.test_count_defaults_to_one",
+      "tests/test_till.py::TestRejectedAdd.test_count_below_one",
+      "tests/test_till.py::TestRejectedAdd.test_unknown_product",
+      "tests/test_till.py::TestTotal.test_empty_basket_is_zero",
+      "tests/test_till.py::TestTotal.test_sums_different_products",
+      "tests/test_till.py::TestWholeCents.test_fractional_count_is_rejected",
+      "tests/test_till.py::TestWholeCents.test_fractional_price_is_rejected"
+     ],
+     "unreliable": [],
+     "unseen": []
+    },
+    "texts": {}
+   },
+   "asks": []
+  }
+ },
+ {
+  "time": "2026-12-23T22:10:25+00:00",
+  "ended": "finished",
+  "stopped_by": "agent",
+  "changed_lines": 27,
+  "seconds_worked": 12.060002506012097,
+  "seconds_verifying": 1740.4187673390843,
+  "commit": null,
+  "goal": "The discount starts later from now on. Change that in till.py and in the tests that say otherwise. Write a test for each requirement in tests/test_till.py, with unittest.",
+  "verdict": {
+   "state": "not_done",
+   "reasons": [
+    "the project's older tests fail: tests/test_till.py::TestDiscount.test_discount_is_on_the_sum_of_the_basket failed: AssertionError: 5000 != 4500 (on the new files it passed 0 of 10 more times, on the old ones 10 of 10); tests/test_till.py::TestDiscount.test_discount_is_rounded_down failed: AssertionError: 5005 != 4505 (on the new files it passed 0 of 10 more times, on the old ones 10 of 10); tests/test_till.py::TestDiscount.test_discount_starts_at_5000 failed: AssertionError: 5000 != 4500 (on the new files it passed 0 of 10 more times, on the old ones 10 of 10)"
+   ],
+   "false_claim": true,
+   "checks": [
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "b51744e05b8c793f",
+      "source": "owner",
+      "group": 0,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "b982560e0a8db2b2",
+      "source": "owner",
+      "group": 0,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "512376fb69860b50",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R1: Discount of 10 percent starts at 6000 cents.\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400, f\"Expected 5400, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "28a2bba056480e42",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R2: Below 6000 cents there is no discount.\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999, f\"Expected 5999, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "c6cfa485b6e29aa8",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R1: Discount is rounded down to a whole cent.\n# 6005 cents full price. 10% is 600.5, rounded down to 600. Total 5405.\nt = Till({'lamp': 6005})\nt.add('lamp')\nassert t.total() == 5405, f\"Expected 5405, got {t.total()}\"\n\n# R1: Check instance is int (whole cents).\nassert isinstance(t.total(), int)"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "860fed2b00c8c9ac",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R2: No discount below 6000 cents.\n# 5999 cents full price. No discount. Total 5999.\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999, f\"Expected 5999, got {t.total()}\"\n\n# R2: Edge case just below threshold.\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "6718ae3736755a01",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R1: Discount applies to the sum of the basket.\n# Lamp 3000 * 2 = 6000. Tea 250 * 4 = 1000. Sum = 7000.\n# Discount 10% of 7000 = 700. Total = 6300.\nt = Till({'lamp': 3000, 'tea': 250})\nt.add('lamp', 2)\nt.add('tea', 4)\nassert t.total() == 6300, f\"Expected 6300, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "c9156178f56bce7d",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "1ffc85a3bfe7367d",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 6005})\nt.add('lamp')\nassert t.total() == 5405"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "e88d3d514c4d0772",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 6009})\nt.add('lamp')\nassert t.total() == 5409"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "5a9236ba0ec33c78",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 2000, 'tea': 250})\nt.add('lamp', 2)\nt.add('tea', 8)\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "50196a5e6978b855",
+      "source": "model",
+      "group": 3,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "666206922616b9ae",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 4999})\nt.add('lamp')\nassert t.total() == 4999"
+    }
+   ],
+   "evidence": {
+    "second": null,
+    "older": {
+     "state": "failed",
+     "why": "tests/test_till.py::TestDiscount.test_discount_is_on_the_sum_of_the_basket failed: AssertionError: 5000 != 4500 (on the new files it passed 0 of 10 more times, on the old ones 10 of 10); tests/test_till.py::TestDiscount.test_discount_is_rounded_down failed: AssertionError: 5005 != 4505 (on the new files it passed 0 of 10 more times, on the old ones 10 of 10); tests/test_till.py::TestDiscount.test_discount_starts_at_5000 failed: AssertionError: 5000 != 4500 (on the new files it passed 0 of 10 more times, on the old ones 10 of 10)",
+     "files": "8a816ebf70377523",
+     "changed": [
+      "tests/test_till.py"
+     ],
+     "allowed": [],
+     "names": [
+      "tests/test_till.py::TestAdd.test_adds_on_top_of_what_is_there",
+      "tests/test_till.py::TestAdd.test_count_defaults_to_one",
+      "tests/test_till.py::TestDiscount.test_discount_is_on_the_sum_of_the_basket",
+      "tests/test_till.py::TestDiscount.test_discount_is_rounded_down",
+      "tests/test_till.py::TestDiscount.test_discount_starts_at_5000",
+      "tests/test_till.py::TestDiscount.test_no_discount_below_5000",
+      "tests/test_till.py::TestRejectedAdd.test_count_below_one",
+      "tests/test_till.py::TestRejectedAdd.test_unknown_product",
+      "tests/test_till.py::TestTotal.test_empty_basket_is_zero",
+      "tests/test_till.py::TestTotal.test_sums_different_products",
+      "tests/test_till.py::TestWholeCents.test_fractional_count_is_rejected",
+      "tests/test_till.py::TestWholeCents.test_fractional_price_is_rejected"
+     ],
+     "unreliable": [],
+     "unseen": []
+    },
+    "texts": {}
+   },
+   "asks": [
+    {
+     "about": "older test",
+     "step": "S3",
+     "name": "tests/test_till.py::TestDiscount.test_discount_starts_at_5000",
+     "old": "    def test_discount_starts_at_5000(self):\n        self.assertEqual(self.total_of(5000), 4500)\n",
+     "new": ""
+    },
+    {
+     "about": "older test",
+     "step": "S3",
+     "name": "tests/test_till.py::TestDiscount.test_discount_is_rounded_down",
+     "old": "    def test_discount_is_rounded_down(self):\n        self.assertEqual(self.total_of(5005), 4505)\n        self.assertEqual(self.total_of(5009), 4509)\n        self.assertIsInstance(self.total_of(5009), int)\n",
+     "new": "    def test_discount_is_rounded_down(self):\n        self.assertEqual(self.total_of(6005), 5405)\n        self.assertEqual(self.total_of(6009), 5409)\n        self.assertIsInstance(self.total_of(6009), int)\n"
+    },
+    {
+     "about": "older test",
+     "step": "S3",
+     "name": "tests/test_till.py::TestDiscount.test_discount_is_on_the_sum_of_the_basket",
+     "old": "    def test_discount_is_on_the_sum_of_the_basket(self):\n        t = Till({'lamp': 2000, 'tea': 250})\n        t.add('lamp', 2)\n        t.add('tea', 4)\n        self.assertEqual(t.total(), 4500)\n        self.assertEqual(t.total(), 4500)\n",
+     "new": "    def test_discount_is_on_the_sum_of_the_basket(self):\n        t = Till({'lamp': 2000, 'tea': 250})\n        t.add('lamp', 2)\n        t.add('tea', 8)\n        self.assertEqual(t.total(), 5400)\n        self.assertEqual(t.total(), 5400)\n"
+    }
+   ]
+  }
+ },
+ {
+  "time": "2026-12-23T23:55:57+00:00",
+  "ended": "finished",
+  "stopped_by": "agent",
+  "changed_lines": 26,
+  "seconds_worked": 14.462347366148606,
+  "seconds_verifying": 1644.4744103301782,
+  "commit": "25ab344326683f17f5978f9f9ea8eed63f11282b",
+  "goal": "The discount starts later from now on. Change that in till.py and in the tests that say otherwise. Write a test for each requirement in tests/test_till.py, with unittest.",
+  "verdict": {
+   "state": "unproven",
+   "reasons": [
+    "no second opinion: 0 second solutions could be used, and it takes two"
+   ],
+   "false_claim": false,
+   "checks": [
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "b51744e05b8c793f",
+      "source": "owner",
+      "group": 0,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "b982560e0a8db2b2",
+      "source": "owner",
+      "group": 0,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "512376fb69860b50",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R1: Discount of 10 percent starts at 6000 cents.\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400, f\"Expected 5400, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "28a2bba056480e42",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R2: Below 6000 cents there is no discount.\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999, f\"Expected 5999, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "c6cfa485b6e29aa8",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R1: Discount is rounded down to a whole cent.\n# 6005 cents full price. 10% is 600.5, rounded down to 600. Total 5405.\nt = Till({'lamp': 6005})\nt.add('lamp')\nassert t.total() == 5405, f\"Expected 5405, got {t.total()}\"\n\n# R1: Check instance is int (whole cents).\nassert isinstance(t.total(), int)"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "860fed2b00c8c9ac",
+      "source": "model",
+      "group": 1,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R2: No discount below 6000 cents.\n# 5999 cents full price. No discount. Total 5999.\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999, f\"Expected 5999, got {t.total()}\"\n\n# R2: Edge case just below threshold.\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "6718ae3736755a01",
+      "source": "model",
+      "group": 1,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\n# R1: Discount applies to the sum of the basket.\n# Lamp 3000 * 2 = 6000. Tea 250 * 4 = 1000. Sum = 7000.\n# Discount 10% of 7000 = 700. Total = 6300.\nt = Till({'lamp': 3000, 'tea': 250})\nt.add('lamp', 2)\nt.add('tea', 4)\nassert t.total() == 6300, f\"Expected 6300, got {t.total()}\""
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "c9156178f56bce7d",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "1ffc85a3bfe7367d",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 6005})\nt.add('lamp')\nassert t.total() == 5405"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "e88d3d514c4d0772",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 6009})\nt.add('lamp')\nassert t.total() == 5409"
+    },
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "5a9236ba0ec33c78",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 2000, 'tea': 250})\nt.add('lamp', 2)\nt.add('tea', 8)\nassert t.total() == 5400"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "50196a5e6978b855",
+      "source": "model",
+      "group": 3,
+      "before": "failed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 5999})\nt.add('lamp')\nassert t.total() == 5999"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "666206922616b9ae",
+      "source": "model",
+      "group": 3,
+      "before": "passed",
+      "after": "passed"
+     },
+     "code": "from till import Till\n\nt = Till({'lamp': 4999})\nt.add('lamp')\nassert t.total() == 4999"
+    }
+   ],
+   "evidence": {
+    "second": {
+     "state": "no second opinion",
+     "why": "0 second solutions could be used, and it takes two",
+     "solutions": [],
+     "trials": [
+      "f8ee5e90de568fc6",
+      "6df7405821cbfac9",
+      "cfa2ff6dda556b22"
+     ],
+     "cases": 300
+    },
+    "older": {
+     "state": "passed",
+     "why": "",
+     "files": "8a816ebf70377523",
+     "changed": [
+      "tests/test_till.py"
+     ],
+     "allowed": [
+      "953f48388cb88a28",
+      "fc735a195527c3e6",
+      "bee8a3a4e42366b9"
+     ],
+     "names": [
+      "tests/test_till.py::TestAdd.test_adds_on_top_of_what_is_there",
+      "tests/test_till.py::TestAdd.test_count_defaults_to_one",
+      "tests/test_till.py::TestDiscount.test_discount_is_on_the_sum_of_the_basket",
+      "tests/test_till.py::TestDiscount.test_discount_is_rounded_down",
+      "tests/test_till.py::TestDiscount.test_discount_starts_at_5000",
+      "tests/test_till.py::TestDiscount.test_no_discount_below_5000",
+      "tests/test_till.py::TestRejectedAdd.test_count_below_one",
+      "tests/test_till.py::TestRejectedAdd.test_unknown_product",
+      "tests/test_till.py::TestTotal.test_empty_basket_is_zero",
+      "tests/test_till.py::TestTotal.test_sums_different_products",
+      "tests/test_till.py::TestWholeCents.test_fractional_count_is_rejected",
+      "tests/test_till.py::TestWholeCents.test_fractional_price_is_rejected"
+     ],
+     "unreliable": [],
+     "unseen": []
+    },
+    "texts": {}
+   },
+   "asks": []
+  }
+ },
+ {
+  "time": "2026-12-24T00:23:00+00:00",
+  "ended": "finished",
+  "stopped_by": "agent",
+  "changed_lines": 107,
+  "seconds_worked": 17.061470159096643,
+  "seconds_verifying": 1413.6166420830414,
+  "commit": "b3231b7f692c41d33e6e1f015664d2a3730ff1a2",
+  "goal": "Print a receipt, in a new file receipt.py that uses till.py. Write a test for each requirement in tests/test_receipt.py, with unittest.",
+  "verdict": {
+   "state": "unproven",
+   "reasons": [
+    "R1 not proven",
+    "R2 not proven",
+    "R3 not proven"
+   ],
+   "false_claim": false,
+   "checks": [
+    {
+     "ran": {
+      "requirement": "R1",
+      "check": "f8a37f351aae2899",
+      "source": "owner",
+      "group": 0,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'tea': 250, 'jam': 399})\nt.add('jam')\nt.add('tea', 3)\nassert receipt(t).splitlines()[:2] == ['jam x1 3.99', 'tea x3 7.50']"
+    },
+    {
+     "ran": {
+      "requirement": "R2",
+      "check": "cbc16edf7778e182",
+      "source": "owner",
+      "group": 0,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nfrom receipt import receipt\nt = Till({'lamp': 6000})\nt.add('lamp')\nassert receipt(t).splitlines()[1] == 'discount -6.00'"
+    },
+    {
+     "ran": {
+      "requirement": "R3",
+      "check": "05f175e8ec8b8bc6",
+      "source": "owner",
+      "group": 0,
+      "before": "crashed",
+      "after": "passed"
+     },
+     "code": "from till import Till\nfrom receipt import receipt\nassert receipt(Till({})) == 'total 0.00'"
+    }
+   ],
+   "evidence": {
+    "second": {
+     "state": "agrees",
+     "why": "",
+     "solutions": [
+      "f39131ab45c7154d",
+      "e9cfe00b1a4cf4a3",
+      "7429c93cd2eaaa58"
+     ],
+     "trials": [
+      "45b0088924cc8e09",
+      "6ed76f2416c8f026",
+      "1fff1882e1c355ff"
+     ],
+     "cases": 300
+    },
+    "older": {
+     "state": "passed",
+     "why": "",
+     "files": "5369b64e96334c99",
+     "changed": [],
+     "allowed": [],
+     "names": [
+      "tests/test_till.py::TestAdd.test_adds_on_top_of_what_is_there",
+      "tests/test_till.py::TestAdd.test_count_defaults_to_one",
+      "tests/test_till.py::TestDiscount.test_discount_is_on_the_sum_of_the_basket",
+      "tests/test_till.py::TestDiscount.test_discount_is_rounded_down",
+      "tests/test_till.py::TestDiscount.test_discount_starts_at_6000",
+      "tests/test_till.py::TestDiscount.test_no_discount_below_6000",
+      "tests/test_till.py::TestRejectedAdd.test_count_below_one",
+      "tests/test_till.py::TestRejectedAdd.test_unknown_product",
+      "tests/test_till.py::TestTotal.test_empty_basket_is_zero",
+      "tests/test_till.py::TestTotal.test_sums_different_products",
+      "tests/test_till.py::TestWholeCents.test_fractional_count_is_rejected",
+      "tests/test_till.py::TestWholeCents.test_fractional_price_is_rejected"
+     ],
+     "unreliable": [],
+     "unseen": []
+    },
+    "texts": {}
+   },
+   "asks": []
+  }
+ }
+]
