@@ -34,6 +34,8 @@
 
 ## The shortest path to one small project, from idea to finish
 
+**This plan is closed since 25 December 2026.** It changes only for a real fault, and each change is noted here with its date and reason.
+
 About six steps, in Python, with something to use at the end. You approve the plan and judge each step before you see our verdict. **The same agent also builds [the same project](#the-project-shared-costs) once without the tool,** so that a good result isn't credited to the tool when it was the agent's.
 
 **First, whatever the score:** publish it, count [what was lost](../experiments/2026-12-22-sealed-set/README.md#beside-the-score-where-checks-were-lost), and choose the path.
@@ -108,15 +110,17 @@ The planner decides the steps, and not this page. Every rule still has to be cle
 | **3. The owner decides, and we count who found what** | As 2. The first judgement is given without knowing the verdict, so it shows what the owner would have found alone. Each repair is counted under the one who found the mistake | As 2, and also **which mistakes only the tool noticed** | Whether a build without the owner would have ended as well |
 | **4. Later, on copies** | After both builds, each saved stop with a "not done" goes to a fresh agent in a copy, with the tool's finding only. Hidden tests run before and after | What option 1 would have done at those stops, without letting it act on a project | What a whole build without the owner would look like. It costs money with a paid agent |
 
-**We recommend 3,** and 4 only if there is at least one "not done" and the owner agrees to its cost. It works after a bad score too, nothing goes back without the owner, and the rule for normal projects stays as it is. **It has to be said with every result: it measures the tool and the owner together.**
+**The owner chose 3** on 25 December 2026. Option 4 waits until there is a real "not done" to try it on, and the owner then decides on its cost. Option 3 works after a bad score too, nothing goes back without the owner, and the rule for normal projects stays as it is. **It has to be said with every result: it measures the tool and the owner together.**
 
-| Who noticed it | The owner said first | The verdict | Counts for |
-|---|---|---|---|
-| Only the tool | right or unsure | not done | **the tool** |
-| Both | wrong | not done | both, and not as a gain of the tool |
-| Only the owner | wrong | done or unproven | the owner, and as a miss of the tool if it said "done" |
-| Nobody | right | done | nobody. The hidden tests show it afterwards |
+| The owner said first | The verdict | Counted as |
+|---|---|---|
+| right | not done | **noticed only by the tool** |
+| wrong | not done | noticed by both, which is no gain of the tool |
+| wrong | done or unproven | noticed only by the owner, and as a miss of the tool if it said "done" |
+| unsure | any | **a count of its own.** Neither noticed by the owner nor noticed only by the tool |
+| right | done or unproven | noticed by nobody. If there was a mistake, the hidden tests show it afterwards |
 
+- **Whether a mistake was real is decided by the hidden tests at the end,** and not by the tool or the owner. If no hidden test covers it, it is listed as "not settled" and counts for nobody.
 - **What goes back** is one concrete case: what was run, what the signed line asks for, and what came out. If only the owner noticed it, it is what the owner saw. "Unproven" alone is no reason to send work back.
 - **Wrongly sent back is counted too:** work that was right by the hidden tests and still went back.
 - **Every step is written down** in this order: the first judgement, the verdict, the choice, and what the agent was told.
@@ -129,7 +133,7 @@ Fixed on 25 December 2026, before anything was built. Changed twice the same day
 | Result | When |
 |---|---|
 | **Not useful** | Any one of these: the tool says "finished" while a hidden test shows a signed requirement broken; its version passes at least 10 points fewer hidden tests; or it doesn't finish within the limits and the other one does |
-| **Useful** | All of these: its version is finished; it passes no fewer hidden tests; the owner needed at most 2 hours; **and** it shows a real gain of the tool. That is a mistake that only the tool noticed and that was then mended, shown by a hidden test that fails on the work before and passes after. Or it is 10 points more hidden tests, if no repair came from the owner alone |
+| **Useful** | All of these: its version is finished; it passes no fewer hidden tests; the owner needed at most 2 hours; **and** it shows a real gain of the tool. That is a mistake [noticed only by the tool](#who-sends-wrong-work-back) and then mended, shown by a hidden test that fails on the work before and passes after. Or it is 10 points more hidden tests, if no repair came from the owner alone |
 | **Unclear** | Everything else. If the version with the tool is 10 points better and the owner alone found some of the mistakes, we say: better together, and the tool's part is not shown |
 
 Gap notes are counted and reported, with how many the owner calls true and useful. They don't decide the result.
