@@ -83,7 +83,7 @@ results only differ by the smallest amount there is, such as a cent.
 - detail: true if the answer changes only one small part, and could be changed later with little \
 work. False if it changes what has to be stored, how the parts fit together, or what is built.
 - about: the words of theirs that the question is about. Give the number that they stand under, \
-and up to 20 words copied exactly.
+and up to 20 words copied exactly. Never leave out a "not", "never" or "no" that belongs to them.
 - only_if: leave this out, unless the question makes sense only after a certain answer to one of \
 the questions that will already be asked. Then give the number of that question, and the numbers \
 of those answers.
@@ -96,7 +96,8 @@ BASICS = (
     + """Which number says each of these things?
 {basics}
 
-For each one give its name, the number that says it, and the words that say it, copied exactly. If \
+For each one give its name, the number that says it, and the words that say it, copied exactly \
+with every "not", "never" or "no" that belongs to them. If \
 nothing says it, give 0 and no words. Do not guess: "it is clear from the context" means that \
 nothing says it."""
 )
@@ -197,7 +198,8 @@ ANSWERED = (
 {listed}
 
 For each one, look whether they have already answered it. Give the number of the question, the \
-number of what answers it, and the words that do, copied exactly. The words have to settle it, and \
+number of what answers it, and the words that do, copied exactly with \
+every "not", "never" or "no" that belongs to them. The words have to settle it, and \
 not only be about the same thing. Leave out every question that is still open."""
 )
 
@@ -257,7 +259,8 @@ a part of what they wrote before, say in the line what is given up.
 - example: how they could see that it is met, with values: given this, when that, then this. At \
 most 45 words. Leave it empty if there is no way to see it.
 - from: everything that the line rests on. Give the number, and up to 20 words copied exactly from \
-it. For an answer, copy from the answer and not from the question.
+it. Never leave out a "not", "never" or "no" that belongs to them. For an answer, copy \
+from the answer and not from the question.
 
 Each answer has to be in at least one line. What is marked as settled no longer counts by itself: \
 a line about it also has to rest on the answer that settled it. Skip what asks for nothing, such \
@@ -270,6 +273,22 @@ These have a line already. Do not repeat them:
 CHARTER_FORM = {
     "lines": row({"text": TEXT, "example": TEXT, "from": {"type": "array", "items": QUOTE}})
 }
+
+CHARTER_AGAIN = (
+    START
+    + """From this somebody wrote lines that say what the program does. These could not be used:
+
+{broken}
+
+Write each of them again without the fault that is named, in the same order. If the words that it \
+rests on say the opposite of the line, write what they really say.
+
+For each line give:
+- text: one plain sentence of at most 35 words that says one thing the program does, or never does.
+- example: how they could see that it is met, with values, in at most 45 words. Or leave it empty.
+- from: everything that the line rests on: the number, and up to 20 words copied exactly from it, \
+with every "not", "never" or "no" that belongs to them."""
+)
 
 ADDED = """Somebody is about to sign these lines as what they asked for. Under each one is what \
 they really said:

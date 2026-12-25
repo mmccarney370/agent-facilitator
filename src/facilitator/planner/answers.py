@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping, Sequence
 from textwrap import wrap
 
 from facilitator.planner import able
-from facilitator.planner.idea import Statement
+from facilitator.planner.idea import Statement, left_out, sides
 from facilitator.planner.questions import HEADING, SCRIPTED, Batch, Question
 from facilitator.planner.talk import (
     LEAVE,
@@ -111,6 +111,12 @@ def shown_question(
     by = {statement.source: statement for statement in before}
     for place in dict.fromkeys(quote.source for quote in one.about):
         lines += lines_of(f'"{by[place].words}"', f"   {source(by[place])}")
+    if turned := left_out(one.about):
+        lines += lines_of(
+            f'Take care: the model left out your "{turned}" when it quoted this. Does the question '
+            "still fit?",
+            "   ",
+        )
     if one.about:
         lines.append("")
     if one.only_if and said is None:
@@ -150,12 +156,14 @@ def page(batch: Batch) -> str:
         lines.append("")
     else:
         lines += ["YOUR IDEA, SENTENCE BY SENTENCE", ""]
-        needs = {one.what: able.CANT[one.needs] for one in batch.beyond}
+        needs = {one.what: one.needs for one in batch.beyond}
         for one in idea:
             lines += lines_of(one.words, f"{one.source:>4}  ")
             if one.source in needs:
-                text = f"THE TOOL CAN'T BUILD THIS YET: it needs {needs[one.source]}. {able.TODAY}"
-                lines += lines_of(text, "      ! ")
+                text = f"THE TOOL CAN'T BUILD THIS YET: it needs {able.CANT[needs[one.source]]}. "
+                lines += lines_of(text + able.TODAY, "      ! ")
+            elif doubt := able.doubt(one.words, ""):
+                lines += lines_of(doubt, "      ! ")
         lines.append("")
         if many:
             lines += [f"{many} QUESTION{'S' * (many != 1)}", ""]
@@ -218,9 +226,9 @@ def _not_asked(batch: Batch) -> list[str]:
                 "You will see it again in the charter, marked as our suggestion."
             )
     for wait in batch.waiting:
-        sides = " / ".join(f'"{quote.words}"' for quote in wait.about)
         then = "You can't sign before it is settled" if batch.second else "We ask it next"
-        add(f"No room yet for this, which only you can answer: {sides} {then}.")
+        both = sides(wait.about, batch.said)
+        add(f"No room yet for this, which only you can answer: {both} {then}.")
     for thing in batch.still_open:
         add(f"Still open, and we have no good question for it: {thing}.")
     if batch.too_early:

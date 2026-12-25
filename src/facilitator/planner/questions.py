@@ -50,6 +50,7 @@ from facilitator.planner.idea import (
     quoted,
     sentences,
     shown,
+    sides,
 )
 from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
@@ -460,16 +461,21 @@ class Looking:
             quote = quoted(one, self.said)
             if quote and not any(overlap(quote, old) for old in about):
                 about.append(quote)
+        about = about[:4]
         if len(about) < 2:
             return None
+        by, places = {one.source: one.words for one in self.said}, [one.source for one in about]
         made = Question(
             kind=kind,
             text="Which of these counts for you?",
-            options=tuple(f'"{one.words}"' for one in about[:4]),
+            options=tuple(
+                f'"{by[one.source] if places.count(one.source) == 1 else one.words}"'
+                for one in about
+            ),
             suggested=None,
             reason="Both come from you, and we found nothing else that settles it.",
             matters="useless",
-            about=tuple(about[:4]),
+            about=tuple(about),
         )
         return None if self.fault(made) else made
 
@@ -529,10 +535,12 @@ class Looking:
             one = _pick(row.get("question"), asked) if quote else None
             if quote is None or one is None or one not in self.found:
                 continue
+            if quote.without:
+                continue  # Perhaps it was read the wrong way round. Asking does no harm.
             if any(overlap(quote, old) for old in one.question.about):
                 continue  # The words that raised the question do not answer it.
             self.found.remove(one)
-            self.answered.append(NotAsked(text=one.question.text, why=f'"{quote.words}"'))
+            self.answered.append(NotAsked(text=one.question.text, why=sides((quote,), self.said)))
 
     async def fit(self) -> None:
         """Look at the suggestions as one set, mend what doesn't fit, and look once more."""

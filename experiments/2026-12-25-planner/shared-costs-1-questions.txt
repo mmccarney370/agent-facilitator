@@ -35,6 +35,8 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 2. This can mean more than one thing
 
    You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+   Take care: the model left out your "shouldn't" when it quoted this. Does the question
+   still fit?
 
    Dan joins on Wednesday. On Thursday you write down Tuesday's dinner. Does Dan pay a part
    of it?
@@ -131,7 +133,8 @@ stand in the charter as our suggestions, and you still sign them.
 WHAT WE DID NOT ASK
 
   - We looked for sentences that contradict each other and found none.
-  - Should it also work on a phone? You already said: "in the terminal on my laptop"
+  - Should it also work on a phone? You already said: "I want to use it in the terminal on
+    my laptop, and I don't want to install anything except Python."
   - Who gets the cent that is left over when an amount can't be divided evenly? It is the
     same decision as question 8.
   - No room for: Halfway through the trip you agree on a new rate. What happens to the costs

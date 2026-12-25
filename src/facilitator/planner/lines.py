@@ -6,12 +6,13 @@ open, and again when all answers are known.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Sequence
 from typing import Literal
 
 from facilitator.planner import wording as w
-from facilitator.planner.idea import Part, Quote, Statement, plain, quoted, shown
+from facilitator.planner.idea import Part, Quote, Statement, left_out, plain, quoted, shown
 from facilitator.planner.questions import NotAsked, numbered, opened
 from facilitator.planner.talk import Talk
 from facilitator.planner.wording import rows_of
@@ -46,6 +47,11 @@ class Line(Part):
     def places(self) -> set[str]:
         return {quote.source for quote in self.sources}
 
+    @property
+    def turned(self) -> str:
+        """A "not" of the owner's that the model left out of what the line rests on."""
+        return left_out(self.sources)
+
 
 def line(row: object, said: Sequence[Statement]) -> Line | str:
     """A line that can be shown to the owner, or what is wrong with it."""
@@ -56,11 +62,10 @@ def line(row: object, said: Sequence[Statement]) -> Line | str:
         return "it says nothing"
     if len(text.split()) > 45 or len(example.split()) > 65:
         return "it is too long to be read easily"
-    sources = [quoted(one, said) for one in row["from"]]
-    if not sources:
+    if not row["from"]:
         return "it does not say where it comes from"
-    real = tuple(one for one in sources if one)
-    if len(real) < len(sources):
+    real = tuple(quote for one in row["from"] if (quote := quoted(one, said)))
+    if len(real) < len(row["from"]):
         return "it names words that are not in that place"
     by = {one.source: one for one in said}
     named = {one.source for one in real}
@@ -87,6 +92,39 @@ def _by_itself(one: Statement) -> Line:
     )
 
 
+def _fault(one: Line | str) -> str:
+    if isinstance(one, str) or not one.turned:
+        return one if isinstance(one, str) else ""
+    return f'it quotes their words without the "{one.turned}" that belongs to them'
+
+
+async def _once_more(
+    rows: list[object], said: Sequence[Statement], ask: Ask, seed: int
+) -> list[tuple[object, Line | str]]:
+    """Each row with its line, or its fault. What has one is asked for once more."""
+    made = [(row, line(row, said)) for row in rows]
+    faults = {n: fault for n, (_, one) in enumerate(made) if (fault := _fault(one))}
+    if not faults:
+        return made
+    listed = "\n\n".join(
+        f"{n}. {json.dumps(made[place][0], ensure_ascii=False)}\nThe fault: {fault}."
+        for n, (place, fault) in enumerate(faults.items(), 1)
+    )
+    prompt = w.CHARTER_AGAIN.format(said=numbered(said), open="", broken=listed)
+    try:
+        reply = await ask(prompt, w.rows("charter again", **w.CHARTER_FORM), seed)
+        again = rows_of(reply, "lines")
+    except NoAnswer:
+        return made
+    # With one missing, nobody can say which belongs to which.
+    for place, row in zip(faults, again, strict=True) if len(again) == len(faults) else ():
+        better = line(row, said)
+        # A line that still leaves out the "not" is better than none: the page says so.
+        if not _fault(better) or (isinstance(better, Line) and isinstance(made[place][1], str)):
+            made[place] = (row, better)
+    return made
+
+
 async def written(
     talk: Talk, ask: Ask, seed: int = 0, promised: Sequence[Line] = ()
 ) -> tuple[list[Line], list[NotAsked], bool]:
@@ -102,8 +140,7 @@ async def written(
         replied = True
     except NoAnswer:
         rows, replied = [], False
-    for row in rows:
-        made = line(row, said)
+    for row, made in await _once_more(rows, said, ask, seed):
         if isinstance(made, str):
             text = str(row.get("text", "")) if isinstance(row, dict) else ""
             thrown_out.append(NotAsked(text=shown(text)[:300] or "(no text)", why=made))

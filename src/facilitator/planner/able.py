@@ -1,7 +1,11 @@
 """What the tool can't build yet, so that the owner hears it at the question and not after signing.
 
-A model says what each answer would need. Words such as "phone" count as a sign of it until the
-model says otherwise. The list below is what is true of the tool today, and changes with it.
+A model says what each answer would need. Words such as "phone" or "animations" count as a sign of
+it until the model says otherwise. Where it does, the page still names the word and what the model
+made of it (see `doubt`), because the model may be wrong. A word after "no" or "without" is no sign.
+What no list has and the model doesn't notice, nobody notices.
+
+The list below is what is true of the tool today, and changes with it.
 """
 
 from __future__ import annotations
@@ -10,6 +14,7 @@ import re
 from collections.abc import Sequence
 
 from facilitator.planner import wording as w
+from facilitator.planner.idea import turned_by
 from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
 
@@ -28,20 +33,36 @@ CANT = {
     "device": "a camera, a printer or another device",
 }
 NOTHING = "nothing"
+_WHOM = r"(?:me|us|him|her|them|you|people|every(?:body|one)|my \w+)"
 _SIGNS = {
-    "phone": r"(?:smart)?phones?|tablets?|apps?|android|iphones?",
-    "browser": r"web ?(?:site|page)s?|browsers?",
-    "window": r"buttons?|mouse|click\w*",
-    "internet": r"internet|online|cloud|sync\w*|upload\w*|download\w*",
-    "message": r"e-?mails?|sms|text messages?|remind\w*|notif\w*",
-    "device": r"cameras?|microphones?|printers?|scanners?|bluetooth",
+    "phone": r"(?:smart)?phones?|tablets?|apps?|android|iphones?|ipads?|smart ?watch(?:es)?",
+    "browser": r"web ?(?:site|page|app)s?|browsers?",
+    "window": r"buttons?|mouse|click\w*|pictures?|photos?|images?|icons?|videos?|colou?rful|menus?"
+    r"|animat\w*|graphic\w*|3-?d|drag(?:s|ged|ging)?|swip(?:e|es|ing)|pop-?ups?|touch ?screens?"
+    r"|draw(?:ing)? on|(?:own|new|small|separate) window",
+    "internet": r"internet|online|cloud|sync\w*|upload\w*|download\w*|live|multi-?player|wi-?fi"
+    r"|networks?",
+    "message": r"e-?mail\w*|sms|remind\w*|notif\w*|alerts?|text messages?"
+    rf"|(?:text|messag|ping|call)(?:e?s|ing|e)? {_WHOM}|let(?:s|ting)? me know",
+    "account": r"google|facebook|instagram|twitter|spotify|paypal|venmo|amazon|netflix|steam"
+    r"|discord|slack|whats ?app|telegram|messenger|bank account|credit cards?",
+    "extra": r"excel|pdfs?|word documents?|music|sounds?|songs?|audio|voices?",
+    "device": r"scan(?:s|ned|ning|ners?)?|web ?cams?|cameras?|microphones?|speakers?|printers?"
+    r"|sensors?|bluetooth|bar ?codes?|qr[ -]?codes?|gps",
 }
 _SIGN = {key: re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for key, words in _SIGNS.items()}
 
 
 def sign(text: str) -> str:
-    """What the words alone point to, or nothing."""
-    return next((key for key, words in _SIGN.items() if words.search(text)), "")
+    """What the words alone point to, or nothing. "No website" points to none."""
+    return next(
+        (
+            key
+            for key, words in _SIGN.items()
+            if any(not turned_by(text, *one.span()) for one in words.finditer(text))
+        ),
+        "",
+    )
 
 
 async def beyond(texts: Sequence[str], ask: Ask, seed: int = 0) -> tuple[dict[int, str], bool]:
@@ -68,3 +89,14 @@ async def beyond(texts: Sequence[str], ask: Ask, seed: int = 0) -> tuple[dict[in
         elif needs in CANT:
             found[number - 1] = str(needs)
     return found, True
+
+
+def doubt(text: str, needs: str) -> str:
+    """Said where a word points to something that the model says isn't needed."""
+    key = "" if needs else sign(text)
+    return (
+        f"This sounds as if it needs {CANT[key]}. The model says it doesn't. If you do want that, "
+        "the tool can't build it yet."
+        if key
+        else ""
+    )

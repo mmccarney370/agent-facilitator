@@ -77,6 +77,8 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 
    You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
                   the laptop."
+   Take care: the model left out your "Nobody" when it quoted this. Does the question still
+   fit?
 
    If your laptop breaks or is stolen, is the diary gone?
 

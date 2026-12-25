@@ -28,7 +28,8 @@ PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
      Why we took it: You wrote that they shouldn't pay for what came before. If it was a
        slip, you see it at once.
      You could choose instead: It takes the amount, because you typed it yourself.
-     From your sentence 5: "they shouldn't pay for what came before"
+     From your sentence 5: "If somebody joins later, they shouldn't pay for what came
+       before."
      You see it like this: Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for
        Dan. It says that Dan joined on Wednesday, and nothing is saved.
 
@@ -38,7 +39,8 @@ PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
      Why we took it: The list shows what is owed in that currency, so the two amounts can be
        compared at once. A new rate can't change it.
      You could choose instead: In either currency, at the rate of that day.
-     From your sentence 6: "On some trips we pay in two currencies"
+     From your sentence 6: "On some trips we pay in two currencies, and we agree on one rate
+       for the whole trip."
      You see it like this: The main currency is the euro. Ben owes Ana 45.00 euros and gives
        45.00 back. Then the list shows nothing for Ben.
 
@@ -66,26 +68,31 @@ PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
 YOUR WORDS AND YOUR CHOICES
 
   5. You write down each cost: who paid, how much, and for what.
-     From your sentence 2: "We write down who paid for what"
+     From your sentence 2: "We write down who paid for what, and at the end it tells us who
+       has to pay whom."
      You see it like this: You enter that Ana paid 30.00 for dinner. The list of costs then
        shows Ana, 30.00 and dinner.
 
   6. At the end it shows who has to pay whom, and how much.
-     From your sentence 2: "at the end it tells us who has to pay whom"
+     From your sentence 2: "We write down who paid for what, and at the end it tells us who
+       has to pay whom."
      You see it like this: Ana pays 30.00 for Ana, Ben and Carla, and nobody pays anything
        else. Then it shows: Ben pays Ana 10.00, Carla pays Ana 10.00.
 
   7. If nothing else is said, everybody on the trip pays the same part of a cost.
-     From your sentence 3: "Usually everybody shares a cost equally"
+     From your sentence 3: "Usually everybody shares a cost equally, but sometimes somebody
+       is left out, like the one who doesn't drink when we buy wine."
      You see it like this: Ana pays 40.00 for four people. Then each part is 10.00.
 
   8. For each cost you can name who is left out. They pay nothing for it.
-     From your sentence 3: "sometimes somebody is left out"
+     From your sentence 3: "Usually everybody shares a cost equally, but sometimes somebody
+       is left out, like the one who doesn't drink when we buy wine."
      You see it like this: Ana pays 20.00 for wine for Ana, Ben and Carla, and Carla is left
        out. Then Ben owes Ana 10.00 and Carla owes nothing.
 
   9. For a cost you can type the exact amount that each person pays.
-     From your answer to question 3: "exact amounts"
+     From your answer to question 3: "Usually we only name who is left out. For hotel rooms
+       I want to type exact amounts."
      You see it like this: Ana pays 100.00 for rooms: 40.00 for Ana and 60.00 for Ben. Then
        Ben owes Ana 60.00.
 
@@ -97,7 +104,8 @@ YOUR WORDS AND YOUR CHOICES
        Then it says that 5.00 is missing, and the list of costs is as it was before.
 
  11. You can correct the amount of a cost.
-     From your sentence 4: "get an amount wrong and have to correct it"
+     From your sentence 4: "Now and then we get an amount wrong and have to correct it or
+       delete the whole thing."
      You see it like this: Ana's 30.00 for three people should have been 36.00. After the
        correction, Ben and Carla owe Ana 12.00 each.
 
@@ -110,14 +118,16 @@ YOUR WORDS AND YOUR CHOICES
 
  13. Every cost has a date. Whoever joins later pays nothing for costs from before the day
      they joined.
-     From your sentence 5: "they shouldn't pay for what came before"
+     From your sentence 5: "If somebody joins later, they shouldn't pay for what came
+       before."
      From your answer to question 2: "No. What counts is the day of the dinner, so every
        cost needs a date."
      You see it like this: Dan joins on Wednesday. On Thursday you enter Tuesday's dinner,
        30.00 for everybody. Then Dan pays nothing for it.
 
  14. A trip can have two currencies, with one rate for the whole trip.
-     From your sentence 6: "we agree on one rate for the whole trip"
+     From your sentence 6: "On some trips we pay in two currencies, and we agree on one rate
+       for the whole trip."
      You see it like this: The rate is 0.90 euros for a dollar. A cost of 100.00 dollars
        then counts as 90.00 euros.
 
@@ -133,20 +143,23 @@ YOUR WORDS AND YOUR CHOICES
        it again. Both trips are there, and no cost of one shows up in the other.
 
  17. You use it in the terminal on your laptop, and start it with one command.
-     From your sentence 8: "in the terminal on my laptop"
+     From your sentence 8: "I want to use it in the terminal on my laptop, and I don't want
+       to install anything except Python."
      ADDED BY US, you never said it: "start it with one command"
      You see it like this: You type its name in the terminal and press Enter. It opens
        there.
 
  18. It needs nothing but Python.
-     From your sentence 8: "I don't want to install anything except Python"
+     From your sentence 8: "I want to use it in the terminal on my laptop, and I don't want
+       to install anything except Python."
      You see it like this: On a laptop with Python and nothing else installed, it starts,
        and you can enter a cost.
 
 WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE
 
  19. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
-     From your sentence 4: "delete the whole thing"
+     From your sentence 4: "Now and then we get an amount wrong and have to correct it or
+       delete the whole thing."
      From our suggestion. We did not ask you "You delete a cost. Should the others still be
        able to see that it was there?": "Yes. It stays in the list, marked as deleted, and
        no longer counts."
@@ -160,7 +173,8 @@ WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE
        out in whole cents. When should it be rounded?": "Once for each bill, to the nearest
        cent, and half a cent goes up. The parts are worked out from the rounded bill."
      You could choose instead: Only at the very end, in the list of who pays whom.
-     From your sentence 6: "we agree on one rate for the whole trip"
+     From your sentence 6: "On some trips we pay in two currencies, and we agree on one rate
+       for the whole trip."
      You see it like this: The rate is 0.90 euros for a dollar. Ana pays 10.01 dollars for
        Ana, Ben and Carla. That is 9.009, so 9.01 euros. The three parts are 3.01, 3.00 and
        3.00.
@@ -173,7 +187,7 @@ WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE
 
  22. The list at the end has as few payments as possible, also if somebody then pays a
      person they never shared a cost with.
-     From your sentence 7: "as few payments as possible"
+     From your sentence 7: "There should be as few payments as possible at the end."
      From our suggestion for question 7: "Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana
        pays Carla 10."
      WE ADD HOW FAR THIS HOLDS: Up to 15 people it is surely the fewest. Beyond that: It
@@ -195,7 +209,8 @@ WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE
        and a cent is left. Who pays it?": "The first of those who share it, in the order of
        the trip's list."
      You could choose instead: The person who paid, even if they are left out.
-     From your sentence 3: "sometimes somebody is left out"
+     From your sentence 3: "Usually everybody shares a cost equally, but sometimes somebody
+       is left out, like the one who doesn't drink when we buy wine."
      You see it like this: The list is Ana, Ben, Carla, Dan. Ana pays 10.00 for the other
        three. Then Ben owes Ana 3.34, and Carla and Dan owe 3.33 each.
 
@@ -206,7 +221,8 @@ WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE
        currency. How do they become euros?": "Each amount is converted and rounded by
        itself. Whoever pays the odd cents takes the difference."
      You could choose instead: Only in euros: you type them in the main currency.
-     From your sentence 6: "On some trips we pay in two currencies"
+     From your sentence 6: "On some trips we pay in two currencies, and we agree on one rate
+       for the whole trip."
      You see it like this: The rate is 0.90. Ana pays 10.01 dollars: 3.35 for Ana, and 3.33
        each for Ben and Carla. The bill is 9.01 euros. Ben and Carla pay 3.00 each, and Ana
        pays 3.01.

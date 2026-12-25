@@ -1,7 +1,7 @@
-shared-costs: 67 questions to the model, 93 before
+shared-costs: 70 questions to the model, 93 before
    30 each: pairs
     4 each: able
-    3 each: charter, fit, promises, rounding, said
+    3 each: charter, charter again, fit, promises, rounding, said
     2 each: cases, clash, same
     1 each: added, always, basics, contradiction, habit, limits, mend missing, missing, open, opened, steps, vague
 

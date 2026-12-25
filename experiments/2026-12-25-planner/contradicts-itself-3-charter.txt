@@ -22,7 +22,7 @@ We looked at 36 of 36 pairs of lines together, for cases that nobody has decided
 YOUR WORDS AND YOUR CHOICES
 
   1. You write diary entries on your laptop.
-     From your sentence 1: "I want a diary that runs on my laptop"
+     From your sentence 1: "I want a diary that runs on my laptop."
      You see it like this: You write an entry on 3 March and close the diary. When you open
        it again, the entry stands under 3 March.
 
@@ -30,8 +30,9 @@ YOUR WORDS AND YOUR CHOICES
      then can read the diary too.
      From your answer to question 1: "Some of both. It opens while you are logged in to the
        laptop, and stays locked for a thief who can't log in."
-     From your sentence 3: "I don't want a password"
-     From your sentence 2: "Nobody else should ever be able to read it"
+     From your sentence 3: "I don't want a password, because I always forget them."
+     From your sentence 2: "Nobody else should ever be able to read it, not even somebody
+       who steals the laptop."
      THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: You are logged in and open the diary. It shows your entries and
        asks for nothing.
@@ -40,7 +41,8 @@ YOUR WORDS AND YOUR CHOICES
      stay.
      From your answer to question 2: "Never. A correction goes below it with its date, and
        the old words stay."
-     From your sentence 5: "I want to be able to fix old entries"
+     From your sentence 5: "I make a lot of typing mistakes, so I want to be able to fix old
+       entries."
      You see it like this: On 3 March you wrote: I meet Bne. On 5 March you correct it. Then
        both stand there, the correction with 5 March.
 

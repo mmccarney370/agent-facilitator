@@ -13,7 +13,7 @@ import pytest
 from test_planner_questions import BOTH, IDEA, Model, chosen, flat, found, letter, raw
 
 from facilitator import cli
-from facilitator.planner import charter, command, gaps
+from facilitator.planner import able, charter, command, gaps
 from facilitator.planner.answers import WIDTH, answer, page
 from facilitator.planner.charter import Charter, NotSigned, draft, load_signed, sign, why_not
 from facilitator.planner.lines import Line
@@ -134,7 +134,7 @@ def test_each_line_says_where_it_comes_from_and_ours_stand_apart() -> None:
         ("It does that.", "ours"),  # One suggestion in it is enough.
     ]  # fmt: skip
     shown = flat(charter.page(result))
-    assert 'From your sentence 1: "a list of my books"' in shown
+    assert 'From your sentence 1: "I want a list of my books."' in shown  # All of it.
     assert 'From your answer to question 1: "This one."' in shown
     assert 'From our suggestion for question 2: "This one."' in shown
     places = [shown.index(one) for one in ("YOUR WORDS", "WHAT YOU LEFT TO US", "It does that")]
@@ -490,6 +490,70 @@ def test_what_cannot_be_built_is_said_at_the_question() -> None:
     )
     ((one,),) = (one.beyond for one in batch.questions)
     assert (one.what, one.needs) == ("2", "extra")
+
+
+def test_a_line_from_words_without_their_not_is_written_again_or_marked() -> None:
+    wrong = line("It changes.", (2, "change"))
+    right = line("It never changes.", (2, "It must never change"))
+    replies = TWO | {"charter": {"lines": [line("It lists.", (1, "my books")), wrong]}}
+    talk, model = talk_of(replies | {"charter again": {"lines": [right]}}, THIS, THAT)
+    result = asyncio.run(draft(talk, model))
+    assert [one.text for one in result.lines][:2] == ["It lists.", "It never changes."]
+    prompt = model.prompts["charter again"]
+    assert "It changes." in prompt and "It lists." not in prompt
+    assert 'without the "never" that belongs to them' in prompt
+    assert "Perhaps the wrong way round" not in charter.page(result)
+
+    # If it comes back no better, the line stays, and the page warns about it.
+    worse: list[dict[str, Any] | None] = [{"lines": [wrong]}, {"lines": []}, None]
+    for again in worse:
+        talk, model = talk_of(replies | {"charter again": again}, THIS, THAT)
+        result = asyncio.run(draft(talk, model))
+        shown = flat(charter.page(result))
+        assert "Perhaps the wrong way round: line 2." in shown
+        assert 'It changes. From your sentence 2: "It must never change." TAKE CARE: your' in shown
+
+    # Two quotes from one sentence count together.
+    both = line("It does.", (2, "never"), (2, "change"))
+    talk, model = talk_of(TWO | {"charter": {"lines": [both]}}, THIS, THAT)
+    asyncio.run(draft(talk, model))
+    assert "charter again" not in model.asked
+
+
+@pytest.mark.parametrize(
+    ("words", "needs"),
+    [
+        ("a trading card game with animations and pictures", "window"),
+        ("drag cards onto a board", "window"),
+        ("it should have nice pictures", "window"),
+        ("scan with the webcam", "device"),
+        ("text me when it's done", "message"),
+        ("play against friends online", "internet"),
+        ("log in with google", "account"),
+        ("play a sound when i win", "extra"),
+        ("it doesnt need the internet, but i want a website", "browser"),
+        ("dont send emails but text me", "message"),
+        ("no website please", ""),
+        ("it works without the internet", ""),
+        ("draw a card and play it", ""),
+        ("read a text file and print the table", ""),
+    ],
+)
+def test_words_that_point_to_what_the_tool_cant_build(words: str, needs: str) -> None:
+    assert able.sign(words) == needs
+
+
+def test_a_word_that_the_model_talks_away_is_still_named() -> None:
+    idea = "I want a card game with animations. It has a list of cards."
+    nothing = {"able": {"things": [{"number": n, "needs": "nothing"} for n in range(1, 9)]}}
+    batch = asyncio.run(ask_about(idea, Model(nothing), "scripted"))
+    shown = flat(page(batch))
+    assert not batch.beyond
+    assert "animations. ! This sounds as if it needs a window of its own on the screen." in shown
+    assert shown.count("The model says it doesn't") == 1
+    result = drafted(lined("It shows animations.", "It lists books.") | nothing)
+    assert not any(one.beyond for one in result.lines)
+    assert flat(charter.page(result)).count("This sounds as if it needs a window") == 1
 
 
 def test_own_words_about_a_phone_are_warned_about_at_once() -> None:

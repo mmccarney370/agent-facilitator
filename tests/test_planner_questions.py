@@ -11,7 +11,7 @@ import pytest
 
 from facilitator.planner import questions
 from facilitator.planner.answers import answer, page
-from facilitator.planner.idea import LONGEST, quoted, sentences
+from facilitator.planner.idea import LONGEST, plain, quoted, sentences
 from facilitator.planner.questions import BASICS, FIRST, MOST, Batch, Question, ask_about
 from facilitator.planner.second import go_over
 from facilitator.planner.talk import LEAVE, Said, Talk, applies, suggestion, understood
@@ -105,6 +105,126 @@ def test_a_quote_is_only_real_in_its_own_place() -> None:
     assert not quoted("my books", idea)
 
 
+CARDS = ["i want a game with cards", "my friends play it too", "it has to be fast", "no ads",
+         "it should look nice"]  # fmt: skip
+
+
+@pytest.mark.parametrize("between", ["\n", ". ", ".\n", "! ", "\r\n", "\n- ", "\n\n"])
+def test_casual_typing_is_cut_into_the_same_sentences(between: str) -> None:
+    said = [one.words.rstrip(".!") for one in sentences(between.join(CARDS))]
+    assert said == CARDS
+    capitals = [one.capitalize() for one in CARDS]
+    assert [one.words.rstrip(".!") for one in sentences(between.join(capitals))] == capitals
+
+
+@pytest.mark.parametrize(
+    ("typed", "cut"),
+    [
+        # A line that goes on, above all behind a "not", is never cut off from it.
+        ("i don't want\na password", ["i don't want a password"]),
+        ("it must not store\npasswords", ["it must not store passwords"]),
+        ("never delete anything\nwithout asking me", ["never delete anything without asking me"]),
+        ("please dont\nsend it anywhere", ["please dont send it anywhere"]),
+        ("i dont want ads. or a login", ["i dont want ads. or a login"]),
+        ("if somebody joins later\nthey pay nothing", ["if somebody joins later they pay nothing"]),
+        ("it needs\ncards\nsounds", ["it needs cards sounds"]),
+        # The end of a line can be the end of a sentence, whatever it ends with.
+        (
+            "i dont want to log in\nit has to be fast",
+            ["i dont want to log in", "it has to be fast"],
+        ),
+        ("show what to plant\nit is free", ["show what to plant", "it is free"]),
+        # Signs that end nothing, and signs without a space.
+        ("we share stuff, e.g. ana pays, etc. and so on", None),
+        ("it reads notes.txt and version 2.5 of www.example.com daily", None),
+        ("i want.. it to be blue", None),
+        ("i have 20 plants.. they die a lot", ["i have 20 plants..", "they die a lot"]),
+        ("it has cards.it is fast!we pay", ["it has cards.", "it is fast!", "we pay"]),
+        ("-cards\n-no ads\n1)fast", ["cards", "no ads", "fast"]),
+    ],
+)
+def test_where_a_casual_sentence_ends(typed: str, cut: list[str] | None) -> None:
+    assert [one.words for one in sentences(typed)] == (cut or [typed])
+
+
+def test_lines_that_a_program_has_broken_are_joined() -> None:
+    long = (
+        "I want a small program for when a group of friends goes away together. We\n"
+        "write down who paid for what, and at the end it tells us who has to pay\n"
+        "whom. If one of us left early we want to see that\nit is fair."
+    )
+    assert [one.words for one in sentences(long)] == [
+        "I want a small program for when a group of friends goes away together.",
+        "We write down who paid for what, and at the end it tells us who has to pay whom.",
+        "If one of us left early we want to see that it is fair.",
+    ]
+
+
+def test_a_wrapped_line_may_begin_like_a_new_sentence() -> None:
+    first = "At the end of each trip the program should show all of the amounts"
+    typed = f"{first}\nthey paid. It is free."
+    assert [one.words for one in sentences(typed)] == [f"{first} they paid.", "It is free."]
+
+
+def test_no_word_is_lost_however_it_is_typed() -> None:
+    words = ["i", "It", "no", "not", "and", "want", "ads.", "login", "e.g.", "ana...", "3.33",
+             "don't", "so", "that", "we", "\n", "\n", "\n\n", "- ", "!", "etc."]  # fmt: skip
+    chance = random.Random(1)
+    for _ in range(2000):
+        typed = "x " + " ".join(chance.choices(words, k=20))
+        bare = re.sub(r"(?m)^\s*-\s+", "", typed)
+        assert "".join(plain(one.words) for one in sentences(typed)) == plain(bare)
+
+
+TURNED = [
+    ("I don't want a password", "want a password", "don't"),
+    ("i dont want a password", "a password", "dont"),
+    ("I don\u2019t want ads, logins or passwords", "logins", "don\u2019t"),
+    ("Never delete anything without asking me", "delete anything without asking me", "Never"),
+    ("Never delete anything without asking me", "asking me", "Never"),
+    ("a password is not needed", "a password", "not"),
+    ("nobody but me can see it", "can see it", "nobody"),
+    ("it works without internet", "internet", "without"),
+    # Nothing is missing here.
+    ("I don't want a password", "I don't want a password", ""),
+    ("Never delete anything without asking me", "Never delete anything", ""),
+    ("I want it on my laptop, and I don't want to install anything", "want it on my laptop", ""),
+    ("If you don't pay, you get a reminder", "you get a reminder", ""),
+    ("don't mail me but text me", "text me", ""),
+    ("don't forget the sounds", "the sounds", ""),
+    ("No, I want a password", "I want a password", ""),
+    ("somebody is left out, like the one who doesn't drink", "somebody is left out", ""),
+]
+
+
+@pytest.mark.parametrize(("sentence", "words", "missing"), TURNED)
+def test_a_quote_says_which_not_it_leaves_out(sentence: str, words: str, missing: str) -> None:
+    quote = quoted({"number": 1, "words": words}, sentences(sentence))
+    assert quote
+    assert quote.without == missing
+
+
+def test_a_quote_has_to_be_whole_words() -> None:
+    said = sentences("I want 3.33 an e-mail")
+    for words in ("want", "WANT 3.33", "3.33 an", "email", "e-mail!"):
+        assert quoted({"number": 1, "words": words}, said)
+    for words in ("ant", "wan", "33", "3.3", "33 an", "mai", "want an"):
+        assert not quoted({"number": 1, "words": words}, said)
+
+
+def test_the_owner_sees_the_whole_sentence_and_what_was_left_out() -> None:
+    idea = "I want a list. I don't want a password."
+    rows = found(raw("How long should it be?", (2, "a password")))
+    batch = asyncio.run(ask_about(idea, Model({"missing": rows}), "scripted"))
+    text = flat(page(batch))
+    assert 'You wrote (2): "I don\'t want a password."' in text
+    assert 'the model left out your "don\'t"' in text
+    # Read the wrong way round, a sentence answers nothing.
+    said = {"answers": [{"question": 1, "number": 2, "words": "want a password"}]}
+    replies = {"missing": found(raw("A password?", (1, "a list"))), "said": said}
+    assert len(asyncio.run(ask_about(idea, Model(replies), "scripted")).questions) == 1
+
+
 # --- Contradictions. ---
 
 
@@ -146,7 +266,7 @@ def test_an_unusable_question_about_a_contradiction_is_asked_in_our_words(
     batch = ask({"contradiction": found(raw("Which?", *BOTH) | fault)})
     (one,) = batch.questions
     assert one.kind == "contradiction"
-    assert set(one.options) == {'"It must never change"', '"change it every day"'}
+    assert set(one.options) == {'"It must never change."', '"I want to change it every day."'}
     assert "We suggest nothing here." in page(batch)
     # Without a suggestion, "any" would leave it to the tool.
     assert isinstance(understood(one, "any"), str)
@@ -214,7 +334,7 @@ def test_what_the_owner_already_wrote_is_not_asked() -> None:
 
     batch = said((2, 3, "every day"))
     assert [one.text for one in batch.questions] == ["Which books?"]
-    assert batch.answered[0].why == '"every day"'
+    assert batch.answered[0].why == '"I want to change it every day."'  # Always all of it.
     # Invented words, the words that raised the question, and numbers that do not exist.
     empty = said((1, 1, "all of them"), (2, 1, "my books"), (9, 3, "day"), (0, 3, "day"))
     assert len(empty.questions) == 2

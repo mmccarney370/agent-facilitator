@@ -32,7 +32,7 @@ from typing import NamedTuple
 from facilitator.planner import able, gaps
 from facilitator.planner import wording as w
 from facilitator.planner.answers import banner, lines_of
-from facilitator.planner.idea import Part, Quote, Statement, plain, shown
+from facilitator.planner.idea import Part, Quote, Statement, holds, shown, sides
 from facilitator.planner.lines import Group, Line, written
 from facilitator.planner.questions import SETTLES, NotAsked, Question
 from facilitator.planner.second import clashes_left, suggested
@@ -126,19 +126,19 @@ def _ours(talk: Talk) -> tuple[Ours, ...]:
     return tuple(found)
 
 
-def _sides(question: Question) -> str:
-    return " / ".join(f'"{quote.words}"' for quote in question.about)
-
-
 def _unsettled(talk: Talk, clashes: Sequence[Question]) -> list[str]:
-    found = [f"These don't fit together: {_sides(one)} {one.text}" for one in clashes]
+    everything = talk.statements()
+    found = [
+        f"These don't fit together: {sides(one.about, everything)} {one.text}" for one in clashes
+    ]
     found += [
-        f"You left question {one.id[1:]} open, but both can't hold: {_sides(one)}"
+        f"You left question {one.id[1:]} open, but both can't hold: {sides(one.about, everything)}"
         for one in talk.left_open()
         if one.kind in SETTLES
     ]
     found += [
-        f"There was no room to ask about this: {_sides(one)}" for one in talk.batches[-1].waiting
+        f"There was no room to ask about this: {sides(one.about, everything)}"
+        for one in talk.batches[-1].waiting
     ]
     said = talk.all_said()
     for batch in talk.batches:
@@ -229,7 +229,7 @@ def _mark(lines: list[Line], row: object) -> None:
     if not isinstance(number, int) or not 1 <= number <= len(lines) or not isinstance(words, str):
         return
     one = lines[number - 1]
-    if plain(words) and plain(words) in plain(one.text):
+    if holds(words, one.text):
         lines[number - 1] = one.model_copy(update={"added": (*one.added, shown(words))})
 
 
@@ -323,17 +323,18 @@ def load_signed(path: Path) -> Charter:
     return charter
 
 
-def _from(quote: Quote, by: Mapping[str, Statement]) -> str:
-    one, asked = by[quote.source], quote.source.startswith("Q")
+def _from(place: str, by: Mapping[str, Statement]) -> str:
+    """The whole sentence, and not only the part that was quoted: the rest may turn it around."""
+    one, asked = by[place], place.startswith("Q")
     if not one.asked:
-        return f'From your sentence {quote.source}: "{quote.words}"'
+        return f'From your sentence {place}: "{one.words}"'
     if one.whose == "suggestion" and asked:
-        return f'From our suggestion for question {quote.source[1:]}: "{quote.words}"'
+        return f'From our suggestion for question {place[1:]}: "{one.words}"'
     if one.whose == "suggestion":
-        return f'From our suggestion. We did not ask you "{one.asked}": "{quote.words}"'
+        return f'From our suggestion. We did not ask you "{one.asked}": "{one.words}"'
     if not asked:
-        return f'From what you decided here, about "{one.asked}": "{quote.words}"'
-    return f'From your answer to question {quote.source[1:]}: "{quote.words}"'
+        return f'From what you decided here, about "{one.asked}": "{one.words}"'
+    return f'From your answer to question {place[1:]}: "{one.words}"'
 
 
 def _which(some: Sequence[Line]) -> str:
@@ -359,8 +360,10 @@ def _overview(charter: Charter) -> list[str]:
     left = [one for one in by["ours"] if one not in small]
     ours = [one for one in by["yours"] if one.added]
     unseen = [one for one in charter.lines if not one.example or one.endless]
+    turned = [one for one in charter.lines if one.turned]
     look = f" Look closest at {_which(ours)}, where we added words." if ours else ""
     rows = [
+        (turned, "Perhaps the wrong way round", 'The model left out a "not" of yours.'),
         (by["decide"], "Please decide", "Another answer gives another result, and we never asked."),
         (by["yours"], "Your words and choices", f"Do they say what you meant?{look}"),
         (by["promise"], "What the answers promise", "Do you want to rely on it?"),
@@ -428,9 +431,9 @@ def page(charter: Charter) -> str:
         lines += [title, ""]
         for one in some:
             lines += lines_of(one.text, f"{one.number:>3}. ")
-            for quote in one.sources:
-                lines += lines_of(_from(quote, by), "     ", "       ")
-                if mine := never.get(quote.source):
+            for place in dict.fromkeys(quote.source for quote in one.sources):
+                lines += lines_of(_from(place, by), "     ", "       ")
+                if mine := never.get(place):
                     if not mine.small:
                         lines += lines_of(f"Why we took it: {mine.reason}", "     ", "       ")
                     others = " Or: ".join(mine.others)
@@ -441,12 +444,20 @@ def page(charter: Charter) -> str:
                 lines += lines_of(rests, "     ", "       ")
             elif not one.sources:
                 lines.append("     In your own words, written into the charter.")
+            if one.turned:
+                text = (
+                    f'TAKE CARE: your sentence says "{one.turned}", and the model left that out '
+                    "when it quoted you. Does this line still say what you mean?"
+                )
+                lines += lines_of(text, "     ", "       ")
             if one.added:
                 words = ", ".join(f'"{word}"' for word in one.added)
                 lines += lines_of(f"ADDED BY US, you never said it: {words}", "     ", "       ")
             if one.beyond:
                 text = f"THE TOOL CAN'T BUILD THIS YET: it needs {able.CANT[one.beyond]}."
                 lines += lines_of(text, "     ", "       ")
+            elif doubt := able.doubt(one.text, one.beyond):
+                lines += lines_of(doubt, "     ", "       ")
             if one.limit:
                 lines += lines_of(
                     f"WE ADD HOW FAR THIS HOLDS: {one.limit.within} Beyond that: "
