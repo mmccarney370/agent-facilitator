@@ -125,7 +125,7 @@ class Talking:
         """Until the owner signs, or leaves."""
         draft = await charter.draft(talk, self.ask, seen=self.seen)
         while True:
-            now = charter.reworded(draft, self.own)
+            now = await charter.reworded(draft, self.own, self.ask, seen=self.seen)
             print("=" * answers.WIDTH + "\n" + charter.page(now))
             print(CHARTER)
             again = False

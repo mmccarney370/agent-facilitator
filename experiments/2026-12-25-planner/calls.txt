@@ -1,24 +1,24 @@
-shared-costs: 66 questions to the model, 93 before
-   29 each: pairs
+shared-costs: 67 questions to the model, 93 before
+   30 each: pairs
     4 each: able
     3 each: charter, fit, promises, rounding, said
     2 each: cases, clash, same
     1 each: added, always, basics, contradiction, habit, limits, mend missing, missing, open, opened, steps, vague
 
-  325 different pairs, and 6 of them leave a case open.
+  351 different pairs, and 6 of them leave a case open.
   If code only kept the pairs that share ...
-    a word                                     180 pairs, 4 of 6 cases
-    a word other than cost and trip            135 pairs, 4 of 6 cases
-    an amount, a date, a person or a currency  255 pairs, 5 of 6 cases
-    two of these four                          134 pairs, 2 of 6 cases
+    a word                                     201 pairs, 4 of 6 cases
+    a word other than cost and trip            154 pairs, 4 of 6 cases
+    an amount, a date, a person or a currency  278 pairs, 5 of 6 cases
+    two of these four                          151 pairs, 2 of 6 cases
 
-very-vague: 35 questions to the model, 39 before
-    7 each: pairs
+very-vague: 36 questions to the model, 39 before
+    8 each: pairs
     3 each: able
     2 each: charter, clash, fit, fit again, promises, rounding, same
     1 each: added, always, basics, contradiction, habit, limits, missing, open, opened, said, vague
-contradicts-itself: 31 questions to the model, 35 before
-    5 each: pairs
+contradicts-itself: 34 questions to the model, 35 before
+    8 each: pairs
     3 each: able
     2 each: charter, clash, fit, promises, rounding
     1 each: added, always, basics, contradiction, habit, limits, mend clash, missing, open, opened, said, same, vague

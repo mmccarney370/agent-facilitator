@@ -80,7 +80,12 @@ class Charter(Part):
     unused: tuple[str, ...] = ()  # Sentences that no line rests on.
     thrown_out: tuple[NotAsked, ...] = ()
     not_looked: tuple[str, ...] = ()
+    pairs: int = 0  # How many different pairs of its lines were looked at together.
     signature: str = ""
+
+    @property
+    def all_pairs(self) -> int:
+        return len(self.lines) * (len(self.lines) - 1) // 2
 
     def digest(self) -> str:
         return hashlib.sha256(self.model_dump_json(exclude={"signature"}).encode()).hexdigest()
@@ -152,15 +157,14 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
     not_looked = list[str]()
     promised = _promises(talk)
     lines, thrown_out, replied = await written(talk, ask, seed, promised)
-    cases, lost = await gaps.cases(lines, ask, seed, seen)
+    cases, lost = await gaps.cases([*lines, *promised], ask, seed, seen)
     if cases:
         talk = await suggested(talk, cases, ask, seed)
         promised = _promises(talk)
         lines, thrown_out, replied = await written(talk, ask, seed, promised)
-        cases, lost = await gaps.cases(lines, ask, seed, seen)
+        cases, lost = await gaps.cases([*lines, *promised], ask, seed, seen)
     said = talk.statements()
     not_looked += [] if replied else ["lines for what you wrote"]
-    not_looked += lost
     if lines:
         listed = "\n".join(
             f"{n}. {one.text}\n"
@@ -179,7 +183,12 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
     rules = await gaps.always(lines, ask, seed)
     if rules is None:
         not_looked.append("what always has to hold")
-    lines += rules or []
+    if rules:
+        # They are lines like the others, so they are looked at with each of them too.
+        more, lost = await gaps.cases([*lines, *rules], ask, seed, seen, rounding=False)
+        cases = list(dict.fromkeys([*cases, *more]))
+        lines += rules
+    not_looked += lost
     needs, replied = await able.beyond([one.text for one in lines], ask, seed)
     not_looked += [] if replied else ["what the tool can't build yet"]
     lines = [one.model_copy(update={"beyond": needs.get(n, "")}) for n, one in enumerate(lines)]
@@ -210,7 +219,8 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
             ),
             thrown_out=tuple(thrown_out),
             not_looked=tuple(not_looked),
-        )
+        ),
+        seen,
     )
 
 
@@ -223,15 +233,24 @@ def _mark(lines: list[Line], row: object) -> None:
         lines[number - 1] = one.model_copy(update={"added": (*one.added, shown(words))})
 
 
-def _numbered(charter: Charter) -> Charter:
+def _numbered(charter: Charter, seen: gaps.Seen) -> Charter:
     ordered = [one for group in TITLES for one in charter.lines if one.group == group]
     lines = tuple(one.model_copy(update={"number": n}) for n, one in enumerate(ordered, 1))
-    return charter.model_copy(update={"lines": lines, "signature": ""})
+    pairs = gaps.paired(lines, seen)
+    return charter.model_copy(update={"lines": lines, "pairs": pairs, "signature": ""})
 
 
-def reworded(charter: Charter, own: Mapping[str, Own]) -> Charter:
-    """With the owner's own words for some lines. A line that is not there is added."""
-    lines = list(charter.lines)
+async def reworded(
+    charter: Charter, own: Mapping[str, Own], ask: Ask, seed: int = 0, seen: gaps.Seen | None = None
+) -> Charter:
+    """With the owner's own words for some lines. A line that is not there is added.
+
+    The new lines are looked through like all others. What was open before may be settled now.
+    """
+    if not own:
+        return charter
+    seen = {} if seen is None else seen
+    lines, mine_only = list(charter.lines), list[Line]()
     for old, mine in own.items():
         new = Line(
             group="yours",
@@ -242,17 +261,43 @@ def reworded(charter: Charter, own: Mapping[str, Own]) -> Charter:
         )
         place = next((n for n, one in enumerate(lines) if one.text == old), len(lines))
         lines[place : place + 1] = [new]
-    return _numbered(charter.model_copy(update={"lines": tuple(lines)}))
+        lines = [
+            one.model_copy(
+                update={"follows": tuple(new.text if two == old else two for two in one.follows)}
+            )
+            for one in lines
+        ]
+        mine_only.append(new)
+    await gaps.limits(mine_only, ask, seed)
+    needs, replied = await able.beyond([one.text for one in mine_only], ask, seed)
+    for n, one in enumerate(mine_only):
+        now = one.model_copy(update={"beyond": needs.get(n, one.beyond if not replied else "")})
+        lines = [now if two.text == one.text else two for two in lines]
+    cases, lost = await gaps.cases(lines, ask, seed, seen)
+    left = [one for one in charter.not_looked if not one.startswith("cases that ")]
+    left += [*lost, *([] if replied else ["what the tool can't build yet, in your own lines"])]
+    return _numbered(
+        charter.model_copy(
+            update={
+                "lines": tuple(lines),
+                "open_cases": tuple(cases),
+                "not_looked": tuple(dict.fromkeys(left)),
+            }
+        ),
+        seen,
+    )
 
 
 def why_not(charter: Charter) -> list[str]:
     """What keeps the charter from being signed."""
+    never = charter.all_pairs - charter.pairs
     return [
         *charter.unsettled,
         *(
             f"The model gave no usable reply, so we did not look for: {one}."
             for one in charter.not_looked
         ),
+        *([f"{never} of {charter.all_pairs} pairs of lines were not looked at."] if never else []),
         *(["It has no line."] if not charter.lines else []),
     ]
 
@@ -332,6 +377,12 @@ def _overview(charter: Charter) -> list[str]:
     if unseen:
         out += lines_of(
             f"Not checked: {_which(unseen)}. Nothing would show that it is met.", "  - "
+        )
+    if charter.all_pairs:
+        out.append("")
+        out += lines_of(
+            f"We looked at {charter.pairs} of {charter.all_pairs} pairs of lines together, for "
+            "cases that nobody has decided."
         )
     return [*out, ""]
 

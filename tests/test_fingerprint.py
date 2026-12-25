@@ -102,9 +102,29 @@ def test_what_changes_which(
 PASS_ON = {"facilitator.core.history.recorded"}
 
 
+# The planner has prompts of its own. They play no part in a verdict, so a change to them must not
+# make a verifier that passed look untested. It needs a fingerprint of its own before it is scored.
+APART = "facilitator.planner"
+
+
 def modules() -> list[str]:
     found = pkgutil.walk_packages(facilitator.__path__, "facilitator.")
-    return [one.name for one in found if ".testing" not in one.name]
+    names = [one.name for one in found if ".testing" not in one.name]
+    return [one for one in names if not f"{one}.".startswith(f"{APART}.")]
+
+
+def test_nothing_that_judges_or_builds_uses_the_planner() -> None:
+    """Only then may its prompts be left out here."""
+    using = set()
+    for name in modules():
+        path = Path(importlib.import_module(name).__file__ or "")
+        for node in ast.walk(ast.parse(path.read_text())):
+            names = [one.name for one in node.names] if isinstance(node, ast.Import) else []
+            if isinstance(node, ast.ImportFrom):
+                names = [f"{node.module}.{one.name}" for one in node.names]
+            if any(f"{one}.".startswith(f"{APART}.") for one in names):
+                using.add(name)
+    assert using == {"facilitator.cli"}
 
 
 def test_every_function_that_asks_a_model_is_in_it() -> None:

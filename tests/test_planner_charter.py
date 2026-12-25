@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 import runpy
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,10 @@ def talk_of(replies: dict[str, Any], *options: str) -> tuple[Talk, Model]:
 def line(text: str, *sources: tuple[int, str], example: str = "Try it.") -> dict[str, Any]:
     quotes = [{"number": n, "words": words} for n, words in sources]
     return {"text": text, "example": example, "from": quotes}
+
+
+def with_own(made: Charter, own: Any, replies: dict[str, Any] | None = None) -> Charter:
+    return asyncio.run(charter.reworded(made, own, Model(replies or {})))
 
 
 def drafted(replies: dict[str, Any], *options: str) -> Charter:
@@ -239,6 +244,83 @@ def test_a_pair_without_a_usable_reply_is_named_and_blocks_the_signature(reply: 
         sign(result)
 
 
+class Pairs:
+    """Passes everything on, and writes down which pairs of lines were asked about."""
+
+    def __init__(self, ask: Any) -> None:
+        self.ask, self.asked = ask, Counter[frozenset[str]]()
+        self.open = set[frozenset[str]]()
+
+    async def __call__(self, prompt: str, schema: dict[str, Any], seed: int) -> Any:
+        reply = await self.ask(prompt, schema, seed)
+        if schema["title"] == "pairs":
+            one = prompt.split("Take this one of them:\n\n")[1].split("\n\n")[0]
+            others = prompt.split("one after the other:\n\n")[1].split("\n\n")[0]
+            by = {int(n): text for n, text in re.findall(r"^(\d+)\. (.*)$", others, re.MULTILINE)}
+            self.asked.update(frozenset((one, two)) for two in by.values())
+            for row in reply["pairs"]:
+                if row["open"]:
+                    self.open.add(frozenset((one, by[row["number"]])))
+        return reply
+
+
+def every_pair(made: Charter) -> set[frozenset[str]]:
+    texts = [one.text for one in made.lines]
+    return {frozenset((a, b)) for n, a in enumerate(texts) for b in texts[n + 1 :]}
+
+
+@pytest.mark.parametrize(
+    ("name", "typed"),
+    [
+        ("shared-costs", ("sign", "stop")),
+        ("shared-costs", ("fix 5", "It is mine.", "Try.", "add", "And this.", "", "sign", "stop")),
+        ("shared-costs", ("decide 2", "a", "sign", "stop")),
+        ("very-vague", ("sign",)),
+        ("contradicts-itself", ("sign",)),
+    ],
+)
+def test_every_pair_of_lines_in_the_signed_charter_was_looked_at_once(
+    name: str, typed: tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also what the answers promise, what always holds, and the owner's own lines."""
+    watching: list[Pairs] = []
+
+    def scripted(replies: Any) -> Pairs:
+        watching.append(Pairs(Scripted(replies)))
+        return watching[-1]
+
+    monkeypatch.setattr(command, "Scripted", scripted)
+    first = tuple(runpy.run_path(str(EXAMPLES / "show.py"))["TYPED"][name])
+    made = load_signed(run(name, tmp_path, *first, *typed))
+    (pairs,) = watching
+    every = every_pair(made)
+    assert len(every) == made.pairs == len(made.lines) * (len(made.lines) - 1) // 2
+    assert every <= pairs.asked.keys()
+    # Again only if it was open, to see whether an answer has settled it.
+    assert {pair for pair, times in pairs.asked.items() if times > 1} <= pairs.open
+    assert f"We looked at {made.pairs} of {made.pairs} pairs" in flat(charter.page(made))
+
+
+def test_a_charter_with_a_pair_that_nobody_looked_at_cannot_be_signed() -> None:
+    result = drafted(TWO, THIS, THAT)
+    assert result.pairs == result.all_pairs == 1 and sign(result).signature
+    with pytest.raises(ValueError, match="1 of 1 pairs of lines were not looked at"):
+        sign(result.model_copy(update={"pairs": 0}))
+
+
+def test_a_case_that_an_own_line_opens_is_named_and_its_rule_follows_the_new_words() -> None:
+    rule = {"text": "Nothing gets lost.", "test": "Add, then remove.", "lines": [1]}
+    result = drafted(lined("It adds books.") | {"always": {"rules": [rule]}})
+    opened = {"pairs": [{"number": 2, "open": True, "case": "Both at once."}]}
+    own = {"It adds books.": charter.Own("It adds my books.", "Add one.")}
+    changed = with_own(result, own, {"pairs": opened})
+    assert changed.open_cases == ("Both at once.",)
+    assert changed.lines[-1].follows == ("It adds my books.",)
+    for failing in ("pairs", "able"):  # Without a look at them, they can't be signed.
+        with pytest.raises(ValueError, match="can't be signed"):
+            sign(with_own(result, own, {failing: None}))
+
+
 def test_a_case_between_two_lines_is_asked_and_then_suggested_and_never_lost() -> None:
     opened = {"pairs": [{"number": 2, "open": True, "case": "Both at once, 3 and 4."}]}
     asked = raw("What happens with both?", (4, THIS), (5, THAT), case=1)
@@ -422,7 +504,7 @@ def test_a_charter_names_the_lines_that_cannot_be_built() -> None:
     result = drafted(lined("It runs on a phone.", "It lists books."))
     assert "It is about line 1." in flat(charter.page(result))
     assert sign(result).signature
-    own = charter.reworded(result, {"It runs on a phone.": charter.Own("It sends an e-mail.")})
+    own = with_own(result, {"It runs on a phone.": charter.Own("It sends an e-mail.")})
     assert [one.beyond for one in own.lines] == ["message", ""]
 
 
@@ -558,6 +640,15 @@ def test_the_saved_pages_are_the_ones_that_the_code_makes() -> None:
             assert (EXAMPLES / file).read_text() == text, "run show.py in that folder"
             assert text.startswith("SCRIPTED EXAMPLE. No model has read this idea.")
             assert all(len(one) <= WIDTH for one in text.splitlines())
+
+
+def test_the_saved_count_of_the_questions_is_the_one_that_the_code_makes(
+    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.syspath_prepend(str(EXAMPLES))
+    asyncio.run(runpy.run_path(str(EXAMPLES / "calls.py"))["main"]())
+    saved = (EXAMPLES / "calls.txt").read_text()
+    assert capsys.readouterr().out == saved, "run calls.py in that folder"
 
 
 @pytest.mark.parametrize("name", ["shared-costs", "very-vague", "contradicts-itself"])

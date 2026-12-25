@@ -18,6 +18,8 @@ WHERE YOU ARE NEEDED. It has 9 lines, and all are below.
   - You left it to us: lines 3 to 5, 7 to 9. You typed "any", or left us the details.
   - Can't be built yet: lines 2, 6. See above.
 
+We looked at 36 of 36 pairs of lines together, for cases that nobody has decided.
+
 YOUR WORDS AND YOUR CHOICES
 
   1. It tells you when each plant needs water.

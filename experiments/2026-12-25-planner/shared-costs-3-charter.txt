@@ -16,6 +16,8 @@ WHERE YOU ARE NEEDED. It has 27 lines, and all are below.
     We never asked.
   - Added by us: line 27. It follows from your lines.
 
+We looked at 351 of 351 pairs of lines together, for cases that nobody has decided.
+
 PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
 
   1. You can't type an exact amount for somebody who had not joined on that day. It saves

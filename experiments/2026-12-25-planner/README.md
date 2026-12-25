@@ -33,7 +33,7 @@ facilitator idea --scripted experiments/2026-12-25-planner/shared-costs.json
 | **Answers taken together** | The look always happens before the charter. Without a reply to it, nothing can be signed. A clash that there is no room to ask about blocks the signature | Noticing the clash |
 | **Promises** | In a chosen answer, each marked promise becomes a line with a test, or says NOT CHECKED. Strong words in a reason, such as "nobody" or "nothing", count as a promise until the model clears them | Noticing a promise in milder words, clearing only what is none, and a test that really shows it |
 | **Details** | A contradiction, a basic thing and what would make the program useless are never details. "Use your suggestions for the details" never answers another question. Enter answers nothing | Telling a detail from what changes the plan |
-| **Lines that affect each other** | Each line is looked at with every other one. A pair without a reply blocks the signature. A case that the model names is asked, gets a suggestion of ours, or stands at the top of the charter | Noticing the case |
+| **Lines that affect each other** | Each line is looked at with every other one, also what the answers promise, what always has to hold and the owner's own lines. Code counts the pairs, the page shows the count, and one that is missing blocks the signature. A case that the model names is asked, gets a suggestion of ours, or stands at the top of the charter | Noticing the case |
 | **"As few as possible"** | Words that promise the most or the least are found by code. Such a line says up to what size it holds and what happens beyond, or it says NOT CHECKED | Whether that size is true. For the example we [measured it](#as-few-payments-as-possible) |
 | **Rounding** | Lines that divide, convert or work out a part need a rule for it. Without one, or without a reply, the charter names the open case | Whether the rule is complete |
 | **What needs a decision** | The charter begins with an overview that names every line once. What we suggested without asking, and what changes a result, comes first, with our reason and the other answers. `decide 2` lets the owner choose | Judging that no result depends on a small thing. So the other answers stand there too |
@@ -64,26 +64,31 @@ that, its result rests on the method and not on a comparison. [The output](fewes
 
 ## Where the questions to the model go
 
-Shared costs took 93 questions to the model, and 56 of them only looked at pairs of lines. We counted with [a script](calls.py) and [the scripted replies](calls.txt). No model ran.
+Shared costs took 93 questions to the model, and 56 of them only looked at pairs of lines. Now it takes 67. We counted with [a script](calls.py) and [the scripted replies](calls.txt). No model ran.
 
 | When | Before | Now | Of these, pairs |
 |---|---|---|---|
 | Before the owner sees the first question | 12 | 12 | 0 |
 | After the first answers, up to the second batch | 27 | 27 | 17 |
-| After the second answers, up to the charter | 53 | 26 | 12 |
+| After the second answers, up to the charter | 53 | 27 | 13 |
 | After signing, for the steps | 1 | 1 | 0 |
-| **Together** | **93** | **66** | **29** |
+| **Together** | **93** | **67** | **30** |
 
-**What was saved costs nothing.** When lines were added, every old line was asked about the new ones. Now the new line is asked about all the others at once. The same 331 pairs are looked at, and every page came out the same.
+**What was saved costs nothing.** When lines were added, every old line was asked about the new ones. Now the new line is asked about all the others at once. The same pairs are looked at, and every page came out the same.
 
-**Should code pick the pairs first, such as those that share an amount, a date or a person?** Not to leave any out. 6 of the 325 different pairs in this example leave a case open, and we know which:
+**Every pair, once.** 27 lines make 351 pairs, and all 351 are looked at. The 6 that leave a case open are looked at a second time, to see whether an answer has settled them. So the model gets 357 pairs in all.
+
+**Corrected on 25 December 2026.** Before that it was 325 of the 351. Lines that were added after the look were never paired: what always has to hold, what the answers promise, and lines in the owner's own words. In the two other examples 8 and 21 of 36 pairs were
+missing. The page still said that each line is looked at with every other one. The owner noticed it, because our own number, 331, didn't fit 27 lines. It counted the 6 pairs twice.
+
+**Should code pick the pairs first, such as those that share an amount, a date or a person?** Not to leave any out. 6 of the 351 different pairs in this example leave a case open, and we know which:
 
 | Kept are only pairs that share | Pairs | Cases found |
 |---|---|---|
-| a word | 180 of 325 | 4 of 6 |
-| a word other than "cost" and "trip" | 135 | 4 of 6 |
-| an amount, a date, a person or a currency | 255 | 5 of 6 |
-| two of these four | 134 | 2 of 6 |
+| a word | 201 of 351 | 4 of 6 |
+| a word other than "cost" and "trip" | 154 | 4 of 6 |
+| an amount, a date, a person or a currency | 278 | 5 of 6 |
+| two of these four | 151 | 2 of 6 |
 
 The strict one even loses "correct a cost" with "type exact amounts", the case that led to this check. The lines that clash often use other words for the same thing. These are six cases of our own, so this shows that a filter can miss some, and not how often.
 
@@ -92,16 +97,17 @@ The strict one even loses "correct a cost" with "type exact amounts", the case t
 1. **Measure the time first,** for each kind of question.
 2. **The same beginning in each question,** with the list of lines on top. The server then doesn't have to read it again. The same pairs are looked at.
 3. **Work while the owner reads and answers.** Lines that come straight from the idea can be compared before the answers are there.
-4. **Several lines in one question.** Two at a time would make about 15 of the 29. Code could pick here: pairs that share something are asked alone, and the others together. It may make the model less careful, so it only stays if the
+4. **Several lines in one question.** Two at a time would make about 15 of the 30. Code could pick here: pairs that share something are asked alone, and the others together. It may make the model less careful, so it only stays if the
    [planted cases](../2026-12-22-understanding/README.md#planted-cases-for-the-planner) are noticed as often as before.
 
 ## What it costs and what is not known
 
-- **Many questions to the model.** Shared costs take [66](#where-the-questions-to-the-model-go). We don't know yet how long a local model needs for that.
+- **Many questions to the model.** Shared costs take [67](#where-the-questions-to-the-model-go). We don't know yet how long a local model needs for that.
 - **27 lines to sign.** 4 of them need a decision, 14 are the owner's own words and choices, 3 were left to us, 5 are small, and 1 follows from the others.
 - Only pairs are looked at. A case that needs three lines at once can still be missed.
 - 5 lines for a step is a guess. In the one real build, the steps had 2 or 3.
 - The code can't tell whether a step's test uses something that is only built later. The model is told, and the owner sees it.
 - The steps are not connected to a build yet.
+- **Before the planner is scored it needs a fingerprint of its own,** as the verifier has one. Then a score only counts for the prompts and the code that it was measured with.
 
 `python experiments/2026-12-25-planner/show.py` writes the pages again. Tests check that they are the ones that the code makes.

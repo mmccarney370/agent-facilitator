@@ -62,10 +62,14 @@ async def main() -> None:
             return await super().__call__(prompt, schema, seed)
 
     async def noted(
-        lines: Sequence[Line], ask: Any, seed: int = 0, seen: gaps.Seen | None = None
+        lines: Sequence[Line],
+        ask: Any,
+        seed: int = 0,
+        seen: gaps.Seen | None = None,
+        rounding: bool = True,
     ) -> tuple[list[str], list[str]]:
         seen = {} if seen is None else seen
-        said = await looked(lines, ask, seed, seen)
+        said = await looked(lines, ask, seed, seen, rounding)
         texts = [one.text for one in lines]
         pairs.update(frozenset((a, b)) for n, a in enumerate(texts) for b in texts[n + 1 :])
         cases.update({pair: case for pair, case in seen.items() if case})

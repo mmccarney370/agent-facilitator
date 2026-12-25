@@ -42,6 +42,14 @@ def _rows(reply: dict[str, Any], key: str) -> list[dict[str, Any]]:
     return [row for row in rows_of(reply, key) if isinstance(row, dict)]
 
 
+def paired(lines: Sequence[Line], seen: Seen) -> int:
+    """How many different pairs of these lines were looked at."""
+    texts = [one.text for one in lines]
+    return sum(
+        frozenset((one, two)) in seen for n, one in enumerate(texts) for two in texts[n + 1 :]
+    )
+
+
 async def _pairs(lines: Sequence[Line], ask: Ask, seed: int, seen: Seen) -> int:
     """Fill `seen` for every pair of these lines. Returns how many got no reply.
 
@@ -113,7 +121,11 @@ async def _uneven(lines: Sequence[Line], ask: Ask, seed: int) -> list[str]:
 
 
 async def cases(
-    lines: Sequence[Line], ask: Ask, seed: int = 0, seen: Seen | None = None
+    lines: Sequence[Line],
+    ask: Ask,
+    seed: int = 0,
+    seen: Seen | None = None,
+    rounding: bool = True,
 ) -> tuple[list[str], list[str]]:
     """The cases that these lines leave open, and what could not be looked for."""
     seen = {} if seen is None else seen
@@ -127,7 +139,7 @@ async def cases(
         for two in texts[n + 1 :]
         if (case := seen.get(frozenset((one, two)), ""))
     ]
-    found += await _uneven(lines, ask, seed)
+    found += await _uneven(lines, ask, seed) if rounding else []
     many = len(lines) * (len(lines) - 1) // 2
     lost = [f"cases that {missed} of {many} pairs of lines leave open"] if missed else []
     return list({plain(one): one for one in found}.values()), lost

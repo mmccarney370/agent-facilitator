@@ -17,6 +17,8 @@ WHERE YOU ARE NEEDED. It has 9 lines, and all are below.
   - Your words and choices: lines 1, 3, 4. Do they say what you meant?
   - Can't be built yet: lines 2, 5 to 9. See above.
 
+We looked at 36 of 36 pairs of lines together, for cases that nobody has decided.
+
 YOUR WORDS AND YOUR CHOICES
 
   1. You write diary entries on your laptop.
