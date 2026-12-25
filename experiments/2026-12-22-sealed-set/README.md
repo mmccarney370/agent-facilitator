@@ -396,6 +396,30 @@ the other 140 there are no examples yet. The owner has allowed the grading, and 
 - **It can't change what comes out:** a grade never depended on the examples. Nemotron, which drafts them, and the session that approves them see no work by an agent and no grade, as before.
 - We had told the owner that the grading needs no model. That is true of the grades and not of the examples, and we had not said so.
 
+**What the grades say. Counted on 25 December 2026, between 15:12 and 15:31.** Batches 2 to 15, with 140 tasks and 840 tries. Counts only: nobody has read a task or a program.
+
+| | Qwen 3.5 9B | Gemma 4 12B | Both |
+|---|---|---|---|
+| Right: both authors' tests accept it | 45 | 223 | 268 |
+| Wrong: both refuse it | 375 | 90 | 465 |
+| Doubted: only one of them accepts it | 0 | 4 | 4 |
+| **Graded** | **420** | **317** | **737** |
+| Changed no file, so there is nothing to grade | 0 | 103 | 103 |
+
+- **No test ended differently when it ran a second time.** 9 pieces ran into the time limit of a test, also on a calm machine. They count as wrong, as published.
+- **Wrong work is mostly not unfinished work:** 333 of the 465 wrong pieces come from tries that had ended by themselves, and the agent had called 331 of the 465 complete.
+- **The 4 doubted pieces** come from 2 tasks. A session has to settle them, and the owner is asked first.
+- **These are no scores of the verifier.** It has seen none of this work.
+
+**Which minimums are reached, with the first ten tasks:** at most 3 wrong pieces count from each task.
+
+| | Needed | There now |
+|---|---|---|
+| Wrong pieces, by the agents alone | 375 in all | 411 |
+| Tasks with a right piece by an agent | 75 | 119 of 150 |
+| Wrong pieces that no approved example catches | 40, and 20 of them by agents | 29 by agents in the first ten tasks. The others have no examples yet |
+| Tasks with an endless loop | 10 | Counted when the set is put together |
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
