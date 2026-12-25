@@ -34,7 +34,7 @@
 
 ## The shortest path to one small project, from idea to finish
 
-About six steps, in Python, with something to use at the end. You approve the plan and judge each step before you see our verdict. **The same agent also builds it once without the tool,** so that a good result isn't credited to the tool when it was the agent's.
+About six steps, in Python, with something to use at the end. You approve the plan and judge each step before you see our verdict. **The same agent also builds [the same project](#the-project-shared-costs) once without the tool,** so that a good result isn't credited to the tool when it was the agent's.
 
 **First, whatever the score:** publish it, count [what was lost](../experiments/2026-12-22-sealed-set/README.md#beside-the-score-where-checks-were-lost), and choose the path.
 
@@ -63,55 +63,79 @@ Each step comes with a short "try it yourself", in plain words. You never need t
 
 **It can't hint at the verdict,** because it is written with the plan and signed with the step, before anything is built. Afterwards nobody changes it. The agent doesn't get to see it.
 
+### The project: shared costs
+
+Chosen by the owner on 25 December 2026. It notes who paid for what in a group, and says who owes whom. It runs in a terminal, needs nothing beyond Python, and anybody can check its answers by hand.
+
+**It must not be too easy.** If both versions come out perfect, we learn nothing. So the idea that goes into the tool asks for at least three of these, and at least two steps of the plan have to change what an earlier step did:
+
+- correct or delete an old expense;
+- split an expense unevenly, or leave somebody out;
+- let somebody join later, who owes nothing for what came before;
+- a second currency at a fixed rate.
+
+The planner decides the steps, and not this page. Every rule still has to be clear in the signed brief: above all who gets the odd cent, when an amount is rounded, and what counts as a right list of payments. Several lists can be right, so the tests check that everybody ends at zero and that there are no more payments than the brief allows.
+
 ### The comparison
 
 | | With the tool | Without the tool |
 |---|---|---|
-| What the agent gets | One signed step at a time | The same signed requirements, rules and examples, all at once |
-| Agent, model, container and highest cost | The same | The same |
-| Help | Checks, work sent back, your judgement of each step | One message at the end: "check your work against the brief" |
+| Agent, model and container | The same | The same |
+| Highest cost of the builder | The same | The same |
+| What the agent gets | One signed step at a time | The same signed requirements, rules and examples in two parts: first the basis, then the changes |
+| Help | Checks, work sent back, your judgement of each step | One message after each part: "check your work against the brief" |
 | Who says it is finished | The tool | The agent |
 
-- **Hidden tests judge both.** A separate session writes them from the signed brief, before either build starts: at least 30, with at least 3 for each requirement and 5 that use several steps together. A second one checks them against an answer of its own. Neither builder sees them, nor do the models that check the work.
-- **Also compared:** cost, hours, your minutes, and how often you were needed. And you try both finished versions, without being told which is which.
+**Why two parts:** if the agent without the tool knew the changes from the start, it could build around them. Then only the version with the tool would have to change earlier work.
+
+- **Hidden tests decide.** Two fresh sessions write and check them, after the brief is signed and before either build starts. The owner is told before they begin. At least 30 tests, with at least 3 for each requirement and 10 on what a later step changes. No builder sees them, nor any model that checks the work.
+- **The expected amounts don't come from those sessions.** The builder and the authors of the tests may be the same model and misread a rule in the same way. So for about 40 cases, two calculations work out the amounts from the signed brief: one in short, slow code that is kept as plain as possible, and one by a model of another maker. Where they differ, the brief is unclear, and the owner decides.
+- **The owner checks five cases by hand,** before seeing our amounts. Code picks the five in which the most rules meet.
+- **The owner can't compare blind,** after judging every step of one version. So the owner's impression of the two is only a note. If somebody else can try both without knowing which is which, that is noted beside it.
+- **Also compared:** cost, hours, the owner's minutes, and how often the owner was needed.
 - **One project is a first look and no proof.** Each version is built once, and single runs differ a lot. The version with the tool also gets more time, so a gain could come from that alone. Only the [main study](research-plan.md#the-main-study-does-supervision-help) can tell these apart.
 
 ### What would count as success
 
-Fixed on 25 December 2026, before the project was chosen. The first row that fits is the result.
+Fixed on 25 December 2026, before anything was built. Changed once the same day, after a review: the owner's own judgement no longer decides. The first row that fits is the result.
 
 | Result | When |
 |---|---|
 | **Not useful** | Any one of these: the tool says "finished" while a hidden test shows a signed requirement broken; its version passes at least 10 points fewer hidden tests; or it doesn't finish within the limits and the other one does |
-| **Useful** | All of these: its version is finished and you judge every step right; it passes no fewer hidden tests; you needed at most 2 hours; **and** it shows at least one real gain. A gain is 10 points more hidden tests, a real mistake that the tool caught and had mended, or a gap note that you call true and useful |
-| **Unclear** | Everything else, such as both versions passing everything |
+| **Useful** | All of these: its version is finished; it passes no fewer hidden tests; the owner needed at most 2 hours; **and** it shows a real gain. That is 10 points more hidden tests, or a mistake that the tool caught and had mended, shown by a hidden test that fails on the work before and passes after |
+| **Unclear** | Everything else |
+
+Gap notes are counted and reported, with how many the owner calls true and useful. They don't decide the result.
 
 **Prediction:** "unclear" is the likeliest result with a strong agent, because it makes few mistakes on a project this small. With a weak one, both "useful" and "not useful" are likelier.
 
-### Which project
+**What comes next, fixed beforehand:**
 
-Each needs no network and nothing beyond Python, runs in a terminal, and has right answers that you can check by hand. The owner chooses.
-
-| | What it does | Who would use it | What makes it hard to get right |
-|---|---|---|---|
-| **A. Shared costs** | Notes who paid for what in a group, and says who owes whom with few payments | Flatmates, a group on a trip | Cents that don't divide evenly, people who took no part, corrections afterwards |
-| **B. What is due** | Keeps bills and other dates that come back, and lists what is due soon or late | Anyone with a household | The 31st in short months, leap years, a date that moved once |
-| **C. Recipes to shopping list** | Scales recipes to the number of people, adds them up, and takes off what is at home | Anyone who cooks for a week | Units that can't be added, rounding to what a shop sells, the same thing under two names |
-
-**We suggest A:** its answers are exact, everybody can check them, and mistakes hide well in the rounding.
+| If | Then |
+|---|---|
+| Both versions are perfect, built by the paid agent | The same comparison with the free agent, with the same brief and hidden tests. It makes more mistakes and costs no money |
+| Both versions are perfect, built by the free agent | The project was too easy. The next one is larger, and the paid agent is not tried on this one |
+| Neither version is finished | The other agent builds the same project, if the owner agrees to what it costs |
+| Anything else that is unclear | We report it as unclear, and nothing is run again to get a better answer |
 
 ### Which agent, and what it costs at most
 
-The owner decides after the score. Until then there is no key and no money. The questions, the plan and the checks run on this machine and cost nothing either way.
+The owner decides after the score. Until then there is no key and no money.
 
 | | Paid agent | Free agent on this machine |
 |---|---|---|
-| **Highest cost** | **$15:** $10 with the tool and $5 without. The proxy stops at each limit | **$0** |
-| Expected | $2 to $5. The last build had four steps and cost $1.12 | Electricity, and more hours of the graphics card |
+| **Highest cost of the builder** | **$7.50 for each version, so $15 in all.** The proxy stops at each limit. Work that the tool sends back counts in it | **$0** |
+| Expected | $1 to $3 for each version. The last build had four steps and cost $1.12 | Electricity, and more hours of the graphics card |
 | What we know | It built four of four small steps right | It passed 6 of 9 single tasks, and 11.4% of the tests of three large projects |
 | Risk | It may make no mistake, and then we learn little about catching them | It may not finish, and then we learn little about planning and gaps |
 
-Hours of the card for our checks, at 12 to 29 minutes each: about 1 to 3 for six steps, and more for each piece of work that is sent back.
+**What the tool costs on top,** listed apart and the same for both agents:
+
+- **No money.** The questions, the plan, the checks and the gap report all run on this machine.
+- **Hours of the graphics card:** 12 to 29 minutes for each check, so about 1 to 3 hours for six steps, and more for each piece of work that is sent back.
+- **The owner's time:** the questions, the signatures and one judgement for each step.
+
+The two sessions for the hidden tests run on the owner's existing plan. They are part of the comparison and not of the tool.
 
 ## What waits
 
