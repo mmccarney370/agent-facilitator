@@ -1,8 +1,12 @@
 """Finds what this machine can use, and keeps the owner's choice of agent and models for a project.
 
 It looks for coding agents on the PATH, model servers on this machine, and the GPU and memory. It
-contacts no other machine unless the owner names it, and lists cloud models only if the project
-allows them. It runs nothing but `--version` and `nvidia-smi`, and changes nothing.
+contacts no other machine unless the owner names it. Cloud models are asked for in `providers.py`,
+only if the project allows them. It runs nothing but `--version` and `nvidia-smi`, and changes
+nothing.
+
+It also says of each agent and model whether a build can use it today. Much that is found cannot be
+used yet, and a list that hides this promises too much.
 
 A reviewing model that has not passed its bar on this machine can be chosen, but it then works in
 shadow mode only: its verdicts are recorded and change nothing.
@@ -27,7 +31,7 @@ from typing import Any, Literal
 
 from facilitator.core import fingerprint
 from facilitator.core.bars import surely_below
-from facilitator.workspace.whereabouts import elsewhere
+from facilitator.workspace.whereabouts import LOOPBACK, elsewhere
 
 ROLES = ("check_writer", "reviewer", "proofreader")
 Role = Literal["check_writer", "reviewer", "proofreader"]
@@ -52,12 +56,10 @@ SERVERS = (
     ("LM Studio", "127.0.0.1:1234"),
     ("vLLM", "127.0.0.1:8000"),
 )
-# Shown only if the project allows cloud models, and only for a provider whose key is set.
-CLOUD = {
-    "ANTHROPIC_API_KEY": (
-        "Anthropic",
-        ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"),
-    ),
+# The agents that our container can run, by the package that it holds for each.
+RUNS = {
+    "claude": "@agentclientprotocol/claude-agent-acp",
+    "codex": "@agentclientprotocol/codex-acp",
 }
 
 
@@ -82,6 +84,11 @@ class Model:
     cloud: bool = False
     address: str = ""  # host:port of its server, "" for a cloud model.
     api: Literal["ollama", "openai", ""] = ""
+    context: int = (
+        0  # The longest input that it was made for, in tokens. 0 if the server kept quiet.
+    )
+    made: str = ""  # How it was compressed, such as "Q4_K_M".
+    can: tuple[str, ...] = ()  # What the server says it can do, such as "tools" and "thinking".
 
     @property
     def key(self) -> str:
@@ -150,7 +157,40 @@ def _model(
     if elsewhere(name, said):
         return Model(name, f"in the cloud, through {where}", cloud=True, address=address, api=api)
     size, digest = int(said.get("size", 0)), said.get("digest", "")
-    return Model(name, where, size, digest, address=address, api=api)
+    details = said.get("details")
+    made = str(details.get("quantization_level") or "") if isinstance(details, dict) else ""
+    return Model(name, where, size, digest, address=address, api=api, made=made)
+
+
+def _post(url: str, body: dict[str, Any], seconds: float) -> object | None:
+    request = urllib.request.Request(  # noqa: S310 - http to a server that was found or named
+        url, json.dumps(body).encode(), {"Content-Type": "application/json"}
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=seconds) as reply:  # noqa: S310
+            result: object = json.load(reply)
+            return result
+    except (OSError, ValueError, urllib.error.URLError):
+        return None
+
+
+def _described(model: Model, seconds: float) -> Model:
+    """With what Ollama says about one model. Reading this loads nothing onto the card."""
+    said = _post(f"http://{model.address}/api/show", {"model": model.name}, seconds)
+    if not isinstance(said, dict):
+        return model
+    info = said.get("model_info")
+    lengths = [
+        value
+        for key, value in (info.items() if isinstance(info, dict) else ())
+        if key.endswith(".context_length") and type(value) is int
+    ]
+    can = said.get("capabilities")
+    return replace(
+        model,
+        context=max(lengths, default=0),
+        can=tuple(sorted(str(one) for one in can)) if isinstance(can, list) else (),
+    )
 
 
 def _server(kind: str, address: str, seconds: float = 1.5) -> list[Model] | None:
@@ -158,11 +198,12 @@ def _server(kind: str, address: str, seconds: float = 1.5) -> list[Model] | None
     where = f"{kind} at {address}"
     tags = _get(f"{base}/api/tags", seconds)
     if isinstance(tags, dict) and isinstance(tags.get("models"), list):
-        return [
+        served = [
             _model(m["name"], f"Ollama at {address}", m, address, "ollama")
             for m in tags["models"]
             if isinstance(m, dict) and "name" in m
         ]
+        return [one if one.cloud else _described(one, seconds) for one in served]
     listed = _get(f"{base}/v1/models", seconds)
     if isinstance(listed, dict) and isinstance(listed.get("data"), list):
         return [
@@ -249,16 +290,43 @@ def hardware() -> Hardware:
     return Hardware(tuple(gpus), info.get("MemTotal", 0), info.get("MemAvailable", 0))
 
 
-def cloud_models() -> tuple[Model, ...]:
-    return tuple(
-        Model(name, f"{provider} (cloud)", cloud=True)
-        for key, (provider, names) in CLOUD.items()
-        if os.environ.get(key)
-        for name in names
-    )
+def pinned() -> dict[str, str]:
+    """What runs each agent inside our container. It is not the program found on this machine.
+
+    Read from the list that the image is built from. Empty if the tool was installed without it.
+    """
+    try:
+        path = Path(__file__).parents[3] / "sandbox" / "package.json"
+        wanted = json.loads(path.read_text())["dependencies"]
+    except (OSError, ValueError, KeyError, IndexError):
+        return {}
+    return {
+        program: f"{package.rsplit('/', 1)[-1]} {wanted[package]}"
+        for program, package in RUNS.items()
+        if package in wanted
+    }
+
+
+def why_not(entry: Agent | Model) -> str:
+    """Why a build cannot use this agent or model today. Empty if it can.
+
+    `facilitator start` refuses for the same reasons, so the list and the start cannot disagree.
+    """
+    if isinstance(entry, Agent):
+        if entry.program not in RUNS:
+            return "our container cannot run this agent yet"
+        return ""
+    if entry.cloud:
+        return "it runs in the cloud, and a build uses local models or one paid model"
+    if entry.api != "ollama":
+        return "a build can only use models that Ollama serves"
+    if entry.address.rsplit(":", 1)[0] not in LOOPBACK:
+        return "a build can only use a server on this machine"
+    return ""
 
 
 def find(*, named: Iterable[str] = (), cloud: bool = False) -> Found:
+    """`cloud`: also the models that a local server passes on to somebody else's machine."""
     with ThreadPoolExecutor() as pool:
         found_agents = pool.submit(agents)
         found_servers = pool.submit(servers, list(named))
@@ -266,7 +334,7 @@ def find(*, named: Iterable[str] = (), cloud: bool = False) -> Found:
         answered, models = found_servers.result()
         return Found(
             found_agents.result(),
-            models + cloud_models() if cloud else tuple(m for m in models if not m.cloud),
+            models if cloud else tuple(m for m in models if not m.cloud),
             found_hardware.result(),
             answered,
         )

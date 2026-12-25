@@ -235,8 +235,10 @@ facilitator setup path/to/project            # add --list to only look
 facilitator setup . --host 192.168.1.20:11434   # also ask a server on another machine
 ```
 
-It contacts another machine only if you name it with `--host`, and shows cloud models only for a
-project that allows them (`--allow-cloud`). Beside each model it shows whether this machine has a
+It contacts another machine only if you name it with `--host`. Under each agent and model it says whether a build
+can use it today, and why not if it cannot: our container runs only Claude and Codex so far, and a build uses only
+models that Ollama serves on this machine. For a project that allows cloud models (`--allow-cloud`), it asks each
+provider whose key is on this machine for its current list. That sends the key and nothing of the project. Beside each model it shows whether this machine has a
 scorecard for it and whether the model passed. A scorecard counts only for the same build of the
 model, the same settings (context, thinking, samples, prompts and the code that judges the answers) and this machine, and only
 the latest one counts. To count as good in general, a model must also show on the sealed

@@ -20,6 +20,7 @@ from pydantic import SecretStr, ValidationError
 
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
 from facilitator.core import paid as p
+from facilitator.core import providers
 from facilitator.core import setup as s
 from facilitator.core.build import Build, told
 from facilitator.core.control import Halted
@@ -34,7 +35,7 @@ from facilitator.verify.suite import Suite
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
 from facilitator.workspace.spending import Spending
-from facilitator.workspace.whereabouts import LOOPBACK, check
+from facilitator.workspace.whereabouts import check
 
 Ask = Callable[[str], str]
 
@@ -43,20 +44,73 @@ def _gib(mib: int) -> str:
     return f"{mib / 1024:.1f} GiB"
 
 
+def _usable(why: str) -> str:
+    return f"\n      A build cannot use it: {why}." if why else "\n      A build can use it."
+
+
+def _about(model: s.Model) -> str:
+    """What the server said about a model. Nothing is guessed."""
+    said = [f"made for up to {model.context:,} tokens of context"] if model.context else []
+    said += [model.made] if model.made else []
+    said += [f"can: {', '.join(model.can)}"] if model.can else []
+    return f"\n      {'; '.join(said)}" if said else ""
+
+
+def _dollars(price: tuple[float, float] | None) -> str:
+    if price is None:
+        return "price not known"
+    return f"${price[0]:g} and ${price[1]:g} for a million tokens read and written"
+
+
+def cloud_report(listings: Sequence[providers.Listing]) -> str:
+    """What each provider said that it has. Only for a project that allows cloud models."""
+    lines = ["Cloud models"]
+    for listing in listings:
+        asked = f"asked {listing.asked[:10]}" if listing.asked else "never answered"
+        lines.append(f"  {listing.provider} ({asked})")
+        if listing.problem:
+            lines.append(f"    {listing.problem}. Nothing of it can be used until it answers.")
+        for offer in listing.offers:
+            size = f", {offer.context:,} tokens of context" if offer.context else ""
+            ends = f", ends {offer.ends}" if offer.ends else ""
+            lines.append(f"    {offer.name}: {_dollars(offer.price)}{size}{ends}")
+            if why := providers.why_not(offer, listing):
+                lines.append(f"      A build cannot use it: {why}.")
+            else:
+                lines.append(
+                    "      A build can use it as its one paid model, with Claude as the agent: "
+                    f"facilitator start --paid {offer.name} --limit DOLLARS"
+                )
+    if not listings:
+        lines.append("  No key of a provider was found on this machine, so none was asked.")
+    return "\n".join(lines)
+
+
 def report(found: s.Found, cards: Sequence[s.Scorecard]) -> str:
-    """What was found, as the owner sees it before choosing."""
+    """What was found, as the owner sees it before choosing, and whether a build can use it."""
     hw = found.hardware
+    inside = s.pinned()
     lines = ["Hardware"]
     lines += [f"  GPU: {name}, {_gib(total)}, {_gib(free)} free" for name, total, free in hw.gpus]
     lines += ["  GPU: none found"] if not hw.gpus else []
     lines += [f"  RAM: {_gib(hw.ram)}, {_gib(hw.ram_free)} free", "", "Coding agents"]
-    lines += [f"  {a.name} ({a.program}): {a.version}" for a in found.agents] or ["  none found"]
+    for a in found.agents:
+        lines.append(f"  {a.name} ({a.program}): {a.version}{_usable(s.why_not(a))}")
+        if a.program in inside:
+            lines.append(
+                f"      Our container runs its own copy ({inside[a.program]}). "
+                "The one found here is not used."
+            )
+    lines += [] if found.agents else ["  none found"]
     lines += ["", "Model servers"]
     lines += [f"  {address}" for address in found.servers] or ["  none answered"]
     lines += ["", "Models"]
     for model in found.models:
         fit = found.hardware.fit(model)
-        lines.append(f"  {model.name}  [{model.where}]{'  ' + fit if fit else ''}")
+        lines.append(
+            f"  {model.name}  [{model.where}]{'  ' + fit if fit else ''}"
+            f"{_about(model)}{_usable(s.why_not(model))}"
+        )
     if not found.models:
         lines.append("  none found")
     return "\n".join(lines)
@@ -98,10 +152,23 @@ def choose(
         raise SystemExit(
             "No coding agent was found on the PATH. Install one, then run setup again."
         )
+    # Only what a build can use is offered. The list above says why the rest is left out.
+    found = replace(
+        found,
+        agents=tuple(a for a in found.agents if not s.why_not(a)),
+        models=tuple(m for m in found.models if not s.why_not(m)),
+    )
+    if not found.agents:
+        raise SystemExit(
+            "None of the coding agents found here can run in our container yet. "
+            f"It can run: {', '.join(s.AGENTS[one] for one in s.RUNS)}."
+        )
     agent = found.agents[
         _menu("Coding agent", [f"{a.name} ({a.version})" for a in found.agents], ask)
     ]
-    worker_options = ["the agent's own default model"] + [
+    worker_options = [
+        "no local model. A build then needs a paid one: start --paid MODEL --limit DOLLARS"
+    ] + [
         f"{m.name}  [{m.where}]  {s.standing(m, 'worker', cards, s.Serving(), here)}"
         for m in found.models
     ]
@@ -109,8 +176,8 @@ def choose(
     agent_model = "" if picked == 0 else found.models[picked - 1].key
     if not found.models:
         print(
-            "\nNo model was found for the reviewing roles. "
-            "Start a model server, then run setup again."
+            "\nNo model that a build can use was found for the reviewing roles. "
+            "Start Ollama on this machine, then run setup again."
         )
         return s.Setup(agent.program, agent_model, "simple", {}, allow_cloud, project)
     modes: tuple[Literal["simple", "advanced"], ...] = ("simple", "advanced")
@@ -148,8 +215,14 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
     found = s.find(named=args.host, cloud=allow_cloud)
     cards = s.scorecards()
     print(report(found, cards))
-    if not allow_cloud:
-        print("\nCloud models are not shown: this project does not allow them (see --allow-cloud).")
+    if allow_cloud:
+        # Each provider is asked for its list. That sends its key and nothing of the project.
+        print("\n" + cloud_report(providers.ask_all(s.home() / "providers")))
+    else:
+        print(
+            "\nCloud models are not shown, and no provider was asked: "
+            "this project does not allow them (see --allow-cloud)."
+        )
     if args.list:
         return 0
     here = s.machine()
@@ -244,11 +317,17 @@ def answer(build: Build, ask: Ask) -> bool:
 def _local(key: str, models: Sequence[s.Model]) -> s.Model:
     """A chosen model, on this machine. Nothing else may be used, so a build cannot cost money."""
     model = next((one for one in models if one.key == key), None)
+    if model is None and not key:
+        raise ValueError(
+            "No model is chosen for this build. For a local one, run `facilitator setup`. "
+            "For a paid one, add --paid MODEL --limit DOLLARS."
+        )
     if model is None:
-        raise ValueError(f"the model {key or '(the default of the agent)'} is not on this machine")
-    host = model.address.rsplit(":", 1)[0]
-    if model.cloud or model.api != "ollama" or host not in LOOPBACK:
-        raise ValueError(f"{model.name} is not on this machine's Ollama, and only that is allowed")
+        raise ValueError(f"the model {key} is not on this machine")
+    if why := s.why_not(model):
+        raise ValueError(
+            f"{model.name} is not on this machine's Ollama, and only that is allowed: {why}"
+        )
     return model
 
 
@@ -257,24 +336,40 @@ def container(build: Build) -> Sandbox:
     return Sandbox(build.work, locked=build.plan().rules().locked(build.work))
 
 
-async def _start(build: Build, project: Path) -> int:
+def chosen(
+    project: Path, *, paid: bool
+) -> tuple[dict[str, Any], dict[str, s.Choice], s.Model, s.Model | None]:
+    """The agent, the roles, the model that writes the checks, and the local model that builds.
+
+    It refuses whatever would stop a build from starting. `start` asks this before its first
+    question, so that the owner does not approve texts for a build that cannot begin.
+    """
     config = s.load(s.config_path(project))
     agent, models = config.get("agent"), s.find(cloud=True).models
     roles = s.recheck(config, models, s.scorecards(), s.machine())
     if not isinstance(agent, dict) or "check_writer" not in roles:
         raise ValueError("run `facilitator setup` for this project first")
+    if agent.get("program") not in s.RUNS:
+        raise ValueError(f"{agent.get('program')} cannot be run in the container yet")
     for role, picked in roles.items():
         # Also the roles that no build uses yet.
         if any(model.key == picked.model and model.cloud for model in models):
             raise ValueError(f"{picked.model} for the {role.replace('_', ' ')} runs in the cloud")
-    writer, money = _local(roles["check_writer"].model, models), p.paid(build.folder)
-    key, sum_ = SecretStr("ollama"), None
-    if money:
+    writer = _local(roles["check_writer"].model, models)
+    if paid:
         if agent["program"] != "claude":
             raise ValueError("a paid model can only be used with claude as the agent")
+        return agent, roles, writer, None
+    return agent, roles, writer, _local(str(agent["model"]), models)
+
+
+async def _start(build: Build, project: Path) -> int:
+    money = p.paid(build.folder)
+    agent, roles, writer, worker = chosen(project, paid=money is not None)
+    key, sum_ = SecretStr("ollama"), None
+    if money:
         key, sum_ = p.key(), p.spending(build.folder)
-    else:
-        worker = _local(str(agent["model"]), models)
+    elif worker is not None:
         url = f"http://{worker.address}"
 
     @asynccontextmanager
@@ -285,14 +380,14 @@ async def _start(build: Build, project: Path) -> int:
                 build.work, ANTHROPIC, key, money.model, cloud=True, base=base, spending=sum_,
                 effort="medium",
             )  # fmt: skip
+        elif worker is None:
+            raise ValueError("no model builds: neither a local one nor a paid one")
         elif agent["program"] == "claude":
             upstream = replace(ANTHROPIC, base_url=url)
             started = sandboxed_claude(build.work, upstream, key, worker.name, base=base)
-        elif agent["program"] == "codex":
+        else:
             upstream = replace(OPENAI, base_url=url)
             started = sandboxed_codex(build.work, upstream, key, worker.name, base=base)
-        else:
-            raise ValueError(f"{agent['program']} cannot be run in the container yet")
         async with started as (adapter, _):
             yield adapter
 
@@ -382,6 +477,8 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
         build.take_plan(Path(args.plan).read_text())
     ask = ask or input
     build.no_secrets(project)  # Before any question, and once more when it is copied.
+    # Also before any question: whatever would stop the build from starting.
+    chosen(project, paid=p.wanted(build.folder, args.paid, args.limit) is not None)
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
     return asyncio.run(_start(build, project))

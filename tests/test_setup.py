@@ -1,4 +1,5 @@
 import json
+import re
 import threading
 import tomllib
 from collections.abc import Iterator
@@ -11,7 +12,7 @@ from typing import Any, Literal
 import pytest
 
 from facilitator import cli
-from facilitator.core import fingerprint
+from facilitator.core import fingerprint, providers
 from facilitator.core import setup as s
 from facilitator.verify import reviewer, rules, second
 
@@ -20,13 +21,20 @@ TAGS = {"models": [{"name": "small:9b", "size": 6 * GIB, "digest": "abc123def456
 OPENAI = {"data": [{"id": "served-model"}]}
 
 
-def serve(reply: object, path: str) -> Iterator[str]:
+def serve(reply: object, path: str, posts: dict[str, object] | None = None) -> Iterator[str]:
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             body = json.dumps(reply).encode() if self.path == path else b"{}"
             self.send_response(200 if self.path == path else 404)
             self.end_headers()
             self.wfile.write(body)
+
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            found = (posts or {}).get(self.path)
+            self.send_response(404 if found is None else 200)
+            self.end_headers()
+            self.wfile.write(json.dumps(found).encode())
 
         def log_message(self, *args: object) -> None:
             pass
@@ -54,6 +62,7 @@ def alone(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(s, "running", list)
     monkeypatch.delenv("OLLAMA_HOST", raising=False)
     monkeypatch.setenv("FACILITATOR_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(providers, "PROVIDERS", ())  # And no provider is ever asked.
 
 
 def test_a_server_is_contacted_only_when_named(ollama: str, openai: str) -> None:
@@ -117,13 +126,90 @@ def test_addresses_are_written_one_way(host: str, default: str, address: str) ->
     assert s._address(host, default) == address
 
 
-def test_cloud_models_need_the_project_and_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_no_name_of_a_cloud_model_is_written_in_the_code(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A fixed name looks current for ever. Only the price table may name models, with its date."""
     monkeypatch.setattr(s, "agents", tuple)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "set")
-    assert not s.find().models
-    assert all(m.cloud for m in s.find(cloud=True).models)
-    monkeypatch.delenv("ANTHROPIC_API_KEY")
     assert not s.find(cloud=True).models
+    for module in (s, providers, cli):
+        text = Path(str(module.__file__)).read_text().lower()
+        assert not re.findall(
+            r"claude-(?:opus|sonnet|haiku|fable|\d)|\b(?:gpt|gemini|grok)-?\d", text
+        )
+
+
+@pytest.mark.parametrize(
+    ("entry", "why"),
+    [
+        (s.Agent("claude", "Claude Code", "/bin/claude", "2"), ""),
+        (s.Agent("codex", "Codex", "/bin/codex", "2"), ""),
+        (s.Agent("qwen", "Qwen Code", "/bin/qwen", "1"), "cannot run this agent yet"),
+        (s.Model("a", "Ollama", address="127.0.0.1:11434", api="ollama"), ""),
+        (s.Model("a", "Ollama", address="localhost:9", api="ollama"), ""),
+        (s.Model("a", "llama.cpp", address="127.0.0.1:8080", api="openai"), "that Ollama serves"),
+        (s.Model("a", "Ollama", address="box.lan:11434", api="ollama"), "on this machine"),
+        (s.Model("a", "Ollama", address="127.0.0.1:11434", api="ollama", cloud=True), "cloud"),
+        (s.Model("a", "Ollama"), "that Ollama serves"),
+    ],
+)
+def test_the_list_says_of_each_entry_whether_a_build_can_use_it(
+    entry: s.Agent | s.Model, why: str
+) -> None:
+    assert (why in s.why_not(entry)) if why else not s.why_not(entry)
+    if isinstance(entry, s.Model):
+        # The start refuses for the same reason, so the two cannot disagree.
+        if why:
+            with pytest.raises(ValueError, match=why):
+                cli._local(entry.key, [entry])
+        else:
+            assert cli._local(entry.key, [entry]) == entry
+    if isinstance(entry, s.Agent):
+        found = replace(FOUND, agents=(entry,))
+    else:
+        found = replace(FOUND, agents=FOUND.agents[:1], models=(entry,))
+    text = cli.report(found, [])
+    assert ("A build cannot use it" in text) == bool(why)
+
+
+def test_only_what_a_build_can_use_is_offered(capsys: pytest.CaptureFixture[str]) -> None:
+    lost = replace(
+        FOUND,
+        agents=(*FOUND.agents, s.Agent("goose", "Goose", "/bin/goose", "3")),
+        models=(
+            *FOUND.models,
+            s.Model("served", "LM Studio", address="127.0.0.1:1234", api="openai"),
+        ),
+    )
+    cli.choose(lost, [], answers("1", "1", "1", "1"), allow_cloud=False)
+    offered = capsys.readouterr().out
+    assert "Claude Code" in offered and "small:9b" in offered
+    assert "Goose" not in offered and "Qwen" not in offered and "served" not in offered
+    with pytest.raises(SystemExit, match="It can run: Claude Code, Codex"):
+        cli.choose(replace(FOUND, agents=FOUND.agents[2:]), [], answers(), allow_cloud=False)
+
+
+def test_what_ollama_says_about_a_model_is_shown_and_nothing_is_guessed() -> None:
+    tags = {"models": [TAGS["models"][0] | {"details": {"quantization_level": "Q4_K_M"}}]}
+    shown = {
+        "model_info": {"general.architecture": "x", "x.context_length": 65536, "x.other": 1},
+        "capabilities": ["tools", "completion"],
+    }
+    for address in serve(tags, "/api/tags", posts={"/api/show": shown}):
+        (model,) = s.servers([address])[1]
+        assert (model.context, model.made, model.can) == (65536, "Q4_K_M", ("completion", "tools"))
+        text = cli.report(replace(FOUND, models=(model,)), [])
+        assert "made for up to 65,536 tokens of context; Q4_K_M; can: completion, tools" in text
+    for address in serve(TAGS, "/api/tags"):  # A server that does not say.
+        (model,) = s.servers([address])[1]
+        assert (model.context, model.made, model.can) == (0, "", ())
+        assert "tokens of context" not in cli.report(replace(FOUND, models=(model,)), [])
+
+
+def test_the_list_names_the_agents_version_inside_the_container() -> None:
+    assert set(s.pinned()) == {"claude", "codex"}
+    text = cli.report(FOUND, [])
+    assert s.pinned()["claude"].startswith("claude-agent-acp ")
+    assert f"Our container runs its own copy ({s.pinned()['claude']})" in text
 
 
 @pytest.mark.parametrize(
@@ -276,14 +362,16 @@ def test_editing_any_prompt_puts_a_trusted_role_back_in_shadow_mode(
     assert s.recheck(s.load(path), [MODEL], [passed], HERE)["reviewer"].shadow
 
 
+HOME = "127.0.0.1:11434"
 FOUND = s.Found(
     (
         s.Agent("claude", "Claude Code", "/bin/claude", "2.1"),
+        s.Agent("codex", "Codex", "/bin/codex", "1"),
         s.Agent("qwen", "Qwen Code", "/bin/qwen", "1"),
     ),
     (
-        s.Model("small:9b", "Ollama", 6 * GIB, "abc123def4567890"),
-        s.Model("big:30b", "Ollama", 20 * GIB),
+        s.Model("small:9b", "Ollama", 6 * GIB, "abc123def4567890", address=HOME, api="ollama"),
+        s.Model("big:30b", "Ollama", 20 * GIB, address=HOME, api="ollama"),
     ),
     s.Hardware((("GPU", 12 * 1024, 12 * 1024),), 64 * 1024, 40 * 1024),
 )
@@ -296,7 +384,7 @@ def answers(*given: str) -> cli.Ask:
 
 def test_simple_mode_gives_every_role_one_model_in_shadow_mode_until_it_passes() -> None:
     chosen = cli.choose(FOUND, [card()], answers("2", "", "1", "1"), allow_cloud=False, here=HERE)
-    assert (chosen.agent, chosen.agent_model, chosen.mode) == ("qwen", "", "simple")
+    assert (chosen.agent, chosen.agent_model, chosen.mode) == ("codex", "", "simple")
     assert {role: (c.model, c.shadow) for role, c in chosen.roles.items()} == {
         "check_writer": ("small:9b@abc123def456", True),
         "reviewer": ("small:9b@abc123def456", False),
@@ -338,8 +426,8 @@ def test_the_list_shows_hardware_agents_and_models() -> None:
     text = cli.report(FOUND, [])
     for expected in (
         "GPU: GPU, 12.0 GiB",
-        "Qwen Code (qwen): 1",
-        "big:30b  [Ollama]  partly in RAM",
+        "Qwen Code (qwen): 1\n      A build cannot use it: our container cannot run this agent",
+        "big:30b  [Ollama]  partly in RAM, slower\n      A build can use it.",
     ):
         assert expected in text
 

@@ -215,9 +215,11 @@ async def test_a_used_up_day_stops_it_and_status_says_so(
 
 def test_a_model_elsewhere_is_refused() -> None:
     cloud = setup.Model("big", "Anthropic (cloud)", cloud=True)
-    for key in ("big", "", "gone"):
+    for key in ("big", "gone"):
         with pytest.raises(ValueError, match="this machine"):
             cli._local(key, [cloud])
+    with pytest.raises(ValueError, match="No model is chosen for this build"):
+        cli._local("", [cloud])
     lan = setup.Model("big", "Ollama at box.lan:1", address="box.lan:1", api="ollama")
     with pytest.raises(ValueError, match="only that is allowed"):
         cli._local("big", [lan])
@@ -337,3 +339,30 @@ def test_only_what_would_be_copied_is_looked_at(project: Path, tmp_path: Path) -
     (project / "wide.txt").write_bytes(secret.encode("utf-16"))
     with pytest.raises(ValueError, match=r"wide\.txt: Anthropic key"):
         build.no_secrets(project)
+
+
+def test_what_stops_a_build_is_said_before_the_first_question(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The owner once approved a charter and four steps for a build that could not start."""
+
+    def never(_prompt: str) -> str:
+        raise AssertionError("a question was asked for a build that cannot start")
+
+    monkeypatch.setattr("builtins.input", never)
+    planned(project, sign=False)
+    assert cli.main(["start", str(project)]) == 1
+    assert "run `facilitator setup` for this project first" in capsys.readouterr().err
+    local = setup.Model("small", "Ollama", address="127.0.0.1:11434", api="ollama")
+    monkeypatch.setattr(setup, "find", lambda **kw: setup.Found((), (local,), None))  # type: ignore[arg-type]
+    monkeypatch.setattr(setup, "machine", lambda: "here")
+    roles = {"check_writer": setup.choice(local, "check_writer", [], "here")}
+    for program, model, said in (
+        ("claude", "", "No model is chosen for this build. For a local one, run"),
+        ("claude", "", "For a paid one, add --paid MODEL --limit DOLLARS."),
+        ("claude", "gone", "the model gone is not on this machine"),
+        ("goose", "small", "goose cannot be run in the container yet"),
+    ):  # fmt: skip
+        setup.save(setup.Setup(program, model, "simple", roles), setup.config_path(project))
+        assert cli.main(["start", str(project)]) == 1
+        assert said in capsys.readouterr().err
