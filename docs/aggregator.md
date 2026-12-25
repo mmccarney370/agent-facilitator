@@ -327,7 +327,7 @@ never mixed in. Older tests and the charter count before any other check.
     so if the model's own settings name a number. Otherwise we count the longest context that the model can take.
   - **If a model doesn't say enough about itself, it is refused,** and the list says why.
   - If the checks and the agent use two models, they count together, because a server may keep both loaded.
-  - Compared with one real case: `gemma4:12b` with 65,536 tokens took 9.5 GiB on the card, and we work out 10.4. Its file alone is 7.5.
+  - Compared with two real cases on one card, both with 65,536 tokens: `gemma4:12b` took 9.5 GiB, and we work out 10.4. `qwen3.5:9b` took 8.2 GiB, and we work out 9.1. Their files alone are 7.5 and 6.1. A model that is larger than the card has not been compared.
   - Not known: whether the server was told to answer several requests at once. Each one then takes a context of its own.
 
 **Settings for each device.** *Asked for by the owner on 25 December 2026. A design, not built.* The tool should find the models, choose the best one for each job and set it up for the device that it runs on. Finding is built, and the rule for

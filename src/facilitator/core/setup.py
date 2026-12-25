@@ -114,8 +114,8 @@ class Model:
 
 
 # MiB for the working space of the program that runs a model. A guess on the safe side: on 25
-# December 2026, gemma4:12b with 65,536 tokens of context took 9,704 MiB on one card, and what is
-# worked out here is 10,680 MiB.
+# December 2026, with 65,536 tokens of context on one card, gemma4:12b took 9,704 MiB and
+# qwen3.5:9b took 8,432 MiB. What is worked out here is 10,658 and 9,319 MiB.
 TO_WORK = 1024
 LEFT_FREE = 4 * 1024  # MiB that stay free when a build starts.
 
