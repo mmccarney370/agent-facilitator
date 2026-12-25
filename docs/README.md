@@ -1,5 +1,6 @@
 # Documentation
 
+- [The vision](vision.md): every part of the goal, what works today, what is missing, and the shortest path to one finished project.
 - [Design](design.md): the full plan. Most of it is not built yet.
 - [The aggregator](aggregator.md): a design for whole builds with the best proven model for each job. Not built.
 - [Driving a whole build](driving-a-build.md): from the idea to a signed plan, through the steps, to "what is still missing?". A short design.
