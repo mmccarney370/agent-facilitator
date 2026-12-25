@@ -1,6 +1,5 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
-how the page looks and works. It says nothing about how good a real model's questions would
-be.
+how the page looks and works. It says nothing about how good a real model would be.
 
 YOUR IDEA, SENTENCE BY SENTENCE
 
@@ -10,7 +9,7 @@ YOUR IDEA, SENTENCE BY SENTENCE
    4  What I have written must never be changed afterwards.
    5  I make a lot of typing mistakes, so I want to be able to fix old entries.
 
-5 QUESTIONS, THE WEIGHTIEST FIRST
+5 QUESTIONS
 
 For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
 leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
@@ -32,6 +31,13 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
    We suggest a. You type nothing extra, and a thief without your login reads nothing. But
    it doesn't fully keep your second sentence: whoever sits at your laptop while you are
    logged in can read it.
+   ! Promised by a, so we test it: Whoever can't log in to the laptop can't read the diary,
+     also if they have stolen it. The test: Write the word lighthouse into an entry. Then
+     read the diary's files from another computer, without your login. The word is nowhere
+     to be found.
+   ! Promised by b, so we test it: Without the password, nobody can read the diary. The
+     test: Write the word lighthouse into an entry and close the diary. Without the
+     password, neither the program nor the files show the word.
 
 2. You wrote two things that can't both hold
 
@@ -45,7 +51,7 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
      b) Yes, at any time. The old words are gone.
      c) Never. A correction goes below it with its date, and the old words stay.
 
-   We suggest c. You can put every mistake right, and nothing that you wrote is ever lost.
+   We suggest c. You can put every mistake right, and what you first wrote is still there.
    The mistake itself stays visible, though.
 
 3. Not said yet
@@ -71,8 +77,11 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
      a) No. It keeps a locked copy in a place you choose, such as a USB stick.
      b) Yes. There is only the one on the laptop.
 
-   We suggest a. You think of theft yourself. The copy is locked in the same way, so whoever
-   finds the stick can't read it.
+   We suggest a. You think of theft yourself. Without a copy, years of writing would be gone
+   with the laptop.
+   ! Promised by a, so we test it: Whoever finds the copy can't read it. The test: Open the
+     copy on another computer without the key or the password. No word of any entry can be
+     read.
 
 5. Not said yet
 

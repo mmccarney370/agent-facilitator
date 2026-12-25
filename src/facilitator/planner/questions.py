@@ -1,4 +1,4 @@
-"""Asks the owner what their idea leaves open: at most ten questions, in one batch.
+"""Asks the owner what their idea leaves open: at most ten questions, in one batch or two.
 
 A model looks at the idea several times, each time for one thing: what is not said at all, what
 contradicts itself, which words can mean two things, which cases nobody mentioned, and where the
@@ -10,16 +10,21 @@ usual way may not be the owner's. Plain code does the rest:
   question about it can't be used, code asks in its own words and suggests nothing.
 - **What the idea already answers is not asked,** if the model can show the words that answer it.
 - **A very vague idea gets only the basic questions.** Details would rest on our guess of what it is
-  for.
+  for. They come in the second batch, when the answers are known.
+- **Suggestions are looked at as one set.** What doesn't fit is mended, or the page says so. Where
+  an answer changes a later suggestion, the page and the prompt show the one that then holds.
+- **A promise in a question is marked:** with the test that would show it, or as not checked.
+- **What changes the plan comes first.** The rest are details, which the owner may leave to us.
 - **Nothing is lost in silence.** The page lists what was not asked and why, what was thrown out,
   and what could not be looked for.
-- **More than ten:** the rest are listed with the suggested answer. The owner sees each of them
-  again in the charter, marked as a suggestion and not as their words.
 
-A suggestion is only ever a suggestion. Pressing Enter is no answer, and neither is "yes".
+The first batch asks at most eight, so that there is room for what the answers bring up (see
+`second.py`). What there is no room for is listed with the suggested answer. The owner sees it again
+in the charter, marked as a suggestion and not as their words.
 
-What it can't do: notice a gap or a contradiction that the model does not see. How many it finds
-has not been measured. See the research plan, "Understand the brief".
+What code can't do: notice a gap, a contradiction, a clash or a promise that the model does not see,
+or tell whether a suggestion really is the best one. How well a model does this has not been
+measured. See the research plan, "Understand the brief".
 """
 
 from __future__ import annotations
@@ -27,26 +32,40 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, get_args
 
 from pydantic import Field, ValidationError
 
-from facilitator.planner.idea import Part, Quote, plain, real, sentences, shown
+from facilitator.planner import wording as w
+from facilitator.planner.idea import (
+    Part,
+    Quote,
+    Statement,
+    overlap,
+    plain,
+    quoted,
+    sentences,
+    shown,
+)
 from facilitator.verify.reviewer import Ask, NoAnswer
 
-MOST = 10
+MOST = 10  # In both batches together.
+FIRST = 8  # The most in the first one.
 TOO_OPEN = 3  # With so many basics open, only those are asked.
 SCRIPTED = "scripted"  # The name of a model that is no model: its replies were written by hand.
 
-Kind = Literal["contradiction", "vague", "missing", "habit"]
+Kind = Literal["contradiction", "clash", "opened", "vague", "missing", "habit"]
 HEADING: dict[Kind, str] = {
     "contradiction": "You wrote two things that can't both hold",
+    "clash": "Two of these don't fit together",
+    "opened": "Your answer raises this",
     "vague": "This can mean more than one thing",
     "missing": "Not said yet",
     "habit": "Usually done one way. Is it your way?",
 }
+SETTLES = ("contradiction", "clash")  # Nobody but the owner can answer these.
 Matters = Literal["useless", "wrong", "comfort"]
 WEIGHT: tuple[Matters, ...] = get_args(Matters)  # The gravest first.
 
@@ -68,6 +87,25 @@ class Condition(Part):
     options: tuple[int, ...] = Field(min_length=1)
 
 
+class Instead(Part):
+    """What is suggested if an earlier question got one of these answers."""
+
+    question: str
+    options: tuple[int, ...] = Field(min_length=1)
+    suggested: int
+    reason: str
+    simpler: int | None = None
+
+
+class Promise(Part):
+    """Something that an option or its reason says will be so. Without a test it is unchecked."""
+
+    option: int
+    words: str
+    line: str  # The same as a sentence that can stand alone.
+    test: str = ""
+
+
 class Question(Part):
     id: str = ""
     kind: Kind
@@ -75,10 +113,14 @@ class Question(Part):
     options: tuple[str, ...] = Field(min_length=2, max_length=4)
     suggested: int | None  # Counted from 1. None: only the owner can know.
     reason: str = Field(min_length=1)
+    simpler: int | None = None  # Set if the suggestion is much more work than this option.
     matters: Matters
+    detail: bool = False
     about: tuple[Quote, ...] = ()
     basic: str = ""  # Which of BASICS it asks for, if it does.
     only_if: Condition | None = None
+    instead: tuple[Instead, ...] = ()
+    promises: tuple[Promise, ...] = ()
 
 
 class NotAsked(Part):
@@ -86,208 +128,35 @@ class NotAsked(Part):
     why: str
 
 
-class Batch(Part):
-    """Everything that came of looking at one idea."""
+class Unfit(Part):
+    """Suggestions that still don't fit together. The owner is told."""
 
-    idea: tuple[str, ...]
+    questions: tuple[str, ...]
+    why: str
+
+
+class Batch(Part):
+    """Everything that came of looking once at what the owner said."""
+
     model: str
+    said: tuple[Statement, ...]  # All that was known before this batch.
+    second: bool = False
     questions: tuple[Question, ...] = Field(max_length=MOST)
     later: tuple[Question, ...] = ()  # There was no room for these. The suggestion is used.
+    waiting: tuple[Question, ...] = ()  # No room either, but only the owner can answer them.
+    unfit: tuple[Unfit, ...] = ()
     answered: tuple[NotAsked, ...] = ()  # The idea says it already, in the words given.
     folded: tuple[NotAsked, ...] = ()  # The same decision as another question, which is named.
-    too_early: tuple[str, ...] = ()  # Not looked for, because the idea is still too open.
+    too_early: tuple[str, ...] = ()  # Not looked for yet, because the idea is still too open.
     thrown_out: tuple[NotAsked, ...] = ()
     still_open: tuple[str, ...] = ()  # Has to be known, and no usable question was found for it.
     not_looked: tuple[str, ...] = ()  # The model gave no usable reply when asked for this.
 
 
-# --- What the model is asked. ---
-
-_TEXT = {"type": "string"}
-_NUMBER = {"type": "integer"}
-_QUOTE = {
-    "type": "object",
-    "properties": {"sentence": _NUMBER, "words": _TEXT},
-    "required": ["sentence", "words"],
-}
-_ONE: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "question": _TEXT,
-        "options": {"type": "array", "items": _TEXT},
-        "suggested": _NUMBER,
-        "reason": _TEXT,
-        "matters": {"type": "string", "enum": list(WEIGHT)},
-        "about": {"type": "array", "items": _QUOTE},
-        "only_if": {
-            "type": "object",
-            "properties": {
-                "question": _NUMBER,
-                "options": {"type": "array", "items": _NUMBER},
-            },
-        },
-    },
-    "required": ["question", "options", "suggested", "reason", "matters", "about"],
-}
-
-
-def _list(title: str, key: str, item: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "title": title,
-        "type": "object",
-        "properties": {key: {"type": "array", "items": item}},
-        "required": [key],
-    }
-
-
-def _with(name: str, values: dict[str, Any]) -> dict[str, Any]:
-    return _ONE | {
-        "properties": {name: values, **_ONE["properties"]},
-        "required": [name, *_ONE["required"]],
-    }
-
-
-_BASICS = _list(
-    "basics",
-    "basics",
-    {
-        "type": "object",
-        "properties": {
-            "name": {"type": "string", "enum": list(BASICS)},
-            "sentence": _NUMBER,
-            "words": _TEXT,
-        },
-        "required": ["name", "sentence", "words"],
-    },
-)
-_SAME = _list("same", "groups", {"type": "array", "items": _NUMBER})
-_SAID = _list(
-    "said",
-    "answers",
-    {
-        "type": "object",
-        "properties": {"question": _NUMBER, "sentence": _NUMBER, "words": _TEXT},
-        "required": ["question", "sentence", "words"],
-    },
-)
-
-_START = """Somebody wants a small program and has described it in their own words. They are no \
-programmer. Here is all that they wrote, with the sentences numbered:
-
-{idea}
-
-"""
-
-_FORM = """
-For each question give:
-- question: one plain question to that person, of at most 30 words, with one question mark at the \
-end. Use no technical word that they did not use.
-- options: 2 to 4 different answers that a sensible person could want, each of at most 25 words. \
-Each has to make sense by itself, in any order. Give an example with values where that makes it \
-clearer. Leave out "other".
-- suggested: the number of the option that you would take, counted from 1.
-- reason: why you would take it, for this person and this idea, in at most 40 words. "It is \
-common" is no reason. Do not name an option by its number or place, because the order will change.
-- matters: "useless" if the program would be of no use to them with the wrong answer, "wrong" if \
-some of its results would be wrong, "comfort" if it would only be less pleasant to use.
-- about: the words of theirs that the question is about. Give the number of the sentence, and up \
-to 20 words copied exactly from it.
-- only_if: leave this out, unless the question makes sense only after a certain answer to one of \
-the questions that will already be asked. Then give the number of that question, and the numbers \
-of those answers.
-
-These questions will already be asked. Do not ask for the same decision again:
-{known}"""
-
-_ASK_BASICS = (
-    _START
-    + """Which sentence says each of these things?
-{basics}
-
-For each one give its name, the number of the sentence that says it, and the words that say it, \
-copied exactly. If no sentence says it, give 0 and no words. Do not guess: "it is clear from the \
-context" means that no sentence says it."""
-)
-_ASK_OPEN = (
-    _START
-    + """They did not say these things:
-{basics}
-
-Write exactly one question about each, in that order, with its name. Word each one so that it \
-makes sense whatever they answer to the others."""
-    + _FORM
-    + "\nWhere they wrote nothing that the question is about, leave `about` empty."
-)
-LOOK: dict[Kind, tuple[str, str]] = {
-    "contradiction": (
-        "sentences that contradict each other",
-        """Which of their sentences can't both hold? Look at each pair, and also inside single \
-sentences. Two sentences contradict each other if there is a case in which following one breaks \
-the other. An exception that they state themselves is no contradiction.
-
-Write one question about each contradiction. In `about`, quote both sides. Do not decide for them: \
-the options have to include each side. You may add one that keeps both, if there is a way. If \
-there is none, an empty list is a good answer.""",
-    ),
-    "vague": (
-        "words that can mean two things",
-        """Which words of theirs can be read in two ways that would lead to different programs? \
-Only list words where two sensible people would build different things. An empty list is a good \
-answer.
-
-Write one question about each. The options are the different readings, with an example of each.""",
-    ),
-    "missing": (
-        "cases that nobody mentioned",
-        """What would a programmer have to guess while building this? Think of what happens at the \
-edges: the first use, nothing there yet, two things at once, something entered wrongly, something \
-that changes later, something that can't be divided evenly, somebody who leaves. Only list a case \
-if it will really come up and if the answer changes what the program does. An empty list is a good \
-answer.
-
-Write one question about each. In `about`, quote the sentence that the case belongs to.""",
-    ),
-    "habit": (
-        "places where the usual way may not be yours",
-        """Where would most programmers simply do it the usual way, although this person may want \
-something else and would only notice afterwards? An empty list is a good answer.
-
-Write one question about each, with the usual way as one of the options. In `about`, quote the \
-sentence that it belongs to.""",
-    ),
-}
-_ASK_MEND = (
-    _START
-    + """These questions about it could not be used:
-
-{broken}
-
-Write each of them again without the fault that is named, in the same order. Keep what it asks."""
-    + _FORM
-)
-_ASK_SAME = """These questions to one person came from different readings of one text, so some may \
-ask for the same decision:
-
-{listed}
-
-List the groups of numbers that ask for the same decision. Two questions ask for the same one only \
-if every answer to the first also answers the second. Leave out questions that stand alone."""
-_ASK_SAID = (
-    _START
-    + """These questions are about to be asked:
-
-{listed}
-
-For each one, look whether they have already answered it. Give the number of the question, the \
-number of the sentence that answers it, and the words that do, copied exactly. The words have to \
-settle it, and not only be about the same thing. Leave out every question that is still open."""
-)
-
-
 # --- What code makes of the replies. ---
 
 
-def _rows(reply: Mapping[str, Any], key: str) -> list[Any]:
+def rows_of(reply: Mapping[str, Any], key: str) -> list[Any]:
     rows = reply.get(key)
     if not isinstance(rows, list):
         raise NoAnswer(f"the reply has no list called {key}")
@@ -303,17 +172,34 @@ def _long(text: str, most: int) -> bool:
     return len(text.split()) > most
 
 
-def _overlap(one: Quote, other: Quote) -> bool:
-    a, b = plain(one.words), plain(other.words)
-    return one.sentence == other.sentence and (a in b or b in a)
-
-
 _PLACE = re.compile(
     r"\b(?:first|second|third|fourth|last) (?:option|answer|choice|one)\b"
     r"|\b(?:option|answer|choice) (?:[1-4]|[a-d])\b",
     re.IGNORECASE,
 )
+_EASY = re.compile(
+    r"\b(?:to|and) (?:build|program|code|implement|develop)\b|\bless work\b|\bleast work\b",
+    re.IGNORECASE,
+)
+# Words of a promise. A sentence with one of them is a promise until the model says it is none.
+_STRONG = re.compile(
+    r"\b(?:nobody|no one|never|nothing|always|impossible|guarantee\w*|safe|secure\w*|private"
+    r"|locked|encrypted|any computer|can(?:no|')t be)\b",
+    re.IGNORECASE,
+)
 _OTHER = {"other", "somethingelse", "noneofthese", "noneoftheabove", "idontknow"}
+
+
+def _bad_reason(reason: str) -> str:
+    if not reason:
+        return "it gives no reason"
+    if _long(reason, 55):
+        return "it is too long to be read easily"
+    if _PLACE.search(reason):
+        return "its reason names an option by its place, and the order has changed"
+    if _EASY.search(reason):
+        return "its reason is how easy it is to build, and not what it does for you"
+    return ""
 
 
 def _mixed(options: list[str]) -> list[str]:
@@ -322,79 +208,9 @@ def _mixed(options: list[str]) -> list[str]:
     return sorted(options, key=lambda one: hashlib.sha256(one.encode()).digest())
 
 
-def _made(raw: Any, kind: Kind, idea: tuple[str, ...], basic: str = "") -> Question | str:
-    """A question that can be asked, or what is wrong with it."""
-    if not isinstance(raw, dict):
-        return "it is not in the form that was asked for"
-    listed = raw.get("options")
-    offered = [shown(str(one)) for one in listed] if isinstance(listed, list) else []
-    pick = raw.get("suggested")
-    if not isinstance(pick, int) or not 1 <= pick <= len(offered):
-        return "the suggested answer is none of the options"
-    best = offered[pick - 1]
-    options = _mixed([one for one in offered if plain(one) not in _OTHER])
-    if best not in options:
-        return 'the suggested answer is no answer, but only "other"'
-    try:
-        made = Question(
-            kind=kind,
-            text=shown(str(raw.get("question", ""))),
-            options=tuple(options),
-            suggested=options.index(best) + 1,
-            reason=shown(str(raw.get("reason", ""))),
-            matters=raw.get("matters"),  # type: ignore[arg-type]
-            about=tuple(
-                Quote(sentence=one["sentence"], words=shown(one["words"]))
-                for one in raw.get("about") or ()
-            ),
-            basic=basic,
-        )
-    except (ValidationError, KeyError, TypeError, AttributeError):
-        return "it is not in the form that was asked for, or does not have 2 to 4 options"
-    if invented := [one.words for one in made.about if not real(one, idea)]:
-        return f'it quotes words that are not in that sentence: "{invented[0]}"'
-    if not made.about and not basic:
-        return "it does not say which words it is about"
-    if made.text.count("?") != 1 or not made.text.endswith("?"):
-        return "it is not one single question"
-    if len({plain(one) for one in options}) < len(options):
-        return "two of its options are the same"
-    if _long(made.text, 40) or any(_long(one, 35) for one in options) or _long(made.reason, 55):
-        return "it is too long to be read easily"
-    if _PLACE.search(made.reason):
-        return "its reason names an option by its place, and the order has changed"
-    if plain(made.reason) in {plain(one) for one in (*options, made.text)}:
-        return "its reason only repeats the answer or the question"
-    if kind == "contradiction" and not _two_sides(made.about):
-        return "it does not quote two sides that contradict each other"
-    return made
-
-
-def _two_sides(about: Sequence[Quote]) -> bool:
-    return any(not _overlap(a, b) for i, a in enumerate(about) for b in about[i + 1 :])
-
-
-def _in_our_words(raw: Any, idea: tuple[str, ...]) -> Question | None:
-    """A contradiction whose question can't be used, if the two sides are really the owner's."""
-    about: list[Quote] = []
-    for one in raw.get("about") or () if isinstance(raw, dict) else ():
-        try:
-            quote = Quote(sentence=one["sentence"], words=shown(one["words"]))
-        except (ValidationError, KeyError, TypeError, AttributeError):
-            continue
-        if real(quote, idea) and not any(_overlap(quote, old) for old in about):
-            about.append(quote)
-    if len(about) < 2:
-        return None
-    return Question(
-        kind="contradiction",
-        text="Which of these do you mean?",
-        options=tuple(f'"{one.words}"' for one in about[:4]),
-        suggested=None,
-        reason="Both are your own words, and we found nothing else in your text that settles it.",
-        matters="useless",
-        about=tuple(about[:4]),
-    )
+def _sides(about: Sequence[Quote]) -> bool:
+    """Are there two that are not the same words?"""
+    return any(not overlap(a, b) for i, a in enumerate(about) for b in about[i + 1 :])
 
 
 @dataclass
@@ -405,57 +221,77 @@ class _Found:
     after: _Found | None = None
     when: tuple[int, ...] = ()
     into: _Found | None = None  # The one that it was folded into.
+    instead: list[tuple[_Found, tuple[int, ...], int, str, int | None]] = field(
+        default_factory=list
+    )
 
 
 @dataclass
-class _Looking:
+class Looking:
+    """One batch in the making."""
+
     ask: Ask
-    idea: tuple[str, ...]
-    seed: int
+    said: tuple[Statement, ...]
+    seed: int = 0
+    left_open: tuple[str, ...] = ()  # Questions that the owner wants to decide later.
+    # The sources that a question about a contradiction or a clash has already settled.
+    decided: tuple[frozenset[str], ...] = ()
     found: list[_Found] = field(default_factory=list)
+    unfit: list[tuple[tuple[_Found, ...], str]] = field(default_factory=list)
     answered: list[NotAsked] = field(default_factory=list)
     folded: list[tuple[str, _Found]] = field(default_factory=list)
     thrown_out: list[NotAsked] = field(default_factory=list)
     still_open: list[str] = field(default_factory=list)
     not_looked: list[str] = field(default_factory=list)
 
-    def told(self, template: str, **more: str) -> str:
-        numbered = "\n".join(f"{n}. {one}" for n, one in enumerate(self.idea, 1))
-        return template.format(idea=numbered, known=self.known() or "(none yet)", **more)
+    def carry_over(self, waiting: Sequence[Question]) -> None:
+        """Contradictions that the batch before had no room for."""
+        self.found += [_Found(one) for one in waiting]
 
-    def known(self) -> str:
+    async def rows(self, template: str, form: dict[str, Any], **more: str) -> dict[str, list[Any]]:
+        """Every list that was asked for, or NoAnswer."""
+        prompt = template.format(
+            said=numbered(self.said),
+            open=opened(self.left_open),
+            known=self.known() or "(none yet)",
+            **more,
+        )
+        reply = await self.ask(prompt, form, self.seed)
+        return {key: rows_of(reply, key) for key in form["required"]}
+
+    def known(self, suggested: bool = False) -> str:
         return "\n".join(
             f"{n}. {one.question.text} "
             + " ".join(f"({m}) {option}" for m, option in enumerate(one.question.options, 1))
+            + (_told(one.question) if suggested else "")
             for n, one in enumerate(self.found, 1)
         )
+
+    # --- Looking for questions. ---
 
     async def basics(self) -> list[str]:
         """What the idea has to say and does not. Code decides that, by the words shown."""
         listed = "\n".join(f"- {name}: {what}" for name, what in BASICS.items())
+        name = {"type": "string", "enum": list(BASICS)}
+        form = w.rows("basics", basics=w.row({"name": name, "number": w.NUMBER, "words": w.TEXT}))
         try:
-            rows = _rows(
-                await self.ask(self.told(_ASK_BASICS, basics=listed), _BASICS, self.seed), "basics"
-            )
+            rows = (await self.rows(w.BASICS, form, basics=listed))["basics"]
         except NoAnswer:
             self.not_looked.append("what every idea has to say")
             return []
-        said = set()
-        for row in rows:
-            try:
-                if real(Quote(sentence=row["sentence"], words=row["words"]), self.idea):
-                    said.add(row["name"])
-            except (ValidationError, KeyError, TypeError, AttributeError):
-                continue  # Not shown, so it counts as not said.
+        said = {str(row["name"]) for row in rows if quoted(row, self.said) and "name" in row}
         return [name for name in BASICS if name not in said]
 
     async def ask_open(self, names: list[str]) -> None:
         listed = "\n".join(f"- {name}: {BASICS[name]}" for name in names)
-        schema = _list("open", "questions", _with("name", {"type": "string", "enum": list(names)}))
+        question = w.QUESTION | {
+            "properties": {"name": {"type": "string", "enum": names}, **w.QUESTION["properties"]},
+            "required": ["name", *w.QUESTION["required"]],
+        }
         try:
-            rows = _rows(
-                await self.ask(self.told(_ASK_OPEN, basics=listed), schema, self.seed), "questions"
-            )
+            rows = (await self.rows(w.OPEN, w.rows("open", questions=question), basics=listed))[
+                "questions"
+            ]
         except NoAnswer:
             rows = []
         mine = [row for row in rows if isinstance(row, dict) and row.get("name") in names]
@@ -469,14 +305,10 @@ class _Looking:
         self.still_open += [BASICS[name] for name in names if name not in asked]
 
     async def look(self, kind: Kind) -> None:
-        what, prompt = LOOK[kind]
+        what, task = w.LOOK[kind]
         try:
-            reply = await self.ask(
-                self.told(_START + "{prompt}" + _FORM, prompt=prompt),
-                _list(kind, "questions", _ONE),
-                self.seed,
-            )
-            rows = _rows(reply, "questions")
+            form = w.rows(kind, questions=w.QUESTION)
+            rows = (await self.rows(w.START + "{task}" + w.FORM, form, task=task))["questions"]
         except NoAnswer:
             self.not_looked.append(what)
             return
@@ -484,24 +316,25 @@ class _Looking:
 
     async def take(self, rows: list[Any], kind: Kind, basics: list[str]) -> None:
         """Keep what can be asked. What can't is asked for once more, with the fault named."""
-        made = [_made(row, kind, self.idea, name) for row, name in zip(rows, basics, strict=True)]
+        made = [self.made(row, kind, name) for row, name in zip(rows, basics, strict=True)]
         broken = [n for n, one in enumerate(made) if isinstance(one, str)]
         if broken:
             again = await self.mend([(rows[n], str(made[n])) for n in broken], kind)
             # With one missing, nobody can say which belongs to which.
             for n, row in zip(broken, again, strict=True) if len(again) == len(broken) else ():
-                better = _made(row, kind, self.idea, basics[n])
+                better = self.made(row, kind, basics[n])
                 if isinstance(better, Question):
                     made[n] = better
         kept = list[_Found]()
         for n, one in enumerate(made):
-            if isinstance(one, str) and kind == "contradiction":
-                one = _in_our_words(rows[n], self.idea) or one
+            if isinstance(one, str) and kind in SETTLES:
+                one = self.in_our_words(rows[n], kind) or one
             if isinstance(one, str):
                 self.thrown_out.append(NotAsked(text=_text(rows[n]), why=one))
                 continue
             kept.append(_Found(one))
-            if condition := _condition(rows[n], self.found):
+            condition = None if kind in SETTLES else _condition(rows[n], self.found)
+            if condition:
                 kept[-1].after, kept[-1].when = condition
         self.found += kept
 
@@ -511,43 +344,124 @@ class _Looking:
             for n, (row, why) in enumerate(broken, 1)
         )
         try:
-            return _rows(
-                await self.ask(
-                    self.told(_ASK_MEND, broken=listed),
-                    _list(f"mend {kind}", "questions", _ONE),
-                    self.seed,
-                ),
-                "questions",
-            )
+            form = w.rows(f"mend {kind}", questions=w.QUESTION)
+            return (await self.rows(w.MEND, form, broken=listed))["questions"]
         except NoAnswer:
             return []
+
+    def made(self, raw: Any, kind: Kind, basic: str = "") -> Question | str:
+        """A question that can be asked, or what is wrong with it."""
+        if not isinstance(raw, dict):
+            return "it is not in the form that was asked for"
+        listed = raw.get("options")
+        offered = [shown(str(one)) for one in listed] if isinstance(listed, list) else []
+        pick, simpler = raw.get("suggested"), raw.get("simpler")
+        if not isinstance(pick, int) or not 1 <= pick <= len(offered):
+            return "the suggested answer is none of the options"
+        best = offered[pick - 1]
+        options = _mixed([one for one in offered if plain(one) not in _OTHER])
+        if best not in options:
+            return 'the suggested answer is no answer, but only "other"'
+        if len({plain(one) for one in options}) < len(options):
+            return "two of its options are the same"
+        raw_about = raw.get("about") or []
+        if not isinstance(raw_about, list):
+            return "it is not in the form that was asked for"
+        about = [quoted(one, self.said) for one in raw_about]
+        if None in about:
+            words = _words(raw_about[about.index(None)])
+            return f'it quotes words that are not in that place: "{words}"'
+        reason, matters = shown(str(raw.get("reason", ""))), raw.get("matters")
+        try:
+            made = Question(
+                kind=kind,
+                text=shown(str(raw.get("question", ""))),
+                options=tuple(options),
+                suggested=options.index(best) + 1,
+                reason=reason,
+                simpler=_other(simpler, offered, options, best),
+                matters=matters,  # type: ignore[arg-type]
+                detail=raw.get("detail") is True
+                and matters != "useless"
+                and not basic
+                and kind not in (*SETTLES, "opened"),
+                about=tuple(one for one in about if one),
+                basic=basic,
+            )
+        except ValidationError:
+            return "it is not in the form that was asked for, or does not have 2 to 4 options"
+        if fault := _bad_reason(reason):
+            return fault
+        if not about and not basic:
+            return "it does not say which words it is about"
+        if made.text.count("?") != 1 or not made.text.endswith("?"):
+            return "it is not one single question"
+        if _long(made.text, 40) or any(_long(one, 35) for one in options):
+            return "it is too long to be read easily"
+        if plain(reason) in {plain(one) for one in (*options, made.text)}:
+            return "its reason only repeats the answer or the question"
+        return self.fault(made) or made
+
+    def fault(self, one: Question) -> str:
+        """What only holds for some kinds of question."""
+        by = {said.source: said for said in self.said}
+        answers = any(by[quote.source].asked for quote in one.about)
+        if one.kind in SETTLES:
+            # What an answer has replaced no longer counts, so nothing can clash with it.
+            live = [quote for quote in one.about if not by[quote.source].replaced_by]
+            if not _sides(live):
+                return "it does not quote two sides that both still hold"
+            if any({quote.source for quote in live} <= pair for pair in self.decided):
+                return "an answer of yours has already settled it"
+        if one.kind in ("clash", "opened") and not answers:
+            return "it is not about an answer"
+        if one.kind == "opened" and one.matters == "comfort":
+            return "it is not important enough to ask again"
+        return ""
+
+    def in_our_words(self, raw: Any, kind: Kind) -> Question | None:
+        """For two sides that are really the owner's, when the question about them can't be used."""
+        listed = raw.get("about") if isinstance(raw, dict) else None
+        about: list[Quote] = []
+        for one in listed if isinstance(listed, list) else ():
+            quote = quoted(one, self.said)
+            if quote and not any(overlap(quote, old) for old in about):
+                about.append(quote)
+        if len(about) < 2:
+            return None
+        made = Question(
+            kind=kind,
+            text="Which of these counts for you?",
+            options=tuple(f'"{one.words}"' for one in about[:4]),
+            suggested=None,
+            reason="Both come from you, and we found nothing else that settles it.",
+            matters="useless",
+            about=tuple(about[:4]),
+        )
+        return None if self.fault(made) else made
+
+    # --- Looking at all of them together. ---
 
     async def fold(self) -> None:
         """Questions for the same decision become one: the one that matters most."""
         groups: list[list[int]] = []
         texts: dict[str, int] = {}
         for n, one in enumerate(self.found):
-            first = texts.setdefault(plain(one.question.text), n)
+            key = plain(one.question.text) + "|".join(sorted(map(plain, one.question.options)))
+            first = texts.setdefault(key, n)
             if first != n:
                 groups.append([first, n])
         if len(self.found) > 1:
             try:
-                rows = _rows(
-                    await self.ask(_ASK_SAME.format(listed=self.known()), _SAME, self.seed),
-                    "groups",
-                )
-                groups += [
-                    [n - 1 for n in row if isinstance(n, int)]
-                    for row in rows
-                    if isinstance(row, list)
-                ]
+                rows = (await self.rows(w.SAME, w.rows("same", groups=w.NUMBERS)))["groups"]
             except NoAnswer:
-                pass  # The owner sees the repeats instead.
+                rows = []  # The owner sees the repeats instead.
+            groups += [_numbers(row) for row in rows]
         for group in groups:
             some = [self.found[n] for n in sorted(set(group)) if 0 <= n < len(self.found)]
             some = [one for one in some if one.into is None]
             # A contradiction is never folded away: each one needs both of its sides seen.
-            others = [one for one in some if one.question.kind != "contradiction"]
+            others = [one for one in some if one.question.kind not in SETTLES]
             if len(some) < 2 or not others:
                 continue
             best = min(some, key=_weight)
@@ -556,65 +470,241 @@ class _Looking:
                     one.into = best
                     if (one.after, one.when) != (best.after, best.when):
                         best.after, best.when = None, ()  # One of them is needed in any case.
+                    if not one.question.detail:
+                        best.question = best.question.model_copy(update={"detail": False})
                     self.folded.append((one.question.text, best))
         self.found = [one for one in self.found if one.into is None]
 
     async def drop_answered(self) -> None:
-        """Do not ask what the owner already wrote. The words have to be real, and new."""
+        """Do not ask what the owner already said. The words have to be real, and new."""
         asked = [
-            one
-            for one in self.found
-            if one.question.kind != "contradiction" and not one.question.basic
+            one for one in self.found if one.question.kind not in SETTLES and not one.question.basic
         ]
         if not asked:
             return
         listed = "\n".join(f"{n}. {one.question.text}" for n, one in enumerate(asked, 1))
+        form = w.rows(
+            "said", answers=w.row({"question": w.NUMBER, "number": w.NUMBER, "words": w.TEXT})
+        )
         try:
-            rows = _rows(
-                await self.ask(self.told(_ASK_SAID, listed=listed), _SAID, self.seed), "answers"
-            )
+            rows = (await self.rows(w.ANSWERED, form, listed=listed))["answers"]
         except NoAnswer:
             self.not_looked.append("questions that you have already answered")
             return
         for row in rows:
-            try:
-                one = asked[row["question"] - 1] if row["question"] > 0 else None
-                quote = Quote(sentence=row["sentence"], words=shown(row["words"]))
-            except (ValidationError, KeyError, TypeError, IndexError, AttributeError):
+            quote = quoted(row, self.said)
+            one = _pick(row.get("question"), asked) if quote else None
+            if quote is None or one is None or one not in self.found:
                 continue
-            if one is None or one not in self.found or not real(quote, self.idea):
-                continue
-            if any(_overlap(quote, old) for old in one.question.about):
+            if any(overlap(quote, old) for old in one.question.about):
                 continue  # The words that raised the question do not answer it.
             self.found.remove(one)
             self.answered.append(NotAsked(text=one.question.text, why=f'"{quote.words}"'))
+
+    async def fit(self) -> None:
+        """Look at the suggestions as one set, mend what doesn't fit, and look once more."""
+        asked = [one for one in self.found if one.question.suggested is not None]
+        if not asked:
+            return
+        form = w.rows("fit", **w.FIT_FORM)
+        try:
+            reply = await self.rows(w.FIT, form, suggested=self.known(suggested=True))
+            clashes = self.clashes(reply["clashes"])
+            self.better(reply["better"])
+            self.other_way(reply["instead"])
+            if clashes:
+                again = {**form, "title": "fit again"}
+                reply = await self.rows(w.FIT, again, suggested=self.known(suggested=True))
+                clashes = self.clashes(reply["clashes"])
+            self.unfit = clashes
+        except NoAnswer:
+            self.not_looked.append("suggestions that don't fit together")
+
+    def clashes(self, rows: list[Any]) -> list[tuple[tuple[_Found, ...], str]]:
+        found = []
+        for row in rows:
+            some = _numbers(row.get("questions")) if isinstance(row, dict) else []
+            clash = tuple(self.found[n] for n in dict.fromkeys(some) if 0 <= n < len(self.found))
+            if len(clash) > 1:
+                found.append((clash, shown(str(row.get("why", "")))))
+        return found
+
+    def better(self, rows: list[Any]) -> None:
+        for row in rows:
+            one = _pick(row.get("question"), self.found) if isinstance(row, dict) else None
+            if one and one.question.suggested and (new := _suggestion(row, one.question)):
+                pick, reason, simpler = new
+                one.question = one.question.model_copy(
+                    update={"suggested": pick, "reason": reason, "simpler": simpler}
+                )
+
+    def other_way(self, rows: list[Any]) -> None:
+        for row in rows:
+            one = _pick(row.get("question"), self.found) if isinstance(row, dict) else None
+            before = _pick(row.get("after"), self.found) if one else None
+            if not one or not before or one is before or not one.question.suggested:
+                continue
+            answers = [n + 1 for n in _numbers(row.get("answers"))]
+            when = tuple(sorted({n for n in answers if 1 <= n <= len(before.question.options)}))
+            new = _suggestion(row, one.question)
+            if when and new and new[0] != one.question.suggested:
+                one.instead.append((before, when, *new))
+
+    async def promises(self) -> None:
+        """Mark what a question promises. Strong words in a reason are a promise until cleared."""
+        listed: list[tuple[_Found, int, str]] = []
+        # The promises so far, by their place in the list: as a line of its own, and the test.
+        tests: dict[int, tuple[str, str]] = {}
+        for one in self.found:
+            asked = one.question
+            if asked.suggested is None:
+                continue  # The options are the owner's own words.
+            # What an option says becomes a line of the charter anyway, with an example or a mark.
+            listed += [(one, n, option) for n, option in enumerate(asked.options, 1)]
+            for pick, reason in (
+                (asked.suggested, asked.reason),
+                *((pick, reason) for _, _, pick, reason, _ in one.instead),
+            ):
+                for part in sentences(reason):
+                    if _STRONG.search(part.words):
+                        tests[len(listed)] = (part.words, "")
+                    listed.append((one, pick, part.words))
+        if not listed:
+            return
+        text = "\n".join(
+            f"{n + 1}. {'* ' if n in tests else ''}{words}"
+            for n, (_, _, words) in enumerate(listed)
+        )
+        try:
+            form = w.rows("promises", **w.PROMISES_FORM)
+            rows = (await self.rows(w.PROMISES, form, listed=text))["sentences"]
+        except NoAnswer:
+            self.not_looked.append("promises that would need a check")
+            rows = []
+        for row in rows:
+            number = row.get("number") if isinstance(row, dict) else None
+            if not isinstance(number, int) or not 1 <= number <= len(listed):
+                continue
+            if row.get("promise") is True:
+                line = shown(str(row.get("line", ""))) or listed[number - 1][2]
+                tests[number - 1] = (line, shown(str(row.get("test", ""))))
+            elif row.get("promise") is False:
+                tests.pop(number - 1, None)
+        for n in sorted(tests):
+            one, option, words = listed[n]
+            line, test = tests[n]
+            made = Promise(option=option, words=words, line=line, test=test)
+            one.question = one.question.model_copy(
+                update={"promises": (*one.question.promises, made)}
+            )
+
+    async def batch(self, model: str, room: int, number: int = 1, **more: Any) -> Batch:
+        """What the owner is asked now: at most `room` questions, the first one called `number`."""
+        await self.fold()
+        await self.drop_answered()
+        await self.fit()
+        await self.promises()
+        ordered = _in_order(self.found)
+        asked, rest = ordered[:room], ordered[room:]
+        waiting = [one for one in rest if one.question.suggested is None or _settles(one)]
+        later = [one for one in rest if one not in waiting]
+        letter = "T" if more.get("second") else "S"
+        ids = {id(one): f"Q{n}" for n, one in enumerate(asked, number)}
+        ids |= {id(one): f"{letter}{n}" for n, one in enumerate(later, 1)}
+        ids |= {id(one): f"W{n}" for n, one in enumerate(waiting, 1)}
+
+        def named(some: Collection[_Found]) -> tuple[Question, ...]:
+            return tuple(_named(one, ids, ordered) for one in some)
+
+        return Batch(
+            model=model,
+            said=self.said,
+            questions=named(asked),
+            later=named(later),
+            waiting=named(waiting),
+            unfit=tuple(
+                Unfit(questions=tuple(ids[id(one)] for one in some), why=why)
+                for some, why in self.unfit
+            ),
+            answered=tuple(self.answered),
+            folded=tuple(NotAsked(text=t, why=_last(into, ids)) for t, into in self.folded),
+            thrown_out=tuple(self.thrown_out),
+            still_open=tuple(self.still_open),
+            not_looked=tuple(dict.fromkeys(self.not_looked)),
+            **more,
+        )
+
+
+def numbered(said: Sequence[Statement]) -> str:
+    return "\n".join(f"{n}. {one.told()}" for n, one in enumerate(said, 1))
+
+
+def opened(left_open: Sequence[str]) -> str:
+    if not left_open:
+        return ""
+    listed = "\n".join(f"- {one}" for one in left_open)
+    return f"\nThey want to decide these later. Do not ask about them again:\n{listed}\n"
+
+
+def _told(one: Question) -> str:
+    if one.suggested is None:
+        return " We suggest nothing here."
+    return f" We suggest ({one.suggested}), because: {one.reason}"
+
+
+def _words(raw: Any) -> str:
+    return shown(str(raw.get("words", "")))[:200] if isinstance(raw, dict) else ""
+
+
+def _numbers(raw: Any) -> list[int]:
+    """Counted from 0, as our own lists are."""
+    return [n - 1 for n in raw if isinstance(n, int)] if isinstance(raw, list) else []
+
+
+def _pick(number: Any, some: Sequence[_Found]) -> _Found | None:
+    return some[number - 1] if isinstance(number, int) and 1 <= number <= len(some) else None
+
+
+def _other(number: Any, offered: list[str], options: list[str], best: str) -> int | None:
+    """Where the simpler option went, if it is another one than the suggested."""
+    if not isinstance(number, int) or not 1 <= number <= len(offered):
+        return None
+    other = offered[number - 1]
+    return options.index(other) + 1 if other in options and other != best else None
+
+
+def _suggestion(row: Any, asked: Question) -> tuple[int, str, int | None] | None:
+    """A new suggestion for a question that has one, if it can be used."""
+    pick, simpler = row.get("suggested"), row.get("simpler")
+    reason = shown(str(row.get("reason", "")))
+    many = range(1, len(asked.options) + 1)
+    if pick not in many or _bad_reason(reason):
+        return None
+    return pick, reason, simpler if simpler in many and simpler != pick else None
 
 
 def _condition(row: Any, known: Sequence[_Found]) -> tuple[_Found, tuple[int, ...]] | None:
     """The earlier question that a question depends on. Anything unclear: it is always asked."""
     said = row.get("only_if") if isinstance(row, dict) else None
-    if not isinstance(said, dict):
+    if not isinstance(said, dict) or (before := _pick(said.get("question"), known)) is None:
         return None
-    number, options = said.get("question"), said.get("options")
-    if (
-        not isinstance(number, int)
-        or not 1 <= number <= len(known)
-        or not isinstance(options, list)
-    ):
-        return None
-    before = known[number - 1]
     many = len(before.question.options)
-    when = tuple(sorted({n for n in options if isinstance(n, int) and 1 <= n <= many}))
+    when = tuple(sorted({n + 1 for n in _numbers(said.get("options")) if 0 <= n < many}))
     # A condition that every answer meets is none.
     return (before, when) if when and len(when) < many else None
 
 
-def _weight(one: _Found) -> tuple[bool, bool, int, bool, int]:
-    """The smallest comes first."""
+def _settles(one: _Found) -> bool:
+    return one.question.kind in SETTLES
+
+
+def _weight(one: _Found) -> tuple[bool, bool, bool, int, bool, int]:
+    """The smallest comes first: what changes the plan most."""
     asked = one.question
     return (
-        asked.kind != "contradiction",
+        not _settles(one),
         asked.basic != "purpose",
+        asked.detail,
         WEIGHT.index(asked.matters),
         not asked.basic,
         get_args(Kind).index(asked.kind),
@@ -622,73 +712,74 @@ def _weight(one: _Found) -> tuple[bool, bool, int, bool, int]:
 
 
 def _in_order(found: Sequence[_Found]) -> list[_Found]:
-    """What matters most first, and a question never before the one that it depends on."""
-    waiting, ordered = sorted(found, key=_weight), list[_Found]()
+    """What changes the plan first, and no question before one that it depends on."""
     for one in found:
-        while one.after is not None and one.after.into is not None:
-            # Folded into another question, whose options are not the same ones: always ask.
-            one.after, one.when = None, ()
+        # Folded into another question, whose options are not the same ones, or gone: always ask.
         if one.after is not None and one.after not in found:
             one.after, one.when = None, ()
-    while waiting:
-        ready = next(one for one in waiting if one.after is None or one.after in ordered)
-        waiting.remove(ready)
-        ordered.append(ready)
+        one.instead = [row for row in one.instead if row[0] in found]
+
+    def before(one: _Found) -> list[_Found]:
+        return [*([one.after] if one.after else []), *(row[0] for row in one.instead)]
+
+    # What a weighty question depends on is weighty too.
+    todo = [one for one in found if not one.question.detail]
+    while todo:
+        for parent in before(todo.pop()):
+            if parent.question.detail:
+                parent.question = parent.question.model_copy(update={"detail": False})
+                todo.append(parent)
+    ordered = list[_Found]()
+    # All that change the plan, then the details. No weighty one waits for a detail any more.
+    for detail in (False, True):
+        waiting = sorted((one for one in found if one.question.detail is detail), key=_weight)
+        while waiting:
+            free = [one for one in waiting if one.after is None or one.after in ordered]
+            # Suggestions may depend on each other in a circle. A real condition never does.
+            ready = next(
+                (one for one in free if all(row[0] in ordered for row in one.instead)), free[0]
+            )
+            waiting.remove(ready)
+            ordered.append(ready)
     return ordered
 
 
-def _last(one: _Found, names: Mapping[int, str]) -> str:
+def _named(one: _Found, ids: Mapping[int, str], ordered: list[_Found]) -> Question:
+    place = ordered.index(one)
+    return one.question.model_copy(
+        update={
+            "id": ids[id(one)],
+            "only_if": one.after and Condition(question=ids[id(one.after)], options=one.when),
+            "instead": tuple(
+                Instead(
+                    question=ids[id(parent)], options=when, suggested=pick, reason=reason,
+                    simpler=simpler,
+                )
+                for parent, when, pick, reason, simpler in one.instead
+                if ordered.index(parent) < place
+            ),
+        }
+    )  # fmt: skip
+
+
+def _last(one: _Found, ids: Mapping[int, str]) -> str:
     """What the owner sees instead of a question that was folded into this one."""
     while one.into is not None:
         one = one.into
-    return names.get(id(one), "")  # Empty if that one was taken as answered.
+    return ids.get(id(one), "")  # Empty if that one was taken as answered.
 
 
 async def ask_about(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
-    """At most ten questions about an idea, and an account of all that was not asked."""
-    idea = sentences(text)
-    looking = _Looking(ask, idea, seed)
+    """The first batch about an idea, and an account of all that was not asked."""
+    looking = Looking(ask, sentences(text), seed)
     if names := await looking.basics():
         await looking.ask_open(names)
     # Details of something whose purpose nobody knows yet would be our guess, not the owner's idea.
     vague = "purpose" in names or len(names) >= TOO_OPEN
-    for kind in LOOK:
-        if kind == "contradiction" or not vague:
+    await looking.look("contradiction")
+    details: tuple[Kind, ...] = ("vague", "missing", "habit")
+    if not vague:
+        for kind in details:
             await looking.look(kind)
-    await looking.fold()
-    await looking.drop_answered()
-    ordered = _in_order(looking.found)
-    names_of = {id(one): f"Q{n}" for n, one in enumerate(ordered, 1)}
-    named = [
-        one.question.model_copy(
-            update={
-                "id": names_of[id(one)],
-                "only_if": one.after
-                and Condition(question=names_of[id(one.after)], options=one.when),
-            }
-        )
-        for one in ordered
-    ]
-    asked, rest = named[:MOST], named[MOST:]
-    # A contradiction has no suggestion that may be used without asking.
-    unasked = [one for one in rest if one.kind == "contradiction" or one.suggested is None]
-    return Batch(
-        idea=idea,
-        model=model,
-        questions=tuple(asked),
-        later=tuple(one for one in rest if one not in unasked),
-        answered=tuple(looking.answered),
-        folded=tuple(
-            NotAsked(text=text, why=_last(into, names_of)) for text, into in looking.folded
-        ),
-        too_early=tuple(LOOK[kind][0] for kind in LOOK if vague and kind != "contradiction"),
-        thrown_out=tuple(looking.thrown_out),
-        still_open=(
-            *looking.still_open,
-            *(
-                "a contradiction: " + " / ".join(f'"{quote.words}"' for quote in one.about)
-                for one in unasked
-            ),
-        ),
-        not_looked=tuple(looking.not_looked),
-    )
+    early = tuple(w.LOOK[kind][0] for kind in details) if vague else ()
+    return await looking.batch(model, FIRST, too_early=early)

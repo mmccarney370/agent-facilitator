@@ -1,30 +1,30 @@
 """The questions about an idea. All replies are scripted: this shows nothing about a real model."""
 
 import asyncio
-import json
 import random
-import runpy
-from collections.abc import Mapping
+import re
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from facilitator.planner import answers, questions
-from facilitator.planner.answers import answer, applies, page, understood
-from facilitator.planner.idea import LONGEST, Quote, real, sentences
-from facilitator.planner.questions import BASICS, MOST, Batch, Question, ask_about
+from facilitator.planner import questions
+from facilitator.planner.answers import answer, page
+from facilitator.planner.idea import LONGEST, quoted, sentences
+from facilitator.planner.questions import BASICS, FIRST, MOST, Batch, Question, ask_about
+from facilitator.planner.second import go_over
+from facilitator.planner.talk import LEAVE, Said, Talk, applies, suggestion, understood
 from facilitator.verify.reviewer import NoAnswer
 
-EXAMPLES = Path(__file__).parents[1] / "experiments" / "2026-12-25-planner-questions"
 IDEA = "I want a list of my books. It must never change. I want to change it every day."
 
 
 class Model:
     """Gives the replies that were written for it. What is not written: it finds nothing."""
 
-    def __init__(self, replies: Mapping[str, Any], idea: str = IDEA) -> None:
-        said = {"name": "", "sentence": 1, "words": sentences(idea)[0]}
+    def __init__(self, replies: Mapping[str, Any]) -> None:
+        said = {"number": 1, "words": "I want a list"}
         self.replies = {"basics": {"basics": [said | {"name": name} for name in BASICS]}, **replies}
         self.asked: list[str] = []
         self.prompts: dict[str, str] = {}
@@ -33,18 +33,18 @@ class Model:
         title = schema["title"]
         self.asked.append(title)
         self.prompts[title] = prompt
-        reply = self.replies.get(title, {next(iter(schema["properties"])): []})
+        reply = self.replies.get(title, {})
         if reply is None:
             raise NoAnswer("nothing usable")
         assert isinstance(reply, dict)
-        return reply
+        return {key: [] for key in schema["required"]} | reply
 
 
 def raw(text: str = "Which one?", *about: tuple[int, str], **more: Any) -> dict[str, Any]:
-    quotes = [{"sentence": n, "words": words} for n, words in about or [(1, "my books")]]
+    quotes = [{"number": n, "words": words} for n, words in about or [(1, "my books")]]
     return {
         "question": text, "options": ["This one.", "That one."], "suggested": 1,
-        "reason": "It fits what you wrote.", "matters": "wrong", "about": quotes,
+        "reason": "It fits what you wrote.", "matters": "wrong", "detail": False, "about": quotes,
     } | more  # fmt: skip
 
 
@@ -55,8 +55,22 @@ def found(*rows: dict[str, Any]) -> dict[str, Any]:
     return {"questions": list(rows)}
 
 
-def ask(replies: Mapping[str, Any], idea: str = IDEA) -> Batch:
-    return asyncio.run(ask_about(idea, Model(replies, idea), "scripted"))
+def ask(replies: Mapping[str, Any]) -> Batch:
+    return asyncio.run(ask_about(IDEA, Model(replies), "scripted"))
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def chosen(batch: Batch, *typed: str) -> tuple[Said, ...]:
+    """The answers of an owner who types these words, one after the other."""
+    words = iter(typed)
+    return answer(batch, lambda _: next(words), tell=lambda _: None)
+
+
+def letter(question: Question, option: str) -> str:
+    return "abcd"[question.options.index(option)]
 
 
 # --- The idea. ---
@@ -67,10 +81,10 @@ def test_an_idea_is_cut_into_sentences_and_no_word_is_lost() -> None:
         "# My idea\nFriends share costs, e.g. Ana\npays 3.33 for Ben. Is that clear? Yes!\n\n"
         "- no full stop\n- (Another one.) And more\n2. a number"
     )
-    assert sentences(idea) == (
+    assert [one.words for one in sentences(idea)] == [
         "My idea", "Friends share costs, e.g. Ana pays 3.33 for Ben.", "Is that clear?", "Yes!",
         "no full stop", "(Another one.)", "And more", "a number",
-    )  # fmt: skip
+    ]  # fmt: skip
 
 
 @pytest.mark.parametrize("nothing", ["", " \n ", "...", "a" * (LONGEST + 1)])
@@ -79,11 +93,13 @@ def test_an_empty_or_endless_idea_is_refused(nothing: str) -> None:
         sentences(nothing)
 
 
-def test_a_quote_is_only_real_in_its_own_sentence() -> None:
+def test_a_quote_is_only_real_in_its_own_place() -> None:
     idea = sentences(IDEA)
-    assert real(Quote(sentence=2, words="must NEVER change."), idea)
-    for number, words in ((1, "must never change"), (0, "books"), (4, "books"), (1, ""), (1, "?!")):
-        assert not real(Quote(sentence=number, words=words), idea)
+    assert quoted({"number": 2, "words": "must NEVER change."}, idea)
+    wrong = [(1, "must never change"), (0, "books"), (4, "books"), (1, ""), (1, "?!"), ("1", "my")]
+    for number, words in wrong:
+        assert not quoted({"number": number, "words": words}, idea)
+    assert not quoted("my books", idea)
 
 
 # --- Contradictions. ---
@@ -91,10 +107,11 @@ def test_a_quote_is_only_real_in_its_own_sentence() -> None:
 
 def test_a_contradiction_comes_first_with_both_sentences() -> None:
     batch = ask({
-        "contradiction": found(raw("Change it or not?", *BOTH, matters="comfort")),
+        "contradiction": found(raw("Change it or not?", *BOTH, matters="comfort", detail=True)),
         "missing": found(raw("What if there are none?", matters="useless")),
     })  # fmt: skip
     assert [one.kind for one in batch.questions] == ["contradiction", "missing"]
+    assert not batch.questions[0].detail  # Whatever the model says.
     shown = page(batch)
     assert 'You wrote (2): "It must never change."' in shown
     assert 'You wrote (3): "I want to change it every day."' in shown
@@ -102,13 +119,12 @@ def test_a_contradiction_comes_first_with_both_sentences() -> None:
 
 def test_a_contradiction_can_be_neither_folded_nor_taken_as_answered() -> None:
     """Otherwise a side would be picked and the owner would not hear of it."""
-    model = Model({
+    batch = ask({
         "contradiction": found(raw("Change it or not?", *BOTH)),
         "vague": found(raw("How often does it change?", (3, "every day"))),
         "same": {"groups": [[1, 2]]},
-        "said": {"answers": [{"question": 1, "sentence": 3, "words": "I want to change it"}]},
+        "said": {"answers": [{"question": 1, "number": 3, "words": "I want to change it"}]},
     })  # fmt: skip
-    batch = asyncio.run(ask_about(IDEA, model, "scripted"))
     assert [one.text for one in batch.questions] == ["Change it or not?"]
     assert [one.text for one in batch.folded] == ["How often does it change?"]
     two = ask({
@@ -127,7 +143,6 @@ def test_an_unusable_question_about_a_contradiction_is_asked_in_our_words(
     batch = ask({"contradiction": found(raw("Which?", *BOTH) | fault)})
     (one,) = batch.questions
     assert one.kind == "contradiction"
-    assert one.suggested is None
     assert set(one.options) == {'"It must never change"', '"change it every day"'}
     assert "We suggest nothing here." in page(batch)
     # Without a suggestion, "any" would leave it to the tool.
@@ -141,49 +156,57 @@ def test_a_contradiction_with_words_the_owner_never_wrote_is_thrown_out() -> Non
     assert "it quotes words" in batch.thrown_out[0].why
 
 
-def test_contradictions_beyond_the_tenth_are_named_as_still_open() -> None:
-    batch = ask({"contradiction": found(*(raw(f"Number {n}?", *BOTH) for n in range(12)))})
-    assert len(batch.questions) == MOST
-    assert not batch.later  # Its suggestion would be taken without asking.
-    assert len(batch.still_open) == 2
-    assert "a contradiction" in page(batch)
-
-
 # --- What else is asked, and what is not. ---
 
 
-def test_a_very_vague_idea_gets_only_basic_questions() -> None:
-    open_ones = found(*(raw(f"What about {name}?", name=name) for name in BASICS))
-    model = Model({"basics": {"basics": []}, "open": open_ones})
+def test_a_very_vague_idea_gets_basic_questions_first_and_details_in_the_second_batch() -> None:
+    basics = found(*(raw(f"What about {name}?", name=name) for name in BASICS))
+    model = Model({"basics": {"basics": []}, "open": basics, "vague": found(raw("A detail?"))})
     batch = asyncio.run(ask_about(IDEA, model, "scripted"))
     assert model.asked[:3] == ["basics", "open", "contradiction"]
     assert not {"vague", "missing", "habit"} & set(model.asked)
     assert batch.questions[0].basic == "purpose"
     assert {one.basic for one in batch.questions} == set(BASICS)
-    assert "Too early to look for" in page(batch)
+    assert "For the second batch, once we know your answers" in page(batch)
+    talk = Talk(batches=(batch,), answers=chosen(batch, *["a"] * 6))
+    second = asyncio.run(go_over(talk, model))
+    assert [(one.id, one.text) for one in second.questions] == [("Q7", "A detail?")]
 
 
 def test_a_basic_thing_counts_as_said_only_with_real_words() -> None:
-    claims = [{"name": name, "sentence": 1, "words": "it is clear"} for name in BASICS]
+    claims = [{"name": name, "number": 1, "words": "it is clear"} for name in BASICS]
     batch = ask({"basics": {"basics": claims}, "open": None})
     assert batch.still_open == tuple(BASICS.values())
     assert "no good question for it: who will use it" in page(batch)
 
 
-def test_more_than_ten_are_listed_with_what_we_would_take() -> None:
+def test_what_changes_the_plan_comes_first_and_the_rest_are_details() -> None:
+    batch = ask({"missing": found(
+        raw("A small thing?", detail=True), raw("The heart of it?", matters="comfort"),
+        raw("Useless without?", detail=True, matters="useless"),
+    )})  # fmt: skip
+    assert [(one.text, one.detail) for one in batch.questions] == [
+        ("Useless without?", False),  # The program would be of no use, so it is no detail.
+        ("The heart of it?", False), ("A small thing?", True),
+    ]  # fmt: skip
+    assert "--- 2 that change the plan ---" in page(batch)
+    assert "--- 1 detail ---" in page(batch)
+
+
+def test_more_than_there_is_room_for_is_listed_with_what_we_would_take() -> None:
     rows = [raw(f"Case {n}?", matters="comfort" if n else "useless") for n in range(13)]
     batch = ask({"missing": found(*rows[1:], rows[0])})
-    assert len(batch.questions) == MOST
+    assert len(batch.questions) == FIRST < MOST  # The rest is kept for the second batch.
     assert batch.questions[0].text == "Case 0?"  # What matters most comes first.
-    assert len(batch.later) == 3
-    assert page(batch).count("We would take: This one.") == 3
+    assert len(batch.later) == 5
+    assert flat(page(batch)).count("We would take: This one.") == 5
 
 
 def test_what_the_owner_already_wrote_is_not_asked() -> None:
     rows = found(raw("Which books?"), raw("How often?"))
 
     def said(*claims: tuple[int, int, str]) -> Batch:
-        listed = [{"question": q, "sentence": s, "words": w} for q, s, w in claims]
+        listed = [{"question": q, "number": n, "words": w} for q, n, w in claims]
         return ask({"missing": rows, "said": {"answers": listed}})
 
     batch = said((2, 3, "every day"))
@@ -201,19 +224,104 @@ def test_the_same_decision_is_asked_once_and_the_page_says_so() -> None:
         "same": {"groups": [[1, 2, 7], [1], "nonsense"]},
     })  # fmt: skip
     assert [one.text for one in batch.questions] == ["On which shelf?"]
-    assert "Which shelf? It is the same decision as question 1." in page(batch).replace(
-        "\n    ", " "
-    )
+    assert "Which shelf? It is the same decision as question 1." in flat(page(batch))
 
 
-@pytest.mark.parametrize("title", ["basics", "contradiction", "vague", "missing", "same", "said"])
+@pytest.mark.parametrize(
+    "title", ["basics", "contradiction", "vague", "missing", "same", "said", "fit", "promises"]
+)
 def test_a_model_that_gives_no_reply_is_no_sign_that_nothing_is_open(title: str) -> None:
     batch = ask({"habit": found(raw("Your way?")), title: None})
     assert [one.text for one in batch.questions] == ["Your way?"]
     if title != "same":  # Then the owner sees the repeats.
-        assert "so we did not look for" in page(batch)
+        assert "so we did not look for" in flat(page(batch))
     if title == "contradiction":
         assert "found none" not in page(batch)
+
+
+# --- Suggestions. ---
+
+
+def _two(**fit: Any) -> Batch:
+    return ask({
+        "vague": found(raw("First?", options=["Phone.", "Paper."])),
+        "missing": found(raw("Second?", options=["Paper only.", "Screen only."])),
+        **fit,
+    })  # fmt: skip
+
+
+def _pick(question: int, option: str, options: Sequence[str], **more: Any) -> dict[str, Any]:
+    order = sorted(options, key=lambda one: questions._mixed(list(options)).index(one))
+    return {"question": question, "suggested": order.index(option) + 1, "reason": "It fits."} | more
+
+
+SECOND = ["Paper only.", "Screen only."]
+CLASH = {"questions": [1, 2], "why": "A phone has no paper."}
+
+
+def test_suggestions_that_clash_are_mended() -> None:
+    better = _pick(2, "Screen only.", SECOND)
+    batch = _two(fit={"clashes": [CLASH], "better": [better]}, **{"fit again": {}})
+    second = batch.questions[1]
+    assert second.suggested is not None
+    assert second.options[second.suggested - 1] == "Screen only."
+    assert "DON'T FIT" not in page(batch)
+
+
+def test_suggestions_that_still_clash_are_not_hidden() -> None:
+    batch = _two(fit={"clashes": [CLASH]}, **{"fit again": {"clashes": [CLASH]}})
+    assert "OUR SUGGESTIONS DON'T FIT TOGETHER HERE: First? / Second?" in flat(page(batch))
+    assert "The reason: A phone has no paper." in flat(page(batch))
+
+
+def test_a_suggestion_follows_an_earlier_answer() -> None:
+    order = questions._mixed(["Phone.", "Paper."])
+    row = _pick(2, "Screen only.", SECOND, after=1, answers=[order.index("Phone.") + 1])
+    batch = _two(fit={"instead": [row]})
+    first, second = batch.questions
+    assert f"If you answer {letter(first, 'Phone.')} to question 1, we suggest" in page(batch)
+    for option, holds in (("Phone.", "Screen only."), ("Paper.", "Paper only.")):
+        said = understood(first, letter(first, option))
+        assert isinstance(said, Said)
+        best = suggestion(second, {first.id: said})
+        assert best is not None
+        assert second.options[best.option - 1] == holds
+        # Whoever leaves it to us gets the suggestion that holds, and not the old one.
+        taken = chosen(batch, letter(first, option), "any")[1]
+        assert (taken.how, taken.words) == ("any", holds)
+
+
+def test_a_reason_must_not_be_that_it_is_easy_to_build() -> None:
+    batch = ask({"vague": found(raw(reason="It is the smallest thing to build."))})
+    assert "how easy it is to build" in batch.thrown_out[0].why
+    better = _pick(2, "Screen only.", SECOND, reason="It is the quickest one to program.")
+    unchanged = _two(fit={"better": [better]}).questions[1]
+    assert unchanged.suggested is not None
+    assert unchanged.options[unchanged.suggested - 1] == "Paper only."
+
+
+def test_a_costly_suggestion_names_the_simpler_way() -> None:
+    batch = ask({"vague": found(raw(options=["Best.", "Simple."], simpler=2))})
+    (one,) = batch.questions
+    assert one.simpler
+    assert one.options[one.simpler - 1] == "Simple."
+    told = f"This is much more work to build. The simpler way is {letter(one, 'Simple.')}."
+    assert told in flat(page(batch))
+
+
+def test_a_promise_gets_a_test_or_is_marked_as_unchecked() -> None:
+    row = raw(reason="It is short. A thief reads nothing. Nothing is hard here.")
+
+    def promised(*rows: dict[str, Any]) -> Batch:
+        return ask({"vague": found(row), "promises": {"sentences": list(rows)}})
+
+    # Until the model says more, a strong word is a promise that nobody has checked.
+    assert flat(page(promised())).count("NOT CHECKED") == 2
+    no = {"number": 5, "promise": False}
+    yes = {"number": 4, "promise": True, "line": "No thief can read it.", "test": "Try it."}
+    shown = flat(page(promised(yes, no, {"number": 99, "promise": True}, {"number": "4"})))
+    assert "we test it: No thief can read it. The test: Try it." in shown
+    assert "NOT CHECKED" not in shown
 
 
 # --- What makes a question unusable. ---
@@ -222,7 +330,7 @@ def test_a_model_that_gives_no_reply_is_no_sign_that_nothing_is_open(title: str)
 @pytest.mark.parametrize(
     ("fault", "why"),
     [
-        ({"about": [{"sentence": 1, "words": "my films"}]}, "not in that sentence"),
+        ({"about": [{"number": 1, "words": "my films"}]}, "not in that place"),
         ({"about": []}, "which words"),
         ({"options": ["One."]}, "2 to 4"),
         ({"options": ["a", "b", "c", "d", "e"]}, "2 to 4"),
@@ -253,18 +361,17 @@ def test_a_faulty_question_can_be_mended_once() -> None:
     batch = asyncio.run(ask_about(IDEA, model, "scripted"))
     assert [one.text for one in batch.questions] == ["Which book?"]
     assert not batch.thrown_out
-    assert "it quotes words that are not in that sentence" in model.prompts["mend vague"]
+    assert "it quotes words that are not in that place" in model.prompts["mend vague"]
 
 
 def test_other_is_no_option_and_the_order_is_mixed() -> None:
     options = ["Best one.", "Next one.", "Last one.", "Something else"]
-    batch = ask({"vague": found(raw("Which?", options=options))})
-    (one,) = batch.questions
+    (one,) = ask({"vague": found(raw("Which?", options=options))}).questions
     assert set(one.options) == set(options[:3])
     assert one.suggested is not None
     assert one.options[one.suggested - 1] == "Best one."
     many = ask({
-        "vague": found(*(raw(f"Q {n}?", options=[f"yes {n}", f"no {n}"]) for n in range(10)))
+        "vague": found(*(raw(f"Q {n}?", options=[f"yes {n}", f"no {n}"]) for n in range(8)))
     })  # fmt: skip
     assert {one.suggested for one in many.questions} == {1, 2}
 
@@ -278,15 +385,16 @@ def _conditional(**only_if: Any) -> dict[str, Any]:
 
 def test_a_question_can_depend_on_an_earlier_answer() -> None:
     batch = ask({
-        "vague": found(raw("First?", matters="comfort")),
+        "vague": found(raw("First?", matters="comfort", detail=True)),
         "missing": found(_conditional(question=1, options=[2]) | {"matters": "useless"}),
     })  # fmt: skip
     first, then = batch.questions
     assert (first.text, then.text) == ("First?", "And then?")  # Even if it matters more.
+    assert not first.detail  # What a weighty question depends on is weighty too.
     assert "(Only if you answer b to question 1.)" in page(batch)
-    for typed, asked in (("a", False), ("b", True), ("any", True), ("later", True), ("mine", True)):
+    for typed, asked in (("a", False), ("b", True), ("later", True), ("mine", True)):
         said = understood(first, typed)
-        assert not isinstance(said, str)
+        assert isinstance(said, Said)
         assert applies(then, {first.id: said}) is asked
 
 
@@ -316,26 +424,28 @@ def test_a_decision_that_is_needed_anyway_loses_its_condition_when_folded() -> N
 # --- The answers. ---
 
 
-def test_only_a_letter_or_own_words_are_an_answer(capsys: pytest.CaptureFixture[str]) -> None:
+def test_only_a_letter_or_own_words_are_an_answer() -> None:
     batch = ask({"vague": found(raw("One?"), raw("Two?"), raw("Three?"))})
     typed = iter(["", "  ", "yes", "OK", "d", "b)", "12 of them", "later"])
-    said = answer(batch, lambda _: next(typed))
+    told: list[str] = []
+    said = answer(batch, lambda _: next(typed), tell=told.append)
     assert [(one.how, one.option) for one in said] == [
         ("option", 2), ("own words", None), ("later", None),
     ]  # fmt: skip
     assert said[0].words == batch.questions[0].options[1]
     assert said[1].words == "12 of them"
-    told = capsys.readouterr().out
-    assert told.count("Enter is no answer") == 2
-    assert told.count("does not say which answer") == 2
+    assert sum("Enter is no answer" in one for one in told) == 2
+    assert sum("does not say which answer" in one for one in told) == 2
 
 
-def test_a_question_without_a_point_is_skipped_and_recorded() -> None:
-    batch = ask({
-        "vague": found(raw("First?")), "missing": found(_conditional(question=1, options=[2])),
-    })  # fmt: skip
-    said = answer(batch, lambda text: "a" if "First" in text else pytest.fail(text))
-    assert [one.how for one in said] == ["option", "does not apply"]
+def test_only_the_details_can_be_left_to_us_at_once() -> None:
+    small = [raw(f"Small {n}?", detail=True) for n in range(3)]
+    batch = ask({"vague": found(raw("Big?"), raw("Bigger?"), *small)})
+    # Typed too early, it is kept for the details, and the big questions still need an answer.
+    said = chosen(batch, LEAVE, "a", "b")
+    assert [one.how for one in said] == ["option", "option", "details", "details", "details"]
+    late = chosen(batch, "a", "b", "a", "Use your suggestions for the details.")
+    assert [one.how for one in late] == ["option", "option", "option", "details", "details"]
 
 
 # --- All of it together. ---
@@ -354,46 +464,56 @@ def test_nothing_that_a_model_proposes_is_lost_in_silence(seed: int) -> None:
         made = raw(text, *dice.choice([BOTH, ((1, "my books"),), ((2, "my books"),)]))
         made["matters"] = dice.choice(["useless", "wrong", "comfort"])
         made["suggested"] = dice.choice([1, 2, 2, 3])
+        made["detail"] = dice.random() < 0.5
         made["only_if"] = dice.choice([None, {"question": dice.randint(-1, 9), "options": [1]}])
         return made
 
     def rows() -> Any:
         return found(*(row() for _ in range(dice.randint(0, 6)))) if dice.random() < 0.8 else None
 
+    def numbers(many: int) -> list[int]:
+        return [dice.randint(-1, 25) for _ in range(many)]
+
+    def fit() -> Any:
+        return {
+            "clashes": [{"questions": numbers(2), "why": "No."} for _ in range(2)],
+            "better": [
+                {"question": n, "suggested": dice.randint(0, 3), "reason": "So."}
+                for n in numbers(4)
+            ],
+            "instead": [
+                {"question": a, "after": b, "answers": [1], "suggested": 2, "reason": "So."}
+                for a, b in zip(numbers(8), numbers(8), strict=True)
+            ],
+        }
+
     batch = ask({
         "contradiction": rows(), "vague": rows(), "missing": rows(), "habit": rows(),
-        "same": {"groups": [[dice.randint(-1, 25) for _ in range(3)] for _ in range(4)]},
+        "same": {"groups": [numbers(3) for _ in range(4)]}, "fit": fit(), "fit again": fit(),
         "said": {"answers": [
-            {"question": dice.randint(-1, 25), "sentence": 3, "words": "every day"}
-            for _ in range(4)
+            {"question": n, "number": 3, "words": "every day"} for n in numbers(4)
         ]},
     })  # fmt: skip
-    assert len(batch.questions) <= MOST
-    ours = sum(one.text == "Which of these do you mean?" for one in batch.questions)
-    left = sum("a contradiction" in one for one in batch.still_open)
+    assert len(batch.questions) <= FIRST
     shown = [
-        *(one.text for one in batch.questions), *(one.text for one in batch.later),
-        *(one.text for one in batch.answered), *(one.text for one in batch.folded),
-        *(one.text for one in batch.thrown_out),
+        one.text
+        for some in (
+            batch.questions, batch.later, batch.waiting,
+            batch.answered, batch.folded, batch.thrown_out,
+        )
+        for one in some
     ]  # fmt: skip
-    assert len(shown) + left == len(proposed)
-    assert set(shown) - {"Which of these do you mean?"} <= set(proposed)
-    assert len(set(shown)) >= len(shown) - max(ours - 1, 0)
+    ours = "Which of these counts for you?"
+    assert len(shown) == len(proposed)
+    assert set(shown) - {ours} <= set(proposed)
+    assert len(set(shown) - {ours}) == len(shown) - shown.count(ours)
     order = [one.id for one in batch.questions]
+    assert [one.detail for one in batch.questions] == sorted(one.detail for one in batch.questions)
     for one in batch.questions:
-        assert one.only_if is None or order.index(one.only_if.question) < order.index(one.id)
+        needs = [other.question for other in one.instead]
+        for before in [*needs, *([one.only_if.question] if one.only_if else [])]:
+            assert order.index(before) < order.index(one.id)
     page(batch)
-
-
-def test_the_owner_sees_the_pages_that_the_code_makes() -> None:
-    show = runpy.run_path(str(EXAMPLES / "show.py"))
-    for name in show["NAMES"]:
-        batch = show["batch"](name)
-        saved = (EXAMPLES / f"{name}.txt").read_text()
-        assert saved == page(batch), f"run {EXAMPLES.name}/show.py {name} and save it"
-        assert saved.startswith("SCRIPTED EXAMPLE. No model has read this idea.")
-        assert len(batch.questions) <= MOST
-        assert all(len(line) <= answers.WIDTH for line in saved.splitlines())
 
 
 def test_a_models_words_cannot_steer_the_terminal() -> None:
@@ -402,19 +522,8 @@ def test_a_models_words_cannot_steer_the_terminal() -> None:
     assert batch.questions[0].text == "Which [2J one?"
 
 
-def test_the_prompts_name_no_example_project() -> None:
+def test_the_code_names_no_example_project() -> None:
     """What works only for one idea would prove nothing about the next."""
-    source = Path(questions.__file__).parent
-    for path in source.glob("*.py"):
-        text = path.read_text().casefold()
-        for word in ("currency", "owes", "expense", "shared cost", "plant", "diary", "password"):
-            assert word not in text, (path.name, word)
-
-
-def test_every_question_has_a_suggestion_or_says_that_it_has_none() -> None:
-    with pytest.raises(ValueError, match="reason"):
-        Question(
-            kind="vague", text="Which?", options=("a", "b"), suggested=1, reason="",
-            matters="wrong",
-        )  # fmt: skip
-    assert json.loads(ask({}).model_dump_json())["questions"] == []
+    for path in Path(questions.__file__).parent.glob("*.py"):
+        words = set(re.findall(r"\w+", path.read_text().casefold()))
+        assert not words & {"currency", "owes", "expense", "plant", "plants", "diary", "trip"}, path

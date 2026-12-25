@@ -28,6 +28,7 @@ from facilitator.core.build import JUDGEMENTS, Build, told
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
 from facilitator.core.session import SessionAdapter
+from facilitator.planner import command as planner
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.policy.proposal import Proposal
 from facilitator.verify.judge import Judge
@@ -957,9 +958,21 @@ def status(args: argparse.Namespace) -> int:
     return 0
 
 
+def idea(args: argparse.Namespace) -> int:
+    """From an idea in plain words to a charter that the owner signs. Scripted replies for now."""
+    return planner.run(Path(args.scripted), s.home(), typed)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="facilitator")
     commands = parser.add_subparsers(dest="command", required=True)
+    plain = commands.add_parser(
+        "idea", help="turn an idea in plain words into a charter that you sign (scripted for now)"
+    )
+    plain.add_argument(
+        "--scripted", required=True, metavar="FILE",
+        help="an idea with replies written beforehand; no real model is asked yet",
+    )  # fmt: skip
     one = commands.add_parser(
         "setup", help="find agents, model servers and hardware, and choose models"
     )
@@ -1042,6 +1055,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "judge": judge,
             "remind": remind,
             "resume": resume,
+            "idea": idea,
         }[args.command](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)

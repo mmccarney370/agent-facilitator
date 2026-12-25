@@ -1,0 +1,389 @@
+{
+ "idea": "I want a diary that runs on my laptop. Nobody else should ever be able to read it, not even somebody who steals the laptop. I don't want a password, because I always forget them. What I have written must never be changed afterwards. I make a lot of typing mistakes, so I want to be able to fix old entries.",
+ "replies": {
+  "basics": {
+   "basics": [
+    {
+     "name": "purpose",
+     "words": "I want a diary"
+    },
+    {
+     "name": "people",
+     "words": "Nobody else"
+    },
+    {
+     "name": "input",
+     "words": "What I have written"
+    },
+    {
+     "name": "memory",
+     "words": "must never be changed afterwards"
+    },
+    {
+     "name": "place",
+     "words": "runs on my laptop"
+    }
+   ]
+  },
+  "open": {
+   "questions": [
+    {
+     "name": "output",
+     "question": "How do you want to find an old entry again?",
+     "options": [
+      "By its day, and also by a word that is in it.",
+      "Only by its day.",
+      "You read from the newest entry backwards."
+     ],
+     "suggested": 1,
+     "reason": "After a year there are hundreds of entries, and you may remember what you wrote about, but not the day.",
+     "matters": "comfort",
+     "detail": false,
+     "about": []
+    }
+   ]
+  },
+  "contradiction": {
+   "questions": [
+    {
+     "question": "Without a password, anybody who gets into your laptop can read the diary. Which matters more to you?",
+     "options": [
+      "That nobody can read it. You type a password each time.",
+      "That you need no password. Whoever gets into your laptop can read it.",
+      "Some of both. It opens while you are logged in to the laptop, and stays locked for a thief who can't log in."
+     ],
+     "suggested": 3,
+     "reason": "You type nothing extra, and a thief without your login reads nothing. But it doesn't fully keep your second sentence: whoever sits at your laptop while you are logged in can read it.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "Nobody else should ever be able to read it"
+      },
+      {
+       "words": "I don't want a password"
+      }
+     ]
+    },
+    {
+     "question": "May an old entry be changed or not?",
+     "options": [
+      "Never. A correction goes below it with its date, and the old words stay.",
+      "Yes, at any time. The old words are gone.",
+      "Only on the day you wrote it. After that it is fixed."
+     ],
+     "suggested": 1,
+     "reason": "You can put every mistake right, and what you first wrote is still there. The mistake itself stays visible, though.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "must never be changed afterwards"
+      },
+      {
+       "words": "I want to be able to fix old entries"
+      }
+     ]
+    }
+   ]
+  },
+  "missing": {
+   "questions": [
+    {
+     "question": "What should happen when you forget the password?",
+     "options": [
+      "A second key opens it. You print it once and keep it at home.",
+      "Nothing can be done. The diary stays locked for good."
+     ],
+     "suggested": 1,
+     "reason": "You write that you always forget them. Any way back in that needs no key at all would be open to a thief too.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "I always forget them"
+      }
+     ],
+     "only_if": {
+      "question": "Without a password, anybody",
+      "options": [
+       "That nobody can read it. You type a password each time."
+      ]
+     }
+    },
+    {
+     "question": "If your laptop breaks or is stolen, is the diary gone?",
+     "options": [
+      "No. It keeps a locked copy in a place you choose, such as a USB stick.",
+      "Yes. There is only the one on the laptop."
+     ],
+     "suggested": 1,
+     "reason": "You think of theft yourself. Without a copy, years of writing would be gone with the laptop.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "somebody who steals the laptop"
+      }
+     ]
+    }
+   ]
+  },
+  "promises": {
+   "sentences": [
+    {
+     "sentence": "You type nothing extra, and a thief without your login reads nothing",
+     "promise": true,
+     "line": "Whoever can't log in to the laptop can't read the diary, also if they have stolen it.",
+     "test": "Write the word lighthouse into an entry. Then read the diary's files from another computer, without your login. The word is nowhere to be found."
+    },
+    {
+     "sentence": "That nobody can read it. You type a password each time.",
+     "promise": true,
+     "line": "Without the password, nobody can read the diary.",
+     "test": "Write the word lighthouse into an entry and close the diary. Without the password, neither the program nor the files show the word."
+    },
+    {
+     "sentence": "No. It keeps a locked copy in a place you choose, such as a USB stick.",
+     "promise": true,
+     "line": "Whoever finds the copy can't read it.",
+     "test": "Open the copy on another computer without the key or the password. No word of any entry can be read."
+    },
+    {
+     "sentence": "a printed key can't be forgotten",
+     "promise": false
+    },
+    {
+     "sentence": "you want nobody else to read the diary",
+     "promise": false
+    },
+    {
+     "sentence": "Any way back in that needs no key",
+     "promise": false
+    },
+    {
+     "sentence": "You write that you always forget them",
+     "promise": false
+    },
+    {
+     "sentence": "If you lose it, the copy stays locked for good",
+     "promise": true,
+     "line": "Without the printed key, nobody can open the copy, not even you.",
+     "test": "Put the stick into another laptop and type a wrong key. The copy shows nothing and offers no other way in."
+    }
+   ]
+  },
+  "clash": {
+   "questions": [
+    {
+     "question": "After a theft you have a new laptop, and the old login is gone. How should the copy open there?",
+     "options": [
+      "With a key that you print once and keep at home, away from the stick.",
+      "With a password that is only for the copy.",
+      "It can't. The copy only helps while you still have the old laptop."
+     ],
+     "suggested": 1,
+     "reason": "You forget passwords, and a printed key can't be forgotten. If you lose it, the copy stays locked for good.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "It opens while you are logged in to the laptop"
+      },
+      {
+       "words": "It keeps a locked copy in a place you choose"
+      }
+     ]
+    },
+    {
+     "question": "The diary has no lock, but the copy is locked. How should the copy open?",
+     "options": [
+      "The copy has no lock. Whoever finds the stick can read it.",
+      "The copy is locked with a key that you print once."
+     ],
+     "suggested": 2,
+     "reason": "A stick is easily lost, and you want nobody else to read the diary.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "That you need no password"
+      },
+      {
+       "words": "It keeps a locked copy in a place you choose"
+      }
+     ]
+    }
+   ]
+  },
+  "charter": {
+   "lines": [
+    {
+     "text": "You write diary entries on your laptop.",
+     "example": "You write an entry on 3 March and close the diary. When you open it again, the entry stands under 3 March.",
+     "from": [
+      {
+       "words": "I want a diary that runs on my laptop"
+      }
+     ]
+    },
+    {
+     "text": "It opens without a password while you are logged in to the laptop. Whoever sits at it then can read the diary too.",
+     "example": "You are logged in and open the diary. It shows your entries and asks for nothing.",
+     "from": [
+      {
+       "words": "Some of both. It opens while you are logged in to the laptop, and stays locked for a thief who can't log in."
+      },
+      {
+       "words": "I don't want a password"
+      },
+      {
+       "words": "Nobody else should ever be able to read it"
+      }
+     ]
+    },
+    {
+     "text": "It asks for a password each time you open it.",
+     "example": "You open the diary and type a wrong password. It shows nothing.",
+     "from": [
+      {
+       "words": "That nobody can read it. You type a password each time."
+      },
+      {
+       "words": "Nobody else should ever be able to read it"
+      }
+     ]
+    },
+    {
+     "text": "It opens without a password for whoever is at your laptop.",
+     "example": "You open the diary. It shows your entries and asks for nothing.",
+     "from": [
+      {
+       "words": "That you need no password. Whoever gets into your laptop can read it."
+      },
+      {
+       "words": "I don't want a password"
+      }
+     ]
+    },
+    {
+     "text": "If you forget the password, a second key opens the diary. You print it once.",
+     "example": "You set up the diary, and it prints a key. With that key it opens without the password.",
+     "from": [
+      {
+       "words": "A second key opens it. You print it once and keep it at home."
+      }
+     ]
+    },
+    {
+     "text": "If you forget the password, the diary stays locked for good.",
+     "example": "You type a wrong password ten times. It still shows nothing, and offers no other way in.",
+     "from": [
+      {
+       "words": "Nothing can be done. The diary stays locked for good."
+      }
+     ]
+    },
+    {
+     "text": "An entry is never changed. A correction goes below it with its date, and the old words stay.",
+     "example": "On 3 March you wrote: I meet Bne. On 5 March you correct it. Then both stand there, the correction with 5 March.",
+     "from": [
+      {
+       "words": "Never. A correction goes below it with its date, and the old words stay."
+      },
+      {
+       "words": "I want to be able to fix old entries"
+      }
+     ]
+    },
+    {
+     "text": "You can change an entry at any time. The old words are gone.",
+     "example": "You wrote: I meet Bne, and change it to Ben. Then only Ben is there.",
+     "from": [
+      {
+       "words": "Yes, at any time. The old words are gone."
+      },
+      {
+       "words": "I want to be able to fix old entries"
+      }
+     ]
+    },
+    {
+     "text": "You can change an entry on the day you wrote it. After that it is fixed.",
+     "example": "On 3 March you can change the entry of 3 March. On 4 March you can't.",
+     "from": [
+      {
+       "words": "Only on the day you wrote it. After that it is fixed."
+      },
+      {
+       "words": "must never be changed afterwards"
+      }
+     ]
+    },
+    {
+     "text": "You find an old entry by its day, or by a word that is in it.",
+     "example": "You search for lighthouse. It shows every entry with that word, each with its day.",
+     "from": [
+      {
+       "words": "By its day, and also by a word that is in it."
+      }
+     ]
+    },
+    {
+     "text": "You find an old entry by its day.",
+     "example": "You choose 3 March. It shows the entry of 3 March.",
+     "from": [
+      {
+       "words": "Only by its day."
+      }
+     ]
+    },
+    {
+     "text": "You read the entries from the newest one backwards.",
+     "example": "You wrote on 3, 4 and 5 March. It shows 5 March first and 3 March last.",
+     "from": [
+      {
+       "words": "You read from the newest entry backwards."
+      }
+     ]
+    },
+    {
+     "text": "It keeps a locked copy in a place you choose, such as a USB stick.",
+     "example": "You choose a USB stick and write an entry. Then the stick has a copy with that entry in it.",
+     "from": [
+      {
+       "words": "No. It keeps a locked copy in a place you choose, such as a USB stick."
+      }
+     ]
+    },
+    {
+     "text": "There is no copy. If the laptop is gone, so is the diary.",
+     "example": "",
+     "from": [
+      {
+       "words": "Yes. There is only the one on the laptop."
+      }
+     ]
+    },
+    {
+     "text": "On a new laptop, the copy opens with a key that you print once.",
+     "example": "You put the stick into another laptop and type the printed key. All entries are there.",
+     "from": [
+      {
+       "words": "With a key that you print once and keep at home, away from the stick."
+      }
+     ]
+    },
+    {
+     "text": "On a new laptop, the copy opens with a password that is only for the copy.",
+     "example": "You put the stick into another laptop and type that password. All entries are there.",
+     "from": [
+      {
+       "words": "With a password that is only for the copy."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

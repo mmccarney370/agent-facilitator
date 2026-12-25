@@ -1,0 +1,139 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the charter looks and works. It says nothing about how good a real model would be.
+
+CHARTER: WHAT YOU ASK FOR
+
+The program is built from these lines alone. Each one says where it comes from, and how you
+could see that it is met. If a line is not what you mean, change it before you sign.
+
+YOUR WORDS AND YOUR CHOICES
+
+  1. You write down each cost: who paid, how much, and for what.
+     From your sentence 2: "We write down who paid for what"
+     You see it like this: You enter that Ana paid 30.00 for dinner. The list of costs then
+       shows Ana, 30.00 and dinner.
+
+  2. At the end it shows who has to pay whom, and how much.
+     From your sentence 2: "at the end it tells us who has to pay whom"
+     You see it like this: Ana pays 30.00 for Ana, Ben and Carla, and nobody pays anything
+       else. Then it shows: Ben pays Ana 10.00, Carla pays Ana 10.00.
+
+  3. If nothing else is said, everybody on the trip pays the same part of a cost.
+     From your sentence 3: "Usually everybody shares a cost equally"
+     You see it like this: Ana pays 40.00 for four people. Then each part is 10.00.
+
+  4. For each cost you can name who is left out. They pay nothing for it.
+     From your sentence 3: "sometimes somebody is left out"
+     You see it like this: Ana pays 20.00 for wine for Ana, Ben and Carla, and Carla is left
+       out. Then Ben owes Ana 10.00 and Carla owes nothing.
+
+  5. For a cost you can type the exact amount that each person pays.
+     From your answer to question 3: "exact amounts"
+     You see it like this: Ana pays 100.00 for rooms: 40.00 for Ana and 60.00 for Ben. Then
+       Ben owes Ana 60.00.
+
+  6. If exact amounts don't add up to the bill, it saves nothing and says how much is
+     missing or too much.
+     From your answer to question 9: "It saves nothing and says how much is missing or too
+       much."
+     You see it like this: The bill is 100.00, and the amounts you type add up to 95.00.
+       Then it says that 5.00 is missing, and the list of costs is as it was before.
+
+  7. You can correct the amount of a cost.
+     From your sentence 4: "get an amount wrong and have to correct it"
+     You see it like this: Ana's 30.00 for three people should have been 36.00. After the
+       correction, Ben and Carla owe Ana 12.00 each.
+
+  8. Every cost has a date. Whoever joins later pays nothing for costs from before the day
+     they joined.
+     From your sentence 5: "they shouldn't pay for what came before"
+     From your answer to question 2: "No. What counts is the day of the dinner, so every
+       cost needs a date."
+     You see it like this: Dan joins on Wednesday. On Thursday you enter Tuesday's dinner,
+       30.00 for everybody. Then Dan pays nothing for it.
+
+  9. A trip can have two currencies, with one rate for the whole trip.
+     From your sentence 6: "we agree on one rate for the whole trip"
+     You see it like this: The rate is 0.90 euros for a dollar. A cost of 100.00 dollars
+       then counts as 90.00 euros.
+
+ 10. You can write down that somebody paid something back, and the list at the end takes it
+     into account.
+     From your answer to question 5: "Yes, and the list at the end takes it into account."
+     You see it like this: Ben owes Ana 80.00 and gives 50.00 back. Then it shows: Ben pays
+       Ana 30.00.
+
+ 11. It keeps all your trips, each one apart from the others, also after you close it.
+     From your answer to question 1: "All your trips, each one apart from the others."
+     You see it like this: You enter costs for Rome and for Oslo, close the program and open
+       it again. Both trips are there, and no cost of one shows up in the other.
+
+ 12. You use it in the terminal on your laptop, and start it with one command.
+     From your sentence 8: "in the terminal on my laptop"
+     ADDED BY US, you never said it: "start it with one command"
+     You see it like this: You type its name in the terminal and press Enter. It opens
+       there.
+
+ 13. It needs nothing but Python.
+     From your sentence 8: "I don't want to install anything except Python"
+     You see it like this: On a laptop with Python and nothing else installed, it starts,
+       and you can enter a cost.
+
+OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF
+
+ 14. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
+     From your sentence 4: "delete the whole thing"
+     From our suggestion. We did not ask you "You delete a cost. Should the others still be
+       able to see that it was there?": "Yes. It stays in the list, marked as deleted, and
+       no longer counts."
+     You see it like this: Ana's 30.00 is the only cost, and you delete it. Then nobody owes
+       anything, and the list shows the cost marked as deleted.
+
+ 15. The list at the end is in one main currency, which you choose when the trip starts.
+     From our suggestion for question 4: "In one main currency, which you choose when the
+       trip starts."
+     You see it like this: The main currency is the euro and the rate is 0.90. Ana pays
+       100.00 dollars for Ana and Ben. Then it shows: Ben pays Ana 45.00 euros.
+
+ 16. The list at the end has as few payments as possible, also if somebody then pays a
+     person they never shared a cost with.
+     From your sentence 7: "as few payments as possible"
+     From our suggestion for question 7: "Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana
+       pays Carla 10."
+     You see it like this: Ana owes Ben 10.00, and Ben owes Carla 10.00. Then it shows one
+       payment: Ana pays Carla 10.00.
+
+ 17. If an amount can't be divided evenly, the person who paid the bill pays the cents that
+     are left.
+     From our suggestion for question 8: "The person who paid the bill."
+     You see it like this: Ana pays 10.00 for Ana, Ben and Carla. Then Ben and Carla owe Ana
+       3.33 each, and Ana's own part is 3.34.
+
+ 18. If you change the rate, all costs of the trip are worked out again with the new one.
+     From our suggestion. We did not ask you "Halfway through the trip you agree on a new
+       rate. What happens to the costs you already wrote down?": "They are worked out again
+       with the new rate."
+     You see it like this: You change the rate from 0.90 to 0.95. Then an older cost of
+       100.00 dollars counts as 95.00 euros.
+
+ 19. When you enter a cost, it asks for one thing after the other: who paid, how much, for
+     what, who shares it.
+     From our suggestion. We did not ask you "How do you want to enter a cost?": "The
+       program asks for one thing after the other: who paid, how much, for what, who shares
+       it."
+     You see it like this: You choose to enter a cost. It asks who paid, and after your
+       answer it asks how much.
+
+LEFT OPEN BY YOU
+
+  - Question 6: What happens if somebody goes home early? We ask you again before anything
+    that needs the answer is built.
+
+WHAT GAVE NO LINE
+
+  - Your sentence 1: "I want a small program for when a group of friends goes away
+    together."
+  - Thrown out: You can send the list to everybody by e-mail. The reason: it names words
+    that are not in that place.
+
+Not signed.

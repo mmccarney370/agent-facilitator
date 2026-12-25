@@ -7,6 +7,8 @@ see what is their own word and what is not.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -21,11 +23,33 @@ class Part(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class Quote(Part):
-    """Words of the owner's, and the number of the sentence that they are in."""
+Whose = Literal["words", "choice", "suggestion"]
 
-    sentence: int
+
+class Quote(Part):
+    """Words of the owner's, and their place: a sentence such as "3", or a question such as "Q2"."""
+
+    source: str
     words: str
+
+
+class Statement(Part):
+    """One thing that the owner said: a sentence of the idea, or an answer to a question."""
+
+    source: str
+    words: str
+    whose: Whose = "words"
+    asked: str = ""  # The question that it answers.
+    replaced_by: str = ""  # A later answer that settled a contradiction may replace it.
+
+    def told(self) -> str:
+        """As the model sees it."""
+        settled = f" [settled by their answer to {self.replaced_by}]" if self.replaced_by else ""
+        if not self.asked:
+            return self.words + settled
+        ours = self.whose == "suggestion"
+        how = "they left it to us, and we take" if ours else "they answered"
+        return f'(we asked: "{self.asked}") {how}: {self.words}{settled}'
 
 
 def plain(text: str) -> str:
@@ -51,7 +75,7 @@ def _paragraphs(text: str) -> list[str]:
     return [joined for lines in found if (joined := shown(" ".join(lines)))]
 
 
-def sentences(text: str) -> tuple[str, ...]:
+def sentences(text: str) -> tuple[Statement, ...]:
     """The idea, sentence by sentence. Sentence 1 is the first. No word is left out."""
     if not plain(text):
         raise ValueError("the idea is empty")
@@ -69,14 +93,23 @@ def sentences(text: str) -> tuple[str, ...]:
             found.append(piece)
             start = end.end()
         found.append(paragraph[start:].strip())
-    return tuple(one for one in found if plain(one))
+    said = [one for one in found if plain(one)]
+    return tuple(Statement(source=str(n), words=one) for n, one in enumerate(said, 1))
 
 
-def real(quote: Quote, idea: tuple[str, ...]) -> bool:
-    """Are these really the owner's words, and in that sentence?"""
-    words = plain(quote.words)
-    return (
-        1 <= quote.sentence <= len(idea)
-        and len(words) >= 2
-        and words in plain(idea[quote.sentence - 1])
-    )
+def quoted(raw: Any, statements: Sequence[Statement]) -> Quote | None:
+    """The quote, if these are really the owner's words, and in that numbered statement."""
+    number, words = (raw.get("number"), raw.get("words")) if isinstance(raw, dict) else (None, None)
+    if not isinstance(number, int) or not 1 <= number <= len(statements):
+        return None
+    if not isinstance(words, str) or len(plain(words)) < 2:
+        return None
+    one = statements[number - 1]
+    if plain(words) not in plain(one.words):
+        return None
+    return Quote(source=one.source, words=shown(words))
+
+
+def overlap(one: Quote, other: Quote) -> bool:
+    a, b = plain(one.words), plain(other.words)
+    return one.source == other.source and (a in b or b in a)

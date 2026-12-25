@@ -1,0 +1,498 @@
+{
+ "idea": "I want something that helps me with my plants.",
+ "replies": {
+  "basics": {
+   "basics": [
+    {
+     "name": "people",
+     "words": "helps me"
+    }
+   ]
+  },
+  "open": {
+   "questions": [
+    {
+     "name": "purpose",
+     "question": "What is the hardest part about your plants, the one it should help you with?",
+     "options": [
+      "Remembering when each one needs water.",
+      "Knowing what each one needs, such as light, soil and food.",
+      "Seeing how each one has done over time."
+     ],
+     "suggested": 1,
+     "reason": "This is only a guess, since you don't say. It is what goes wrong for most people: a plant dies because it was forgotten.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "helps me with my plants"
+      }
+     ]
+    },
+    {
+     "name": "input",
+     "question": "How much are you willing to type in for each plant?",
+     "options": [
+      "A few facts once, and later only a short tick when something is done.",
+      "A note each time you look at it.",
+      "Only its name."
+     ],
+     "suggested": 1,
+     "reason": "What takes work every day is soon given up. A few facts at the start are enough for it to tell you something useful.",
+     "matters": "wrong",
+     "detail": false,
+     "about": []
+    },
+    {
+     "name": "output",
+     "question": "What do you want to see first when you open it?",
+     "options": [
+      "Only the plants that need something today.",
+      "All your plants, each with how it is doing.",
+      "One plant that you look up."
+     ],
+     "suggested": 1,
+     "reason": "On most days you want to know quickly whether there is anything to do. The full list can be one step further.",
+     "matters": "wrong",
+     "detail": false,
+     "about": []
+    },
+    {
+     "name": "memory",
+     "question": "What should it still know a year from now?",
+     "options": [
+      "Everything you ever entered, with the dates.",
+      "Only your plants and how things are now."
+     ],
+     "suggested": 1,
+     "reason": "It takes almost no space, and what was never kept can't be looked up later.",
+     "matters": "wrong",
+     "detail": false,
+     "about": []
+    },
+    {
+     "name": "place",
+     "question": "Where do you want to use it?",
+     "options": [
+      "On your computer. You open it yourself, and it can't remind you while it is closed.",
+      "On your phone, where it can remind you.",
+      "Nowhere in particular. It sends you a message when something is due."
+     ],
+     "suggested": 1,
+     "reason": "You see everything on a large screen, and nothing has to run all the time.",
+     "matters": "useless",
+     "detail": false,
+     "about": []
+    }
+   ]
+  },
+  "fit": {
+   "clashes": [
+    {
+     "questions": [
+      "What is the hardest part",
+      "Where do you want to use it?"
+     ],
+     "why": "It can't remind you of the water while it is closed."
+    }
+   ],
+   "better": [
+    {
+     "question": "Where do you want to use it?",
+     "suggested": "On your phone, where it can remind you.",
+     "simpler": "On your computer. You open it yourself, and it can't remind you while it is closed.",
+     "reason": "If forgetting is the trouble, it has to come to you. A program that waits until you open it is forgotten like the plants."
+    }
+   ],
+   "instead": [
+    {
+     "question": "Where do you want to use it?",
+     "after": "What is the hardest part",
+     "answers": [
+      "Knowing what each one needs, such as light, soil and food.",
+      "Seeing how each one has done over time."
+     ],
+     "suggested": "On your computer. You open it yourself, and it can't remind you while it is closed.",
+     "reason": "Then nothing has to remind you, and a large screen is better for looking things up and comparing."
+    },
+    {
+     "question": "What do you want to see first",
+     "after": "What is the hardest part",
+     "answers": [
+      "Knowing what each one needs, such as light, soil and food.",
+      "Seeing how each one has done over time."
+     ],
+     "suggested": "All your plants, each with how it is doing.",
+     "reason": "You want to look at your plants then, and not at a list of things to do."
+    }
+   ]
+  },
+  "promises": {
+   "sentences": [
+    {
+     "sentence": "It takes almost no space, and what was never kept can't be looked up later.",
+     "promise": false
+    },
+    {
+     "sentence": "Then nothing has to remind you",
+     "promise": false
+    },
+    {
+     "sentence": "You see everything on a large screen",
+     "promise": false
+    },
+    {
+     "sentence": "On your phone, where it can remind you.",
+     "promise": true,
+     "line": "The reminder also comes while the program is closed.",
+     "test": "A plant is due at 9:00 and the program is closed. At 9:00 the phone shows a reminder with its name."
+    },
+    {
+     "sentence": "Nowhere in particular. It sends you a message when something is due.",
+     "promise": true,
+     "line": "The message also comes while nothing is open.",
+     "test": "A plant is due at 9:00 and nothing is open. At 9:00 a message with its name arrives."
+    }
+   ]
+  },
+  "clash": {
+   "questions": [
+    {
+     "question": "You want to be reminded of the water, but the program can't do that while it is closed. What is more important?",
+     "options": [
+      "Being reminded, so it runs on your phone.",
+      "Your computer. You remember by yourself to open it."
+     ],
+     "suggested": 1,
+     "reason": "You chose the water as the hardest part, and forgetting is what makes it hard.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "Remembering when each one needs water."
+      },
+      {
+       "words": "it can't remind you while it is closed"
+      }
+     ]
+    }
+   ]
+  },
+  "vague": {
+   "questions": [
+    {
+     "question": "How should it know when a plant needs water?",
+     "options": [
+      "You say for each plant how many days there are between two waterings.",
+      "It learns the days from when you tick a plant."
+     ],
+     "suggested": 1,
+     "reason": "It works from the first day, and you can see why a plant is on the list. You can change the number at any time.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "Remembering when each one needs water."
+      }
+     ]
+    }
+   ]
+  },
+  "missing": {
+   "questions": [
+    {
+     "question": "You miss a day. What happens to the plant?",
+     "options": [
+      "It stays on the list until you tick it.",
+      "It leaves the list and comes back at the next date."
+     ],
+     "suggested": 1,
+     "reason": "A thirsty plant doesn't stop being thirsty because the day has passed.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "Remembering when each one needs water."
+      }
+     ]
+    },
+    {
+     "question": "Where do the facts about each plant come from?",
+     "options": [
+      "You look them up once and type them in.",
+      "It comes with a list of common plants."
+     ],
+     "suggested": 2,
+     "reason": "You want to know what they need, so you don't know it yet. It would have to be a list that somebody has checked.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "Knowing what each one needs, such as light, soil and food."
+      }
+     ],
+     "simpler": 1
+    },
+    {
+     "question": "What do you want to keep each time?",
+     "options": [
+      "A photo and a few words, with the date.",
+      "Only a few words, with the date."
+     ],
+     "suggested": 1,
+     "reason": "You see at one glance how a plant has changed. Words alone rarely show it.",
+     "matters": "useless",
+     "detail": false,
+     "about": [
+      {
+       "words": "Seeing how each one has done over time."
+      }
+     ]
+    }
+   ]
+  },
+  "habit": {
+   "questions": [
+    {
+     "question": "Most plants need less water in winter. Should the days change with the season?",
+     "options": [
+      "Two rhythms, one for summer and one for winter. You set both.",
+      "The same all year."
+     ],
+     "suggested": 1,
+     "reason": "With one number all year, they get too much water in winter, and that harms them more than too little.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "Remembering when each one needs water."
+      }
+     ]
+    }
+   ]
+  },
+  "charter": {
+   "lines": [
+    {
+     "text": "It tells you when each plant needs water.",
+     "example": "The fern needs water every 4 days, and you ticked it on Monday. On Friday it tells you to water the fern.",
+     "from": [
+      {
+       "words": "Remembering when each one needs water."
+      }
+     ]
+    },
+    {
+     "text": "It tells you what each plant needs, such as light, soil and food.",
+     "example": "You choose the fern. It shows what light, soil and food it needs.",
+     "from": [
+      {
+       "words": "Knowing what each one needs, such as light, soil and food."
+      }
+     ]
+    },
+    {
+     "text": "It shows you how each plant has done over time.",
+     "example": "You choose the fern. It shows what you entered in March, April and May, in this order.",
+     "from": [
+      {
+       "words": "Seeing how each one has done over time."
+      }
+     ]
+    },
+    {
+     "text": "You enter a few facts about each plant once. After that you only tick what is done.",
+     "example": "You enter the fern once. After you water it, one tick is enough, and it asks nothing else.",
+     "from": [
+      {
+       "words": "A few facts once, and later only a short tick when something is done."
+      }
+     ]
+    },
+    {
+     "text": "You enter a note each time you look at a plant.",
+     "example": "You look at the fern on Monday and write: new leaf. The note stands under Monday.",
+     "from": [
+      {
+       "words": "A note each time you look at it."
+      }
+     ]
+    },
+    {
+     "text": "You enter only the name of each plant.",
+     "example": "You type fern. It asks nothing else.",
+     "from": [
+      {
+       "words": "Only its name."
+      }
+     ]
+    },
+    {
+     "text": "When you open it, you see only the plants that need something today.",
+     "example": "The fern is due today and the cactus is due next week. It shows the fern and not the cactus.",
+     "from": [
+      {
+       "words": "Only the plants that need something today."
+      }
+     ]
+    },
+    {
+     "text": "When you open it, you see all your plants, each with how it is doing.",
+     "example": "You have a fern and a cactus. It shows both, each with your last entry.",
+     "from": [
+      {
+       "words": "All your plants, each with how it is doing."
+      }
+     ]
+    },
+    {
+     "text": "When you open it, you look up one plant.",
+     "example": "You type fern. It shows the fern and no other plant.",
+     "from": [
+      {
+       "words": "One plant that you look up."
+      }
+     ]
+    },
+    {
+     "text": "It keeps everything you ever entered, with the dates.",
+     "example": "You watered the fern on 3 March. A year later that day is still in its history.",
+     "from": [
+      {
+       "words": "Everything you ever entered, with the dates."
+      }
+     ]
+    },
+    {
+     "text": "It keeps only your plants and how things are now.",
+     "example": "You water the fern twice. Only the second day is kept.",
+     "from": [
+      {
+       "words": "Only your plants and how things are now."
+      }
+     ]
+    },
+    {
+     "text": "You use it on your phone, and it reminds you there.",
+     "example": "The fern is due at 9:00, and the program is closed. At 9:00 your phone shows: fern, water.",
+     "from": [
+      {
+       "words": "On your phone, where it can remind you."
+      }
+     ]
+    },
+    {
+     "text": "You use it on your computer, and open it yourself.",
+     "example": "You open it on your computer, and it shows your plants.",
+     "from": [
+      {
+       "words": "On your computer. You open it yourself, and it can't remind you while it is closed."
+      }
+     ],
+     "unless": [
+      "Being reminded, so it runs on your phone."
+     ]
+    },
+    {
+     "text": "It sends you a message when something is due.",
+     "example": "The fern is due at 9:00. At 9:00 a message arrives: fern, water.",
+     "from": [
+      {
+       "words": "Nowhere in particular. It sends you a message when something is due."
+      }
+     ]
+    },
+    {
+     "text": "You say for each plant how many days there are between two waterings.",
+     "example": "You set 4 days for the fern and 20 for the cactus. After 4 days only the fern is due.",
+     "from": [
+      {
+       "words": "You say for each plant how many days there are between two waterings."
+      }
+     ]
+    },
+    {
+     "text": "It learns the days between two waterings from when you tick a plant.",
+     "example": "You tick the fern three times, 4 days apart. Then it is due again after 4 days.",
+     "from": [
+      {
+       "words": "It learns the days from when you tick a plant."
+      }
+     ]
+    },
+    {
+     "text": "A plant that you missed stays on the list until you tick it.",
+     "example": "The fern was due on Friday. On Sunday it is still on the list.",
+     "from": [
+      {
+       "words": "It stays on the list until you tick it."
+      }
+     ]
+    },
+    {
+     "text": "A plant that you missed leaves the list and comes back at the next date.",
+     "example": "The fern was due on Friday. On Saturday it is not on the list, and on Tuesday it is.",
+     "from": [
+      {
+       "words": "It leaves the list and comes back at the next date."
+      }
+     ]
+    },
+    {
+     "text": "Each plant has one rhythm for summer and one for winter.",
+     "example": "The fern has 4 days in summer and 8 in winter. In January it is due after 8 days.",
+     "from": [
+      {
+       "words": "Two rhythms, one for summer and one for winter. You set both."
+      }
+     ]
+    },
+    {
+     "text": "The rhythm of a plant is the same all year.",
+     "example": "The fern has 4 days. In January and in July it is due after 4 days.",
+     "from": [
+      {
+       "words": "The same all year."
+      }
+     ]
+    },
+    {
+     "text": "You look up the facts about a plant once and type them in.",
+     "example": "You type for the fern: half shade. It shows half shade.",
+     "from": [
+      {
+       "words": "You look them up once and type them in."
+      }
+     ]
+    },
+    {
+     "text": "It comes with a list of common plants and what they need.",
+     "example": "You type fern. It shows light, soil and food without your having typed them.",
+     "from": [
+      {
+       "words": "It comes with a list of common plants."
+      }
+     ]
+    },
+    {
+     "text": "Each time you can keep a photo and a few words, with the date.",
+     "example": "On 3 March you add a photo of the fern and write: new leaf. Both stand under 3 March.",
+     "from": [
+      {
+       "words": "A photo and a few words, with the date."
+      }
+     ]
+    },
+    {
+     "text": "Each time you can keep a few words, with the date.",
+     "example": "On 3 March you write for the fern: new leaf. It stands under 3 March.",
+     "from": [
+      {
+       "words": "Only a few words, with the date."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

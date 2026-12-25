@@ -1,0 +1,78 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the charter looks and works. It says nothing about how good a real model would be.
+
+CHARTER: WHAT YOU ASK FOR
+
+The program is built from these lines alone. Each one says where it comes from, and how you
+could see that it is met. If a line is not what you mean, change it before you sign.
+
+YOUR WORDS AND YOUR CHOICES
+
+  1. You write diary entries on your laptop.
+     From your sentence 1: "I want a diary that runs on my laptop"
+     You see it like this: You write an entry on 3 March and close the diary. When you open
+       it again, the entry stands under 3 March.
+
+  2. It opens without a password while you are logged in to the laptop. Whoever sits at it
+     then can read the diary too.
+     From your answer to question 1: "Some of both. It opens while you are logged in to the
+       laptop, and stays locked for a thief who can't log in."
+     From your sentence 3: "I don't want a password"
+     From your sentence 2: "Nobody else should ever be able to read it"
+     You see it like this: You are logged in and open the diary. It shows your entries and
+       asks for nothing.
+
+  3. An entry is never changed. A correction goes below it with its date, and the old words
+     stay.
+     From your answer to question 2: "Never. A correction goes below it with its date, and
+       the old words stay."
+     From your sentence 5: "I want to be able to fix old entries"
+     You see it like this: On 3 March you wrote: I meet Bne. On 5 March you correct it. Then
+       both stand there, the correction with 5 March.
+
+  4. You find an old entry by its day, or by a word that is in it.
+     From your answer to question 5: "By its day, and also by a word that is in it."
+     You see it like this: You search for lighthouse. It shows every entry with that word,
+       each with its day.
+
+  5. It keeps a locked copy in a place you choose, such as a USB stick.
+     From your answer to question 4: "No. It keeps a locked copy in a place you choose, such
+       as a USB stick."
+     You see it like this: You choose a USB stick and write an entry. Then the stick has a
+       copy with that entry in it.
+
+  6. On a new laptop, the copy opens with a key that you print once.
+     From your answer to question 6: "With a key that you print once and keep at home, away
+       from the stick."
+     You see it like this: You put the stick into another laptop and type the printed key.
+       All entries are there.
+
+WHAT THESE ANSWERS PROMISE
+
+  7. Whoever can't log in to the laptop can't read the diary, also if they have stolen it.
+     From your answer to question 1: "Some of both. It opens while you are logged in to the
+       laptop, and stays locked for a thief who can't log in."
+     You see it like this: Write the word lighthouse into an entry. Then read the diary's
+       files from another computer, without your login. The word is nowhere to be found.
+
+  8. Whoever finds the copy can't read it.
+     From your answer to question 4: "No. It keeps a locked copy in a place you choose, such
+       as a USB stick."
+     You see it like this: Open the copy on another computer without the key or the
+       password. No word of any entry can be read.
+
+  9. Without the printed key, nobody can open the copy, not even you.
+     From your answer to question 6: "With a key that you print once and keep at home, away
+       from the stick."
+     You see it like this: Put the stick into another laptop and type a wrong key. The copy
+       shows nothing and offers no other way in.
+
+LEFT OPEN BY YOU
+
+  - Nothing.
+
+WHAT GAVE NO LINE
+
+  - Nothing.
+
+Not signed.

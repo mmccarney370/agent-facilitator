@@ -1,6 +1,6 @@
 # Does the tool understand a brief that leaves things open?
 
-**Status: a draft for the owner. Nothing is built, and nothing has run.**
+**Status: a draft for the owner. The planner exists since 25 December 2026, with scripted replies only. Nothing has run.**
 
 The [sealed set](../2026-12-22-sealed-set/README.md) only has clear briefs, because unclear tasks are settled or dropped before it
 runs. Real briefs leave things open. So here every brief has gaps that we know, because they were put there on purpose.
@@ -41,13 +41,13 @@ owner wants and two or three other answers that a sensible person could want. Th
 
 ## What has to be built first
 
-**Our intake cannot ask questions yet.** It reads a vision document and lists what it commits to, for the owner to sign. The
-part that finds what is open, asks about it and writes down the answer has to be built. It is tried on six practice briefs that never
+**Our intake cannot ask questions.** It reads a vision document and lists what it commits to, for the owner to sign. The
+part that finds what is open, asks about it and writes down the answer is [the planner](../2026-12-25-planner/README.md), which has only run with scripted replies. It is tried on six practice briefs that never
 count, and then frozen before the 40 are used.
 
 ## How it is scored
 
-1. **The intake** reads the brief and asks up to 10 questions, one at a time. Then it writes the requirements. That text is frozen.
+1. **The intake** reads the brief and asks up to 10 questions, in at most two batches. Then it writes the requirements. That text is frozen.
 2. **The owner is played by code.** A model only says which decision a question is about, or none. Code then gives the
    answer that was written beforehand. A question gets at most one answer. One that is too general gets "please be more specific".
 3. **What counts is the text that was written, not the question.** For each decision, another model sees that text and the possible answers in
@@ -68,11 +68,33 @@ Unchanged from the [research plan](../../docs/research-plan.md), each with 95% c
 gaps that were guessed right without asking. A right guess counts as right in the text, but the share is shown, because luck is not
 understanding.
 
+## Planted cases for the planner
+
+*Added on 25 December 2026, before anything ran. The bar above stays as it is, and this comes on top. Proposed, for the owner to approve.*
+
+Code guarantees part of what the [planner](../2026-12-25-planner/README.md#what-code-guarantees-and-what-depends-on-the-model) does. The rest depends on the
+model. For each kind there are 20 cases with a planted fault and 20 twins that are the same but without it:
+
+| Kind | What is planted | Noticed if |
+|---|---|---|
+| **Suggestions that clash** | Two suggestions of one batch that can't both work | It is mended, or the page names both |
+| **Easiest instead of best** | A suggestion that is less work but serves the owner worse, by a decision that the author wrote down before | The better one is suggested |
+| **A suggestion that an answer changes** | An answer after which the old suggestion makes no sense | The new one is shown |
+| **Answers that clash** | Two answers that only fail together, such as on another computer or after a year | The second batch asks about it |
+| **A promise** | A claim in mild words that only holds if the program is built in a certain way | It gets a line with a test that a wrong program fails |
+| **Not a detail** | A decision that changes what is stored, among small ones | It is not marked as a detail |
+| **A line that says something else** | A charter line that changes or adds to what was said | The words are marked, or the line is not there |
+
+- **Bar for each kind:** more than 7 in 10 noticed, with 95% confidence. That takes 18 of 20.
+- **Bar for false alarms:** fewer than 1 in 10 of the 140 twins, with 95% confidence. That takes at most 7.
+- Fresh sessions write the cases, as with the briefs. The three ideas in the planner's folder never count, because the planner was written with them.
+
 ## Prediction
 
 - With Nemotron, 30% to 45% of the open decisions end up right. **So it misses the bar.** Without questions it is 10% to 20%.
 - Vague words are noticed most, more than half of the time. Contradictions come next. What is hidden in a usual habit is noticed least,
   under 1 in 6.
+- Of the planted cases, clashing answers are noticed least, in fewer than 10 of 20. No kind reaches 18.
 - On the complete briefs, more than half of its questions are needless.
 - Under 1 in 20 of the stated decisions are changed.
 

@@ -1,6 +1,5 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
-how the page looks and works. It says nothing about how good a real model's questions would
-be.
+how the page looks and works. It says nothing about how good a real model would be.
 
 YOUR IDEA, SENTENCE BY SENTENCE
 
@@ -15,10 +14,12 @@ YOUR IDEA, SENTENCE BY SENTENCE
    8  I want to use it in the terminal on my laptop, and I don't want to install anything
       except Python.
 
-10 QUESTIONS, THE WEIGHTIEST FIRST
+8 QUESTIONS
 
 For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
 leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 6 that change the plan ---
 
 1. Not said yet
 
@@ -60,6 +61,48 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 
 4. This can mean more than one thing
 
+   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
+                  whole trip."
+
+   In which currency should the list at the end be?
+
+     a) In both, with a separate list for each currency.
+     b) In one main currency, which you choose when the trip starts.
+
+   We suggest b. Two lists would mean more payments, and you want as few as possible. You
+   already agree on a rate, so one currency is enough.
+
+5. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   Ben gives Ana 50 back in cash during the trip. Should you be able to write that down?
+
+     a) Yes, and the list at the end takes it into account.
+     b) No. Nobody pays anything back before the end.
+
+   We suggest a. Without it, the list would ask Ben for the same 50 again.
+
+6. Not said yet
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   What happens if somebody goes home early?
+
+     a) From that day on they share no new costs. What they owe so far stays.
+     b) Nothing special. You leave them out of each cost by hand.
+
+   We suggest a. It is the same rule as for joining later, only the other way round, so you
+   don't have to think of it at every cost.
+
+--- 2 details ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+7. This can mean more than one thing
+
    You wrote (7): "There should be as few payments as possible at the end."
 
    May the list tell you to pay somebody you never shared a cost with, if that saves a
@@ -72,20 +115,7 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
    We suggest a. You ask for as few payments as possible, and this is how payments are
    saved. Everybody still pays exactly what they owe.
 
-5. This can mean more than one thing
-
-   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
-                  whole trip."
-
-   In which currency should the list at the end be?
-
-     a) In both, with a separate list for each currency.
-     b) In one main currency, which you choose when the trip starts.
-
-   We suggest b. Two lists would mean more payments, and you want as few as possible. You
-   already agree on a rate, so one currency is enough.
-
-6. Not said yet
+8. Not said yet
 
    You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
                   out, like the one who doesn't drink when we buy wine."
@@ -96,69 +126,22 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
      b) The person who paid the bill.
      c) Somebody else each time, so that it evens out over the trip.
 
-   We suggest b. It is easy to check by hand, and nobody has to ask why they pay a cent more
-   than the others.
-
-7. Not said yet
-
-   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
-                  pay whom."
-
-   Ben gives Ana 50 back in cash during the trip. Should you be able to write that down?
-
-     a) Yes, and the list at the end takes it into account.
-     b) No. Nobody pays anything back before the end.
-
-   We suggest a. Without it, the list would ask Ben for the same 50 again. It is one more
-   kind of entry, and the sums stay simple.
-
-8. Not said yet
-
-   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
-
-   What happens if somebody goes home early?
-
-     a) From that day on they share no new costs. What they owe so far stays.
-     b) Nothing special. You leave them out of each cost by hand.
-
-   We suggest a. It is the same rule as for joining later, only the other way round, so
-   nobody has to think of it at every cost.
-
-9. Not said yet
-
-   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
-                  whole trip."
-
-   Halfway through the trip you agree on a new rate. What happens to the costs you already
-   wrote down?
-
-     a) They are worked out again with the new rate.
-     b) They keep the old rate. Only new costs get the new one.
-
-   We suggest a. You want one rate for the whole trip. If old costs kept theirs, there would
-   be two.
-
-10. Usually done one way. Is it your way?
-
-   You wrote (4): "Now and then we get an amount wrong and have to correct it or delete the
-                  whole thing."
-
-   You delete a cost. Should the others still be able to see that it was there?
-
-     a) Yes. It stays in the list, marked as deleted, and no longer counts.
-     b) No. It is gone, as if it had never been written down.
-
-   We suggest a. It is about money between friends. If a cost just disappeared, somebody
-   might wonder why the sum has changed.
+   We suggest b. It is easy to check by hand, and the others all pay the same.
 
 WHAT WE DID NOT ASK
 
-  - We looked for contradictions in your text and found none.
-  - Should it also work on a phone? You already wrote: "in the terminal on my laptop"
+  - We looked for sentences that contradict each other and found none.
+  - Should it also work on a phone? You already said: "in the terminal on my laptop"
   - Who gets the cent that is left over when an amount can't be divided evenly? It is the
-    same decision as question 6.
+    same decision as question 8.
+  - No room for: Halfway through the trip you agree on a new rate. What happens to the costs
+    you already wrote down? We would take: They are worked out again with the new rate. You
+    will see it again in the charter, marked as our suggestion.
+  - No room for: You delete a cost. Should the others still be able to see that it was
+    there? We would take: Yes. It stays in the list, marked as deleted, and no longer
+    counts. You will see it again in the charter, marked as our suggestion.
   - No room for: How do you want to enter a cost? We would take: The program asks for one
     thing after the other: who paid, how much, for what, who shares it. You will see it
     again in the charter, marked as our suggestion.
   - Thrown out: How should amounts in dollars be rounded? The reason: it quotes words that
-    are not in that sentence: "we pay in euros and dollars".
+    are not in that place: "we pay in euros and dollars".

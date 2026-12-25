@@ -1,178 +1,260 @@
-"""What the owner sees of the questions, and what their answers mean.
+"""What the owner sees of the questions, and how their answers are taken.
 
 The page shows the owner's own sentences first, then each question with the words it is about, the
-possible answers, one suggestion and its reason, and last what was not asked and why. Only a letter
-or the owner's own words are an answer.
+possible answers, one suggestion with its reason, and what still needs checking. What was not asked
+comes last, with the reason. Only a letter, the owner's own words, "any" and "later" are an answer.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from textwrap import wrap
-from typing import Literal
 
-from facilitator.planner.idea import Part, shown
-from facilitator.planner.questions import HEADING, LOOK, SCRIPTED, Batch, Question
+from facilitator.planner.idea import Statement
+from facilitator.planner.questions import HEADING, SCRIPTED, Batch, Question
+from facilitator.planner.talk import (
+    LEAVE,
+    LETTERS,
+    OURS,
+    Best,
+    How,
+    Said,
+    applies,
+    leaves_details,
+    suggestion,
+    taken,
+    understood,
+)  # fmt: skip
+from facilitator.planner.wording import LOOK
 
 WIDTH = 92
-LETTERS = "abcd"
 
 
-def _lines(text: str, first: str = "", then: str | None = None) -> list[str]:
+def lines_of(text: str, first: str = "", then: str | None = None) -> list[str]:
     after = " " * len(first) if then is None else then
     return wrap(
         text, WIDTH, initial_indent=first, subsequent_indent=after, break_on_hyphens=False
     ) or [first.rstrip()]
 
 
-def _shown_question(one: Question, batch: Batch) -> list[str]:
+def banner(model: str, what: str) -> list[str]:
+    if not model.startswith(SCRIPTED):
+        return []
+    text = (
+        "SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to "
+        f"show how {what} looks and works. It says nothing about how good a real model would be."
+    )
+    return [*lines_of(text), ""]
+
+
+def number(id: str) -> str:
+    """Q3 is question 3. The others were never put to the owner and have no number."""
+    return f"question {id[1:]}" if id.startswith("Q") else "one that we don't ask"
+
+
+def letters(options: Sequence[int]) -> str:
+    return " or ".join(LETTERS[n - 1] for n in options)
+
+
+def source(one: Statement) -> str:
+    if not one.asked:
+        return f"You wrote ({one.source}): "
+    who = "We suggested" if one.whose == "suggestion" else "You answered"
+    return f"{who} ({number(one.source)}): "
+
+
+def _suggested(best: Best, start: str = "We suggest") -> str:
+    text = f"{start} {LETTERS[best.option - 1]}. {best.reason}"
+    if best.simpler:
+        text += f" This is much more work to build. The simpler way is {LETTERS[best.simpler - 1]}."
+    return text
+
+
+def _checks(asked: Question) -> list[str]:
+    """What an option or its reason promises, and the test that would show it."""
+    lines: list[str] = []
+    for one in sorted(asked.promises, key=lambda one: one.option):
+        letter = LETTERS[one.option - 1]
+        if one.test:
+            text = f"Promised by {letter}, so we test it: {one.line} The test: {one.test}"
+        else:
+            text = f"Promised by {letter}, but NOT CHECKED, as we have no test for it: {one.line}"
+        lines += lines_of(text, "   ! ")
+    return lines
+
+
+def shown_question(
+    one: Question, before: Sequence[Statement], said: Mapping[str, Said] | None = None
+) -> list[str]:
+    """`said` holds the answers so far. Then only the suggestion that holds now is shown."""
     lines = [f"{one.id[1:]}. {HEADING[one.kind]}", ""]
-    for number in dict.fromkeys(quote.sentence for quote in one.about):
-        lines += _lines(f'"{batch.idea[number - 1]}"', f"   You wrote ({number}): ")
+    by = {statement.source: statement for statement in before}
+    for place in dict.fromkeys(quote.source for quote in one.about):
+        lines += lines_of(f'"{by[place].words}"', f"   {source(by[place])}")
     if one.about:
         lines.append("")
-    if one.only_if:
-        answers = " or ".join(LETTERS[n - 1] for n in one.only_if.options)
-        lines += _lines(
-            f"(Only if you answer {answers} to question {one.only_if.question[1:]}.)", "   "
-        )
-    lines += [*_lines(one.text, "   "), ""]
+    if one.only_if and said is None:
+        after = f"(Only if you answer {letters(one.only_if.options)} to "
+        lines += lines_of(f"{after}{number(one.only_if.question)}.)", "   ")
+    lines += [*lines_of(one.text, "   "), ""]
     for n, option in enumerate(one.options, 1):
-        lines += _lines(option, f"     {LETTERS[n - 1]}) ")
+        lines += lines_of(option, f"     {LETTERS[n - 1]}) ")
     lines.append("")
-    if one.suggested is None:
-        lines += _lines(f"We suggest nothing here. {one.reason}", "   ")
+    best = suggestion(one, said or {})
+    if best is None:
+        lines += lines_of(f"We suggest nothing here. {one.reason}", "   ")
+    elif best.because_of:
+        start = f"Because of your answer to {number(best.because_of)}, we now suggest"
+        lines += lines_of(_suggested(best, start), "   ")
     else:
-        lines += _lines(f"We suggest {LETTERS[one.suggested - 1]}. {one.reason}", "   ")
+        lines += lines_of(_suggested(best), "   ")
+    for other in one.instead if said is None else ():
+        start = f"If you answer {letters(other.options)} to {number(other.question)}, we suggest"
+        changed = Best(other.suggested, other.reason, other.simpler, "")
+        lines += lines_of(_suggested(changed, start), "   ")
+    lines += _checks(one)
     return [*lines, ""]
 
 
 def page(batch: Batch) -> str:
     """The whole batch as the owner reads it, before answering anything."""
-    lines: list[str] = []
-    if batch.model.startswith(SCRIPTED):
-        lines += [
-            *_lines(
-                "SCRIPTED EXAMPLE. No model has read this idea. The replies were written "
-                "beforehand, to show how the page looks and works. It says nothing about how good "
-                "a real model's questions would be."
-            ),
-            "",
-        ]
-    lines += ["YOUR IDEA, SENTENCE BY SENTENCE", ""]
-    for n, one in enumerate(batch.idea, 1):
-        lines += _lines(one, f"{n:>4}  ")
-    lines.append("")
+    lines = banner(batch.model, "the page")
+    idea = [one for one in batch.said if not one.asked]
+    weighty = [one for one in batch.questions if not one.detail]
+    details = [one for one in batch.questions if one.detail]
     many = len(batch.questions)
-    if not many:
-        lines += _lines("We have no question. That does not prove that nothing is open.")
+    if batch.second:
+        lines += [f"A SECOND AND LAST BATCH: {many} QUESTION{'S' * (many != 1)}", ""]
+        lines += lines_of("We went over all your answers together. This is what they bring up.")
         lines.append("")
     else:
-        lines += [f"{many} QUESTION{'S' * (many != 1)}, THE WEIGHTIEST FIRST", ""]
-        lines += _lines(
-            'For each one, type a letter or your own words. Type "any" if you don\'t mind, or '
-            '"later" to leave it open. Pressing Enter is no answer, and nothing is taken as a yes.'
-        )
+        lines += ["YOUR IDEA, SENTENCE BY SENTENCE", ""]
+        for one in idea:
+            lines += lines_of(one.words, f"{one.source:>4}  ")
+        lines.append("")
+        if many:
+            lines += [f"{many} QUESTION{'S' * (many != 1)}", ""]
+            lines += lines_of(
+                'For each one, type a letter or your own words. Type "any" if you don\'t mind, or '
+                '"later" to leave it open. Pressing Enter is no answer, and nothing is taken as a '
+                "yes."
+            )
+        else:
+            lines += lines_of("We have no question. That does not prove that nothing is open.")
         lines.append("")
     if batch.too_early:
-        lines += _lines(
-            "Your idea still leaves the most basic things open, so we only ask about those. A few "
-            "more sentences from you would help more than any question of ours: what does a normal "
-            "use look like, from start to end?"
+        lines += lines_of(
+            "Your idea still leaves the most basic things open, so we only ask about those now. "
+            "Once you have answered, we ask about the details in a second batch."
         )
         lines.append("")
-    for question in batch.questions:
-        lines += _shown_question(question, batch)
-    contradictions = any(one.kind == "contradiction" for one in batch.questions)
-    looked = LOOK["contradiction"][0] not in batch.not_looked
+    if details:
+        lines += [f"--- {len(weighty)} that change{'s' * (len(weighty) == 1)} the plan ---", ""]
+    for question in weighty:
+        lines += shown_question(question, batch.said)
+    if details:
+        lines += [f"--- {len(details)} detail{'s' * (len(details) != 1)} ---", ""]
+        lines += lines_of(
+            f'Each changes one small part. You can type "{LEAVE}". They then stand in the charter '
+            "as our suggestions, and you still sign them."
+        )
+        lines.append("")
+    for question in details:
+        lines += shown_question(question, batch.said)
     lines += ["WHAT WE DID NOT ASK", ""]
-    if looked and not contradictions:
-        lines += _lines("We looked for contradictions in your text and found none.", "  - ")
-    for one_said in batch.answered:
-        lines += _lines(f"{one_said.text} You already wrote: {one_said.why}", "  - ")
-    for one_folded in batch.folded:
-        same = f"question {one_folded.why[1:]}" if one_folded.why else "one that is answered"
-        lines += _lines(f"{one_folded.text} It is the same decision as {same}.", "  - ")
-    for left in batch.later:
-        assert left.suggested is not None  # noqa: S101 - those without one are still open
-        lines += _lines(
-            f"No room for: {left.text} We would take: {left.options[left.suggested - 1]} "
-            "You will see it again in the charter, marked as our suggestion.",
-            "  - ",
-        )
-    for open_thing in batch.still_open:
-        lines += _lines(f"Still open, and we have no good question for it: {open_thing}.", "  - ")
-    if batch.too_early:
-        listed = ", ".join(batch.too_early)
-        lines += _lines(f"Too early to look for, as it depends on your answers: {listed}.", "  - ")
-    for thing in batch.not_looked:
-        lines += _lines(f"The model gave no usable reply, so we did not look for: {thing}.", "  - ")
-    for thrown in batch.thrown_out:
-        lines += _lines(f"Thrown out: {thrown.text} The reason: {thrown.why}.", "  - ")
-    if lines[-1] == "":
-        lines += ["  - Nothing."]
+    lines += _not_asked(batch) or ["  - Nothing."]
     return "\n".join(line.rstrip() for line in lines) + "\n"
 
 
-How = Literal["option", "own words", "any", "later", "does not apply"]
+def _not_asked(batch: Batch) -> list[str]:
+    lines: list[str] = []
 
+    def add(text: str) -> None:
+        lines.extend(lines_of(text, "  - "))
 
-class Said(Part):
-    """The owner's answer to one question."""
-
-    question: str
-    how: How
-    option: int | None = None
-    words: str = ""
-
-
-def understood(question: Question, typed: str) -> Said | str:
-    """What an answer means, or what to say to the owner if it means nothing."""
-    said = shown(typed).strip()
-    word = said.casefold().rstrip(").")
-    if not said:
-        return 'Enter is no answer. To leave it open, type "later".'
-    if word == "any" and question.suggested is None:
-        return 'We have nothing to suggest here, so "any" settles nothing. Which one is it?'
-    if word in ("any", "later"):
-        return Said(question=question.id, how="any" if word == "any" else "later")
-    if len(word) == 1 and word.isalpha():
-        number = LETTERS.find(word) + 1
-        if 1 <= number <= len(question.options):
-            return Said(
-                question=question.id,
-                how="option",
-                option=number,
-                words=question.options[number - 1],
+    kinds = {one.kind for one in batch.questions}
+    looked = "clash" if batch.second else "contradiction"
+    if LOOK[looked][0] not in batch.not_looked and looked not in kinds:
+        add(f"We looked for {LOOK[looked][0]} and found none.")
+    text = {one.id: one.text for one in (*batch.questions, *batch.later, *batch.waiting)}
+    for clash in batch.unfit:
+        which = " / ".join(text[id] for id in clash.questions)
+        add(f"OUR SUGGESTIONS DON'T FIT TOGETHER HERE: {which} The reason: {clash.why}")
+    for said in batch.answered:
+        add(f"{said.text} You already said: {said.why}")
+    for folded in batch.folded:
+        same = number(folded.why) if folded.why else "one that is answered"
+        add(f"{folded.text} It is the same decision as {same}.")
+    for left in batch.later:
+        best = suggestion(left, {})
+        if best:
+            add(
+                f"No room for: {left.text} We would take: {left.options[best.option - 1]} "
+                "You will see it again in the charter, marked as our suggestion."
             )
-        last = LETTERS[len(question.options) - 1]
-        return f"There is no answer {word}. The letters go from a to {last}."
-    if word in ("yes", "y", "no", "ok", "okay", "sure"):
-        return f'"{said}" does not say which answer you mean. Type its letter, or your own words.'
-    return Said(question=question.id, how="own words", words=said)
+    for wait in batch.waiting:
+        sides = " / ".join(f'"{quote.words}"' for quote in wait.about)
+        then = "You can't sign before it is settled" if batch.second else "We ask it next"
+        add(f"No room yet for this, which only you can answer: {sides} {then}.")
+    for thing in batch.still_open:
+        add(f"Still open, and we have no good question for it: {thing}.")
+    if batch.too_early:
+        add(f"For the second batch, once we know your answers: {', '.join(batch.too_early)}.")
+    for thing in batch.not_looked:
+        add(f"The model gave no usable reply, so we did not look for: {thing}.")
+    for thrown in batch.thrown_out:
+        add(f"Thrown out: {thrown.text} The reason: {thrown.why}.")
+    return lines
 
 
-def applies(question: Question, said: Mapping[str, Said]) -> bool:
-    """Does an earlier answer leave this question without a point? In doubt it is asked."""
-    if question.only_if is None:
-        return True
-    before = said.get(question.only_if.question)
-    if before is None or before.how in ("own words", "any", "later"):
-        return True
-    return before.how == "option" and before.option in question.only_if.options
+def _ours(one: Question, how: How, said: Mapping[str, Said], tell: Callable[[str], None]) -> Said:
+    made = taken(one, how, said)
+    tell(f"Question {one.id[1:]}: we take {LETTERS[(made.option or 1) - 1]}. {made.words}")
+    return made
 
 
-def answer(batch: Batch, ask_owner: Callable[[str], str]) -> tuple[Said, ...]:
-    """Take the owner's answers, one by one. `ask_owner` has to reach a person."""
-    said: dict[str, Said] = {}
+def answer(
+    batch: Batch,
+    ask_owner: Callable[[str], str],
+    before: Sequence[Said] = (),
+    tell: Callable[[str], None] = print,
+) -> tuple[Said, ...]:
+    """Take the owner's answers, one by one. `ask_owner` has to reach a person.
+
+    Answers in `before` stay as they are. Only what they left to us follows a changed suggestion,
+    and only a question that had no point before is asked now, if it has one.
+    """
+    said = {one.question: one for one in before}
+    left_to_us = False
     for one in batch.questions:
+        old = said.pop(one.id, None)
         if not applies(one, said):
             said[one.id] = Said(question=one.id, how="does not apply")
+            if old is None or old.how != "does not apply":
+                tell(f"Question {one.id[1:]} has no point after your answers, so we skip it.\n")
             continue
-        heard: Said | str = ""
-        while isinstance(heard, str):
-            if heard:
-                print(heard)
-            heard = understood(one, ask_owner(f"{one.id[1:]}. {one.text} "))
-        said[one.id] = heard
+        if old and old.how != "does not apply":
+            said[one.id] = taken(one, old.how, said) if old.how in OURS else old
+            continue
+        if one.detail and left_to_us:
+            said[one.id] = _ours(one, "details", said, tell)
+            continue
+        tell("\n".join(shown_question(one, batch.said, said)))
+        while one.id not in said:
+            typed = ask_owner(f"Your answer to question {one.id[1:]}: ")
+            if leaves_details(typed):
+                left_to_us = True
+                if one.detail:
+                    said[one.id] = _ours(one, "details", said, tell)
+                else:
+                    tell("Noted for the details. This one changes the plan, so please answer it.")
+                continue
+            heard = understood(one, typed, said)
+            if isinstance(heard, str):
+                tell(heard)
+            elif heard.how == "any":
+                said[one.id] = _ours(one, "any", said, tell)
+            else:
+                said[one.id] = heard
+        tell("")
     return tuple(said.values())

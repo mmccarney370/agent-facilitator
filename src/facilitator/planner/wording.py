@@ -1,0 +1,270 @@
+"""What the planner asks a model, and the form that each reply has to have.
+
+A model only ever proposes. What code makes of the replies is in the other modules.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+TEXT = {"type": "string"}
+NUMBER = {"type": "integer"}
+YES = {"type": "boolean"}
+NUMBERS = {"type": "array", "items": NUMBER}
+
+
+def row(required: dict[str, Any], **optional: Any) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {**required, **optional},
+        "required": list(required),
+    }
+
+
+def rows(title: str, **lists: dict[str, Any]) -> dict[str, Any]:
+    """`title` says what is asked for. A scripted model finds its reply by it."""
+    return {
+        "title": title,
+        "type": "object",
+        "properties": {key: {"type": "array", "items": item} for key, item in lists.items()},
+        "required": list(lists),
+    }
+
+
+QUOTE = row({"number": NUMBER, "words": TEXT})
+QUESTION = row(
+    {
+        "question": TEXT,
+        "options": {"type": "array", "items": TEXT},
+        "suggested": NUMBER,
+        "reason": TEXT,
+        "matters": {"type": "string", "enum": ["useless", "wrong", "comfort"]},
+        "detail": YES,
+        "about": {"type": "array", "items": QUOTE},
+    },
+    simpler=NUMBER,
+    only_if=row({"question": NUMBER, "options": NUMBERS}),
+)
+
+START = """Somebody wants a small program and has described it in their own words. They are no \
+programmer. Here is all that they said, numbered:
+
+{said}
+{open}
+"""
+
+FORM = """
+For each question give:
+- question: one plain question to that person, of at most 30 words, with one question mark at the \
+end. Use no technical word that they did not use.
+- options: 2 to 4 different answers that a sensible person could want, each of at most 25 words. \
+Each has to make sense by itself, in any order. Give an example with values where that makes it \
+clearer. Leave out "other".
+- suggested: the number of the option that serves this person and this idea best, counted from 1. \
+Never take one because it is easier to build.
+- simpler: only if your suggestion is much more work to build than another option that would still \
+be of use. Then give the number of that simpler one. They will see both.
+- reason: what your suggestion does for them, in at most 40 words. How easy it is to build is no \
+reason, and neither is "it is common". Do not name an option by its number or place, because the \
+order will change. Promise nothing that the program can't keep.
+- matters: "useless" if the program would be of no use to them with the wrong answer, "wrong" if \
+some of its results would be wrong, "comfort" if it would only be less pleasant to use.
+- detail: true if the answer changes only one small part, and could be changed later with little \
+work. False if it changes what has to be stored, how the parts fit together, or what is built.
+- about: the words of theirs that the question is about. Give the number that they stand under, \
+and up to 20 words copied exactly.
+- only_if: leave this out, unless the question makes sense only after a certain answer to one of \
+the questions that will already be asked. Then give the number of that question, and the numbers \
+of those answers.
+
+These questions will already be asked. Do not ask for the same decision again:
+{known}"""
+
+BASICS = (
+    START
+    + """Which number says each of these things?
+{basics}
+
+For each one give its name, the number that says it, and the words that say it, copied exactly. If \
+nothing says it, give 0 and no words. Do not guess: "it is clear from the context" means that \
+nothing says it."""
+)
+
+OPEN = (
+    START
+    + """They did not say these things:
+{basics}
+
+Write exactly one question about each, in that order, with its name. Word each one so that it \
+makes sense whatever they answer to the others."""
+    + FORM
+    + "\nWhere they said nothing that the question is about, leave `about` empty."
+)
+
+# What the model looks for, one thing at a time: the words that the owner sees, and the task.
+LOOK: dict[str, tuple[str, str]] = {
+    "contradiction": (
+        "sentences that contradict each other",
+        """Which of their sentences can't both hold? Look at each pair, and also inside single \
+sentences. Two sentences contradict each other if there is a case in which following one breaks \
+the other. An exception that they state themselves is no contradiction.
+
+Write one question about each contradiction. In `about`, quote both sides. Do not decide for them: \
+the options have to include each side. You may add one that keeps both, if there is a way. If \
+there is none, an empty list is a good answer.""",
+    ),
+    "clash": (
+        "answers that don't fit together",
+        """Some of these are their answers to our questions, or suggestions of ours that they left \
+to us. Do all of them fit together, and with what they wrote? Think each one through to the end: \
+what happens on the worst day, on another computer, after a year? Two things clash if following \
+one makes the other impossible, pointless or untrue. What is marked as settled was decided by a \
+later answer, so it does not clash with that answer.
+
+Write one question about each clash. In `about`, quote both sides, and at least one of them has to \
+be an answer. Do not decide for them: the options are the ways out. An empty list is a good answer \
+if there is none.""",
+    ),
+    "opened": (
+        "important questions that your answers raise",
+        """Do their answers raise a new question that nobody could ask before, and without which \
+the program would be of no use to them or give wrong results? Leave out everything that would only \
+be nice to know. An empty list is the usual answer.
+
+Write one question about each. In `about`, quote the answer that raises it.""",
+    ),
+    "vague": (
+        "words that can mean two things",
+        """Which words of theirs can be read in two ways that would lead to different programs? \
+Only list words where two sensible people would build different things. An empty list is a good \
+answer.
+
+Write one question about each. The options are the different readings, with an example of each.""",
+    ),
+    "missing": (
+        "cases that nobody mentioned",
+        """What would a programmer have to guess while building this? Think of what happens at the \
+edges: the first use, nothing there yet, two things at once, something entered wrongly, something \
+that changes later, something that can't be divided evenly, somebody who leaves. Only list a case \
+if it will really come up and if the answer changes what the program does. An empty list is a good \
+answer.
+
+Write one question about each. In `about`, quote the words that the case belongs to.""",
+    ),
+    "habit": (
+        "places where the usual way may not be yours",
+        """Where would most programmers simply do it the usual way, although this person may want \
+something else and would only notice afterwards? An empty list is a good answer.
+
+Write one question about each, with the usual way as one of the options. In `about`, quote the \
+words that it belongs to.""",
+    ),
+}
+
+MEND = (
+    START
+    + """These questions about it could not be used:
+
+{broken}
+
+Write each of them again without the fault that is named, in the same order. Keep what it asks."""
+    + FORM
+)
+
+SAME = """These questions to one person came from different readings of one text, so some may ask \
+for the same decision:
+
+{known}
+
+List the groups of numbers that ask for the same decision. Two questions ask for the same one only \
+if every answer to the first also answers the second. Leave out questions that stand alone."""
+
+ANSWERED = (
+    START
+    + """These questions are about to be asked:
+
+{listed}
+
+For each one, look whether they have already answered it. Give the number of the question, the \
+number of what answers it, and the words that do, copied exactly. The words have to settle it, and \
+not only be about the same thing. Leave out every question that is still open."""
+)
+
+FIT = (
+    START
+    + """These questions go to them together. Each has one suggested answer:
+
+{suggested}
+
+Somebody who takes all the suggestions has to get one good program. And each suggestion has to be \
+the one that serves them best, not the one that is easiest to build.
+
+- clashes: the groups of questions whose suggestions don't fit together, because one makes another \
+impossible or pointless. Say why in one plain sentence. Leave out the questions that fit.
+- better: a better suggestion, for a question whose suggestion clashes or doesn't serve them best. \
+Give the question, the number of the option, the reason, and `simpler` if there is a much simpler \
+one that would still be of use.
+- instead: where another answer to an earlier question changes what you would suggest later. Give \
+the later question, the earlier one (`after`), the numbers of those answers (`answers`), and what \
+you would then suggest, with the reason. Leave out the ones that change nothing.
+
+A reason has at most 40 words, says what it does for them, and names no option by its number."""
+)
+_SUGGEST = {"question": NUMBER, "suggested": NUMBER, "reason": TEXT}
+FIT_FORM = {
+    "clashes": row({"questions": NUMBERS, "why": TEXT}),
+    "better": row(_SUGGEST, simpler=NUMBER),
+    "instead": row({**_SUGGEST, "after": NUMBER, "answers": NUMBERS}, simpler=NUMBER),
+}
+
+PROMISES = """A person who is no programmer is about to read these sentences, and will believe \
+them:
+
+{listed}
+
+Which of them promise something that is only true if the program is built in a certain way, or if \
+the world is as we think? Examples are that nobody can read something, that nothing gets lost, or \
+that something works on another machine. A choice of what the program does is no promise. Go \
+through all of them, and look closest at those with a star: they use strong words.
+
+For each promise give its number, promise: true, and two more things. line: what is promised, as \
+one plain sentence that can be understood without the others. test: how somebody could see with \
+their own eyes whether it is kept, with values, given this, when that, then this. If there is no \
+way to see it, leave the test empty. For each sentence with a star that promises nothing, give its \
+number and promise: false."""
+PROMISES_FORM = {"sentences": row({"number": NUMBER, "promise": YES, "line": TEXT, "test": TEXT})}
+
+CHARTER = (
+    START
+    + """Write down what they ask for, as lines that they can sign one by one. The program will be \
+built from these lines alone, by somebody who sees nothing else.
+
+For each line give:
+- text: one plain sentence of at most 35 words that says one thing the program does, or never \
+does. Keep their exact numbers and names. Add nothing that they did not say. If an answer gives up \
+a part of what they wrote before, say in the line what is given up.
+- example: how they could see that it is met, with values: given this, when that, then this. At \
+most 45 words. Leave it empty if there is no way to see it.
+- from: everything that the line rests on. Give the number, and up to 20 words copied exactly from \
+it. For an answer, copy from the answer and not from the question.
+
+Each answer has to be in at least one line. What is marked as settled no longer counts by itself: \
+a line about it also has to rest on the answer that settled it. Skip what asks for nothing, such \
+as who they are or why they want it. Where several things make one rule, write one line and name \
+them all.
+
+These have a line already. Do not repeat them:
+{promised}"""
+)
+CHARTER_FORM = {
+    "lines": row({"text": TEXT, "example": TEXT, "from": {"type": "array", "items": QUOTE}})
+}
+
+ADDED = """Somebody is about to sign these lines as what they asked for. Under each one is what \
+they really said:
+
+{listed}
+
+Which lines say more than that, or something else? For each one give its number, and the words of \
+the line that go beyond, copied exactly from the line. Leave out the lines that add nothing."""
+ADDED_FORM = {"lines": row({"number": NUMBER, "words": TEXT})}

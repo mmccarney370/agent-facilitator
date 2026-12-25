@@ -1,19 +1,17 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
-how the page looks and works. It says nothing about how good a real model's questions would
-be.
+how the page looks and works. It says nothing about how good a real model would be.
 
 YOUR IDEA, SENTENCE BY SENTENCE
 
    1  I want something that helps me with my plants.
 
-5 QUESTIONS, THE WEIGHTIEST FIRST
+5 QUESTIONS
 
 For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
 leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 
-Your idea still leaves the most basic things open, so we only ask about those. A few more
-sentences from you would help more than any question of ours: what does a normal use look
-like, from start to end?
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
 
 1. Not said yet
 
@@ -25,9 +23,8 @@ like, from start to end?
      b) Remembering when each one needs water.
      c) Knowing what each one needs, such as light, soil and food.
 
-   We suggest b. This is only a guess, since you don't say. A small program is good at
-   counting days. To know what a plant needs, somebody would first have to collect correct
-   facts about each kind.
+   We suggest b. This is only a guess, since you don't say. It is what goes wrong for most
+   people: a plant dies because it was forgotten.
 
 2. Not said yet
 
@@ -37,8 +34,16 @@ like, from start to end?
      b) Nowhere in particular. It sends you a message when something is due.
      c) On your computer. You open it yourself, and it can't remind you while it is closed.
 
-   We suggest c. It is the smallest thing to build, and needs no account and no service that
-   always runs. If being reminded is the whole point for you, this is the wrong one.
+   We suggest a. If forgetting is the trouble, it has to come to you. A program that waits
+   until you open it is forgotten like the plants. This is much more work to build. The
+   simpler way is c.
+   If you answer a or c to question 1, we suggest c. Then nothing has to remind you, and a
+   large screen is better for looking things up and comparing.
+   ! Promised by a, so we test it: The reminder also comes while the program is closed. The
+     test: A plant is due at 9:00 and the program is closed. At 9:00 the phone shows a
+     reminder with its name.
+   ! Promised by b, so we test it: The message also comes while nothing is open. The test: A
+     plant is due at 9:00 and nothing is open. At 9:00 a message with its name arrives.
 
 3. Not said yet
 
@@ -61,6 +66,8 @@ like, from start to end?
 
    We suggest c. On most days you want to know quickly whether there is anything to do. The
    full list can be one step further.
+   If you answer a or c to question 1, we suggest a. You want to look at your plants then,
+   and not at a list of things to do.
 
 5. Not said yet
 
@@ -73,6 +80,6 @@ like, from start to end?
 
 WHAT WE DID NOT ASK
 
-  - We looked for contradictions in your text and found none.
-  - Too early to look for, as it depends on your answers: words that can mean two things,
-    cases that nobody mentioned, places where the usual way may not be yours.
+  - We looked for sentences that contradict each other and found none.
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

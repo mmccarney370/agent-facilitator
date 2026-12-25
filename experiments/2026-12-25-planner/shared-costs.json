@@ -1,0 +1,668 @@
+{
+ "idea": "I want a small program for when a group of friends goes away together. We write down who paid for what, and at the end it tells us who has to pay whom.\n\nUsually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine. Now and then we get an amount wrong and have to correct it or delete the whole thing. If somebody joins later, they shouldn't pay for what came before. On some trips we pay in two currencies, and we agree on one rate for the whole trip. There should be as few payments as possible at the end.\n\nI want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
+ "replies": {
+  "basics": {
+   "basics": [
+    {
+     "name": "purpose",
+     "words": "at the end it tells us who has to pay whom"
+    },
+    {
+     "name": "people",
+     "words": "a group of friends"
+    },
+    {
+     "name": "input",
+     "words": "We write down who paid for what"
+    },
+    {
+     "name": "output",
+     "words": "who has to pay whom"
+    },
+    {
+     "name": "place",
+     "words": "in the terminal on my laptop"
+    }
+   ]
+  },
+  "open": {
+   "questions": [
+    {
+     "name": "memory",
+     "question": "What should still be there when you close the program and open it again?",
+     "options": [
+      "All your trips, each one apart from the others.",
+      "Only the trip you are on. A new trip replaces the old one.",
+      "Nothing. You enter everything in one go at the end."
+     ],
+     "suggested": 1,
+     "reason": "You write costs down during the trip, so they have to be kept. With each trip apart, you can look up an old one while a new one is running.",
+     "matters": "useless",
+     "detail": false,
+     "about": []
+    }
+   ]
+  },
+  "vague": {
+   "questions": [
+    {
+     "question": "Dan joins on Wednesday. On Thursday you write down Tuesday's dinner. Does Dan pay a part of it?",
+     "options": [
+      "No. What counts is the day of the dinner, so every cost needs a date.",
+      "Yes. What counts is when you write it down."
+     ],
+     "suggested": 1,
+     "reason": "People often write costs down a day late. Without the date, Dan would pay for a dinner that Dan wasn't at, which you ruled out.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "what came before"
+      }
+     ]
+    },
+    {
+     "question": "When a cost isn't shared equally, how do you want to say who pays what?",
+     "options": [
+      "You only name who is left out. They pay nothing, and the others pay the same.",
+      "You can also give parts of different sizes. Example: Ana pays two parts, Ben one.",
+      "You can also give exact amounts. Example: Ana pays 30, Ben pays 10."
+     ],
+     "suggested": 1,
+     "reason": "Leaving somebody out is the only case you mention. It is quick to type, and there is less to get wrong.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "sometimes somebody is left out"
+      }
+     ]
+    },
+    {
+     "question": "May the list tell you to pay somebody you never shared a cost with, if that saves a payment?",
+     "options": [
+      "Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana pays Carla 10.",
+      "No. Everybody only pays people they shared a cost with, even if that takes more payments."
+     ],
+     "suggested": 1,
+     "reason": "You ask for as few payments as possible, and this is how payments are saved. Everybody still pays exactly what they owe.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "as few payments as possible"
+      }
+     ]
+    },
+    {
+     "question": "In which currency should the list at the end be?",
+     "options": [
+      "In one main currency, which you choose when the trip starts.",
+      "In both, with a separate list for each currency."
+     ],
+     "suggested": 1,
+     "reason": "Two lists would mean more payments, and you want as few as possible. You already agree on a rate, so one currency is enough.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "we pay in two currencies"
+      }
+     ]
+    }
+   ]
+  },
+  "missing": {
+   "questions": [
+    {
+     "question": "Three people share 10.00. That is 3.33 each, and one cent is left. Who pays it?",
+     "options": [
+      "The person who paid the bill.",
+      "Whoever comes first in the list of names.",
+      "Somebody else each time, so that it evens out over the trip."
+     ],
+     "suggested": 1,
+     "reason": "It is easy to check by hand, and the others all pay the same.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "everybody shares a cost equally"
+      }
+     ]
+    },
+    {
+     "question": "Ben gives Ana 50 back in cash during the trip. Should you be able to write that down?",
+     "options": [
+      "Yes, and the list at the end takes it into account.",
+      "No. Nobody pays anything back before the end."
+     ],
+     "suggested": 1,
+     "reason": "Without it, the list would ask Ben for the same 50 again.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "at the end it tells us who has to pay whom"
+      }
+     ]
+    },
+    {
+     "question": "What happens if somebody goes home early?",
+     "options": [
+      "From that day on they share no new costs. What they owe so far stays.",
+      "Nothing special. You leave them out of each cost by hand."
+     ],
+     "suggested": 1,
+     "reason": "It is the same rule as for joining later, only the other way round, so you don't have to think of it at every cost.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "somebody joins later"
+      }
+     ]
+    },
+    {
+     "question": "Halfway through the trip you agree on a new rate. What happens to the costs you already wrote down?",
+     "options": [
+      "They are worked out again with the new rate.",
+      "They keep the old rate. Only new costs get the new one."
+     ],
+     "suggested": 1,
+     "reason": "You want one rate for the whole trip. If old costs kept theirs, there would be two.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "one rate for the whole trip"
+      }
+     ]
+    },
+    {
+     "question": "Who gets the cent that is left over when an amount can't be divided evenly?",
+     "options": [
+      "The person who paid.",
+      "The first in the list."
+     ],
+     "suggested": 1,
+     "reason": "It is the simplest rule to explain to the group.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "shares a cost equally"
+      }
+     ]
+    },
+    {
+     "question": "How should amounts in dollars be rounded?",
+     "options": [
+      "To the cent.",
+      "To the full dollar."
+     ],
+     "suggested": 1,
+     "reason": "Friends can pay each other cents when they send money by phone.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "we pay in euros and dollars"
+      }
+     ],
+     "invented": true
+    }
+   ]
+  },
+  "mend missing": {
+   "questions": [
+    {
+     "question": "How should amounts in dollars be rounded?",
+     "options": [
+      "To the cent.",
+      "To the full dollar."
+     ],
+     "suggested": 1,
+     "reason": "Friends can pay each other cents when they send money by phone.",
+     "matters": "wrong",
+     "detail": true,
+     "about": [
+      {
+       "words": "in euros and dollars"
+      }
+     ],
+     "invented": true
+    }
+   ]
+  },
+  "habit": {
+   "questions": [
+    {
+     "question": "You delete a cost. Should the others still be able to see that it was there?",
+     "options": [
+      "Yes. It stays in the list, marked as deleted, and no longer counts.",
+      "No. It is gone, as if it had never been written down."
+     ],
+     "suggested": 1,
+     "reason": "It is about money between friends. If a cost just disappeared, somebody might wonder why the sum has changed.",
+     "matters": "comfort",
+     "detail": true,
+     "about": [
+      {
+       "words": "delete the whole thing"
+      }
+     ]
+    },
+    {
+     "question": "How do you want to enter a cost?",
+     "options": [
+      "The program asks for one thing after the other: who paid, how much, for what, who shares it.",
+      "You type it all in one line. Example: Ana 45 wine, without Ben."
+     ],
+     "suggested": 1,
+     "reason": "You use it a few times a year, and this way there is no format to remember. It takes a little longer for each cost.",
+     "matters": "comfort",
+     "detail": true,
+     "about": [
+      {
+       "words": "We write down who paid for what"
+      }
+     ]
+    },
+    {
+     "question": "Should it also work on a phone?",
+     "options": [
+      "No, only on your laptop.",
+      "Yes, on both."
+     ],
+     "suggested": 1,
+     "reason": "One place is enough if one of you writes everything down.",
+     "matters": "comfort",
+     "detail": true,
+     "about": [
+      {
+       "words": "goes away together"
+      }
+     ]
+    }
+   ]
+  },
+  "same": {
+   "groups": [
+    [
+     "Three people share 10.00.",
+     "Who gets the cent"
+    ]
+   ]
+  },
+  "said": {
+   "answers": [
+    {
+     "question": "Should it also work on a phone?",
+     "words": "in the terminal on my laptop"
+    }
+   ]
+  },
+  "promises": {
+   "sentences": [
+    {
+     "sentence": "If the difference were just split, a wrong amount could slip through",
+     "promise": false
+    }
+   ]
+  },
+  "opened": {
+   "questions": [
+    {
+     "question": "You type exact amounts, and they don't add up to the bill. What should happen?",
+     "options": [
+      "It saves nothing and says how much is missing or too much.",
+      "It splits the difference equally among those who share the cost."
+     ],
+     "suggested": 1,
+     "reason": "A typing mistake shows at once. If the difference were just split, a wrong amount could slip through and nobody would know why.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "exact amounts"
+      }
+     ]
+    }
+   ]
+  },
+  "charter": {
+   "lines": [
+    {
+     "text": "You write down each cost: who paid, how much, and for what.",
+     "example": "You enter that Ana paid 30.00 for dinner. The list of costs then shows Ana, 30.00 and dinner.",
+     "from": [
+      {
+       "words": "We write down who paid for what"
+      }
+     ]
+    },
+    {
+     "text": "At the end it shows who has to pay whom, and how much.",
+     "example": "Ana pays 30.00 for Ana, Ben and Carla, and nobody pays anything else. Then it shows: Ben pays Ana 10.00, Carla pays Ana 10.00.",
+     "from": [
+      {
+       "words": "at the end it tells us who has to pay whom"
+      }
+     ]
+    },
+    {
+     "text": "If nothing else is said, everybody on the trip pays the same part of a cost.",
+     "example": "Ana pays 40.00 for four people. Then each part is 10.00.",
+     "from": [
+      {
+       "words": "Usually everybody shares a cost equally"
+      }
+     ]
+    },
+    {
+     "text": "For each cost you can name who is left out. They pay nothing for it, and the others pay the same.",
+     "example": "Ana pays 20.00 for wine for Ana, Ben and Carla, and Carla is left out. Then Ben owes Ana 10.00 and Carla owes nothing.",
+     "from": [
+      {
+       "words": "You only name who is left out. They pay nothing, and the others pay the same."
+      },
+      {
+       "words": "sometimes somebody is left out"
+      }
+     ]
+    },
+    {
+     "text": "For each cost you can name who is left out. They pay nothing for it.",
+     "example": "Ana pays 20.00 for wine for Ana, Ben and Carla, and Carla is left out. Then Ben owes Ana 10.00 and Carla owes nothing.",
+     "from": [
+      {
+       "words": "sometimes somebody is left out"
+      }
+     ],
+     "unless": [
+      "You only name who is left out. They pay nothing, and the others pay the same."
+     ]
+    },
+    {
+     "text": "For a cost you can give parts of different sizes.",
+     "example": "Ana pays 90.00, and takes two parts while Ben takes one. Then Ben owes Ana 30.00.",
+     "from": [
+      {
+       "words": "You can also give parts of different sizes. Example: Ana pays two parts, Ben one."
+      }
+     ]
+    },
+    {
+     "text": "For a cost you can type the exact amount that each person pays.",
+     "example": "Ana pays 100.00 for rooms: 40.00 for Ana and 60.00 for Ben. Then Ben owes Ana 60.00.",
+     "from": [
+      {
+       "words": "exact amounts"
+      }
+     ]
+    },
+    {
+     "text": "If exact amounts don't add up to the bill, it saves nothing and says how much is missing or too much.",
+     "example": "The bill is 100.00, and the amounts you type add up to 95.00. Then it says that 5.00 is missing, and the list of costs is as it was before.",
+     "from": [
+      {
+       "words": "It saves nothing and says how much is missing or too much."
+      }
+     ]
+    },
+    {
+     "text": "If exact amounts don't add up to the bill, it splits the difference equally among those who share the cost.",
+     "example": "The bill is 100.00, and you type 45.00 for Ana and 50.00 for Ben. Then Ana's part is 47.50 and Ben's is 52.50.",
+     "from": [
+      {
+       "words": "It splits the difference equally among those who share the cost."
+      }
+     ]
+    },
+    {
+     "text": "You can correct the amount of a cost.",
+     "example": "Ana's 30.00 for three people should have been 36.00. After the correction, Ben and Carla owe Ana 12.00 each.",
+     "from": [
+      {
+       "words": "get an amount wrong and have to correct it"
+      }
+     ]
+    },
+    {
+     "text": "You can delete a cost. It stays in the list, marked as deleted, and no longer counts.",
+     "example": "Ana's 30.00 is the only cost, and you delete it. Then nobody owes anything, and the list shows the cost marked as deleted.",
+     "from": [
+      {
+       "words": "delete the whole thing"
+      },
+      {
+       "words": "Yes. It stays in the list, marked as deleted, and no longer counts."
+      }
+     ]
+    },
+    {
+     "text": "You can delete a cost. It is then gone from the list and no longer counts.",
+     "example": "Ana's 30.00 is the only cost, and you delete it. Then nobody owes anything, and the list of costs is empty.",
+     "from": [
+      {
+       "words": "delete the whole thing"
+      },
+      {
+       "words": "No. It is gone, as if it had never been written down."
+      }
+     ]
+    },
+    {
+     "text": "Every cost has a date. Whoever joins later pays nothing for costs from before the day they joined.",
+     "example": "Dan joins on Wednesday. On Thursday you enter Tuesday's dinner, 30.00 for everybody. Then Dan pays nothing for it.",
+     "from": [
+      {
+       "words": "they shouldn't pay for what came before"
+      },
+      {
+       "words": "No. What counts is the day of the dinner, so every cost needs a date."
+      }
+     ]
+    },
+    {
+     "text": "Whoever joins later pays nothing for costs that were written down before they joined.",
+     "example": "You enter a dinner on Tuesday, and Dan joins on Wednesday. Then Dan pays nothing for it.",
+     "from": [
+      {
+       "words": "they shouldn't pay for what came before"
+      },
+      {
+       "words": "Yes. What counts is when you write it down."
+      }
+     ]
+    },
+    {
+     "text": "A trip can have two currencies, with one rate for the whole trip.",
+     "example": "The rate is 0.90 euros for a dollar. A cost of 100.00 dollars then counts as 90.00 euros.",
+     "from": [
+      {
+       "words": "we agree on one rate for the whole trip"
+      }
+     ]
+    },
+    {
+     "text": "The list at the end is in one main currency, which you choose when the trip starts.",
+     "example": "The main currency is the euro and the rate is 0.90. Ana pays 100.00 dollars for Ana and Ben. Then it shows: Ben pays Ana 45.00 euros.",
+     "from": [
+      {
+       "words": "In one main currency, which you choose when the trip starts."
+      }
+     ]
+    },
+    {
+     "text": "The list at the end is in both currencies, with a separate list for each.",
+     "example": "Ben owes Ana 10.00 euros and 20.00 dollars. Then there are two lists, one with 10.00 euros and one with 20.00 dollars.",
+     "from": [
+      {
+       "words": "In both, with a separate list for each currency."
+      }
+     ]
+    },
+    {
+     "text": "The list at the end has as few payments as possible, also if somebody then pays a person they never shared a cost with.",
+     "example": "Ana owes Ben 10.00, and Ben owes Carla 10.00. Then it shows one payment: Ana pays Carla 10.00.",
+     "from": [
+      {
+       "words": "as few payments as possible"
+      },
+      {
+       "words": "Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana pays Carla 10."
+      }
+     ]
+    },
+    {
+     "text": "The list at the end has as few payments as possible, but everybody only pays people they shared a cost with.",
+     "example": "Ana owes Ben 10.00, and Ben owes Carla 10.00. Then it shows both payments.",
+     "from": [
+      {
+       "words": "as few payments as possible"
+      },
+      {
+       "words": "No. Everybody only pays people they shared a cost with, even if that takes more payments."
+      }
+     ]
+    },
+    {
+     "text": "If an amount can't be divided evenly, the person who paid the bill pays the cents that are left.",
+     "example": "Ana pays 10.00 for Ana, Ben and Carla. Then Ben and Carla owe Ana 3.33 each, and Ana's own part is 3.34.",
+     "from": [
+      {
+       "words": "The person who paid the bill."
+      }
+     ]
+    },
+    {
+     "text": "If an amount can't be divided evenly, whoever comes first in the list of names pays the cents that are left.",
+     "example": "Ben pays 10.00 for Ana, Ben and Carla. Then Ana owes Ben 3.34, and Carla owes Ben 3.33.",
+     "from": [
+      {
+       "words": "Whoever comes first in the list of names."
+      }
+     ]
+    },
+    {
+     "text": "If an amount can't be divided evenly, somebody else pays the cent that is left each time.",
+     "example": "Ana pays 10.00 for three people three times. Then each of them has paid the extra cent once.",
+     "from": [
+      {
+       "words": "Somebody else each time, so that it evens out over the trip."
+      }
+     ]
+    },
+    {
+     "text": "You can write down that somebody paid something back, and the list at the end takes it into account.",
+     "example": "Ben owes Ana 80.00 and gives 50.00 back. Then it shows: Ben pays Ana 30.00.",
+     "from": [
+      {
+       "words": "Yes, and the list at the end takes it into account."
+      }
+     ]
+    },
+    {
+     "text": "If somebody goes home early, they share no costs from later days. What they owe so far stays.",
+     "example": "Ben goes home on Thursday and owes Ana 10.00. On Friday Ana pays 20.00 for everybody. Then Ben still owes 10.00.",
+     "from": [
+      {
+       "words": "From that day on they share no new costs. What they owe so far stays."
+      }
+     ]
+    },
+    {
+     "text": "If you change the rate, all costs of the trip are worked out again with the new one.",
+     "example": "You change the rate from 0.90 to 0.95. Then an older cost of 100.00 dollars counts as 95.00 euros.",
+     "from": [
+      {
+       "words": "They are worked out again with the new rate."
+      }
+     ]
+    },
+    {
+     "text": "If you change the rate, costs that are already written down keep the old one.",
+     "example": "You change the rate from 0.90 to 0.95. Then an older cost of 100.00 dollars still counts as 90.00 euros.",
+     "from": [
+      {
+       "words": "They keep the old rate. Only new costs get the new one."
+      }
+     ]
+    },
+    {
+     "text": "It keeps all your trips, each one apart from the others, also after you close it.",
+     "example": "You enter costs for Rome and for Oslo, close the program and open it again. Both trips are there, and no cost of one shows up in the other.",
+     "from": [
+      {
+       "words": "All your trips, each one apart from the others."
+      }
+     ]
+    },
+    {
+     "text": "It keeps the trip you are on, also after you close it. A new trip replaces the old one.",
+     "example": "You enter costs for Rome, close the program and open it again. They are all there. After you start a trip to Oslo, they are gone.",
+     "from": [
+      {
+       "words": "Only the trip you are on. A new trip replaces the old one."
+      }
+     ]
+    },
+    {
+     "text": "When you enter a cost, it asks for one thing after the other: who paid, how much, for what, who shares it.",
+     "example": "You choose to enter a cost. It asks who paid, and after your answer it asks how much.",
+     "from": [
+      {
+       "words": "The program asks for one thing after the other: who paid, how much, for what, who shares it."
+      }
+     ]
+    },
+    {
+     "text": "You enter a cost in one line.",
+     "example": "You type: Ana 45 wine, without Ben. The list of costs then shows 45.00 from Ana for wine, and Ben has no part in it.",
+     "from": [
+      {
+       "words": "You type it all in one line. Example: Ana 45 wine, without Ben."
+      }
+     ]
+    },
+    {
+     "text": "You use it in the terminal on your laptop, and start it with one command.",
+     "example": "You type its name in the terminal and press Enter. It opens there.",
+     "from": [
+      {
+       "words": "in the terminal on my laptop"
+      }
+     ]
+    },
+    {
+     "text": "It needs nothing but Python.",
+     "example": "On a laptop with Python and nothing else installed, it starts, and you can enter a cost.",
+     "from": [
+      {
+       "words": "I don't want to install anything except Python"
+      }
+     ]
+    },
+    {
+     "text": "You can send the list to everybody by e-mail.",
+     "example": "You type send, and Ben gets the list.",
+     "from": [
+      {
+       "words": "send it to everybody"
+      }
+     ],
+     "invented": true
+    }
+   ]
+  },
+  "added": {
+   "lines": [
+    {
+     "words": "start it with one command"
+    }
+   ]
+  }
+ }
+}
