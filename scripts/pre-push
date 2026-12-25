@@ -1,13 +1,40 @@
 #!/bin/sh
 # Runs every check before a push, so that main stays green. To use it:
 #   ln -s ../../scripts/pre-push .git/hooks/pre-push
-# It checks the working folder, so it also refuses if that differs from what is being pushed.
+#
+# The checks run on the working folder. So the push is refused unless that folder is exactly the
+# commit that is being pushed, before the checks and after them:
+#   - every commit that is pushed has to be the one that is checked out;
+#   - nothing may be changed or new in the folder, in any path, the sandbox folder included.
+#     Files that git ignores, such as installed packages, are not looked at;
+#   - HEAD and the folder must not have moved while the checks ran.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
-if ! git diff --quiet HEAD -- src tests experiments scripts pyproject.toml; then
-    echo "pre-push: commit or stash your changes first, so that the checks see what is pushed" >&2
-    exit 1
-fi
+tested=$(git rev-parse HEAD)
+zero=0000000000000000000000000000000000000000
+
+clean() {
+    if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+        echo "pre-push: the folder is not the commit: $1" >&2
+        git status --short --untracked-files=all | head -10 >&2
+        echo "pre-push: commit, stash or remove these, so that the checks see what is pushed" >&2
+        exit 1
+    fi
+}
+
+pushed=0
+while read -r _ local_sha _ _; do
+    [ "$local_sha" = "$zero" ] && continue  # A branch is deleted. Nothing of ours goes out.
+    pushed=1
+    if [ "$local_sha" != "$tested" ]; then
+        echo "pre-push: $local_sha is pushed, but $tested is checked out and would be tested" >&2
+        echo "pre-push: check out the commit that you push, so that the checks see it" >&2
+        exit 1
+    fi
+done
+[ "$pushed" = 1 ] || exit 0
+
+clean "it has changes or new files"
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 if scripts/check.sh > "$log" 2>&1; then
@@ -17,3 +44,8 @@ else
     echo "pre-push: the checks failed, so nothing was pushed" >&2
     exit 1
 fi
+if [ "$(git rev-parse HEAD)" != "$tested" ]; then
+    echo "pre-push: HEAD moved while the checks ran, so what was tested is not what is pushed" >&2
+    exit 1
+fi
+clean "it changed while the checks ran"
