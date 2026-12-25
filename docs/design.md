@@ -2,6 +2,7 @@
 
 **This is the plan, not a description of what exists.** Most of it is not built. The
 [README](../README.md) says what works today, and the [decisions](decisions.md) are newer where the two differ.
+The [aggregator](aggregator.md) proposes changes to this plan, and lists which.
 Exported from our working document on 21 December 2026, with the names of private projects and machines taken out.
 
 ## Summary
