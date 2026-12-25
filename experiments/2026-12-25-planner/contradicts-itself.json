@@ -1,6 +1,78 @@
 {
  "idea": "I want a diary that runs on my laptop. Nobody else should ever be able to read it, not even somebody who steals the laptop. I don't want a password, because I always forget them. What I have written must never be changed afterwards. I make a lot of typing mistakes, so I want to be able to fix old entries.",
  "replies": {
+  "able": {
+   "things": [
+    {
+     "sentence": "Some of both. It opens while you are logged in to the laptop, and stays locked for a thief who can't log in.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "That nobody can read it. You type a password each time.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "A second key opens it. You print it once and keep it at home.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "No. It keeps a locked copy in a place you choose, such as a USB stick.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "With a key that you print once and keep at home, away from the stick.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "With a password that is only for the copy.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "The copy is locked with a key that you print once.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "It opens without a password while you are logged in",
+     "needs": "extra"
+    },
+    {
+     "sentence": "It asks for a password each time",
+     "needs": "extra"
+    },
+    {
+     "sentence": "If you forget the password, a second key",
+     "needs": "extra"
+    },
+    {
+     "sentence": "It keeps a locked copy",
+     "needs": "extra"
+    },
+    {
+     "sentence": "On a new laptop, the copy opens with a key",
+     "needs": "extra"
+    },
+    {
+     "sentence": "On a new laptop, the copy opens with a password",
+     "needs": "extra"
+    },
+    {
+     "sentence": "Whoever can't log in to the laptop can't read the diary",
+     "needs": "extra"
+    },
+    {
+     "sentence": "Without the password, nobody can read the diary",
+     "needs": "extra"
+    },
+    {
+     "sentence": "Whoever finds the copy can't read it.",
+     "needs": "extra"
+    },
+    {
+     "sentence": "Without the printed key, nobody can open the copy",
+     "needs": "extra"
+    }
+   ]
+  },
   "basics": {
    "basics": [
     {

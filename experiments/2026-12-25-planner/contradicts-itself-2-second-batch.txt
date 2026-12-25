@@ -21,6 +21,9 @@ We went over all your answers together. This is what they bring up.
 
    We suggest a. You forget passwords, and a printed key can't be forgotten. If you lose it,
    the copy stays locked for good.
+   ! THE TOOL CAN'T BUILD THIS YET: a and b need something to install besides Python. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is c.
    ! Promised by a, so we test it: Without the printed key, nobody can open the copy, not
      even you. The test: Put the stick into another laptop and type a wrong key. The copy
      shows nothing and offers no other way in.

@@ -5,10 +5,15 @@ prompt, so that a reply can depend on what the owner answered:
 
 - `if`: the row is given only if all of these words are in the prompt;
 - `unless`: and only if none of these are;
-- a row that quotes words is given only if they are there. `invented` keeps a quote that is not.
+- a row that quotes words is given only if they are there. `invented` keeps a quote that is not;
+- `between`: two lines. The row is given when they are looked at together.
 
 Numbers in the prompt depend on the answers too. So a reply may name a question by its text, an
 option by its text and a place by its words, and the number is looked up here.
+
+Some prompts want a word about every line. What the script says nothing about gets the plainest
+reply: no case, nothing to round, nothing that the tool can't build. A line that no step names goes
+into the smallest one. So a real model has to work for what is given here for free.
 """
 
 from __future__ import annotations
@@ -23,24 +28,54 @@ from facilitator.verify.reviewer import NoAnswer
 _NUMBERED = re.compile(r"^(\d+)\. (.*)$", re.MULTILINE)
 
 
+_PLAINEST: dict[str, dict[str, Any]] = {
+    "pairs": {"open": False},
+    "rounding": {"settled": True},
+    "limits": {"most": False},
+    "able": {"needs": "nothing"},
+}
+
+
 class Scripted:
     def __init__(self, replies: Mapping[str, Any]) -> None:
         self.replies = replies
 
     async def __call__(self, prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
-        reply = self.replies.get(schema["title"], {})
+        title = schema["title"]
+        reply = self.replies.get(title, {})
         if reply is None:
             raise NoAnswer("the script has no reply here")
-        return {
+        made = {
             key: [_resolved(row, prompt) for row in reply.get(key, ()) if _given(row, prompt)]
             for key in schema["required"]
         }
+        (key,) = made if title in _PLAINEST or title == "steps" else ("",)
+        if title in _PLAINEST:
+            named = {row.get("number") for row in made[key]}
+            numbers = [int(n) for n, _ in _NUMBERED.findall(prompt)]
+            made[key] += [{"number": n} | _PLAINEST[title] for n in numbers if n not in named]
+        elif title == "steps":
+            _share_out(made[key], prompt)
+        return made
+
+
+def _share_out(steps: list[Any], prompt: str) -> None:
+    named = {n for step in steps for n in step["lines"]}
+    for number, _ in _NUMBERED.findall(prompt):
+        if steps and int(number) not in named:
+            min(steps, key=lambda step: len(step["lines"]))["lines"].append(int(number))
 
 
 def _given(row: Any, prompt: str) -> bool:
     if not isinstance(row, dict):
         return True
     said = plain(prompt)
+    if "between" in row and not _other(row["between"], prompt):
+        return False
+    if isinstance(row.get("case"), str) and "options" in row and not _case(row["case"], prompt):
+        return False
+    if isinstance(row.get("sentence"), str) and not _place(row["sentence"], prompt)[0]:
+        return False
     quotes = [*row.get("about", ()), *row.get("from", ())]
     if not row.get("invented") and any(not _place(one["words"], prompt)[0] for one in quotes):
         return False
@@ -55,6 +90,20 @@ def _place(words: str, prompt: str, *, last: bool = False) -> tuple[int, str]:
     return found[-1 if last else 0] if found else (0, "")
 
 
+def _other(between: list[str], prompt: str) -> int:
+    """The number of the line that is looked at together with the one that has the other words."""
+    one = re.search(r"^Take this one of them:\n\n(.*)$", prompt, re.MULTILINE)
+    for here, there in (between, between[::-1]):
+        if one and plain(here) in plain(one[1]):
+            return _place(there, prompt)[0]
+    return 0
+
+
+def _case(words: str, prompt: str) -> int:
+    found = re.findall(r"^Case (\d+): (.*)$", prompt, re.MULTILINE)
+    return next((int(n) for n, text in found if plain(words) in plain(text)), 0)
+
+
 def _option(words: str, line: str) -> int:
     parts = re.split(r" \((\d)\) ", line)
     numbers = zip(parts[1::2], parts[2::2], strict=True)
@@ -62,6 +111,8 @@ def _option(words: str, line: str) -> int:
 
 
 def _resolved(row: Any, prompt: str) -> Any:
+    if isinstance(row, list) and any(isinstance(one, dict) for one in row):
+        return [_resolved(one, prompt) for one in row if _given(one, prompt)]
     if isinstance(row, list):
         return [_place(one, prompt, last=True)[0] if isinstance(one, str) else one for one in row]
     if not isinstance(row, dict):
@@ -70,6 +121,13 @@ def _resolved(row: Any, prompt: str) -> Any:
     for key in ("about", "from"):
         if key in made:
             made[key] = [_quote(one, prompt) for one in made[key]]
+    if "between" in made:
+        made["number"] = _other(made.pop("between"), prompt)
+    if "options" in made and isinstance(made.get("case"), str):
+        made["case"] = _case(made["case"], prompt)
+    for key in ("lines", "needs"):
+        if isinstance(made.get(key), list):  # What is not there after these answers is left out.
+            made[key] = [n for n in _resolved(made[key], prompt) if n]
     if "words" in made and "number" not in made:
         made = _quote(made, prompt)
     # In a list of questions, a text stands for the number of the question.

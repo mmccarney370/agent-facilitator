@@ -31,6 +31,9 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
    We suggest a. You type nothing extra, and a thief without your login reads nothing. But
    it doesn't fully keep your second sentence: whoever sits at your laptop while you are
    logged in can read it.
+   ! THE TOOL CAN'T BUILD THIS YET: a and b need something to install besides Python. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is c.
    ! Promised by a, so we test it: Whoever can't log in to the laptop can't read the diary,
      also if they have stolen it. The test: Write the word lighthouse into an entry. Then
      read the diary's files from another computer, without your login. The word is nowhere
@@ -66,6 +69,9 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 
    We suggest b. You write that you always forget them. Any way back in that needs no key at
    all would be open to a thief too.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs something to install besides Python. Today it
+     only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is a.
 
 4. Not said yet
 
@@ -79,6 +85,9 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 
    We suggest a. You think of theft yourself. Without a copy, years of writing would be gone
    with the laptop.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs something to install besides Python. Today it
+     only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is b.
    ! Promised by a, so we test it: Whoever finds the copy can't read it. The test: Open the
      copy on another computer without the key or the password. No word of any entry can be
      read.

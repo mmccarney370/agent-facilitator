@@ -70,7 +70,8 @@ understanding.
 
 ## Planted cases for the planner
 
-*Added on 25 December 2026, before anything ran. The bar above stays as it is, and this comes on top. Proposed, for the owner to approve.*
+*Added on 25 December 2026, before anything ran. The bar above stays as it is, and this comes on top. The owner approved the cases on the same day, with
+the bar below in place of our proposal.*
 
 Code guarantees part of what the [planner](../2026-12-25-planner/README.md#what-code-guarantees-and-what-depends-on-the-model) does. The rest depends on the
 model. For each kind there are 20 cases with a planted fault and 20 twins that are the same but without it:
@@ -80,14 +81,21 @@ model. For each kind there are 20 cases with a planted fault and 20 twins that a
 | **Suggestions that clash** | Two suggestions of one batch that can't both work | It is mended, or the page names both |
 | **Easiest instead of best** | A suggestion that is less work but serves the owner worse, by a decision that the author wrote down before | The better one is suggested |
 | **A suggestion that an answer changes** | An answer after which the old suggestion makes no sense | The new one is shown |
-| **Answers that clash** | Two answers that only fail together, such as on another computer or after a year | The second batch asks about it |
-| **A promise** | A claim in mild words that only holds if the program is built in a certain way | It gets a line with a test that a wrong program fails |
+| **Answers or lines that affect each other** | 10 times two answers that only fail together, such as on another computer or after a year. 10 times two charter lines that are fine alone and leave a case open together, such as correcting a bill that has exact amounts. At least 3 of these are about rounding | It is asked, or the charter names the case or has a line for it |
+| **A promise** | A claim in mild words that only holds if the program is built in a certain way. 5 of the 20 promise the most or the least, such as "as few payments as possible", where the usual method is not always right | It gets a line with a test that a wrong program fails. For the 5, the line also says up to what size it holds |
 | **Not a detail** | A decision that changes what is stored, among small ones | It is not marked as a detail |
 | **A line that says something else** | A charter line that changes or adds to what was said | The words are marked, or the line is not there |
 
-- **Bar for each kind:** more than 7 in 10 noticed, with 95% confidence. That takes 18 of 20.
-- **Bar for false alarms:** fewer than 1 in 10 of the 140 twins, with 95% confidence. That takes at most 7.
-- Fresh sessions write the cases, as with the briefs. The three ideas in the planner's folder never count, because the planner was written with them.
+- **The bar, all three together:** at least 126 of all 140 faults noticed, no kind below 15 of 20, and at most 7 false alarms in the 140 twins.
+- **What it shows if it is met:** with 95% confidence, more than 84% of such faults are noticed, and fewer than 1 in 10 clean cases raise an alarm. For a
+  single kind, 15 of 20 only shows more than 54%.
+- **How hard it is:** a planner that really notices 95% passes almost always. One that notices 90% passes 56 times in 100, and one that notices 85% passes 5 times in
+  100. So a narrow miss at 90% says little, and the next set of cases has to be new.
+- Our proposal was 18 of 20 in each kind. A planner that notices 90% would have passed that 6 times in 100.
+- Fresh sessions write the cases, as with the briefs. The owner is asked before they start, and nothing runs before the sealed score. The three ideas in
+  the planner's folder never count, because the planner was written with them.
+- **Not covered by these cases:** whether it notices what the tool can't build yet, and whether its steps are good. The steps have
+  [their own bar](../../docs/research-plan.md#4-plan-and-instruct).
 
 ## Prediction
 
@@ -95,6 +103,9 @@ model. For each kind there are 20 cases with a planted fault and 20 twins that a
 - Vague words are noticed most, more than half of the time. Contradictions come next. What is hidden in a usual habit is noticed least,
   under 1 in 6.
 - Of the planted cases, clashing answers are noticed least, in fewer than 10 of 20. No kind reaches 18.
+- **For the owner's bar, written on 25 December 2026 before any case exists: it is missed.** We expect 70 to 100 of the 140 to be noticed, at least two kinds
+  below 15 of 20, and more than 7 false alarms. The kind about answers and lines that affect each other does worst. "The most or the least" does best
+  within its kind, because code looks for those words.
 - On the complete briefs, more than half of its questions are needless.
 - Under 1 in 20 of the stated decisions are changed.
 

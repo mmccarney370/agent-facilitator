@@ -5,7 +5,10 @@ A model only ever proposes. What code makes of the replies is in the other modul
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
+
+from facilitator.verify.reviewer import NoAnswer
 
 TEXT = {"type": "string"}
 NUMBER = {"type": "integer"}
@@ -29,6 +32,13 @@ def rows(title: str, **lists: dict[str, Any]) -> dict[str, Any]:
         "properties": {key: {"type": "array", "items": item} for key, item in lists.items()},
         "required": list(lists),
     }
+
+
+def rows_of(reply: Mapping[str, Any], key: str) -> list[Any]:
+    rows = reply.get(key)
+    if not isinstance(rows, list):
+        raise NoAnswer(f"the reply has no list called {key}")
+    return rows
 
 
 QUOTE = row({"number": NUMBER, "words": TEXT})
@@ -268,3 +278,137 @@ they really said:
 Which lines say more than that, or something else? For each one give its number, and the words of \
 the line that go beyond, copied exactly from the line. Leave out the lines that add nothing."""
 ADDED_FORM = {"lines": row({"number": NUMBER, "words": TEXT})}
+
+PAIRS = """Somebody will sign these lines as what a small program does:
+
+{known}
+- {one}
+
+Take this one of them:
+
+{one}
+
+Now look at it together with each of these, one after the other:
+
+{others}
+
+Can it happen that both apply to the same thing, or that using one changes what the other needs, \
+and that no line says what the program does then? Think of what is corrected, deleted or added \
+later, of somebody who is not there, and of amounts that have to add up. Leave nothing out: give \
+every number exactly once.
+
+- open: true if there is such a case, and false if there is none or if one of the lines settles it.
+- case: only if open is true. What happens, in one plain sentence with values, and what nobody \
+says."""
+PAIRS_FORM = {"pairs": row({"number": NUMBER, "open": YES}, case=TEXT)}
+
+ROUNDING = """Somebody will sign these lines as what a small program does:
+
+{listed}
+
+Which of them calculate something that can come out uneven, such as an amount that is converted, \
+divided or taken in percent? Look at all of them, and closest at those with a star.
+
+For each line with a star, and for each other one that calculates, give its number and:
+- settled: true if the result is always exact, or if the lines say when it is rounded, how, \
+and who gets what is left over. Otherwise false.
+- case: only if settled is false. An example with values in which the result is uneven, and what \
+nobody says about it."""
+ROUNDING_FORM = {"lines": row({"number": NUMBER, "settled": YES}, case=TEXT)}
+
+CASES = (
+    START
+    + """From this we wrote down what the program does. These cases will come up, and nothing says \
+what happens then:
+
+{cases}
+
+Write exactly one question about each case, and give the number of the case as `case`. The options \
+are what the program could do then."""
+    + FORM
+    + "\nIn `about`, quote the words of theirs that the case comes from."
+)
+
+LIMITS = """Somebody will sign these lines as what a small program does:
+
+{listed}
+
+Which of them promise the most or the least of something, such as the fewest steps, the shortest \
+way or the best choice? Quick methods often miss it, and sure ones can take too long when there is \
+much to look at. Look at all lines, and closest at those with a star.
+
+For each line with a star, and for each other one that promises such a thing, give its number and:
+- most: true if it promises that, and false if the word means something else.
+- within: up to what size it can surely be kept on an ordinary computer in about a second. Give a \
+number of things that the person knows, such as people or entries.
+- beyond: what the program does, and says, if there is more.
+- test: how to show it: compare it for small sizes with a way that tries every possibility."""
+LIMITS_FORM = {"lines": row({"number": NUMBER, "most": YES}, within=TEXT, beyond=TEXT, test=TEXT)}
+
+ALWAYS = """Somebody will sign these lines as what a small program does:
+
+{listed}
+
+What always has to be true, whatever is done and in whatever order? Examples are that amounts add \
+up exactly, that nothing is counted twice, or that nothing disappears. Only list what follows from \
+these lines, and what could really break through a mistake. At most 3. An empty list is a good \
+answer.
+
+For each one give:
+- text: one plain sentence.
+- test: several things done one after the other, with values, and what has to be true after each. \
+It is tried early and again after every later step, so say "all that the program can do by then" \
+and name nothing that may not be there yet.
+- lines: the numbers of the lines that it follows from."""
+ALWAYS_FORM = {"rules": row({"text": TEXT, "test": TEXT, "lines": NUMBERS})}
+
+ABLE = """These are things that a small program could do, or that somebody wants from it:
+
+{listed}
+
+Which of them can only work with one of these?
+{what}
+
+Give the number and the name for each one that does. Judge what is meant, and not the word alone: \
+a program that is not used on a phone needs none. For each one with a star that needs nothing \
+of the kind, give its number and "nothing"."""
+
+STEPS = """Somebody has signed these lines. Together they are everything that a small program has \
+to do. Where there is a test, it stands behind the line:
+
+{listed}
+{open}
+Cut the work into steps, in the order in which they are built. A coding agent builds one step \
+after the other, and the person who signed tries each one before the next begins. They are \
+no programmer.
+
+- Each line belongs to exactly one step. No step has more than {most} lines.
+- After the first step there is already something to use. Each step only rests on what is built in \
+it or before it. That also goes for the tests of its lines and for what the person does to try it. \
+What always has to hold comes as early as it can be tried.
+- Put lines that affect each other close together.
+
+For each step give:
+- title: what the person can do after it, in at most 10 words.
+- does: what is built, in one or two plain sentences.
+- lines: the numbers of its lines.
+- tests: for each of its lines that has no test. The number, and how to see that it is met, with \
+values: given this, when that, then this.
+- do: what the person does to try the step, in at most 45 words, with values.
+- see: what they then see, in at most 45 words, with values.
+- needs: the numbers of the open questions that have to be answered before this step can be built. \
+Leave it empty if there is none.
+{faults}"""
+STEPS_FORM = {
+    "steps": row(
+        {
+            "title": TEXT,
+            "does": TEXT,
+            "lines": NUMBERS,
+            "tests": {"type": "array", "items": row({"line": NUMBER, "test": TEXT})},
+            "do": TEXT,
+            "see": TEXT,
+            "needs": NUMBERS,
+        }
+    )
+}

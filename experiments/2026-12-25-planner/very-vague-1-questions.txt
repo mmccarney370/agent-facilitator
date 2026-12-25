@@ -39,6 +39,10 @@ have answered, we ask about the details in a second batch.
    simpler way is c.
    If you answer a or c to question 1, we suggest c. Then nothing has to remind you, and a
    large screen is better for looking things up and comparing.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a phone or a tablet; b needs something that
+     sends messages or reminds you while it is closed. Today it only builds Python programs
+     that run in the terminal of one computer, without the internet. What it can build now
+     is c.
    ! Promised by a, so we test it: The reminder also comes while the program is closed. The
      test: A plant is due at 9:00 and the program is closed. At 9:00 the phone shows a
      reminder with its name.

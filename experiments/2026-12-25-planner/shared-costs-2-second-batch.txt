@@ -1,7 +1,7 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
 how the page looks and works. It says nothing about how good a real model would be.
 
-A SECOND AND LAST BATCH: 1 QUESTION
+A SECOND AND LAST BATCH: 2 QUESTIONS
 
 We went over all your answers together. This is what they bring up.
 
@@ -18,6 +18,38 @@ We went over all your answers together. This is what they bring up.
    We suggest a. A typing mistake shows at once. If the difference were just split, a wrong
    amount could slip through and nobody would know why.
 
+10. Nothing says what happens here
+
+   You wrote (4): "Now and then we get an amount wrong and have to correct it or delete the
+                  whole thing."
+   You answered (question 3): "Usually we only name who is left out. For hotel rooms I want
+                              to type exact amounts."
+
+   You correct a bill that has exact amounts, so they no longer add up. What should happen?
+
+     a) It makes all amounts smaller or larger in the same proportion.
+     b) It asks for the new amounts too, and saves nothing until they add up.
+
+   We suggest b. Only you know who had which room. If the program guessed, somebody could
+   pay a wrong amount without noticing.
+
 WHAT WE DID NOT ASK
 
   - We looked for answers that don't fit together and found none.
+  - No room for: You type an exact amount for somebody who had not joined on that day. What
+    should happen? We would take: It saves nothing and says that this person joined later.
+    You will see it again in the charter, marked as our suggestion.
+  - No room for: In which currency do you write down what somebody pays back? We would take:
+    In the main currency, like the list. You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: Somebody has already paid their part back, and then the rate changes. What
+    happens to that payment? We would take: It stays as it was. The list shows the
+    difference that is now left. You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: An amount in the other currency rarely comes out in whole cents. When
+    should it be rounded? We would take: Once for each bill, to the nearest cent, and half a
+    cent goes up. The parts are worked out from the rounded bill. You will see it again in
+    the charter, marked as our suggestion.
+  - No room for: The person who paid is left out of the cost, and a cent is left. Who pays
+    it? We would take: The first of those who share it, in the order of the trip's list. You
+    will see it again in the charter, marked as our suggestion.

@@ -6,6 +6,12 @@ CHARTER: WHAT YOU ASK FOR
 The program is built from these lines alone. Each one says where it comes from, and how you
 could see that it is met. If a line is not what you mean, change it before you sign.
 
+THE TOOL CAN'T BUILD ALL OF THIS YET
+
+  - It is about lines 2, 5, 6, 7, 8, 9. Today it only builds Python programs that run in the
+    terminal of one computer, without the internet. You can sign, but nothing is built from
+    this charter as long as they are in it.
+
 YOUR WORDS AND YOUR CHOICES
 
   1. You write diary entries on your laptop.
@@ -19,6 +25,7 @@ YOUR WORDS AND YOUR CHOICES
        laptop, and stays locked for a thief who can't log in."
      From your sentence 3: "I don't want a password"
      From your sentence 2: "Nobody else should ever be able to read it"
+     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: You are logged in and open the diary. It shows your entries and
        asks for nothing.
 
@@ -38,12 +45,14 @@ YOUR WORDS AND YOUR CHOICES
   5. It keeps a locked copy in a place you choose, such as a USB stick.
      From your answer to question 4: "No. It keeps a locked copy in a place you choose, such
        as a USB stick."
+     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: You choose a USB stick and write an entry. Then the stick has a
        copy with that entry in it.
 
   6. On a new laptop, the copy opens with a key that you print once.
      From your answer to question 6: "With a key that you print once and keep at home, away
        from the stick."
+     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: You put the stick into another laptop and type the printed key.
        All entries are there.
 
@@ -52,18 +61,21 @@ WHAT THESE ANSWERS PROMISE
   7. Whoever can't log in to the laptop can't read the diary, also if they have stolen it.
      From your answer to question 1: "Some of both. It opens while you are logged in to the
        laptop, and stays locked for a thief who can't log in."
+     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: Write the word lighthouse into an entry. Then read the diary's
        files from another computer, without your login. The word is nowhere to be found.
 
   8. Whoever finds the copy can't read it.
      From your answer to question 4: "No. It keeps a locked copy in a place you choose, such
        as a USB stick."
+     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: Open the copy on another computer without the key or the
        password. No word of any entry can be read.
 
   9. Without the printed key, nobody can open the copy, not even you.
      From your answer to question 6: "With a key that you print once and keep at home, away
        from the stick."
+     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: Put the stick into another laptop and type a wrong key. The copy
        shows nothing and offers no other way in.
 

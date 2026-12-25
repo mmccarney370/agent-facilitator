@@ -6,6 +6,12 @@ CHARTER: WHAT YOU ASK FOR
 The program is built from these lines alone. Each one says where it comes from, and how you
 could see that it is met. If a line is not what you mean, change it before you sign.
 
+THE TOOL CAN'T BUILD ALL OF THIS YET
+
+  - It is about lines 2, 6. Today it only builds Python programs that run in the terminal of
+    one computer, without the internet. You can sign, but nothing is built from this charter
+    as long as they are in it.
+
 YOUR WORDS AND YOUR CHOICES
 
   1. It tells you when each plant needs water.
@@ -17,6 +23,8 @@ WHAT THESE ANSWERS PROMISE
 
   2. The reminder also comes while the program is closed.
      From our suggestion for question 2: "On your phone, where it can remind you."
+     THE TOOL CAN'T BUILD THIS YET: it needs something that sends messages or reminds you
+       while it is closed.
      You see it like this: A plant is due at 9:00 and the program is closed. At 9:00 the
        phone shows a reminder with its name.
 
@@ -40,6 +48,7 @@ OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF
 
   6. You use it on your phone, and it reminds you there.
      From our suggestion for question 2: "On your phone, where it can remind you."
+     THE TOOL CAN'T BUILD THIS YET: it needs a phone or a tablet.
      You see it like this: The fern is due at 9:00, and the program is closed. At 9:00 your
        phone shows: fern, water.
 

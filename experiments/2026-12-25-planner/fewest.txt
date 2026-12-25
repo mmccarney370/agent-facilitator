@@ -1,0 +1,17 @@
+people  groups  the quick way was not the fewest  the sure way agrees with every way
+     3    3000       0 =  0.0%                    3000 of 3000
+     4    3000       0 =  0.0%                    3000 of 3000
+     5    3000      67 =  2.2%                    3000 of 3000
+     6    2000     145 =  7.2%                    2000 of 2000
+     7     800     135 = 16.9%                     800 of 800
+     8     200      52 = 26.0%                     200 of 200
+
+Smallest example found, 5 people: (-1500, -1000, 2000, -1000, 1500) in cents.
+The quick way needs 4 payments, and 3 are enough.
+
+people  seconds for the sure way, the slowest of 2
+    10  0.00
+    12  0.00
+    14  0.01
+    16  0.06
+    18  0.25

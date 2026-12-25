@@ -44,7 +44,14 @@ YOUR WORDS AND YOUR CHOICES
      You see it like this: Ana's 30.00 for three people should have been 36.00. After the
        correction, Ben and Carla owe Ana 12.00 each.
 
-  8. Every cost has a date. Whoever joins later pays nothing for costs from before the day
+  8. If you correct a cost with exact amounts, it asks for the new amounts too, and saves
+     nothing until they add up to the new bill.
+     From your answer to question 10: "It asks for the new amounts too, and saves nothing
+       until they add up."
+     You see it like this: A bill of 100.00 has 40.00 for Ana and 60.00 for Ben. You correct
+       it to 90.00. With 36.00 and 54.00 it is saved. With 40.00 and 54.00 nothing changes.
+
+  9. Every cost has a date. Whoever joins later pays nothing for costs from before the day
      they joined.
      From your sentence 5: "they shouldn't pay for what came before"
      From your answer to question 2: "No. What counts is the day of the dinner, so every
@@ -52,36 +59,36 @@ YOUR WORDS AND YOUR CHOICES
      You see it like this: Dan joins on Wednesday. On Thursday you enter Tuesday's dinner,
        30.00 for everybody. Then Dan pays nothing for it.
 
-  9. A trip can have two currencies, with one rate for the whole trip.
+ 10. A trip can have two currencies, with one rate for the whole trip.
      From your sentence 6: "we agree on one rate for the whole trip"
      You see it like this: The rate is 0.90 euros for a dollar. A cost of 100.00 dollars
        then counts as 90.00 euros.
 
- 10. You can write down that somebody paid something back, and the list at the end takes it
+ 11. You can write down that somebody paid something back, and the list at the end takes it
      into account.
      From your answer to question 5: "Yes, and the list at the end takes it into account."
      You see it like this: Ben owes Ana 80.00 and gives 50.00 back. Then it shows: Ben pays
        Ana 30.00.
 
- 11. It keeps all your trips, each one apart from the others, also after you close it.
+ 12. It keeps all your trips, each one apart from the others, also after you close it.
      From your answer to question 1: "All your trips, each one apart from the others."
      You see it like this: You enter costs for Rome and for Oslo, close the program and open
        it again. Both trips are there, and no cost of one shows up in the other.
 
- 12. You use it in the terminal on your laptop, and start it with one command.
+ 13. You use it in the terminal on your laptop, and start it with one command.
      From your sentence 8: "in the terminal on my laptop"
      ADDED BY US, you never said it: "start it with one command"
      You see it like this: You type its name in the terminal and press Enter. It opens
        there.
 
- 13. It needs nothing but Python.
+ 14. It needs nothing but Python.
      From your sentence 8: "I don't want to install anything except Python"
      You see it like this: On a laptop with Python and nothing else installed, it starts,
        and you can enter a cost.
 
 OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF
 
- 14. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
+ 15. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
      From your sentence 4: "delete the whole thing"
      From our suggestion. We did not ask you "You delete a cost. Should the others still be
        able to see that it was there?": "Yes. It stays in the list, marked as deleted, and
@@ -89,40 +96,107 @@ OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF
      You see it like this: Ana's 30.00 is the only cost, and you delete it. Then nobody owes
        anything, and the list shows the cost marked as deleted.
 
- 15. The list at the end is in one main currency, which you choose when the trip starts.
+ 16. You can't type an exact amount for somebody who had not joined on that day. It saves
+     nothing and says that they joined later.
+     From our suggestion. We did not ask you "You type an exact amount for somebody who had
+       not joined on that day. What should happen?": "It saves nothing and says that this
+       person joined later."
+     From your sentence 5: "they shouldn't pay for what came before"
+     You see it like this: Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for
+       Dan. It says that Dan joined on Wednesday, and nothing is saved.
+
+ 17. A bill in the other currency is converted and rounded to the cent once, half a cent up.
+     The parts are worked out from that, and add up to exactly the rounded bill.
+     From our suggestion. We did not ask you "An amount in the other currency rarely comes
+       out in whole cents. When should it be rounded?": "Once for each bill, to the nearest
+       cent, and half a cent goes up. The parts are worked out from the rounded bill."
+     From your sentence 6: "we agree on one rate for the whole trip"
+     You see it like this: The rate is 0.90 euros for a dollar. Ana pays 10.01 dollars for
+       Ana, Ben and Carla. That is 9.009, so 9.01 euros. The three parts are 3.01, 3.00 and
+       3.00.
+
+ 18. The list at the end is in one main currency, which you choose when the trip starts.
      From our suggestion for question 4: "In one main currency, which you choose when the
        trip starts."
      You see it like this: The main currency is the euro and the rate is 0.90. Ana pays
        100.00 dollars for Ana and Ben. Then it shows: Ben pays Ana 45.00 euros.
 
- 16. The list at the end has as few payments as possible, also if somebody then pays a
+ 19. The list at the end has as few payments as possible, also if somebody then pays a
      person they never shared a cost with.
      From your sentence 7: "as few payments as possible"
      From our suggestion for question 7: "Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana
        pays Carla 10."
+     WE ADD HOW FAR THIS HOLDS: Up to 15 people it is surely the fewest. Beyond that: It
+       still shows a list that is right, and says that fewer payments may be possible. We
+       test it like this: For 1,000 made-up groups of up to 8 people, it needs as few
+       payments as a method that tries every option.
      You see it like this: Ana owes Ben 10.00, and Ben owes Carla 10.00. Then it shows one
        payment: Ana pays Carla 10.00.
 
- 17. If an amount can't be divided evenly, the person who paid the bill pays the cents that
+ 20. If an amount can't be divided evenly, the person who paid the bill pays the cents that
      are left.
      From our suggestion for question 8: "The person who paid the bill."
      You see it like this: Ana pays 10.00 for Ana, Ben and Carla. Then Ben and Carla owe Ana
        3.33 each, and Ana's own part is 3.34.
 
- 18. If you change the rate, all costs of the trip are worked out again with the new one.
+ 21. If the person who paid is left out of the cost, the cents that are left go to the first
+     of those who share it, in the order of the trip's list.
+     From our suggestion. We did not ask you "The person who paid is left out of the cost,
+       and a cent is left. Who pays it?": "The first of those who share it, in the order of
+       the trip's list."
+     From your sentence 3: "sometimes somebody is left out"
+     You see it like this: The list is Ana, Ben, Carla, Dan. Ana pays 10.00 for the other
+       three. Then Ben owes Ana 3.34, and Carla and Dan owe 3.33 each.
+
+ 22. Exact amounts of a bill in the other currency are each converted and rounded to the
+     cent. Whoever pays the odd cents takes the difference, so they add up to exactly the
+     rounded bill.
+     From our suggestion. We did not ask you "You type exact amounts for a bill in the other
+       currency. How do they become euros?": "Each amount is converted and rounded by
+       itself. Whoever pays the odd cents takes the difference."
+     From your sentence 6: "On some trips we pay in two currencies"
+     You see it like this: The rate is 0.90. Ana pays 10.01 dollars: 3.35 for Ana, and 3.33
+       each for Ben and Carla. The bill is 9.01 euros. Ben and Carla pay 3.00 each, and Ana
+       pays 3.01.
+
+ 23. What somebody pays back is written down in the main currency.
+     From our suggestion. We did not ask you "In which currency do you write down what
+       somebody pays back?": "In the main currency, like the list."
+     From your sentence 6: "On some trips we pay in two currencies"
+     You see it like this: The main currency is the euro. Ben owes Ana 45.00 euros and gives
+       45.00 back. Then the list shows nothing for Ben.
+
+ 24. If the rate changes after somebody paid back, that payment stays as it was, and the
+     list shows the difference.
+     From our suggestion. We did not ask you "Somebody has already paid their part back, and
+       then the rate changes. What happens to that payment?": "It stays as it was. The list
+       shows the difference that is now left."
+     You see it like this: The rate is 0.90, and Ana pays 100.00 dollars for Ana and Ben.
+       Ben pays 45.00 euros back. The rate becomes 0.94. Then it shows: Ben pays Ana 2.00.
+
+ 25. If you change the rate, all costs of the trip are worked out again with the new one.
      From our suggestion. We did not ask you "Halfway through the trip you agree on a new
        rate. What happens to the costs you already wrote down?": "They are worked out again
        with the new rate."
      You see it like this: You change the rate from 0.90 to 0.95. Then an older cost of
        100.00 dollars counts as 95.00 euros.
 
- 19. When you enter a cost, it asks for one thing after the other: who paid, how much, for
+ 26. When you enter a cost, it asks for one thing after the other: who paid, how much, for
      what, who shares it.
      From our suggestion. We did not ask you "How do you want to enter a cost?": "The
        program asks for one thing after the other: who paid, how much, for what, who shares
        it."
      You see it like this: You choose to enter a cost. It asks who paid, and after your
        answer it asks how much.
+
+WHAT ALWAYS HAS TO HOLD, ADDED BY US
+
+ 27. After everything you do, what people still have to pay and what others still get back
+     is the same amount, to the cent. So each trip adds up to exactly 0.00.
+     It follows from lines 2, 10, 20, 22.
+     You see it like this: Do 1,000 made-up things in any order, out of all that the program
+       can do by then, with odd amounts such as 10.01. After each one, what everybody has to
+       pay and gets back adds up to 0.00.
 
 LEFT OPEN BY YOU
 

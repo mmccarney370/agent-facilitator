@@ -13,6 +13,7 @@ usual way may not be the owner's. Plain code does the rest:
   for. They come in the second batch, when the answers are known.
 - **Suggestions are looked at as one set.** What doesn't fit is mended, or the page says so. Where
   an answer changes a later suggestion, the page and the prompt show the one that then holds.
+- **What the tool can't build yet is said at the question,** and where the owner wrote it.
 - **A promise in a question is marked:** with the test that would show it, or as not checked.
 - **What changes the plan comes first.** The rest are details, which the owner may leave to us.
 - **Nothing is lost in silence.** The page lists what was not asked and why, what was thrown out,
@@ -38,6 +39,7 @@ from typing import Any, Literal, get_args
 
 from pydantic import Field, ValidationError
 
+from facilitator.planner import able
 from facilitator.planner import wording as w
 from facilitator.planner.idea import (
     Part,
@@ -49,6 +51,7 @@ from facilitator.planner.idea import (
     sentences,
     shown,
 )
+from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
 
 MOST = 10  # In both batches together.
@@ -56,11 +59,12 @@ FIRST = 8  # The most in the first one.
 TOO_OPEN = 3  # With so many basics open, only those are asked.
 SCRIPTED = "scripted"  # The name of a model that is no model: its replies were written by hand.
 
-Kind = Literal["contradiction", "clash", "opened", "vague", "missing", "habit"]
+Kind = Literal["contradiction", "clash", "opened", "gap", "vague", "missing", "habit"]
 HEADING: dict[Kind, str] = {
     "contradiction": "You wrote two things that can't both hold",
     "clash": "Two of these don't fit together",
     "opened": "Your answer raises this",
+    "gap": "Nothing says what happens here",
     "vague": "This can mean more than one thing",
     "missing": "Not said yet",
     "habit": "Usually done one way. Is it your way?",
@@ -106,6 +110,13 @@ class Promise(Part):
     test: str = ""
 
 
+class Beyond(Part):
+    """What the tool can't build yet: an answer, by its number, or a sentence, by its place."""
+
+    what: str
+    needs: str
+
+
 class Question(Part):
     id: str = ""
     kind: Kind
@@ -121,6 +132,7 @@ class Question(Part):
     only_if: Condition | None = None
     instead: tuple[Instead, ...] = ()
     promises: tuple[Promise, ...] = ()
+    beyond: tuple[Beyond, ...] = ()
 
 
 class NotAsked(Part):
@@ -151,16 +163,10 @@ class Batch(Part):
     thrown_out: tuple[NotAsked, ...] = ()
     still_open: tuple[str, ...] = ()  # Has to be known, and no usable question was found for it.
     not_looked: tuple[str, ...] = ()  # The model gave no usable reply when asked for this.
+    beyond: tuple[Beyond, ...] = ()  # What the owner wrote that the tool can't build yet.
 
 
 # --- What code makes of the replies. ---
-
-
-def rows_of(reply: Mapping[str, Any], key: str) -> list[Any]:
-    rows = reply.get(key)
-    if not isinstance(rows, list):
-        raise NoAnswer(f"the reply has no list called {key}")
-    return rows
 
 
 def _text(row: Any) -> str:
@@ -304,6 +310,33 @@ class Looking:
         asked = {one.question.basic for one in self.found}
         self.still_open += [BASICS[name] for name in names if name not in asked]
 
+    async def ask_cases(self, cases: Sequence[str]) -> None:
+        """One question about each case that the lines of the charter leave open."""
+        if not cases:
+            return
+        question = w.QUESTION | {
+            "properties": {"case": w.NUMBER, **w.QUESTION["properties"]},
+            "required": ["case", *w.QUESTION["required"]],
+        }
+        listed = "\n".join(f"Case {n}: {one}" for n, one in enumerate(cases, 1))
+        try:
+            rows = (await self.rows(w.CASES, w.rows("cases", questions=question), cases=listed))[
+                "questions"
+            ]
+        except NoAnswer:
+            rows = []
+        by: dict[int, Any] = {}
+        for row in rows:
+            number = row.get("case") if isinstance(row, dict) else None
+            if isinstance(number, int) and 1 <= number <= len(cases):
+                by.setdefault(number, row)
+        for number, case in enumerate(cases, 1):
+            before = len(self.found)
+            if number in by:
+                await self.take([by[number]], "gap", [""])
+            if len(self.found) == before:
+                self.still_open.append(case)
+
     async def look(self, kind: Kind) -> None:
         what, task = w.LOOK[kind]
         try:
@@ -384,7 +417,7 @@ class Looking:
                 detail=raw.get("detail") is True
                 and matters != "useless"
                 and not basic
-                and kind not in (*SETTLES, "opened"),
+                and kind not in (*SETTLES, "opened", "gap"),
                 about=tuple(one for one in about if one),
                 basic=basic,
             )
@@ -598,17 +631,43 @@ class Looking:
                 update={"promises": (*one.question.promises, made)}
             )
 
-    async def batch(self, model: str, room: int, number: int = 1, **more: Any) -> Batch:
+    async def able(self) -> tuple[Beyond, ...]:
+        """Mark each answer that the tool can't build yet. Returns the owner's own words of it."""
+        answers = [
+            (one, n, text) for one in self.found for n, text in enumerate(one.question.options, 1)
+        ]
+        own = [one for one in self.said if one.whose == "words"]
+        texts = [*(text for _, _, text in answers), *(one.words for one in own)]
+        found, replied = await able.beyond(texts, self.ask, self.seed)
+        if not replied:
+            self.not_looked.append("what the tool can't build yet")
+        for place, (one, n, _) in enumerate(answers):
+            if place in found:
+                made = Beyond(what=str(n), needs=found[place])
+                one.question = one.question.model_copy(
+                    update={"beyond": (*one.question.beyond, made)}
+                )
+        return tuple(
+            Beyond(what=one.source, needs=found[place])
+            for place, one in enumerate(own, len(answers))
+            if place in found
+        )
+
+    async def batch(
+        self, model: str, room: int, number: int = 1, letter: str = "S", **more: Any
+    ) -> Batch:
         """What the owner is asked now: at most `room` questions, the first one called `number`."""
         await self.fold()
         await self.drop_answered()
         await self.fit()
         await self.promises()
+        beyond = await self.able()
         ordered = _in_order(self.found)
-        asked, rest = ordered[:room], ordered[room:]
+        # What only makes it less pleasant is no reason to ask a second time.
+        asked = [one for one in ordered if not _small_gap(one)][:room]
+        rest = [one for one in ordered if one not in asked]
         waiting = [one for one in rest if one.question.suggested is None or _settles(one)]
         later = [one for one in rest if one not in waiting]
-        letter = "T" if more.get("second") else "S"
         ids = {id(one): f"Q{n}" for n, one in enumerate(asked, number)}
         ids |= {id(one): f"{letter}{n}" for n, one in enumerate(later, 1)}
         ids |= {id(one): f"W{n}" for n, one in enumerate(waiting, 1)}
@@ -631,6 +690,7 @@ class Looking:
             thrown_out=tuple(self.thrown_out),
             still_open=tuple(self.still_open),
             not_looked=tuple(dict.fromkeys(self.not_looked)),
+            beyond=beyond,
             **more,
         )
 
@@ -692,6 +752,10 @@ def _condition(row: Any, known: Sequence[_Found]) -> tuple[_Found, tuple[int, ..
     when = tuple(sorted({n + 1 for n in _numbers(said.get("options")) if 0 <= n < many}))
     # A condition that every answer meets is none.
     return (before, when) if when and len(when) < many else None
+
+
+def _small_gap(one: _Found) -> bool:
+    return one.question.kind == "gap" and one.question.matters == "comfort"
 
 
 def _settles(one: _Found) -> bool:

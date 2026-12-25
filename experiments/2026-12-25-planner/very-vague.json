@@ -1,6 +1,46 @@
 {
  "idea": "I want something that helps me with my plants.",
  "replies": {
+  "able": {
+   "things": [
+    {
+     "sentence": "On your phone, where it can remind you.",
+     "needs": "phone"
+    },
+    {
+     "sentence": "Nowhere in particular. It sends you a message when something is due.",
+     "needs": "message"
+    },
+    {
+     "sentence": "A photo and a few words, with the date.",
+     "needs": "window"
+    },
+    {
+     "sentence": "Being reminded, so it runs on your phone.",
+     "needs": "phone"
+    },
+    {
+     "sentence": "You use it on your phone, and it reminds you there.",
+     "needs": "phone"
+    },
+    {
+     "sentence": "The reminder also comes while the program is closed.",
+     "needs": "message"
+    },
+    {
+     "sentence": "It sends you a message when something is due.",
+     "needs": "message"
+    },
+    {
+     "sentence": "The message also comes while nothing is open.",
+     "needs": "message"
+    },
+    {
+     "sentence": "Each time you can keep a photo and a few words",
+     "needs": "window"
+    }
+   ]
+  },
   "basics": {
    "basics": [
     {

@@ -10,8 +10,12 @@ A model writes the lines. Plain code makes sure of this:
   room to ask about. A line that needs one of them stands with them.
 - **What an answer replaced does not come back.** A line on such a sentence has to rest on the
   answer too.
+- **Each line is looked at with each other one,** for cases that nobody decided. We suggest what
+  happens then. What is still open is named.
 - **A number that the owner never gave is marked.** So are other words that a second look finds.
-- **Promises become lines,** with a test or marked as not checked.
+- **Promises become lines,** with a test or marked as not checked. One of the most or the least
+  says how far it holds.
+- **What the tool can't build yet is named** before the owner signs.
 - **What doesn't fit together can't be signed.** Neither can a charter that was not looked through.
 
 What code can't do: tell whether a line says what the owner meant. That is what reading and signing
@@ -21,35 +25,27 @@ is for.
 from __future__ import annotations
 
 import hashlib
-import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import NamedTuple
 
+from facilitator.planner import able, gaps
 from facilitator.planner import wording as w
 from facilitator.planner.answers import banner, lines_of
-from facilitator.planner.idea import Part, Quote, Statement, plain, quoted, shown
-from facilitator.planner.questions import SETTLES, NotAsked, Question, numbered, opened, rows_of
-from facilitator.planner.second import clashes_left
+from facilitator.planner.idea import Part, Quote, Statement, plain, shown
+from facilitator.planner.lines import Group, Line, written
+from facilitator.planner.questions import SETTLES, NotAsked, Question
+from facilitator.planner.second import clashes_left, suggested
 from facilitator.planner.talk import OURS, Talk
+from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
 
-Group = Literal["yours", "promise", "ours"]
 TITLES: dict[Group, str] = {
     "yours": "YOUR WORDS AND YOUR CHOICES",
     "promise": "WHAT THESE ANSWERS PROMISE",
     "ours": "OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF",
+    "always": "WHAT ALWAYS HAS TO HOLD, ADDED BY US",
 }
-_NUMBER = re.compile(r"\d+(?:[.,:]\d+)*")
-
-
-class Line(Part):
-    number: int = 0
-    group: Group
-    text: str
-    example: str = ""  # How the owner could see that it is met. Empty: not checked.
-    sources: tuple[Quote, ...] = ()  # Empty only if the owner wrote the line.
-    added: tuple[str, ...] = ()  # Words that the owner never said.
 
 
 class Charter(Part):
@@ -57,6 +53,7 @@ class Charter(Part):
     said: tuple[Statement, ...]
     lines: tuple[Line, ...]
     left_open: tuple[tuple[str, str], ...] = ()  # The question's id and its text.
+    open_cases: tuple[str, ...] = ()  # Nothing says what happens then.
     unsettled: tuple[str, ...] = ()  # Nothing can be signed before these are settled.
     unused: tuple[str, ...] = ()  # Sentences that no line rests on.
     thrown_out: tuple[NotAsked, ...] = ()
@@ -71,44 +68,11 @@ class NotSigned(Exception):
     """The charter was never signed, or was changed afterwards."""
 
 
-def _line(row: object, said: Sequence[Statement]) -> Line | str:
-    """A line that can be shown to the owner, or what is wrong with it."""
-    if not isinstance(row, dict) or not isinstance(row.get("from"), list):
-        return "it is not in the form that was asked for"
-    text, example = shown(str(row.get("text", ""))), shown(str(row.get("example", "")))
-    if not plain(text):
-        return "it says nothing"
-    if len(text.split()) > 45 or len(example.split()) > 65:
-        return "it is too long to be read easily"
-    sources = [quoted(one, said) for one in row["from"]]
-    if not sources:
-        return "it does not say where it comes from"
-    real = tuple(one for one in sources if one)
-    if len(real) < len(sources):
-        return "it names words that are not in that place"
-    by = {one.source: one for one in said}
-    named = {one.source for one in real}
-    for one in real:
-        settled = by[one.source].replaced_by
-        if settled and settled not in named:
-            return f"it rests on a sentence that your answer to question {settled[1:]} replaced"
-    # One suggestion is enough: the owner has not chosen what the line says.
-    ours = any(by[source].whose == "suggestion" for source in named)
-    known = " ".join(f"{by[source].words} {by[source].asked}" for source in named)
-    numbers = set(_NUMBER.findall(known))
-    added = tuple(dict.fromkeys(n for n in _NUMBER.findall(text) if n not in numbers))
-    return Line(
-        group="ours" if ours else "yours", text=text, example=example, sources=real, added=added
-    )
+class Own(NamedTuple):
+    """A line in the owner's own words, and how they would see that it is met."""
 
-
-def _by_itself(one: Statement) -> Line:
-    """An answer that no line rests on, in the words of the question and the answer."""
-    return Line(
-        group="ours" if one.whose == "suggestion" else "yours",
-        text=f"{one.asked} {one.words}",
-        sources=(Quote(source=one.source, words=one.words),),
-    )
+    text: str
+    test: str = ""
 
 
 def _promises(talk: Talk) -> list[Line]:
@@ -151,35 +115,25 @@ def _unsettled(talk: Talk, clashes: Sequence[Question]) -> list[str]:
     return found
 
 
-async def draft(talk: Talk, ask: Ask, seed: int = 0) -> Charter:
-    """The charter as the owner reads it before signing."""
-    said = talk.statements()
-    everything = {
-        "said": numbered(said),
-        "open": opened([one.text for one in talk.left_open()]),
-    }
-    lines, thrown_out, not_looked = list[Line](), list[NotAsked](), list[str]()
+async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = None) -> Charter:
+    """The charter as the owner reads it before signing. `seen` holds pairs looked at before."""
+    seen = {} if seen is None else seen
+    not_looked = list[str]()
     promised = _promises(talk)
-    listed = "\n".join(f"- {one.text}" for one in promised) or "(none)"
-    try:
-        form = w.rows("charter", **w.CHARTER_FORM)
-        rows = rows_of(
-            await ask(w.CHARTER.format(**everything, promised=listed), form, seed), "lines"
-        )
-    except NoAnswer:
-        rows = []
-        not_looked.append("lines for what you wrote")
-    for row in rows:
-        made = _line(row, said)
-        if isinstance(made, str):
-            text = str(row.get("text", "")) if isinstance(row, dict) else ""
-            thrown_out.append(NotAsked(text=shown(text)[:300] or "(no text)", why=made))
-        elif plain(made.text) not in {plain(one.text) for one in lines}:
-            lines.append(made)
+    lines, thrown_out, replied = await written(talk, ask, seed, promised)
+    cases, lost = await gaps.cases(lines, ask, seed, seen)
+    if cases:
+        talk = await suggested(talk, cases, ask, seed)
+        promised = _promises(talk)
+        lines, thrown_out, replied = await written(talk, ask, seed, promised)
+        cases, lost = await gaps.cases(lines, ask, seed, seen)
+    said = talk.statements()
+    not_looked += [] if replied else ["lines for what you wrote"]
+    not_looked += lost
     if lines:
         listed = "\n".join(
             f"{n}. {one.text}\n"
-            + "\n".join(f"   - {by.told()}" for by in said if by.source in _places(one))
+            + "\n".join(f"   - {by.told()}" for by in said if by.source in one.places)
             for n, one in enumerate(lines, 1)
         )
         try:
@@ -188,9 +142,16 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0) -> Charter:
                 _mark(lines, row)
         except NoAnswer:
             not_looked.append("words in the lines that you never said")
-    used = {place for one in lines for place in _places(one)}
-    lines += [_by_itself(one) for one in said if one.asked and one.source not in used]
+    used = {place for one in lines for place in one.places}
     lines += promised
+    await gaps.limits(lines, ask, seed)
+    rules = await gaps.always(lines, ask, seed)
+    if rules is None:
+        not_looked.append("what always has to hold")
+    lines += rules or []
+    needs, replied = await able.beyond([one.text for one in lines], ask, seed)
+    not_looked += [] if replied else ["what the tool can't build yet"]
+    lines = [one.model_copy(update={"beyond": needs.get(n, "")}) for n, one in enumerate(lines)]
     clashes = await clashes_left(talk, ask, seed)
     if clashes is None:
         not_looked.append(w.LOOK["clash"][0])
@@ -200,6 +161,7 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0) -> Charter:
             said=said,
             lines=tuple(lines),
             left_open=tuple((one.id, one.text) for one in talk.left_open()),
+            open_cases=tuple(cases),
             unsettled=tuple(_unsettled(talk, clashes or ())),
             unused=tuple(
                 one.source
@@ -210,10 +172,6 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0) -> Charter:
             not_looked=tuple(not_looked),
         )
     )
-
-
-def _places(one: Line) -> set[str]:
-    return {quote.source for quote in one.sources}
 
 
 def _mark(lines: list[Line], row: object) -> None:
@@ -231,11 +189,17 @@ def _numbered(charter: Charter) -> Charter:
     return charter.model_copy(update={"lines": lines, "signature": ""})
 
 
-def reworded(charter: Charter, own: Mapping[str, str]) -> Charter:
-    """With the owner's own words for some lines. A line that is gone by now is added again."""
+def reworded(charter: Charter, own: Mapping[str, Own]) -> Charter:
+    """With the owner's own words for some lines. A line that is not there is added."""
     lines = list(charter.lines)
-    for old, words in own.items():
-        new = Line(group="yours", text=words)
+    for old, mine in own.items():
+        new = Line(
+            group="yours",
+            text=mine.text,
+            example=mine.test,
+            endless=bool(gaps.MOST.search(mine.text)),
+            beyond=able.sign(mine.text),
+        )
         place = next((n for n, one in enumerate(lines) if one.text == old), len(lines))
         lines[place : place + 1] = [new]
     return _numbered(charter.model_copy(update={"lines": tuple(lines)}))
@@ -298,6 +262,25 @@ def page(charter: Charter) -> str:
         for reason in reasons:
             lines += lines_of(reason, "  - ")
         lines.append("")
+    if cant := [one for one in charter.lines if one.beyond]:
+        which = ", ".join(str(one.number) for one in cant)
+        lines += ["THE TOOL CAN'T BUILD ALL OF THIS YET", ""]
+        lines += lines_of(
+            f"It is about line{'s' * (len(cant) > 1)} {which}. {able.TODAY} You can sign, but "
+            "nothing is built from this charter as long as they are in it.",
+            "  - ",
+        )
+        lines.append("")
+    if charter.open_cases:
+        lines += ["NOTHING SAYS WHAT HAPPENS HERE", ""]
+        for case in charter.open_cases:
+            lines += lines_of(case, "  - ")
+        lines += lines_of(
+            'If you sign it like this, the program could do anything then. Type "add" to write a '
+            "line about it.",
+            "  ",
+        )
+        lines.append("")
     for group, title in TITLES.items():
         some = [one for one in charter.lines if one.group == group]
         if not some:
@@ -307,11 +290,31 @@ def page(charter: Charter) -> str:
             lines += lines_of(one.text, f"{one.number:>3}. ")
             for quote in one.sources:
                 lines += lines_of(_from(quote, by), "     ", "       ")
-            if not one.sources:
+            if one.follows:
+                on = [str(two.number) for two in charter.lines if two.text in one.follows]
+                rests = f"It follows from line{'s' * (len(on) > 1)} {', '.join(on)}."
+                lines += lines_of(rests, "     ", "       ")
+            elif not one.sources:
                 lines.append("     In your own words, written into the charter.")
             if one.added:
                 words = ", ".join(f'"{word}"' for word in one.added)
                 lines += lines_of(f"ADDED BY US, you never said it: {words}", "     ", "       ")
+            if one.beyond:
+                text = f"THE TOOL CAN'T BUILD THIS YET: it needs {able.CANT[one.beyond]}."
+                lines += lines_of(text, "     ", "       ")
+            if one.limit:
+                lines += lines_of(
+                    f"WE ADD HOW FAR THIS HOLDS: {one.limit.within} Beyond that: "
+                    f"{one.limit.beyond} We test it like this: {one.limit.test}",
+                    "     ",
+                    "       ",
+                )
+            if one.endless:
+                text = (
+                    "NOT CHECKED: it promises the most or the least, and we can't say up to what "
+                    "size that surely holds."
+                )
+                lines += lines_of(text, "     ", "       ")
             if one.example:
                 lines += lines_of(f"You see it like this: {one.example}", "     ", "       ")
             else:

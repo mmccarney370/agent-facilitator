@@ -1,6 +1,356 @@
 {
  "idea": "I want a small program for when a group of friends goes away together. We write down who paid for what, and at the end it tells us who has to pay whom.\n\nUsually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine. Now and then we get an amount wrong and have to correct it or delete the whole thing. If somebody joins later, they shouldn't pay for what came before. On some trips we pay in two currencies, and we agree on one rate for the whole trip. There should be as few payments as possible at the end.\n\nI want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
  "replies": {
+  "pairs": {
+   "pairs": [
+    {
+     "between": [
+      "You can correct the amount of a cost.",
+      "For a cost you can type the exact amount"
+     ],
+     "open": true,
+     "case": "You correct a bill of 100.00 to 90.00, and its exact amounts still add up to 100.00. Nobody says what happens to them.",
+     "unless": [
+      "its exact amounts change with it",
+      "If you correct a cost with exact amounts"
+     ]
+    },
+    {
+     "between": [
+      "For a cost you can type the exact amount",
+      "Every cost has a date."
+     ],
+     "open": true,
+     "case": "You type an exact amount for Dan, who had not joined on the day of that cost. Nobody says if Dan pays it.",
+     "unless": [
+      "for somebody who had not joined on that day"
+     ]
+    },
+    {
+     "between": [
+      "For each cost you can name who is left out.",
+      "the person who paid the bill pays the cents that are left"
+     ],
+     "open": true,
+     "case": "Ana pays 10.00 for Ben, Carla and Dan, and is left out. Two of your lines clash: Ana pays nothing, and Ana pays the cent that is left.",
+     "unless": [
+      "If the person who paid is left out"
+     ]
+    },
+    {
+     "between": [
+      "For a cost you can type the exact amount",
+      "A bill in the other currency is converted"
+     ],
+     "open": true,
+     "case": "At a rate of 0.90, a bill of 10.01 dollars is 9.01 euros. The exact amounts 3.35, 3.33 and 3.33 become 3.02, 3.00 and 3.00, and that is 9.02.",
+     "unless": [
+      "Exact amounts of a bill in the other currency",
+      "You type exact amounts only in the main currency"
+     ]
+    },
+    {
+     "between": [
+      "You can write down that somebody paid something back",
+      "The list at the end is in one main currency"
+     ],
+     "open": true,
+     "case": "Ben gives Ana 50.00 dollars back. Nobody says what that counts as in euros, or if a new rate changes it.",
+     "unless": [
+      "What somebody pays back is written down in"
+     ]
+    },
+    {
+     "between": [
+      "You can write down that somebody paid something back",
+      "If you change the rate, all costs"
+     ],
+     "open": true,
+     "case": "Ben has paid back 45.00 euros for a cost in dollars, and then the rate changes. Nobody says what happens to that payment.",
+     "unless": [
+      "If the rate changes after somebody paid back"
+     ]
+    }
+   ]
+  },
+  "rounding": {
+   "lines": [
+    {
+     "sentence": "A trip can have two currencies",
+     "settled": false,
+     "case": "At a rate of 0.90, a bill of 10.01 dollars is 9.009 euros. Nobody says when that is rounded, and who gets what is left.",
+     "unless": [
+      "is converted and rounded to the cent",
+      "Amounts are only rounded at the very end"
+     ]
+    }
+   ]
+  },
+  "cases": {
+   "questions": [
+    {
+     "case": "You correct a bill of 100.00 to 90.00, and its exact amounts still add up to 100.00. Nobody says what happens to them.",
+     "question": "You correct a bill that has exact amounts, so they no longer add up. What should happen?",
+     "options": [
+      "It asks for the new amounts too, and saves nothing until they add up.",
+      "It makes all amounts smaller or larger in the same proportion."
+     ],
+     "suggested": 1,
+     "reason": "Only you know who had which room. If the program guessed, somebody could pay a wrong amount without noticing.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "get an amount wrong and have to correct it"
+      },
+      {
+       "words": "exact amounts"
+      }
+     ]
+    },
+    {
+     "case": "At a rate of 0.90, a bill of 10.01 dollars is 9.009 euros. Nobody says when that is rounded, and who gets what is left.",
+     "question": "An amount in the other currency rarely comes out in whole cents. When should it be rounded?",
+     "options": [
+      "Once for each bill, to the nearest cent, and half a cent goes up. The parts are worked out from the rounded bill.",
+      "Only at the very end, in the list of who pays whom."
+     ],
+     "suggested": 1,
+     "reason": "Then everything is in whole cents from the start, and a trip adds up to exactly zero. Rounded at the end, a cent can be left that belongs to nobody.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "we agree on one rate for the whole trip"
+      }
+     ]
+    },
+    {
+     "case": "You type an exact amount for Dan, who had not joined on the day of that cost. Nobody says if Dan pays it.",
+     "question": "You type an exact amount for somebody who had not joined on that day. What should happen?",
+     "options": [
+      "It saves nothing and says that this person joined later.",
+      "It takes the amount, because you typed it yourself."
+     ],
+     "suggested": 1,
+     "reason": "You wrote that they shouldn't pay for what came before. If it was a slip, you see it at once.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "they shouldn't pay for what came before"
+      }
+     ]
+    },
+    {
+     "case": "Ben has paid back 45.00 euros for a cost in dollars, and then the rate changes. Nobody says what happens to that payment.",
+     "question": "Somebody has already paid their part back, and then the rate changes. What happens to that payment?",
+     "options": [
+      "It stays as it was. The list shows the difference that is now left.",
+      "Costs that are paid back already keep the old rate."
+     ],
+     "suggested": 1,
+     "reason": "The money really changed hands, so it can't become another amount afterwards.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "one rate for the whole trip"
+      }
+     ]
+    },
+    {
+     "case": "Ana pays 10.00 for Ben, Carla and Dan, and is left out. Two of your lines clash: Ana pays nothing, and Ana pays the cent that is left.",
+     "question": "The person who paid is left out of the cost, and a cent is left. Who pays it?",
+     "options": [
+      "The first of those who share it, in the order of the trip's list.",
+      "The person who paid, even if they are left out."
+     ],
+     "suggested": 1,
+     "reason": "Whoever is left out has no part in the cost, so a cent of it would look like a mistake to them. The order of the list is easy to check.",
+     "matters": "comfort",
+     "detail": false,
+     "about": [
+      {
+       "words": "sometimes somebody is left out"
+      }
+     ]
+    },
+    {
+     "case": "At a rate of 0.90, a bill of 10.01 dollars is 9.01 euros. The exact amounts 3.35, 3.33 and 3.33 become 3.02, 3.00 and 3.00, and that is 9.02.",
+     "question": "You type exact amounts for a bill in the other currency. How do they become euros?",
+     "options": [
+      "Each amount is converted and rounded by itself. Whoever pays the odd cents takes the difference.",
+      "Only in euros: you type them in the main currency."
+     ],
+     "suggested": 1,
+     "reason": "You type what stands on the bill, and the parts still add up to it exactly.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "On some trips we pay in two currencies"
+      }
+     ]
+    },
+    {
+     "case": "Ben gives Ana 50.00 dollars back. Nobody says what that counts as in euros, or if a new rate changes it.",
+     "question": "In which currency do you write down what somebody pays back?",
+     "options": [
+      "In the main currency, like the list.",
+      "In either currency, at the rate of that day."
+     ],
+     "suggested": 1,
+     "reason": "The list shows what is owed in that currency, so the two amounts can be compared at once. A new rate can't change it.",
+     "matters": "wrong",
+     "detail": false,
+     "about": [
+      {
+       "words": "On some trips we pay in two currencies"
+      }
+     ]
+    }
+   ]
+  },
+  "limits": {
+   "lines": [
+    {
+     "sentence": "as few payments as possible, also if somebody",
+     "most": true,
+     "within": "Up to 15 people it is surely the fewest.",
+     "beyond": "It still shows a list that is right, and says that fewer payments may be possible.",
+     "test": "For 1,000 made-up groups of up to 8 people, it needs as few payments as a method that tries every option."
+    }
+   ]
+  },
+  "always": {
+   "rules": [
+    {
+     "text": "After everything you do, what people still have to pay and what others still get back is the same amount, to the cent. So each trip adds up to exactly 0.00.",
+     "test": "Do 1,000 made-up things in any order, out of all that the program can do by then, with odd amounts such as 10.01. After each one, what everybody has to pay and gets back adds up to 0.00.",
+     "lines": [
+      "At the end it shows who has to pay whom",
+      "A trip can have two currencies",
+      "can't be divided evenly",
+      "A bill in the other currency"
+     ]
+    }
+   ]
+  },
+  "steps": {
+   "steps": [
+    {
+     "title": "Write down what each trip costs",
+     "does": "The program starts, keeps your trips and asks for each cost.",
+     "lines": [
+      "You use it in the terminal",
+      "It needs nothing but Python.",
+      "You write down each cost",
+      "When you enter a cost, it asks for one thing",
+      "You enter a cost in one line.",
+      "It keeps all your trips",
+      "It keeps the trip you are on",
+      "It keeps nothing after you close it."
+     ],
+     "tests": [],
+     "do": "Start the trip Rome with Ana, Ben and Carla, and enter that Ana paid 30.00 for dinner. Close the program and start it again. Then start a second trip, Oslo.",
+     "see": "Rome still has the dinner, with Ana and 30.00. Oslo has no costs.",
+     "needs": []
+    },
+    {
+     "title": "See who has to pay whom",
+     "does": "It shares each cost out to the cent and shows who pays whom.",
+     "lines": [
+      "At the end it shows who has to pay whom",
+      "everybody on the trip pays the same part",
+      "If an amount can't be divided evenly",
+      "After everything you do, what people still have to pay"
+     ],
+     "tests": [],
+     "do": "In Rome, enter that Ben paid 10.00 for coffee for all three. Then ask who has to pay whom.",
+     "see": "Ben pays Ana 3.34, and Carla pays Ana 13.33. That is 16.67 together, which is what Ana gets back.",
+     "needs": []
+    },
+    {
+     "title": "Leave somebody out, or join later",
+     "does": "You name who has no part in a cost. Costs get a date, and people only share the costs of days on which they were there.",
+     "lines": [
+      "you can name who is left out",
+      "If the person who paid is left out of the cost",
+      "Every cost has a date.",
+      "Whoever joins later pays nothing for costs that were",
+      "If somebody goes home early"
+     ],
+     "tests": [],
+     "do": "Start the trip Lisbon with Ana, Ben and Carla. Dan joins on Wednesday. On Thursday, enter what Ana paid: 30.00 on Tuesday and 40.00 on Wednesday, both for everybody, and on Wednesday 10.00 for coffee without Ana.",
+     "see": "Ben pays Ana 23.34, Carla pays 23.33, and Dan pays 13.33. Dan pays nothing for Tuesday, and Ana pays nothing for the coffee.",
+     "needs": [
+      6
+     ]
+    },
+    {
+     "title": "Put mistakes right, and pay each other back",
+     "does": "You can correct and delete costs and write down payments, and the list needs as few payments as possible.",
+     "lines": [
+      "You can correct the amount of a cost.",
+      "You can delete a cost.",
+      "paid something back, and the list",
+      "Money that somebody gives back",
+      "as few payments as possible"
+     ],
+     "tests": [],
+     "do": "In Rome, correct the dinner to 36.00. Then write down that Carla gave Ana 10.00 back, and delete the coffee.",
+     "see": "Ben pays Ana 12.00, and Carla pays Ana 2.00. The deleted coffee no longer counts.",
+     "needs": []
+    },
+    {
+     "title": "Share a cost in different parts",
+     "does": "Instead of sharing equally, you say who pays what, and it checks that it adds up.",
+     "lines": [
+      "For a cost you can type the exact amount",
+      "For a cost you can give parts",
+      "If exact amounts don't add up",
+      "If you correct a cost with exact amounts",
+      "its exact amounts change with it",
+      "for somebody who had not joined on that day"
+     ],
+     "tests": [],
+     "do": "In Lisbon, Ana pays 100.00 for rooms on Tuesday. Type 40.00 for Ana and 50.00 for Ben, then 60.00 for Ben. Correct the bill to 90.00. Then type 5.00 for Dan.",
+     "see": "With 50.00 it saves nothing and says that 10.00 is missing. With 60.00 it saves the cost. For 90.00 it asks for all amounts again. For Dan it says that Dan joined later.",
+     "needs": []
+    },
+    {
+     "title": "Pay in two currencies",
+     "does": "A trip gets a main currency and one rate. Costs in the other currency are converted to the cent.",
+     "lines": [
+      "A trip can have two currencies",
+      "The list at the end is in",
+      "A bill in the other currency is",
+      "Amounts are only rounded at the very end",
+      "What somebody pays back is written down in"
+     ],
+     "tests": [],
+     "do": "Start the trip Boston with the euro as the main currency and a rate of 0.90. Ana pays 10.01 dollars for Ana, Ben and Carla.",
+     "see": "Ben and Carla pay Ana 3.00 euros each. Ana's own part is 3.01, so the three parts are 9.01 together.",
+     "needs": []
+    },
+    {
+     "title": "Change the rate, and type exact amounts in dollars",
+     "does": "A new rate changes all costs of a trip, but no payment. Exact amounts work in both currencies.",
+     "lines": [
+      "If you change the rate",
+      "If the rate changes after somebody paid back",
+      "Costs that are paid back already keep",
+      "Exact amounts of a bill in the other currency",
+      "You type exact amounts only in the main currency"
+     ],
+     "tests": [],
+     "do": "In Boston, Ana pays 10.01 dollars for a taxi: 3.35 for Ana, 3.33 each for Ben and Carla. Ben gives 6.00 euros back. Then set the rate to 0.95.",
+     "see": "First Ben owes nothing, and Carla owes Ana 6.00 euros. With the new rate, Ben pays Ana 0.33 and Carla pays Ana 6.33.",
+     "needs": []
+    }
+   ]
+  },
   "basics": {
    "basics": [
     {
@@ -308,6 +658,10 @@
     {
      "sentence": "If the difference were just split, a wrong amount could slip through",
      "promise": false
+    },
+    {
+     "sentence": "Rounded at the end, a cent can be left that belongs to nobody",
+     "promise": false
     }
    ]
   },
@@ -430,6 +784,24 @@
      ]
     },
     {
+     "text": "If you correct a cost with exact amounts, it asks for the new amounts too, and saves nothing until they add up to the new bill.",
+     "example": "A bill of 100.00 has 40.00 for Ana and 60.00 for Ben. You correct it to 90.00. With 36.00 and 54.00 it is saved. With 40.00 and 54.00 nothing changes.",
+     "from": [
+      {
+       "words": "It asks for the new amounts too, and saves nothing until they add up."
+      }
+     ]
+    },
+    {
+     "text": "If you correct a cost, its exact amounts change with it in the same proportion.",
+     "example": "A bill of 100.00 has 40.00 for Ana and 60.00 for Ben. You correct it to 90.00. Then it is 36.00 for Ana and 54.00 for Ben.",
+     "from": [
+      {
+       "words": "It makes all amounts smaller or larger in the same proportion."
+      }
+     ]
+    },
+    {
      "text": "You can delete a cost. It stays in the list, marked as deleted, and no longer counts.",
      "example": "Ana's 30.00 is the only cost, and you delete it. Then nobody owes anything, and the list shows the cost marked as deleted.",
      "from": [
@@ -478,11 +850,53 @@
      ]
     },
     {
+     "text": "You can't type an exact amount for somebody who had not joined on that day. It saves nothing and says that they joined later.",
+     "example": "Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for Dan. It says that Dan joined on Wednesday, and nothing is saved.",
+     "from": [
+      {
+       "words": "It saves nothing and says that this person joined later."
+      },
+      {
+       "words": "they shouldn't pay for what came before"
+      }
+     ]
+    },
+    {
+     "text": "An exact amount also counts for somebody who had not joined on that day.",
+     "example": "Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for Dan. Then Dan owes 5.00.",
+     "from": [
+      {
+       "words": "It takes the amount, because you typed it yourself."
+      }
+     ]
+    },
+    {
      "text": "A trip can have two currencies, with one rate for the whole trip.",
      "example": "The rate is 0.90 euros for a dollar. A cost of 100.00 dollars then counts as 90.00 euros.",
      "from": [
       {
        "words": "we agree on one rate for the whole trip"
+      }
+     ]
+    },
+    {
+     "text": "A bill in the other currency is converted and rounded to the cent once, half a cent up. The parts are worked out from that, and add up to exactly the rounded bill.",
+     "example": "The rate is 0.90 euros for a dollar. Ana pays 10.01 dollars for Ana, Ben and Carla. That is 9.009, so 9.01 euros. The three parts are 3.01, 3.00 and 3.00.",
+     "from": [
+      {
+       "words": "Once for each bill, to the nearest cent, and half a cent goes up. The parts are worked out from the rounded bill."
+      },
+      {
+       "words": "we agree on one rate for the whole trip"
+      }
+     ]
+    },
+    {
+     "text": "Amounts are only rounded at the very end, in the list of who pays whom.",
+     "example": "The rate is 0.90 euros for a dollar. Two costs of 10.01 dollars count as 18.018 euros together, and not as 18.02.",
+     "from": [
+      {
+       "words": "Only at the very end, in the list of who pays whom."
       }
      ]
     },
@@ -538,6 +952,27 @@
      ]
     },
     {
+     "text": "If the person who paid is left out of the cost, the cents that are left go to the first of those who share it, in the order of the trip's list.",
+     "example": "The list is Ana, Ben, Carla, Dan. Ana pays 10.00 for the other three. Then Ben owes Ana 3.34, and Carla and Dan owe 3.33 each.",
+     "from": [
+      {
+       "words": "The first of those who share it, in the order of the trip's list."
+      },
+      {
+       "words": "sometimes somebody is left out"
+      }
+     ]
+    },
+    {
+     "text": "If the person who paid is left out of the cost, they still pay the cents that are left.",
+     "example": "Ana pays 10.00 for Ben, Carla and Dan. Then each of the three owes Ana 3.33.",
+     "from": [
+      {
+       "words": "The person who paid, even if they are left out."
+      }
+     ]
+    },
+    {
      "text": "If an amount can't be divided evenly, whoever comes first in the list of names pays the cents that are left.",
      "example": "Ben pays 10.00 for Ana, Ben and Carla. Then Ana owes Ben 3.34, and Carla owes Ben 3.33.",
      "from": [
@@ -574,11 +1009,89 @@
      ]
     },
     {
+     "text": "It only counts the costs. Money that somebody gives back before the end is not written down.",
+     "example": "Ben owes Ana 80.00 and gives 50.00 back. It still shows: Ben pays Ana 80.00.",
+     "from": [
+      {
+       "words": "No. Nobody pays anything back before the end."
+      }
+     ]
+    },
+    {
+     "text": "Exact amounts of a bill in the other currency are each converted and rounded to the cent. Whoever pays the odd cents takes the difference, so they add up to exactly the rounded bill.",
+     "example": "The rate is 0.90. Ana pays 10.01 dollars: 3.35 for Ana, and 3.33 each for Ben and Carla. The bill is 9.01 euros. Ben and Carla pay 3.00 each, and Ana pays 3.01.",
+     "from": [
+      {
+       "words": "Each amount is converted and rounded by itself. Whoever pays the odd cents takes the difference."
+      },
+      {
+       "words": "On some trips we pay in two currencies"
+      }
+     ]
+    },
+    {
+     "text": "You type exact amounts only in the main currency.",
+     "example": "The main currency is the euro. For a bill in dollars it asks for the exact amounts in euros.",
+     "from": [
+      {
+       "words": "Only in euros: you type them in the main currency."
+      }
+     ]
+    },
+    {
+     "text": "What somebody pays back is written down in the main currency.",
+     "example": "The main currency is the euro. Ben owes Ana 45.00 euros and gives 45.00 back. Then the list shows nothing for Ben.",
+     "from": [
+      {
+       "words": "In the main currency, like the list."
+      },
+      {
+       "words": "On some trips we pay in two currencies"
+      }
+     ]
+    },
+    {
+     "text": "What somebody pays back is written down in either currency, at the rate of that day.",
+     "example": "The rate is 0.90. Ben gives Ana 50.00 dollars back. That counts as 45.00 euros, also after the rate changes.",
+     "from": [
+      {
+       "words": "In either currency, at the rate of that day."
+      }
+     ]
+    },
+    {
+     "text": "If the rate changes after somebody paid back, that payment stays as it was, and the list shows the difference.",
+     "example": "The rate is 0.90, and Ana pays 100.00 dollars for Ana and Ben. Ben pays 45.00 euros back. The rate becomes 0.94. Then it shows: Ben pays Ana 2.00.",
+     "from": [
+      {
+       "words": "It stays as it was. The list shows the difference that is now left."
+      }
+     ]
+    },
+    {
+     "text": "Costs that are paid back already keep the old rate.",
+     "example": "The rate is 0.90. Ben pays back 45.00 euros for a cost of 100.00 dollars. The rate becomes 0.94. Then Ben still owes nothing for it.",
+     "from": [
+      {
+       "words": "Costs that are paid back already keep the old rate."
+      }
+     ]
+    },
+    {
      "text": "If you change the rate, all costs of the trip are worked out again with the new one.",
      "example": "You change the rate from 0.90 to 0.95. Then an older cost of 100.00 dollars counts as 95.00 euros.",
      "from": [
       {
        "words": "They are worked out again with the new rate."
+      }
+     ]
+    },
+    {
+     "text": "If somebody goes home early, nothing changes by itself. You leave them out of each cost by hand.",
+     "example": "Ben goes home on Thursday. On Friday Ana enters 20.00 for Ana and Carla and leaves Ben out. Then Ben owes nothing for it.",
+     "from": [
+      {
+       "words": "Nothing special. You leave them out of each cost by hand."
       }
      ]
     },
@@ -606,6 +1119,15 @@
      "from": [
       {
        "words": "Only the trip you are on. A new trip replaces the old one."
+      }
+     ]
+    },
+    {
+     "text": "It keeps nothing after you close it.",
+     "example": "You enter two costs, close the program and open it again. It has no costs.",
+     "from": [
+      {
+       "words": "Nothing. You enter everything in one go at the end."
       }
      ]
     },

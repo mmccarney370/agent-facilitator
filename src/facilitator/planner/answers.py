@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from textwrap import wrap
 
+from facilitator.planner import able
 from facilitator.planner.idea import Statement
 from facilitator.planner.questions import HEADING, SCRIPTED, Batch, Question
 from facilitator.planner.talk import (
@@ -83,6 +84,25 @@ def _checks(asked: Question) -> list[str]:
     return lines
 
 
+def _cant(asked: Question, best: Best | None) -> list[str]:
+    """Said at the question, so that nobody signs what can't be built."""
+    if not asked.beyond:
+        return []
+    by = {int(one.what): able.CANT[one.needs] for one in asked.beyond}
+    needs = "; ".join(
+        f"{' and '.join(LETTERS[n - 1] for n in same)} need{'s' * (len(same) == 1)} {what}"
+        for what in dict.fromkeys(by[n] for n in sorted(by))
+        if (same := [n for n in sorted(by) if by[n] == what])
+    )
+    rest = [n for n in range(1, len(asked.options) + 1) if n not in by]
+    text = f"THE TOOL CAN'T BUILD THIS YET: {needs}. {able.TODAY}"
+    if not rest:
+        text += " So it can build none of these answers."
+    elif best and best.option in by:
+        text += f" What it can build now is {letters(rest)}."
+    return lines_of(text, "   ! ")
+
+
 def shown_question(
     one: Question, before: Sequence[Statement], said: Mapping[str, Said] | None = None
 ) -> list[str]:
@@ -112,6 +132,7 @@ def shown_question(
         start = f"If you answer {letters(other.options)} to {number(other.question)}, we suggest"
         changed = Best(other.suggested, other.reason, other.simpler, "")
         lines += lines_of(_suggested(changed, start), "   ")
+    lines += _cant(one, best)
     lines += _checks(one)
     return [*lines, ""]
 
@@ -129,8 +150,12 @@ def page(batch: Batch) -> str:
         lines.append("")
     else:
         lines += ["YOUR IDEA, SENTENCE BY SENTENCE", ""]
+        needs = {one.what: able.CANT[one.needs] for one in batch.beyond}
         for one in idea:
             lines += lines_of(one.words, f"{one.source:>4}  ")
+            if one.source in needs:
+                text = f"THE TOOL CAN'T BUILD THIS YET: it needs {needs[one.source]}. {able.TODAY}"
+                lines += lines_of(text, "      ! ")
         lines.append("")
         if many:
             lines += [f"{many} QUESTION{'S' * (many != 1)}", ""]
@@ -256,5 +281,11 @@ def answer(
                 said[one.id] = _ours(one, "any", said, tell)
             else:
                 said[one.id] = heard
+                needs = able.sign(heard.words) if heard.how == "own words" else ""
+                if needs:
+                    tell(
+                        f"Take care: this sounds as if it needs {able.CANT[needs]}, and the tool "
+                        f"can't build that yet. {able.TODAY}"
+                    )
         tell("")
     return tuple(said.values())

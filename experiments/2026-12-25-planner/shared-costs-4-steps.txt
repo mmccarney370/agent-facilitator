@@ -1,0 +1,155 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the plan looks and works. It says nothing about how good a real model would be.
+
+THE PLAN: 7 STEPS
+
+They are built one after the other. You try each one before the next begins. All 27 lines of
+your charter are in here, each in exactly one step.
+
+STEP 1 OF 7: Write down what each trip costs
+
+  The program starts, keeps your trips and asks for each cost.
+
+  When it is done, this holds:
+   13. You use it in the terminal on your laptop, and start it with one command.
+   14. It needs nothing but Python.
+    1. You write down each cost: who paid, how much, and for what.
+   26. When you enter a cost, it asks for one thing after the other: who paid, how much, for
+       what, who shares it.
+   12. It keeps all your trips, each one apart from the others, also after you close it.
+
+  You try it: Start the trip Rome with Ana, Ben and Carla, and enter that Ana paid 30.00 for
+    dinner. Close the program and start it again. Then start a second trip, Oslo.
+  You see: Rome still has the dinner, with Ana and 30.00. Oslo has no costs.
+
+  Not signed.
+
+STEP 2 OF 7: See who has to pay whom
+
+  It shares each cost out to the cent and shows who pays whom.
+
+  When it is done, this holds:
+    2. At the end it shows who has to pay whom, and how much.
+    3. If nothing else is said, everybody on the trip pays the same part of a cost.
+   20. If an amount can't be divided evenly, the person who paid the bill pays the cents
+       that are left.
+   27. After everything you do, what people still have to pay and what others still get back
+       is the same amount, to the cent. So each trip adds up to exactly 0.00.
+       Everything from the steps before still holds too.
+
+  You try it: In Rome, enter that Ben paid 10.00 for coffee for all three. Then ask who has
+    to pay whom.
+  You see: Ben pays Ana 3.34, and Carla pays Ana 13.33. That is 16.67 together, which is
+    what Ana gets back.
+
+  Not signed.
+
+STEP 3 OF 7: Leave somebody out, or join later
+
+  You name who has no part in a cost. Costs get a date, and people only share the costs of
+  days on which they were there.
+
+  When it is done, this holds:
+    4. For each cost you can name who is left out. They pay nothing for it.
+   21. If the person who paid is left out of the cost, the cents that are left go to the
+       first of those who share it, in the order of the trip's list.
+    9. Every cost has a date. Whoever joins later pays nothing for costs from before the day
+       they joined.
+       Everything from the steps before still holds too.
+       Tried again after this step: line 27.
+
+  You try it: Start the trip Lisbon with Ana, Ben and Carla. Dan joins on Wednesday. On
+    Thursday, enter what Ana paid: 30.00 on Tuesday and 40.00 on Wednesday, both for
+    everybody, and on Wednesday 10.00 for coffee without Ana.
+  You see: Ben pays Ana 23.34, Carla pays 23.33, and Dan pays 13.33. Dan pays nothing for
+    Tuesday, and Ana pays nothing for the coffee.
+
+  ! FIRST WE NEED YOUR ANSWER to question 6: What happens if somebody goes home early?
+  Not signed.
+
+STEP 4 OF 7: Put mistakes right, and pay each other back
+
+  You can correct and delete costs and write down payments, and the list needs as few
+  payments as possible.
+
+  When it is done, this holds:
+    7. You can correct the amount of a cost.
+   15. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
+   11. You can write down that somebody paid something back, and the list at the end takes
+       it into account.
+   19. The list at the end has as few payments as possible, also if somebody then pays a
+       person they never shared a cost with.
+       Everything from the steps before still holds too.
+       Tried again after this step: line 27.
+
+  You try it: In Rome, correct the dinner to 36.00. Then write down that Carla gave Ana
+    10.00 back, and delete the coffee.
+  You see: Ben pays Ana 12.00, and Carla pays Ana 2.00. The deleted coffee no longer counts.
+
+  Not signed.
+
+STEP 5 OF 7: Share a cost in different parts
+
+  Instead of sharing equally, you say who pays what, and it checks that it adds up.
+
+  When it is done, this holds:
+    5. For a cost you can type the exact amount that each person pays.
+    6. If exact amounts don't add up to the bill, it saves nothing and says how much is
+       missing or too much.
+    8. If you correct a cost with exact amounts, it asks for the new amounts too, and saves
+       nothing until they add up to the new bill.
+   16. You can't type an exact amount for somebody who had not joined on that day. It saves
+       nothing and says that they joined later.
+       Everything from the steps before still holds too.
+       Tried again after this step: line 27.
+
+  You try it: In Lisbon, Ana pays 100.00 for rooms on Tuesday. Type 40.00 for Ana and 50.00
+    for Ben, then 60.00 for Ben. Correct the bill to 90.00. Then type 5.00 for Dan.
+  You see: With 50.00 it saves nothing and says that 10.00 is missing. With 60.00 it saves
+    the cost. For 90.00 it asks for all amounts again. For Dan it says that Dan joined
+    later.
+
+  Not signed.
+
+STEP 6 OF 7: Pay in two currencies
+
+  A trip gets a main currency and one rate. Costs in the other currency are converted to the
+  cent.
+
+  When it is done, this holds:
+   10. A trip can have two currencies, with one rate for the whole trip.
+   18. The list at the end is in one main currency, which you choose when the trip starts.
+   17. A bill in the other currency is converted and rounded to the cent once, half a cent
+       up. The parts are worked out from that, and add up to exactly the rounded bill.
+   23. What somebody pays back is written down in the main currency.
+       Everything from the steps before still holds too.
+       Tried again after this step: line 27.
+
+  You try it: Start the trip Boston with the euro as the main currency and a rate of 0.90.
+    Ana pays 10.01 dollars for Ana, Ben and Carla.
+  You see: Ben and Carla pay Ana 3.00 euros each. Ana's own part is 3.01, so the three parts
+    are 9.01 together.
+
+  Not signed.
+
+STEP 7 OF 7: Change the rate, and type exact amounts in dollars
+
+  A new rate changes all costs of a trip, but no payment. Exact amounts work in both
+  currencies.
+
+  When it is done, this holds:
+   25. If you change the rate, all costs of the trip are worked out again with the new one.
+   24. If the rate changes after somebody paid back, that payment stays as it was, and the
+       list shows the difference.
+   22. Exact amounts of a bill in the other currency are each converted and rounded to the
+       cent. Whoever pays the odd cents takes the difference, so they add up to exactly the
+       rounded bill.
+       Everything from the steps before still holds too.
+       Tried again after this step: line 27.
+
+  You try it: In Boston, Ana pays 10.01 dollars for a taxi: 3.35 for Ana, 3.33 each for Ben
+    and Carla. Ben gives 6.00 euros back. Then set the rate to 0.95.
+  You see: First Ben owes nothing, and Carla owes Ana 6.00 euros. With the new rate, Ben
+    pays Ana 0.33 and Carla pays Ana 6.33.
+
+  Not signed.

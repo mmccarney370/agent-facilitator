@@ -37,6 +37,9 @@ class Model:
         if reply is None:
             raise NoAnswer("nothing usable")
         assert isinstance(reply, dict)
+        if title == "pairs" and title not in self.replies:  # Every pair needs a word.
+            numbers = map(int, re.findall(r"^(\d+)\. ", prompt, re.MULTILINE))
+            return {"pairs": [{"number": n, "open": False} for n in numbers]}
         return {key: [] for key in schema["required"]} | reply
 
 

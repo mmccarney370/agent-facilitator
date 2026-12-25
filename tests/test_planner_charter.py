@@ -12,9 +12,10 @@ import pytest
 from test_planner_questions import BOTH, IDEA, Model, chosen, flat, found, letter, raw
 
 from facilitator import cli
-from facilitator.planner import charter, command
+from facilitator.planner import charter, command, gaps
 from facilitator.planner.answers import WIDTH, answer, page
 from facilitator.planner.charter import Charter, NotSigned, draft, load_signed, sign, why_not
+from facilitator.planner.lines import Line
 from facilitator.planner.questions import MOST, ask_about
 from facilitator.planner.scripted import Scripted
 from facilitator.planner.second import go_over
@@ -202,6 +203,154 @@ def test_a_promise_becomes_a_line_with_its_test_only_if_it_was_chosen() -> None:
     assert len(drafted(replies, THAT).lines) == 1
 
 
+# --- What each line alone doesn't show. ---
+
+UNEVEN, FEWEST = "Costs are shared.", "It takes as few steps as possible."
+
+
+def lined(*texts: str) -> dict[str, Any]:
+    return {"charter": {"lines": [line(one, (1, "my books")) for one in texts]}}
+
+
+def test_every_line_is_looked_at_with_every_other_one() -> None:
+    model = Model({})
+    lines = [Line(group="yours", text=f"Line {n}.") for n in "abcde"]
+    seen: gaps.Seen = {}
+    assert asyncio.run(gaps.cases(lines, model, seen=seen)) == ([], [])
+    assert len(seen) == 10 and model.asked.count("pairs") == 4
+    more = [*lines, Line(group="yours", text="Line f.")]
+    asyncio.run(gaps.cases(more, model, seen=seen))
+    assert len(seen) == 15 and model.asked.count("pairs") == 9  # Only the new pairs.
+
+
+@pytest.mark.parametrize(
+    "reply", [{"pairs": []}, {"pairs": [{"number": 2, "open": True}]}, None, {"pairs": ["no"]}]
+)
+def test_a_pair_without_a_usable_reply_is_named_and_blocks_the_signature(reply: Any) -> None:
+    result = drafted(TWO | {"pairs": reply}, THIS, THAT)
+    assert "cases that 1 of 1 pairs of lines leave open" in flat(charter.page(result))
+    with pytest.raises(ValueError, match="can't be signed"):
+        sign(result)
+
+
+def test_a_case_between_two_lines_is_asked_and_then_suggested_and_never_lost() -> None:
+    opened = {"pairs": [{"number": 2, "open": True, "case": "Both at once, 3 and 4."}]}
+    asked = raw("What happens with both?", (4, THIS), (5, THAT), case=1)
+    talk, model = talk_of(TWO | {"pairs": opened, "cases": found(asked)}, THIS, THAT)
+    second = asyncio.run(go_over(talk, model))
+    assert [one.kind for one in second.questions] == ["gap"]
+    assert "Nothing says what happens here" in page(second)
+    assert "Case 1: Both at once, 3 and 4." in model.prompts["cases"]
+    small = model.replies | {"cases": found({**asked, "matters": "comfort"})}
+    assert not asyncio.run(go_over(talk, Model(small))).questions  # No reason to ask again.
+    # Without a second batch we suggest something, and it stands apart from what they chose.
+    result = asyncio.run(draft(talk, model))
+    (ours,) = (one for one in result.lines if one.group == "ours")
+    assert ours.text == "What happens with both? This one."
+    assert "We did not ask you" in charter.page(result)
+    # Without a usable question the case itself is shown.
+    model = Model(model.replies | {"cases": None})
+    result = asyncio.run(draft(talk, model))
+    assert result.open_cases == ("Both at once, 3 and 4.",)
+    assert "NOTHING SAYS WHAT HAPPENS HERE" in charter.page(result)
+
+
+def test_an_answer_that_settles_a_case_is_heard() -> None:
+    """The memory of the pairs may only keep that there was no case."""
+    seen = {frozenset(("a", "b")): "A case.", frozenset(("a", "c")): ""}
+    lines = [Line(group="yours", text=one) for one in "abc"]
+    assert asyncio.run(gaps.cases(lines, Model({}), seen=seen)) == ([], [])
+    assert set(seen.values()) == {""}
+
+
+def test_what_calculates_has_to_say_how_it_is_rounded() -> None:
+    lines = [Line(group="yours", text=UNEVEN), Line(group="yours", text="It lists books.")]
+    ((case,), _) = asyncio.run(gaps.cases(lines, Model({})))
+    assert gaps.NOT_ROUNDED in case and UNEVEN in case and "books" not in case
+    for settled, many in ((True, 0), (False, 1)):
+        row = {"number": 1, "settled": settled, "case": "10.00 for three."}
+        cases, _ = asyncio.run(gaps.cases(lines, Model({"rounding": {"lines": [row]}})))
+        assert cases == ["10.00 for three."][:many]
+
+
+LIMIT = {"within": "Up to 15 people.", "beyond": "It says so.", "test": "Try every way."}
+
+
+@pytest.mark.parametrize(
+    ("row", "shown"),
+    [
+        (
+            LIMIT | {"most": True},
+            "WE ADD HOW FAR THIS HOLDS: Up to 15 people. Beyond that: It says",
+        ),
+        (LIMIT | {"most": True, "test": ""}, "NOT CHECKED: it promises the most or the least"),
+        (LIMIT | {"most": True, "within": "Always."}, "NOT CHECKED: it promises the most"),
+        ({}, "NOT CHECKED: it promises the most or the least"),
+        ({"most": False}, ""),
+    ],
+)
+def test_the_most_and_the_least_say_how_far_they_hold(row: dict[str, Any], shown: str) -> None:
+    replies = {"limits": {"lines": [row | {"number": 1}] if row else []}}
+    text = flat(charter.page(drafted(lined(FEWEST) | replies)))
+    assert shown in text if shown else "it promises the most" not in text
+
+
+@pytest.mark.parametrize("text", ["At most 5 books.", "It keeps at least one.", "It lists books."])
+def test_a_limit_is_no_promise_of_the_most(text: str) -> None:
+    assert not gaps.MOST.search(text)
+    assert gaps.MOST.search(FEWEST) and gaps.MOST.search("The shortest way.")
+
+
+def test_what_always_holds_stands_apart_and_names_its_lines() -> None:
+    rule = {"text": "Nothing gets lost.", "test": "Add, then remove.", "lines": [2, 9, 2]}
+    replies = lined("It adds books.", "It removes books.") | {"always": {"rules": [rule]}}
+    result = drafted(replies)
+    assert [(one.group, one.follows) for one in result.lines][-1:] == [
+        ("always", ("It removes books.",))
+    ]
+    assert "It follows from line 2." in charter.page(result)
+    nothing = {"always": {"rules": [rule | {"lines": [9]}, rule | {"text": ""}]}}
+    assert len(drafted(replies | nothing).lines) == 2
+    assert "what always has to hold" in charter.page(drafted(replies | {"always": None}))
+
+
+# --- What the tool can't build yet. ---
+
+
+def test_what_cannot_be_built_is_said_at_the_question() -> None:
+    row = raw("Where?", options=["On a phone.", "On a laptop."], suggested=1)
+    model = Model({"missing": found(row)})
+    batch = asyncio.run(ask_about(IDEA + " I read on my tablet.", model, "scripted"))
+    shown = flat(page(batch))
+    a, b = (letter(batch.questions[0], text) for text in ("On a phone.", "On a laptop."))
+    assert f"THE TOOL CAN'T BUILD THIS YET: {a} needs a phone or a tablet." in shown
+    assert f"What it can build now is {b}." in shown
+    assert "I read on my tablet. ! THE TOOL CAN'T BUILD THIS YET" in shown
+    # The words are only a sign. The model may know better, and it may see more than they do.
+    things = [{"number": 1, "needs": "nothing"}, {"number": 2, "needs": "extra"}]
+    batch = asyncio.run(
+        ask_about(IDEA, Model({"missing": found(row), "able": {"things": things}}), "scripted")
+    )
+    ((one,),) = (one.beyond for one in batch.questions)
+    assert (one.what, one.needs) == ("2", "extra")
+
+
+def test_own_words_about_a_phone_are_warned_about_at_once() -> None:
+    told: list[str] = []
+    batch = asyncio.run(ask_about(IDEA, Model(TWO), "scripted"))
+    typed = iter(["I want it on my phone.", "a"])
+    answer(batch, lambda _: next(typed), tell=told.append)
+    assert any("the tool can't build that yet" in one for one in told)
+
+
+def test_a_charter_names_the_lines_that_cannot_be_built() -> None:
+    result = drafted(lined("It runs on a phone.", "It lists books."))
+    assert "It is about line 1." in flat(charter.page(result))
+    assert sign(result).signature
+    own = charter.reworded(result, {"It runs on a phone.": charter.Own("It sends an e-mail.")})
+    assert [one.beyond for one in own.lines] == ["message", ""]
+
+
 # --- What can't be signed. ---
 
 
@@ -258,22 +407,29 @@ def run(name: str, folder: Path, *typed: str) -> Path:
     return folder / "ideas" / f"scripted-{name}.json"
 
 
-SHARED = ("a", "b", "a", "any", "a", "later", LEAVE)
+# Up to the charter. The third answer brings up both questions of the second batch.
+SHARED = ("a", "b", "I want to type exact amounts.", "any", "a", "later", LEAVE, "a", "b")
+SEVEN = tuple(f"sign {n}" for n in range(1, 8))
 
 
 def test_only_the_word_sign_signs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = run("shared-costs", tmp_path, *SHARED, "", "yes", "y", "stop")
     assert not path.exists()
     assert "Not signed. Nothing was saved." in capsys.readouterr().out
-    path = run("shared-costs", tmp_path, *SHARED, "", "sign")
+    path = run("shared-costs", tmp_path, *SHARED, "", "sign", "stop")
     assert load_signed(path).model == "scripted"
     assert path.with_suffix(".txt").read_text().rstrip().endswith(load_signed(path).signature[:16])
 
 
 def test_an_answer_can_be_changed_and_a_line_reworded(tmp_path: Path) -> None:
-    typed = (*SHARED, "fix 2", "It shows who owes what.", "change 4", "a", "change 77", "fix 88")
-    result = load_signed(run("shared-costs", tmp_path, *typed, "fix 1", "", "sign"))
+    fixed = ("fix 2", "It shows who owes what.", "Ana paid 10.00 for Ben. It shows: Ben, 10.00.")
+    typed = (*SHARED, *fixed, "change 4", "a", "change 77", "fix 88", "fix 1", "")
+    added = ("add", "It shows the time.", "")
+    result = load_signed(run("shared-costs", tmp_path, *typed, *added, "sign", "stop"))
     texts = {one.text: one for one in result.lines}
+    assert texts["It shows who owes what."].example.startswith("Ana paid")
+    assert texts["It shows the time."].group == "yours"
+    assert charter.page(result).count("In your own words, written into the charter.") == 2
     assert not texts["It shows who owes what."].sources  # It is kept after another answer changed.
     assert any("in both currencies" in text for text in texts)
     assert not any("one main currency" in text for text in texts)
