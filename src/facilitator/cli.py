@@ -175,7 +175,7 @@ def report(found: s.Found, cards: Sequence[s.Scorecard]) -> str:
         fit = found.hardware.fit(model)
         lines.append(
             f"  {model.name}  [{model.where}]{'  ' + fit if fit else ''}"
-            f"{_about(model)}{_usable(s.why_not(model))}"
+            f"{_about(model)}{_usable(s.why_not(model) or found.hardware.too_much(model))}"
         )
     if not found.models:
         lines.append("  none found")
@@ -223,7 +223,9 @@ def choose(
     found = replace(
         found,
         agents=tuple(a for a in found.agents if not s.why_not(a)),
-        models=tuple(m for m in found.models if not s.why_not(m)),
+        models=tuple(
+            m for m in found.models if not s.why_not(m) and not found.hardware.too_much(m)
+        ),
     )
     if not found.agents:
         raise SystemExit(
@@ -424,7 +426,8 @@ def chosen(
     """
     config = s.load(s.config_path(project))
     modes.refuse(modes.of(config), paid=paid)  # Before anything else, and before any key is read.
-    agent, models = config.get("agent"), s.find(cloud=True).models
+    found = s.find(cloud=True)
+    agent, models = config.get("agent"), found.models
     roles = s.recheck(config, models, s.scorecards(), s.machine())
     if not isinstance(agent, dict) or "check_writer" not in roles:
         raise ValueError("run `facilitator setup` for this project first")
@@ -435,11 +438,15 @@ def chosen(
         if any(model.key == picked.model and model.cloud for model in models):
             raise ValueError(f"{picked.model} for the {role.replace('_', ' ')} runs in the cloud")
     writer = _local(roles["check_writer"].model, models)
+    worker = None if paid else _local(str(agent["model"]), models)
+    for one in dict.fromkeys(model for model in (writer, worker) if model):
+        if why := found.hardware.too_much(one, now=True):
+            raise ValueError(f"{one.name} can't be used: {why}.")
     if paid:
         if agent["program"] != "claude":
             raise ValueError("a paid model can only be used with claude as the agent")
         return agent, roles, writer, None
-    return agent, roles, writer, _local(str(agent["model"]), models)
+    return agent, roles, writer, worker
 
 
 GRACE = 60  # Seconds that a question to the check writer may still take once a pause began.

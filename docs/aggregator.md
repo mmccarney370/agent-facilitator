@@ -31,7 +31,7 @@ A *fixed task* has a brief and hidden tests that no worker sees. *Proven* means 
 | Agents | Ten programs by name on the PATH, with their versions | **Only Claude and Codex run in our container.** The other eight are offered and then refused at the start. The version shown is the one on the computer, and the container uses its own |
 | Local servers | Ollama, llama.cpp, LM Studio and vLLM at their usual ports, running servers on other ports, and any address that the owner names | **A build can only use Ollama.** The others are offered and then refused |
 | Local models | Name, size and digest | The context size, whether it can call tools or think, how it was compressed, and how fast it is here. Model files on a disk that no server has loaded |
-| Hardware | Nvidia cards and memory | Cards of other makers. Whether a model fits is judged from its file size alone, without its context |
+| Hardware | Nvidia cards and memory. Since 25 December a model that would [overload the machine](#hardware) is refused | Cards of other makers. The room for the context is a fixed share of the file size, and not measured |
 | Cloud models | Three fixed names of one provider, if its key is in the environment | **The names are out of date,** and all other providers are missing. A key saved with `facilitator key` is not noticed. A cloud model chosen here is refused at the start, because paid models go through `--paid` |
 | Plans that the user pays for | Nothing | Whether a program is signed in. We would only ask the program itself, and never read a login file |
 
@@ -321,6 +321,20 @@ never mixed in. Older tests and the charter count before any other check.
 - One local model on the card at a time. The plan puts tasks for the same model together, because each change costs a load from disk.
 - A model that does not fit is not chosen on its rank alone. If it is so slow that a step would not end within the time limit, it is not a candidate.
 - Checking is the bottleneck today, not the agent. A faster agent saves seconds.
+- **No model may overload the machine.** Built on 25 December 2026, after the owner asked for it. Setup doesn't offer a model that needs more than the card and half of the memory together, so the other half stays for the owner's
+  own work. A build also doesn't start if too little is free at that moment. What a model needs is estimated as its file size and 15% more. That share is a guess, until it is measured.
+
+**Settings for each device.** *Asked for by the owner on 25 December 2026. A design, not built.* The tool should find the models, choose the best one for each job and set it up for the device that it runs on. Finding is built, and the rule for
+choosing is [above](#the-rule-in-plain-code). The settings are still the same everywhere: 32,768 tokens of context, with thinking, one answer.
+
+1. **Read the device:** its card, its memory, and what is free. Built, for Nvidia cards only.
+2. **Work out what fits:** for each model, the settings that a job needs and that this device can carry. The context follows from the longest task of the job, and not from the most that the model can do.
+3. **Measure it briefly:** how fast it is here, how much of it is really on the card, and how much memory stays free. A setting that is too slow for the time limit of a step is out.
+4. **Prove it on fixed tasks.** A model with other settings counts as [another model](#new-and-changed-models), so it needs results of its own. Without them it stays in shadow mode, as today.
+5. **Choose by quality.** Speed only decides between two that are proven to be tied.
+6. **Do it again if the device changes,** such as a new card. Never in the middle of a build.
+
+Steps 2 and 3 load models, so they come after the sealed score. The tool only looks at models that a server on this machine offers. It doesn't search disks or load files by itself.
 
 ### Privacy
 

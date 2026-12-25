@@ -222,6 +222,37 @@ def test_the_fit_is_judged_from_memory(size: int, fit: str) -> None:
     assert hardware.fit(s.Model("m", "x", size * GIB)) == fit
 
 
+@pytest.mark.parametrize(
+    ("size", "free", "ever", "now"),
+    [
+        (9, 40, "", ""), (33, 40, "", ""),  # On the card, and partly in memory.
+        (38, 60, "too large for this machine", "too large for this machine"),
+        (33, 25, "", "not enough free memory"),  # The owner's own work needs it at the moment.
+        (0, 1, "", ""),  # The server does not say how large it is.
+    ],
+)  # fmt: skip
+def test_a_model_may_not_overload_the_machine(size: int, free: int, ever: str, now: str) -> None:
+    hardware = s.Hardware((("GPU", 12 * 1024, 11 * 1024),), 64 * 1024, free * 1024)
+    model = s.Model("m", "x", size * GIB)
+    for said, why in ((hardware.too_much(model), ever), (hardware.too_much(model, now=True), now)):
+        assert why in said if why else not said
+    assert not s.Hardware((), 0, 0).too_much(model)  # Nothing is known, so nothing is claimed.
+
+
+def test_setup_does_not_offer_a_model_that_would_overload_the_machine(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    huge = replace(FOUND.models[0], name="huge:95b", digest="other", size=50 * GIB)
+    found = replace(
+        FOUND, models=(FOUND.models[0], huge),
+        hardware=s.Hardware((("GPU", 12 * 1024, 12 * 1024),), 64 * 1024, 60 * 1024),
+    )  # fmt: skip
+    listed = " ".join(cli.report(found, []).split())
+    assert "A build cannot use it: it is too large for this machine: it needs about" in listed
+    cli.choose(found, [], answers("1", "1", "1", "1"), allow_cloud=False)
+    assert "huge:95b" not in capsys.readouterr().out
+
+
 HERE = "machine-1"
 
 

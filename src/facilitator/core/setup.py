@@ -96,6 +96,10 @@ class Model:
         return f"{self.name}@{self.digest[:12]}" if self.digest else self.name
 
 
+ROOM_TO_WORK = 1.15  # A model needs more than its file: the text that it reads and writes.
+LEFT_FREE = 4 * 1024  # MiB that stay free when a build starts.
+
+
 @dataclass(frozen=True)
 class Hardware:
     gpus: tuple[tuple[str, int, int], ...]  # Name, total and free memory in MiB.
@@ -112,6 +116,30 @@ class Hardware:
         if self.gpus and mib < max(total for _, total, _ in self.gpus) * 0.9:
             return "fits in GPU memory once it is free"
         return "partly in RAM, slower" if mib < self.ram_free else "too large for free memory"
+
+    def too_much(self, model: Model, *, now: bool = False) -> str:
+        """Why this model would overload the machine. Empty if it would not, or nobody can tell.
+
+        Half of the memory stays for the owner's own work, whatever is free at the moment. `now`
+        also looks at what is free, for the moment in which a build starts.
+        """
+        if model.cloud or not model.size or not self.ram:
+            return ""
+        needs = int(model.size * ROOM_TO_WORK) // 2**20
+        card = max((total for _, total, _ in self.gpus), default=0) * 9 // 10
+        most = card + self.ram // 2
+        if needs > most:
+            return (
+                f"it is too large for this machine: it needs about {needs / 1024:.0f} GiB, and "
+                f"{most / 1024:.0f} GiB is the most that leaves room for your own work"
+            )
+        free = max((free for _, _, free in self.gpus), default=0) * 9 // 10
+        if now and needs > free + self.ram_free - LEFT_FREE:
+            return (
+                f"there is not enough free memory for it now: it needs about {needs / 1024:.0f} "
+                "GiB. Close something, or start the build later"
+            )
+        return ""
 
 
 @dataclass(frozen=True)

@@ -82,6 +82,24 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path / "game"
 
 
+def test_a_build_does_not_start_with_a_model_that_overloads_the_machine(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Also if it was chosen on another day, or by hand in the file."""
+    large = replace(HERE, size=25 * 2**30)
+    for ram_free, why in ((60, ""), (8, "not enough free memory"), (0, "too large")):
+        ram = 64 if ram_free else 16
+        hardware = setup.Hardware((), ram * 1024, ram_free * 1024)
+        found = setup.Found((), (large,), hardware)
+        monkeypatch.setattr(setup, "find", lambda found=found, **_: found)
+        monkeypatch.setattr("builtins.input", lambda _: pytest.fail("it asked something first"))
+        if why:
+            assert cli.main(["start", str(project)]) == 1
+            assert why in capsys.readouterr().err
+        else:
+            assert cli.chosen(project, paid=False)[2] == large
+
+
 def no_key() -> SecretStr:
     raise AssertionError("the key was read in a project that is free only")
 
