@@ -354,6 +354,22 @@ notices. (Changed the same day, also before any grade: the draw no longer hangs 
 - **We report** how many were disputed and how many were wrong, whatever comes out. The results of the controls stand beside that, and do not count among the 20 or the 60.
 - **What it can show is little:** with no wrong grade among 20, up to about 14% could still be wrong, at 95% confidence. These sessions are the same kind of model as the authors, so they can share a misreading. The controls are of our own making, so their style may differ from the rest.
 
+**One try was thrown out by mistake. Decided by the owner on 25 December 2026, before any of these tries is graded: the first one counts.** It was Gemma's, in batch 14. It reached its five minutes while a reply was still arriving, and
+the script took that for a fault of the server ([report](../../docs/incidents/CUT-OFF-LOST-a-normal-time-limit-looked-like-a-server-fault.md)).
+
+- **Why the first:** by the rules above, a try is only thrown out for a fault of the server, a busy computer or a stop. None of them was there. Work that was cut off by the limit counts.
+- **The second try is kept as "not counted",** and nothing is deleted. [`counts.py`](counts.py) swaps the two once all tries have ended, and refuses if anything is graded.
+- **What we knew when we proposed it:** that the first try had changed no file. By the rules above, such work is not a piece. So the first try adds none, and the second might have. That is why the published rule decided and not our proposal. Nobody has looked at what the second one changed.
+
+**The other four that were thrown out,** all of them Gemma's as well, and all rightly by the published rules. No task was opened for this list:
+
+| Batch, try | When | Why |
+|---|---|---|
+| 6, second | 24 December, 06:15 | The owner's own work needed the card, so our run stopped |
+| 9, first | 24 December, 15:29 | The model server was stuck: 3 errors in a row, and the same request went through 3 times after loading the model again |
+| 11, second | 24 December, 23:25 | The same |
+| 14, first | 25 December, 08:01 | The same |
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

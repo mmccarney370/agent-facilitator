@@ -19,7 +19,9 @@ Nobody has opened the task. We looked at counts, times and the kind of error, an
 
 None yet. The script that runs the sealed tries stays as it is until they have ended. Afterwards: an agent that has left is not a fault of the server.
 
-**Which of the two tries counts is the owner's decision, before anything is graded.** Our proposal is the first one, because the published rule counts a try that is cut off. The repeat is kept aside.
+**The first try counts.** The owner decided it on 25 December 2026, before anything was graded, by the published rules: it reached the time limit, and none of the reasons for throwing out a try applies. The second is kept as "not counted". [`counts.py`](../../experiments/2026-12-22-sealed-set/counts.py) swaps them after the last try.
+
+We had proposed the first one too, but we already knew that it had changed no file. By the rules, such a try gives no piece of work. A proposal made with that knowledge must not decide, so the rule does.
 
 ## Verification
 

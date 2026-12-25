@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**A design. Nothing of it is built.** Written on 25 December 2026, after the owner moved it forward. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works.
+**A design. Nothing of it is built.** Written on 25 December 2026, after the owner moved it forward. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. The owner has agreed to two parts, trying steps in the container and a notice for each signature. **The design as a whole is still being reviewed.**
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -18,7 +18,7 @@
 - **While a model works,** the page says what it does and since when. It shows no percentage, because we don't know one.
 - **An empty screen says so in one sentence.**
 
-**These stay in the terminal at first:** setup, the API key, allowing a paid model, and starting a build. The page shows the exact command to copy. So no click can ever spend money.
+**These stay in the terminal at first:** setup, the API key, allowing a paid model, and starting a build. The page shows the exact command to copy. So no click on the page can allow money. With the option on, the command asks for your computer's password as well.
 
 ### Room for the two channels
 
@@ -43,7 +43,8 @@ The agent channel would go below the steps on "The build". The chat with the rea
 2. **Enter does nothing,** in the box and everywhere else on the page. No button is chosen beforehand, and nothing signs several steps at once.
 3. **You sign exactly what you saw.** The page sends a fingerprint of the text along. If the text has changed since, for example in the terminal, nothing is signed and you see the new one.
 4. **Clicks that a script makes inside the page are refused.** The browser [marks them](https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted). This only stops simple cases.
-5. **Each signature leaves a trace that you can see:** a desktop notice "Something was signed", and a list with the time and whether it came from the page or the terminal.
+5. **Each signature leaves a trace that you can see:** a desktop notice "Something was signed", and a list with the time and whether it came from the page or the terminal. Agreed by the owner.
+6. **An option: [your computer's password](#an-option-your-computers-password)** for the whole plan, and for allowing money.
 
 ### What we can't prevent
 
@@ -57,12 +58,34 @@ The terminal has the same limit today: it refuses pipes and scripts, but not a p
 
 **Three such programs are likely:** an assistant that works directly on your computer, a browser extension, and **the program that your agent has just built, when you try it out.** The agent is locked in, but what it wrote runs with your rights once you start it yourself.
 
-| What could help | What it gives | Our advice |
+| What could help | What it gives | |
 |---|---|---|
-| **Try each step in the container,** with a command such as `facilitator try 3` | Closes the third way. The program sees only its own folder and has no network | **Yes, before the first small project.** It protects your files as well, and not only the signature |
-| **The trace** from point 5 | You notice a signature that isn't yours. A program that hides its tracks could hide this too | **Yes** |
-| **Your password for each signature** | Little. On X11 a program can read the keys that you type, and it could still write the files | No |
+| **Try each step in the container,** with a command such as `facilitator try 3` | Closes the third way. The program sees only its own folder and has no network. It protects your files as well, and not only the signature | **Agreed by the owner.** To be built before the first small project |
+| **The trace** from point 5 | You notice a signature that isn't yours. A program that hides its tracks could hide this too | **Agreed by the owner** |
+| **Your computer's password,** for the whole plan and for money | It stops a program that only clicks and types. See below | **An option,** proposed by the owner. We advise it for these two moments, and not for each step |
 | **A security key that you touch** | A program can't touch it. But one with your rights could change the code that checks it. It only holds if a second account on the computer does the checking | Not now. It costs a key and a lot of work |
+
+### An option: your computer's password
+
+**When:** once for the whole plan, after you have signed its last step, and each time you allow money. A plan that changes needs it again. The single steps don't. With the option off, the plan counts once its last step is signed, as today.
+
+**How:** the page and the commands ask the system, which is [polkit](https://polkit.pages.freedesktop.org/polkit/polkit.8.html) on your computer. The system then shows a window of its own, as it does when you install software. You type the password there.
+
+- **The page never sees or stores the password,** and neither does any other part of our tool. We only hear yes, no, or "closed without an answer".
+- **It asks each time.** The system could remember a yes for a few minutes, and we don't use that.
+- **If the system can't ask,** nothing is signed. It never goes on without the password.
+- **It needs one small file in a system folder,** so that the window says what is being asked. For that you run one command with `sudo`, once. We give you the file to read first.
+
+| What it stops | What it doesn't stop |
+|---|---|
+| **A program that clicks and types for you,** such as a browser extension or an assistant. It doesn't know the password | **A program that writes the signature into our files itself,** or switches this option off there. It never has to ask |
+| **Somebody at your open computer** who doesn't know the password | **A program that has read your password.** On X11 a program can [read the keys that you type](https://xorg.freedesktop.org/archive/X11R7.7/doc/inputproto/XI2proto.txt), also while the system's window is open. Then it can type it itself, and use it for more than our tool |
+| **Signing by accident,** while you click through a page | **A false window** that looks like the system's and asks for your password |
+| | **A program that spends money without us.** One that can read your API key doesn't need our permission. Only a limit at the provider stops that |
+
+**Why only at two moments:** each time you type the password is a chance to read it, and somebody who types it often stops looking at who asks.
+
+**The first gap could be made smaller.** A small program that belongs to the system could write the signature, with a key that only the system can read. Then nobody could forge one without the password. But a program with your rights could still change the part of our tool that checks it. It is more work, and code with the system's rights has to be reviewed with great care. We don't advise it for the first version.
 
 ## Hidden verdicts
 
@@ -106,8 +129,8 @@ Each part is reported before the next one starts. Nothing starts before you have
 |---|---|---|
 | 1 | The decisions apart from printing, and the kept draft | The commands' pages and files stay the same to the last byte |
 | 2 | The server and its locks, with "Waiting for me" | Each row of [the table above](#one-command-and-who-can-reach-the-page) has a test that attacks it. A marked verdict appears in no byte that the server sends before the judgement |
-| 3 | "My idea" with questions and signing | The same answers give the same signed files as the terminal. Enter, a click from a script and an old text sign nothing |
-| 4 | "The build" | It shows the same as `facilitator status`, within the limits above |
+| 3 | "My idea" with questions and signing, the notice, and the option with the password | The same answers give the same signed files as the terminal. Enter, a click from a script and an old text sign nothing. Without a yes from the system, no whole plan and no money is allowed. A made-up password appears in none of our files and in nothing that the server receives |
+| 4 | "The build", and trying a step in the container | It shows the same as `facilitator status`, within the limits above. The tried program reaches no network and no file outside its folder |
 
 ## What could be wrong while every check passes?
 

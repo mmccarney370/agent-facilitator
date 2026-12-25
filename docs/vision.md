@@ -172,7 +172,7 @@ The two sessions for the hidden tests run on the owner's existing plan. They are
 
 **A simple page on your own computer,** by the owner on 25 December 2026. It was to wait until the small project is finished. Now it is [designed](interface.md) first, and built only after the owner has approved the design.
 
-- **Why:** the owner wants a simple one sooner than planned. The reason behind it is our understanding, and the owner may correct it: the questions, the charter and the steps exist now. They are where the owner reads and decides the most, and that is hard in a terminal with 27 lines.
+- **Why, in the owner's words:** "I want the tool to be user friendly."
 - **What it doesn't change:** the order of the sealed score and the small project, and every bar.
 
 ## What waits
