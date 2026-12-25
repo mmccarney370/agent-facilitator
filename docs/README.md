@@ -2,6 +2,7 @@
 
 - [Design](design.md): the full plan. Most of it is not built yet.
 - [The aggregator](aggregator.md): a design for whole builds with the best proven model for each job. Not built.
+- [Driving a whole build](driving-a-build.md): from the idea to a signed plan, through the steps, to "what is still missing?". A short design.
 - [Research plan](research-plan.md): the five reasoning jobs, what is measured, and the bar for each.
 - [Decisions](decisions.md): choices made so far, and why.
 - [The long session](two-shapes.md): how the facilitator and the coding session work together, and why.

@@ -1,14 +1,14 @@
 # The aggregator: the best proven model for each job
 
-**Status: a design, written on 24 December 2026. Nothing in it is built, and nothing was run for it.** It used no graphics card, no money and no login. The frozen verifier, the sealed run and its prediction stay as they are.
+**Status: a design, written on 24 December 2026 and amended the same day after the owner's answers and a review. The first parts are being built; each says so where it is described. Nothing was run for the design.** It used no graphics card, no money and no login. The frozen verifier, the sealed run and its prediction stay as they are.
 
 The owner's decision: the tool drives whole builds. It finds every coding agent and model on the user's setup and picks one for each task by itself. **Output quality comes first.** This page says how, what has
 to be measured before each part may act, and which older decisions it changes. It is written for any project, any model and any user.
 
 - [The short answer](#the-short-answer)
 - [1. Inventory](#1-inventory) · [2. Jobs](#2-jobs) · [3. Assignment](#3-assignment) · [4. After a failure](#4-after-a-failure) · [5. Two candidates](#5-two-candidates-on-hard-steps) · [6. Limits](#6-limits)
-- [7. Cost modes](#7-cost-modes) · [8. Quality of life](#8-quality-of-life)
-- [9. Experiments](#9-experiments-with-a-prediction-and-a-bar) · [10. Order](#10-order) · [11. Older decisions this changes](#11-older-decisions-this-changes) · [12. Open questions](#12-open-questions-for-the-owner)
+- [7. Cost modes](#7-cost-modes) · [8. Quality of life](#8-quality-of-life) · [Driving a whole build](driving-a-build.md), a page of its own
+- [9. Experiments](#9-experiments-with-a-prediction-and-a-bar) · [10. Order](#10-order) · [11. Older decisions this changes](#11-older-decisions-this-changes) · [12. The owner's answers](#12-the-owners-answers)
 
 ## The short answer
 
@@ -35,7 +35,11 @@ A *fixed task* has a brief and hidden tests that no worker sees. *Proven* means 
 | Cloud models | Three fixed names of one provider, if its key is in the environment | **The names are out of date,** and all other providers are missing. A key saved with `facilitator key` is not noticed. A cloud model chosen here is refused at the start, because paid models go through `--paid` |
 | Plans that the user pays for | Nothing | Whether a program is signed in. We would only ask the program itself, and never read a login file |
 
-So today's list promises more than a build can use. **The first fix is one column: "a build can use it", or why not.**
+So that list promised more than a build can use. **The first fix was one line for each entry: "a build can use it", or why not.**
+
+**Built on 24 December 2026,** in [`setup.py`](../src/facilitator/core/setup.py) and [`providers.py`](../src/facilitator/core/providers.py): that line, with the same reasons that `facilitator start` refuses for; only usable entries in the menus; no cloud name fixed in the code;
+the four providers below asked for their lists, with a kept copy if one does not answer; what Ollama says about context, compression and abilities; and the start checks before the first question. **Not built:** speed, privacy and licence for each entry, a test start of each agent in the container,
+cards of other makers, and model files that no server has loaded.
 
 ### Asking the providers
 
@@ -90,6 +94,28 @@ A model is measured for each job apart. "Smallest test" is the smallest one that
 - **Public benchmarks only set the starting order.** They sit in a table with source and date. They use other agents and tasks, and a model may have seen them.
 - **Results of real builds can count against a model, and never for it.** Hard steps go to strong models, so the shares cannot be compared. If a model does badly in real builds, it is tested again on fixed tasks.
 
+### Quality is more than passing the checks
+
+Added on 24 December 2026, after a review found this gap. Two versions can both pass every check, and one can still be the better work. Passing stays first: nothing below can make failed work count. The measures are for telling
+passing work apart, and for the standing of a model. **None of them is used until it has shown that it predicts something,** in [experiment 7](#9-experiments-with-a-prediction-and-a-bar).
+
+| What | How it is measured | Who could bend it |
+|---|---|---|
+| **It can be built on** | On fixed tasks of several steps, a standard agent builds the next steps on top of the work. The measure is how often those steps then pass their hidden tests, and how much work they took | Nobody who built it: the later steps are hidden from the builder. This is the measure that we trust most, because it is a result and not an opinion |
+| **Odd cases** | Code makes inputs that no check tried: empty, very large, at each boundary that the step names, and at random. Where two passing versions differ, the case is settled as today: by second solutions that agree, or by the owner's answer to one short question. Also counted: crashes that nobody asked for | Not the builder. The inputs are made after the work is frozen |
+| **No unneeded changes** | Plain code on the difference to the last commit: files touched that no requirement names and no check runs; changed lines that no check and no trial ever ran; code or tests removed; lines that changed only in spacing | The builder writes the change, but cannot change what our checks run |
+| **Simplicity** | Plain code: lines added for the step, the deepest nesting and longest function added, new lines that repeat old ones, new dependencies | **The builder can bend this,** by writing short and dense code. So it is never the only measure, and never one number |
+| **Readability** | A reader who did not build it compares two versions, without knowing which model made which, in both orders. That is the owner on a sample, or a model of another maker | A model's taste is not a measurement. It counts only after its choices have been compared with the owner's on at least 59 pairs, and agree in more than 7 of 10 |
+| **It holds** | In real builds: how often a later full pass finds the step broken, and how often it is undone | Nobody, but it comes late and is rare |
+
+**How they are used.**
+
+- **Between two passing candidates on one step:** first the one with fewer odd cases settled against it, then the one with fewer unneeded changes, then the holder's. Simplicity and readability are only shown.
+- **For the standing of a model:** the share of fixed tasks that pass comes first. If two models are proven tied there, "it can be built on" and the odd cases decide before cost does, each by the same rule for better, tied and not known.
+- **A model is never told its numbers,** and the page that explains a choice shows them to the owner.
+
+**What stays open:** nothing here measures whether the design of the code is good in a way that only shows after months. And every measure that a builder knows of can be aimed at. That is why the one we rest on is whether later work succeeds.
+
 ### The rule, in plain code
 
 For each job there is one model that has it, the *holder*. At first that is the strongest all-rounder: the first in the starting order that the project's limits allow and that can do the job.
@@ -126,21 +152,26 @@ Both models do the same tasks. Only tasks count where one is right and the other
 
 ### How many results it takes
 
-Worked out exactly for "better" and with the usual approximation for "tied", if the two differ on 20% to 30% of the tasks:
+**The assumption, stated on 24 December 2026 after a review:** what matters is on how many tasks two models disagree, one right and the other wrong. The first version of this table took 1 task in 5 for some rows and up to 3 in 10 for others, without saying so.
+Two models that each get 6 of 10 right, independently, disagree on about half of the tasks. **So "2 in 5" is the likelier column for models of similar strength,** and "1 in 5" fits models that mostly fail on the same tasks.
 
-| True gap | Tasks to notice it in 8 of 10 tests | The same, if five models share the 5% |
-|---|---|---|
-| 20 points | 50 | 80 |
-| 15 points | 75 | 115 |
-| 10 points | 170 | 265 |
-| 5 points | 530 | 830 |
-| **To prove a tie within 5 points** | **about 690** | |
-| To prove a tie within 10 points | about 170 | |
+Tasks needed to notice a true gap in 8 of 10 tests. "Five models" means that five are tested against the same holder and share the 5%:
 
-- **The least that can replace a holder** is 5 tasks that only the new model gets right and none that only the old one does. With 1 the other way it takes 7, and with 2 it takes 9.
-- **So the plan is 60 tasks first, then 150.** The 60 can end a test early only against the new model. The decision falls once, on a number that was fixed ahead. Looking after each of 100 tasks would crown an equal model in about 1 of 10 tests, not 1 of 20.
+| True gap | Disagree on 1 in 5 | Disagree on 2 in 5 | Five models, 1 in 5 | Five models, 2 in 5 |
+|---|---|---|---|---|
+| 20 points | 40 | 70 | 50 | 105 |
+| 15 points | 65 | 125 | 90 | 190 |
+| 10 points | 140 | 265 | 210 | 415 |
+| 5 points | 530 | 1,030 | 830 | 1,645 |
+| **To prove a tie within 5 points** | **about 690** | **about 1,370** | | |
+| To prove a tie within 10 points | about 170 | about 345 | | |
+
+- **What 50 shared tasks can show,** if the models disagree on 2 in 5: a gap of 30 points nearly always, one of 20 points in 7 of 10 tests, one of 10 points in 1 of 4.
+- **What 150 can show:** a gap of 15 points, and one of 10 points in about half of the tests. Gaps under 10 points stay "not known" for a long time, and ties are out of reach.
+- **The least that can replace a holder** is 5 tasks that only the new model gets right and none that only the old one does. With 1 the other way it takes 7, and with 2 it takes 9. That holds whatever the models are.
+- **So the plan is 50 or 60 tasks first, then 150.** The first look can end a test early only against the new model. The decision falls once, on a number that was fixed ahead. Looking after each of 100 tasks would crown an equal model in about 1 of 10 tests, not 1 of 20.
 - **The best raw score is not used.** Of five equal models that get 60% right, the luckiest looks like 72% after 20 tasks.
-- **In practice nothing ties at first.** Under "best quality", cost will hardly ever decide, and that is what the owner asked for.
+- **In practice nothing ties.** Cost will hardly ever decide between two models, and that is what the owner asked for. It also means that the tool will rarely move away from its first all-rounder, and only for large gaps.
 
 ### Trying other models without harm to a real build
 
@@ -148,7 +179,7 @@ Worked out exactly for "better" and with the usual approximation for "tied", if 
 2. **Finished steps, done again in a copy.** A new model gets the step as it was, and its work is judged and thrown away. This shows whether the fixed tasks resemble the project. It never enters the build.
 3. **Never as a trial inside a real build.** The older design let the router [sometimes pick another agent](design.md#outer-loop-mechanisms) to learn from it. That would lower the quality of real work, so it is dropped.
 
-Trying a paid model costs money. That has a limit of its own, 0 until the owner sets it. As a rough guess from our one build, about $0.25 for a tiny step, 150 fixed tasks would cost about $40 for a model of that price.
+Trying a paid model costs money. **The owner's answer: none yet.** After the sealed score we propose a first test with 50 shared tasks and a fixed highest price. As a rough guess from our one build, about $0.25 for a tiny step, that is about $13 for a model of that price.
 
 ### New and changed models
 
@@ -203,7 +234,7 @@ With the Claude models, starting again also cost less than a takeover with the c
 
 1. The first "not done" goes back into the same session, as today.
 2. If the step fails again, that session ends. **The next-best allowed model starts the step anew from the last verified commit.**
-3. It then stays for the rest of the build. Going back would be a second loss of memory. In the balanced mode it hands back at the next verified commit, because there the strong model is the exception.
+3. It then stays for the rest of the build, as the owner decided. Going back would be a second loss of memory. In the balanced mode it hands back at the next verified commit, because there the strong model is the exception.
 4. If no allowed model is left, or the money does not suffice, the owner is asked.
 
 **Which failure counts.** "Unproven" never leads to a change of model, and a single "not done" does not either. In our [first real build](../experiments/2026-12-22-watched-build/README.md) all four steps were right, three were left unproven and one was first
@@ -252,7 +283,7 @@ never mixed in. Older tests and the charter count before any other check.
 ### Money
 
 - One limit for the project over all paid models, jobs and tests. Today there is one paid model for one build. The [present method](../src/facilitator/workspace/spending.py) stays: before each request, the most it can cost is set aside, or it is not sent.
-- **The limit is never raised by the tool or by starting again.** Only the owner can set a new one, as a signed decision.
+- **The limit is never raised by the tool or by starting again.** Only the owner can set a new one, with a new signed decision. The old limit and what was spent under it stay in the record.
 - Before a step starts, the money has to cover it by the estimate, with enough left to check it. Otherwise the tool asks, and does not stop halfway.
 - We cannot see the account. Our count was $1.99 where the provider's was $1.12, because a cut-off request keeps its highest possible cost. That errs on the safe side and has to be [shown](https://github.com/mmccarney370/agent-facilitator/issues/39).
 
@@ -279,7 +310,7 @@ Read on 24 December 2026. **This is our reading and no legal advice.** Terms cha
 | [Google](https://github.com/google-gemini/gemini-cli/blob/main/docs/resources/tos-privacy.md) | Using the services behind Gemini CLI with other software through its login is "a violation" and can end the account | **Never.** API key only |
 | All others | Not read | Refused until somebody has read them |
 
-So for now a plan is shown as "you have this, and the tool does not use it", with the reason. The owner's own order for a paid agent (credits, then the plan, then paid use) stays, and its second place is empty until this is settled.
+So for now a plan is shown as "you have this, and the tool does not use it", with the reason. The owner's own order for a paid agent (credits, then the plan, then paid use) stays, and its second place is empty until this is settled. **The owner will ask Anthropic and OpenAI in writing.** Until one of them answers yes, nothing changes.
 
 ## 7. Cost modes
 
@@ -288,11 +319,17 @@ One setting for each project. It answers the owner's two questions, "may cloud m
 | Mode | What it picks | After a failure | May cost money |
 |---|---|---|---|
 | **Free only** | The best measured free model for each task | The next free one, then the owner. Never a paid one | Never |
-| **Balanced** | A free one where it is proven good enough, else the best paid one. Hard or risky steps go to the best | The best allowed one | Up to the limit |
+| **Balanced** | A free one on easy steps, if it is proven close enough. Hard and risky steps always go to the best model | The best allowed one | Up to the limit |
 | **Best quality** | The best measured one, free or paid | The next best | Up to the limit |
 
-- **"Proven good enough" for the balanced mode** has two parts, on the same fixed tasks: it surely gets more than half right (37 of 60, or 86 of 150), and it is surely less than 10 points behind the best allowed model. The second takes about 125 to 185 tasks if the two are equally good. Until then, paid models do the work.
-- **Quality first and a balanced mode pull in different directions.** The rules of part 3 hold in full only under "best quality". "Balanced" is the owner's choice to give up some quality for money, and the tool says so.
+- **The balanced mode, as the owner decided:** a free model may do a step only if both hold. The step is easy, which means that none of the [fixed rules for hard or risky steps](#5-two-candidates-on-hard-steps) applies. And on easy fixed tasks, the free model is proven to be less than 10 points behind the best allowed model.
+  "More than half right" is not enough, and was dropped.
+- **Quality first and a balanced mode pull in different directions.** The rules of part 3 hold in full only under "best quality". "Balanced" is the owner's choice to give up a little quality on easy steps for money, and the tool says so.
+- **How often the balanced mode could really use a free model: at first never, and the tool says that openly.** The reasons:
+  - The proof needs the free model and the best paid one on the same easy tasks. If the two are truly equal, that takes about 60 tasks where they disagree on 1 in 10, 125 at 1 in 5, and 250 at 2 in 5. If the free one is truly 5 points behind, it takes four times as many.
+  - After the sealed score we will have two local agents on 150 small tasks, and no paid model on any of them. The owner has allowed no money for tests yet. So the earliest proof is after a first paid test, and 50 tasks will not be enough for it.
+  - What we have seen so far points the other way. Our free agent got 31 of 64 small pieces right, and 11.4% of the tests of three large projects. A paid one got four small steps of four right. That is no comparison, but it gives no reason to expect "less than 10 points behind" on this hardware.
+  - **So until it is proven, the balanced mode does what "best quality" does, and it says:** "No free model is proven close enough to the best one, so paid models do every step." With a stronger local model, or on a computer with more memory, that can change, and only a test can show it.
 - **If "free only" is not enough,** the tool says: "No free model could do this step. It is not finished." It then offers to change the step, to do it by hand, or to change the mode. The step is never committed as done.
 
 ### What "free" means
@@ -316,10 +353,10 @@ A free cloud model is only used if the provider's own list says that this exact 
 
 ### The default for a new user
 
-**"Free only", with local models alone.** At that point the user has allowed nothing. Any other default could send their code away or cost money because somebody did not read a question. A disappointing first result can be repaired, and those cannot.
+**"Free only", with local models alone, is preselected, as the owner decided. At the first start all three modes are shown side by side, with what each costs and what is known about its quality.** At that point the user has allowed nothing. Any other preselection could send their code away or cost money because somebody did not read a question. A disappointing first result can be repaired, and those cannot.
 
 This costs quality, and setup has to say it at once. Our free agent got [31 of 64](../experiments/2026-12-21-second-solution/README.md) pieces of small work right, and [11.4% of the tests](../experiments/2026-12-22-agent-alone/README.md) of three large projects. So setup shows the three modes side by side
-with what is known about each. **As soon as cloud models and a limit are allowed, "best quality" is suggested.**
+with what is known about each. Where nothing is measured it says "not known", and never a guess. **As soon as cloud models and a limit are allowed, "best quality" is suggested.**
 
 ## 8. Quality of life
 
@@ -342,7 +379,7 @@ Work: **small** is one command or file with its tests; **medium** touches severa
 What each has to get right:
 
 - **Notices** hold a fixed text: "A build needs your answer", without the project's name, the step or anything that an agent wrote. Details are only on the computer. The default is a desktop notice. A message to a phone goes through another company, so it is off until the owner turns it on.
-- **The summary** keeps "the checks passed" and "proven" apart, as long as the verifier is in shadow mode. **It must not spoil blind judging.** `facilitator status` already shows the verdicts, while the rules want the owner to judge a stop first. For a step that waits for a blind judgement, both should hide the verdict.
+- **The summary** keeps "the checks passed" and "proven" apart, as long as the verifier is in shadow mode. **It must not spoil blind judging.** `facilitator status` already shows the verdicts, while the rules want the owner to judge a stop first. The owner decided: the verdict is hidden until they have judged the step.
 - **Quiet mode** must not count the pause against the agent, and it must not start again in the middle of somebody's work. It needs a separate clock for the agent and for the checks, which is [open](https://github.com/mmccarney370/agent-facilitator/issues/39).
 - **"Why?"** quotes the record and never asks a model to explain itself afterwards.
 - **Suggested answers** come from fixed rules, with the reason. There is none for a question about whether work is right, and pressing Enter is never a yes.
@@ -360,6 +397,7 @@ Written on 24 December 2026, before any run and before any of our sealed tasks w
 | **3** | Who should continue after a failure? | At least 60 pieces of wrong work from used sealed tasks. Four ways: the same session with the reasons; a new session of the same model; the next model on the old files with notes; the next model from the last commit with notes | From the last commit is best, at least 10 points above the same session. The last two are close | The way that is proven better than the same session becomes the rule. If two are not proven different, starting from the last commit, because it is simpler |
 | **4** | Are two candidates worth it? | **Mostly no card.** The graded tries and the sealed verdicts exist by then. Compare: the better model once, the same model twice, two models | One of two models is right on 10 to 20 points more tasks than the better one alone. Our checks recover half of that. Two models beat the same one twice by under 5 points | Proven better than one candidate, at least 5 points, **and not more wrong work called "done"** |
 | **5** | Does the whole aggregator beat the best single model for everything? | At least 20 projects of several steps, with the same money and time. Hidden tests | A gain of 0 to 5 points, and "not shown" is the likeliest result | At least 5 points, with the whole 95% range above zero, no more broken older requirements, and no more wrong work called "done" |
+| **7** | Do the measures of quality beyond the checks say anything? | Fixed tasks of several steps. For pairs of passing versions of a step, a standard agent builds the next steps on each | Fewer unneeded changes predicts later success weakly. Size and nesting predict nothing that can be shown | A measure is used for choosing only if the version that it prefers is proven to do better in the later steps. Otherwise it is only shown |
 | **6** | Are the estimates honest? | Note the range before each of 12 builds | The first ranges are too narrow: 6 to 9 of 12 hold the true cost | 10 of 12. A first look and no proof |
 
 **If experiment 5 fails, the tool uses the best single model for everything.** It still gives the user the choice of that model, the takeover after an outage, the limits and the record.
@@ -412,15 +450,21 @@ Nothing is changed until the owner agrees. The rest of the [decisions](decisions
 | Routine steps start on the [cheapest worker with a good record](design.md#recovery-ladder) | Only in the balanced mode |
 | The router [sometimes tries others](design.md#outer-loop-mechanisms) on real steps | Dropped |
 | Local models are the default for checking | Kept. In every mode, a setup that has not passed stays in shadow mode |
-| One paid model for one build, with a sum that cannot be raised | One limit for the project over several models. Only the owner can set a new one |
+| One paid model for one build, with a sum that cannot be raised | One limit for the project over several models. Only the owner can set a new one, with a new signed decision, and the old one stays in the record |
 
-## 12. Open questions for the owner
+## 12. The owner's answers
 
-1. **Default mode:** is "free only, local models" right for a new user, although our free agent is weak? We suggest yes.
-2. **The size of a tie:** 5 points either way? With 10, ties could be proven with about 170 tasks and not 690, but cost would then decide between models that may be up to 10 points apart. We suggest 5.
-3. **"Good enough" in the balanced mode:** more than half right, and less than 10 points behind the best? We suggest starting there.
-4. **After a takeover,** does the new model stay for the rest of the build? We suggest yes, except in the balanced mode.
-5. **The project's limit:** may the owner raise it later, with a new signed decision? Today a build's sum can never be raised.
-6. **Money for tests:** may the tool ever pay to test a cloud model, and how much? Without it, cloud models only have public benchmarks behind them and can never be proven better.
-7. **Plans:** should somebody ask Anthropic and OpenAI in writing whether a user's own plan may be used in an open tool like this? Until there is an answer, it stays off.
-8. **Verdicts in `status`:** should they be hidden until the owner has judged a step? We suggest yes, where a blind judgement is planned.
+Given on 24 December 2026. They are worked into the parts above.
+
+| | Question | Answer |
+|---|---|---|
+| 1 | Is "free only" the default? | It is preselected. At the first start all three modes are shown with their cost and quality |
+| 2 | Is a tie 5 points either way? | Yes |
+| 3 | Is "more than half right" good enough for a free model in the balanced mode? | **No, too low.** A free model may only do easy steps, and only if it is proven less than 10 points behind the best. Hard and risky steps always go to the best model. If that cannot be proven yet, the tool says so openly |
+| 4 | Does a new model stay after a takeover? | Yes, except in the balanced mode |
+| 5 | May the limit be raised later? | Yes, only by the owner, with a new signed decision. The old limit stays in the record |
+| 6 | Money for testing cloud models? | None yet. After the sealed score, a first test with 50 shared tasks and a fixed highest price is proposed |
+| 7 | Ask Anthropic and OpenAI about plans? | Yes. The owner sends the messages |
+| 8 | Hide verdicts in `status` until the owner has judged? | Yes |
+
+**Still open:** which model writes the notes on "what could be better" if only one model is allowed, since the builder never writes its own; and who writes fixed tasks that are not from one family of models.
