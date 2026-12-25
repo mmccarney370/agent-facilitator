@@ -9,7 +9,7 @@ card, and only while it is idle. No planted cases. The verifier's fingerprint is
 
 - **The first batch of questions** for four ideas: the three practice ideas, and [one in casual small letters](chores.txt). It stops there, because the answers belong to the owner.
 - **Gemma first, then Qwen** if the time allows. [`real.py`](real.py) counts every second that it runs, with loading and waiting for the model, and stops at 3 hours.
-- **Settings:** our own server as in the tries, with 65,536 tokens of context. We send no temperature and no switch for thinking, so both are the model's own. New are only the form of the reply, a seed, and a limit of 12,000 tokens for a reply, so that none runs without end.
+- **Settings:** our own server as in the tries, with 65,536 tokens of context. We send no temperature and no switch for thinking, so both are the model's own (a temperature of 1 for both models). In the tries an agent program stood in between, and we did not record what it sent along. New for certain are the form of the reply, a seed, and a limit of 12,000 tokens for a reply, so that none runs without end.
 - The pages are saved as they come, and so is every reply. Nothing is polished.
 
 ## What a good set of questions would notice
