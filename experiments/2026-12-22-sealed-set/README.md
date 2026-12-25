@@ -388,6 +388,14 @@ the script took that for a fault of the server ([report](../../docs/incidents/CU
 - **Nobody opened a task, as far as records show.** We searched the 509 records of all Claude sessions on this computer for 814 lines that stand in one task only, and found none. Two control phrases were found. This can't see what a person opens.
 - **A sentence of the rules that we first left out:** "A server that crashed, ran out of memory or did not answer is our fault as before, and the try is done again." It doesn't apply to the first try of batch 14. The server's log shows that it was answering: that reply began without an error, ran for 4 minutes 50 seconds, and ended in the same second as the try's five minutes.
 
+**The grades come before the examples. Written down on 25 December 2026, before any of these tries is graded.** For the first ten tasks, the approved examples came first and the grades after them, because `agents.py` works in that order. For
+the other 140 there are no examples yet. The owner has allowed the grading, and wants to be asked before any session uses their plan. Approving examples takes such sessions, so:
+
+- [`grading.py`](grading.py) runs the same grading now: both authors' tests on all tries that changed something. That needs no model and no session.
+- The examples are drafted and approved later, as published. Then `grading.py caught` adds whether they catch a wrong piece. It changes no grade.
+- **It can't change what comes out:** a grade never depended on the examples. Nemotron, which drafts them, and the session that approves them see no work by an agent and no grade, as before.
+- We had told the owner that the grading needs no model. That is true of the grades and not of the examples, and we had not said so.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it

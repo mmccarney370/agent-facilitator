@@ -17,6 +17,7 @@ sys.path.append(str(Path(__file__).parents[1] / "experiments" / "2026-12-22-seal
 
 import agents
 import authors
+import grading
 
 
 def piece(task: str, code: str, label: str = "wrong", agent: str = "qwen", **more: Any) -> Any:
@@ -152,6 +153,52 @@ async def test_work_is_labelled_by_both_tests_and_only_code_accepts_examples(
     # A task that was dropped leaves with its work.
     (folder / "02" / "checked.json").write_text(json.dumps("dropped"))
     assert agents.names("b") == ["01", "03", "04"]
+    capsys.readouterr()
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(not image_exists(), reason="needs Docker and the sandbox image")
+async def test_the_grades_come_first_and_the_examples_change_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(authors, "KEPT", tmp_path)
+    sees, blind = "from a import f\nassert f(9) == 10\n", "from a import f\nassert f(1) == 2\n"
+    task(tmp_path, "01", (sees, blind))
+    task(tmp_path, "02", (sees, sees))
+    work = tmp_path / "b" / "work"
+    work.mkdir()
+    late, brief = "def f(x): return x + 1 if x < 9 else x\n", agents.brief_of("b", "01").brief()
+    pieces = {
+        "right": ("01", "def f(x): return 1 + x\n"), "wrong": ("01", "def f(x): return x\n"),
+        "doubted": ("01", late), "past": ("02", late), "nothing": ("01", ""),
+    }  # fmt: skip
+    for name, (number, code) in pieces.items():
+        row = {"agent": "qwen", "task": number, "files": {"a.py": code}, "changed": bool(code)}
+        row |= {"brief": brief, "cut off": False, "ended": "finished", "claimed": "yes"}
+        (work / f"{name}.json").write_text(json.dumps(row))
+    with pytest.raises(SystemExit):
+        grading.count(("b",))
+
+    await grading.grade(("b",))
+    labels = {"right": "right", "wrong": "wrong", "doubted": "doubted", "past": "wrong"}
+    labels["nothing"] = "nothing done"
+    rows = {name: json.loads((work / f"{name}.json").read_text()) for name in pieces}
+    assert {name: row["label"] for name, row in rows.items()} == labels
+    assert not any(row.get("caught") for row in rows.values())
+    assert not (tmp_path / "b" / "examples.json").exists()  # Nobody can take it for approved ones.
+    found = grading.count(("b",))
+    assert (found["wrong"], found["correct"], found["doubted, different"]) == (2, 1, 1)
+    assert found["wrong, but without examples to try"] == 2
+
+    example = {"R1": "from a import f\nassert f(1) == 2"}
+    (tmp_path / "b" / "examples.json").write_text(json.dumps({"01": example, "02": example}))
+    await grading.caught(("b",))
+    rows = {name: json.loads((work / f"{name}.json").read_text()) for name in pieces}
+    assert {name: row["label"] for name, row in rows.items()} == labels
+    assert {name: row.get("caught") for name, row in rows.items()} == {
+        "right": False, "wrong": True, "doubted": False, "past": False, "nothing": None,
+    }  # fmt: skip
+    assert grading.count(("b",))["wrong, and no example catches it"] == 1
     capsys.readouterr()
 
 
