@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Literal
 
+from facilitator import pause
 from facilitator.agents.base import (
     AgentAdapter,
     AgentEvent,
@@ -59,7 +59,7 @@ async def run_turn(
     limits = limits or TurnLimits()
     stream = adapter.prompt(session, text)
     result = TurnResult(ended=TurnEnded(reason="error"), stopped_by="agent")
-    started = last_event = last_poll = time.monotonic()
+    started = last_event = last_poll = pause.now()
     grace_ends: float | None = None
 
     async def next_event() -> AgentEvent:
@@ -76,14 +76,14 @@ async def run_turn(
                 "idle_timeout": last_event + limits.idle,
             }
             wake = min(*due.values(), last_poll + limits.poll) if grace_ends is None else grace_ends
-            await asyncio.wait({pending}, timeout=max(wake - time.monotonic(), 0))
-            now = time.monotonic()
+            await asyncio.wait({pending}, timeout=max(wake - pause.now(), 0))
+            now = pause.now()
             if grace_ends is None:
                 reason = next((name for name, when in due.items() if now >= when), None)
                 if reason is None and now >= last_poll + limits.poll:
                     if await _ask(changed_too_much, limits.poll):
                         reason = "change_limit"
-                    last_poll = time.monotonic()
+                    last_poll = pause.now()
                 if reason is not None and not over():
                     result.stopped_by = reason
                     grace_ends = now + limits.cancel_grace

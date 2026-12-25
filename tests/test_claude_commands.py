@@ -30,7 +30,10 @@ async def test_only_commands_that_change_things_ask(
     model = FakeModel("GO", "Bash", {"command": command, "description": "test"})
     upstream = replace(ANTHROPIC, base_url=await model.start())
     try:
-        async with sandboxed_claude(tmp_path, upstream, SecretStr("key")) as (adapter, _):
+        async with sandboxed_claude(tmp_path, upstream, SecretStr("key"), "scripted:1b") as (
+            adapter,
+            _,
+        ):
             session = await adapter.new_session()
             turn = await run_turn(adapter, session, "GO", EditsWithinRoot(WORKSPACE))
     finally:

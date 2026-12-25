@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import tempfile
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -78,6 +78,10 @@ async def sandboxed_claude(
     spending: Spending | None = None,
     effort: str | None = None,
     free: bool = False,
+    now_free: Callable[[], bool] | None = None,
+    recheck: Callable[[], Awaitable[str]] | None = None,
+    gate: Callable[[], Awaitable[None]] | None = None,
+    paused_for: Callable[[], float] | None = None,
 ) -> AsyncIterator[Started]:
     """Yields a started Claude. `model` is needed when the upstream is not Anthropic's.
 
@@ -85,7 +89,10 @@ async def sandboxed_claude(
     holds the image and tools that the project needs. A model elsewhere also needs `spending`.
     `free` is the lock of a project that is free only: the proxy then refuses all of that.
     """
-    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model, free=free)
+    proxy = CredentialProxy(
+        upstream, api_key, spending=spending, model=model,
+        free=free, now_free=now_free, recheck=recheck, gate=gate, paused_for=paused_for,
+    )  # fmt: skip
     env = {
         "ANTHROPIC_API_KEY": proxy.placeholder,
         "ANTHROPIC_BASE_URL": PROXY_URL,
@@ -95,6 +102,9 @@ async def sandboxed_claude(
         # The longest possible reply is set aside each time. The usual 128,000 tokens would stop
         # the work while there is still money left.
         env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = "32000"
+    if gate is not None:
+        # A request can wait at the gate for hours. Claude would give it up after ten minutes.
+        env["API_TIMEOUT_MS"] = str(24 * 3600 * 1000)
     if effort is not None:
         # Said each time: for a model that it does not know yet, Claude would take "high".
         env["CLAUDE_CODE_EFFORT_LEVEL"] = effort
@@ -120,6 +130,10 @@ async def sandboxed_codex(
     base: Sandbox | None = None,
     spending: Spending | None = None,
     free: bool = False,
+    now_free: Callable[[], bool] | None = None,
+    recheck: Callable[[], Awaitable[str]] | None = None,
+    gate: Callable[[], Awaitable[None]] | None = None,
+    paused_for: Callable[[], float] | None = None,
 ) -> AsyncIterator[Started]:
     """Yields a started Codex.
 
@@ -128,7 +142,10 @@ async def sandboxed_codex(
     Without `ask` everything runs and nothing is asked: only the container holds it back.
     """
     mode = "read-only" if ask else "agent-full-access"
-    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model, free=free)
+    proxy = CredentialProxy(
+        upstream, api_key, spending=spending, model=model,
+        free=free, now_free=now_free, recheck=recheck, gate=gate, paused_for=paused_for,
+    )  # fmt: skip
     provider = {
         "name": "facilitator",
         "base_url": f"{PROXY_URL}/v1",

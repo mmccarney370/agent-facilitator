@@ -9,18 +9,18 @@ verifier has passed its bar on this machine.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Annotated, Literal, get_args
+from typing import Annotated, Any, Literal, get_args
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from facilitator.agents.turn import Decide
 from facilitator.core.control import Budgets, Button, Clock, Halted, controlled
 from facilitator.core.coordinator import Ended, run_project
-from facilitator.core.history import Choice, Outcome, OwnerSaid
+from facilitator.core.history import Choice, ModeSet, Outcome, OwnerSaid
 from facilitator.core.message import read
 from facilitator.core.record import Decision
 from facilitator.core.session import Prove, StartAgent
@@ -319,8 +319,13 @@ class Build:
         prove: Prove | None = None,
         *,
         every: float = 1,
+        gate: Callable[[], Awaitable[None]] | None = None,
     ) -> Ended | Halted:
-        """Start, or go on from the last commit. It ends when the owner is needed."""
+        """Start, or go on from the last commit. It ends when the owner is needed.
+
+        `gate` is quiet mode's. Each run of checks waits there before it begins, as each request
+        of the agent does at its proxy. What is under way is never cut off.
+        """
         plan = self.plan()
         if unsigned := self.unsigned():
             raise ValueError(f"not approved yet: {', '.join(name for name, _ in unsigned)}")
@@ -339,10 +344,16 @@ class Build:
         self._open.touch()
         self.button.release()
         minutes = plan.minutes
+
+        async def checks(*args: Any, **more: Any) -> Any:
+            if gate is not None:
+                await gate()
+            return await run_requirement_checks(*args, **more)
+
         ended = await controlled(
             run_project(
                 plan.named(), self.work, self.snapshots, start_agent, verify, decide, self.store,
-                run_requirement_checks, suite=verify.suite_passes if suite else None,
+                checks, suite=verify.suite_passes if suite else None,
                 again=verify.again, shadow=True, charter=plan.rules(), prove=prove,
                 note=self._answers_told(),
             ),
@@ -367,6 +378,34 @@ class Build:
                 return False
         except RuntimeError:
             return True
+
+    def mode_changes(self) -> list[tuple[str, ModeSet]]:
+        """Every change of what a build may use, with its time, the oldest first."""
+        return [
+            (entry.time, entry.body)
+            for entry in self.store.history.read()
+            if isinstance(entry.body, ModeSet)
+        ]
+
+    def record_mode(self, new: str, *, by_setup: bool) -> ModeSet | None:
+        """Write a change of the mode into the history. None if it is what was recorded last.
+
+        `by_setup`: the owner's own command made it. Otherwise the saved choice was found changed,
+        and nobody knows who did that.
+        """
+        changes = self.mode_changes()
+        old = changes[-1][1].new if changes else ""
+        if old == new:
+            return None
+        if by_setup:
+            by = "the owner, with `facilitator setup`"
+        elif old:
+            by = "not known: the saved choice was changed outside `facilitator setup`"
+        else:
+            by = "not known: it was first seen when a build started"
+        change = ModeSet(old=old, new=new, by=by)
+        self.store.history.add(change)
+        return change
 
     def verdicts(self) -> dict[str, Verdict]:
         """The last verdict on each step, with the owner's own judgement of it if there is one."""

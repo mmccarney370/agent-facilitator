@@ -24,6 +24,30 @@ class SeenRequest:
     effort: str = ""
 
 
+def on_this_machine(app: web.Application) -> None:
+    """Lets a stand-in say, as Ollama does, that every model asked for is on this machine.
+
+    Without this no agent is started on it: a server that says nothing has not said that.
+    """
+    named: set[str] = set()
+
+    async def show(request: web.Request) -> web.Response:
+        named.add((await request.json())["model"])
+        return web.json_response({})
+
+    async def tags(_: web.Request) -> web.Response:
+        models = [{"name": one, "size": 5 * 2**30, "digest": "fake"} for one in sorted(named)]
+        models += [{"name": f"{one}:latest", "size": 5 * 2**30} for one in named if ":" not in one]
+        return web.json_response({"models": models})
+
+    async def version(_: web.Request) -> web.Response:
+        return web.json_response({"version": "0.0.0"})
+
+    app.router.add_get("/api/version", version)
+    app.router.add_post("/api/show", show)
+    app.router.add_get("/api/tags", tags)
+
+
 @dataclass
 class FakeModel:
     trigger: str
@@ -41,6 +65,7 @@ class FakeModel:
         app = web.Application(client_max_size=64 * 1024 * 1024)
         app.router.add_post("/v1/messages", self._messages)
         app.router.add_post("/v1/messages/count_tokens", self._count)
+        on_this_machine(app)
         self._runner = web.AppRunner(app, access_log=None, shutdown_timeout=1)
         await self._runner.setup()
         await web.TCPSite(self._runner, "127.0.0.1", 0).start()

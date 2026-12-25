@@ -1,5 +1,6 @@
 """Free only: no paid model, no code that leaves, no key. Three locks, and each holds alone."""
 
+import asyncio
 import gzip
 import json
 from collections.abc import AsyncIterator
@@ -23,6 +24,7 @@ from facilitator.core.coordinator import Ended
 from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, OPENAI, CredentialProxy
 from facilitator.workspace.exact import Refused
 from facilitator.workspace.spending import PRICES, Spending
+from facilitator.workspace.whereabouts import cloud_off, still
 
 KEY = "sk-ant-api03-" + "pretend" * 5
 PAID = next(iter(PRICES))
@@ -240,7 +242,7 @@ async def test_lock_three_a_free_build_reads_no_key_and_says_what_is_not_finishe
         given.append((args, more))
         yield "adapter", None
 
-    async def run(self: b.Build, _: Any, start_agent: Any, *__: Any) -> Any:
+    async def run(self: b.Build, _: Any, start_agent: Any, *__: Any, **___: Any) -> Any:
         async with start_agent():
             return Ended("steps_done")
 
@@ -265,3 +267,221 @@ def test_only_a_free_build_with_unproven_steps_says_so() -> None:
     assert not modes.unfinished("free only", 4, 4)
     assert not modes.unfinished("best quality", 4, 0)
     assert "1 of 4 steps are not proven" in modes.unfinished("free only", 4, 3)
+
+
+# --- What was closed on 24 December 2026, after a review of the three locks. ---
+
+
+async def test_the_mode_is_read_again_before_each_request(server: Server) -> None:
+    """Stricter holds at once. A looser mode does not reach a run that started as free."""
+    now = {"free": False}
+    paid = CredentialProxy(
+        replace(ANTHROPIC, base_url=server.url), SecretStr(KEY), model=PAID,
+        now_free=lambda: now["free"],
+    )  # fmt: skip
+    began_free = free(server.url, now_free=lambda: now["free"])
+    body = json.dumps({"model": PAID, "messages": []}).encode()
+    local = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        for proxy, text in ((paid, body), (began_free, local)):
+            base = await proxy.listen_tcp()
+            async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as a:
+                async with a.post("/v1/messages", data=text) as reply:
+                    assert reply.status == 200
+                now["free"] = True  # The owner sets the project to free only, in the middle.
+                async with a.post("/v1/messages", data=text) as reply:
+                    assert reply.status == (403 if proxy is paid else 200)
+                now["free"] = False  # And back to a looser one, at once.
+                async with a.post("/v1/messages", data=text) as reply:
+                    # A paid run that has seen "free only" stays blocked until the next start.
+                    assert reply.status == (403 if proxy is paid else 200)
+        # The run that began free stays locked whatever the file says later.
+        began_free.upstream = ANTHROPIC
+        assert "is not this machine" in began_free.locked()
+        assert server.seen == [PAID, "here:9b", "here:9b", "here:9b"]
+    finally:
+        await paid.close()
+        await began_free.close()
+
+
+async def test_a_paid_run_ends_when_the_project_becomes_free_only() -> None:
+    now, said = {"free": False}, list[str]()
+    task = asyncio.create_task(cli._until_stricter(lambda: now["free"], said.append, every=0.01))
+    await asyncio.sleep(0.05)
+    assert not said
+    now["free"] = True
+    await asyncio.wait_for(task, 1)
+    assert said == ["the project was set to free only while a paid model was building"]
+
+
+def test_every_change_of_the_mode_is_in_the_history(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    build = planned(project, PLAN)
+    assert build.record_mode("free only", by_setup=True) is not None
+    assert build.record_mode("free only", by_setup=True) is None  # Nothing changed.
+    build.record_mode("best quality", by_setup=True)
+    build.record_mode("free only", by_setup=False)
+    assert [(c.old, c.new, c.by.split(":")[0].split(",")[0]) for _, c in build.mode_changes()] == [
+        ("", "free only", "the owner"),
+        ("free only", "best quality", "the owner"),
+        ("best quality", "free only", "not known"),
+    ]
+    assert all(len(when) >= 19 for when, _ in build.mode_changes())  # The time of each.
+    # A start finds the saved choice changed by hand, says so and records it.
+    config = chosen()
+    config["models"] = {"allow_cloud": True, "cost": "balanced"}
+    monkeypatch.setattr(setup, "load", lambda _: config)
+    monkeypatch.setattr(cli, "_start", lambda *_, **__: asyncio.sleep(0, 0))
+    assert cli.main(["start", str(project)]) == 0
+    said = capsys.readouterr().out
+    assert "changed outside `facilitator setup`, from free only to balanced" in said
+    last = build.mode_changes()[-1][1]
+    assert (last.old, last.new) == ("free only", "balanced") and last.by.startswith("not known")
+    assert cli.main(["status", str(project)]) == 0
+    assert "set from free only to balanced on 20" in capsys.readouterr().out
+
+
+def test_setup_records_the_mode_that_the_owner_chose(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FACILITATOR_HOME", str(tmp_path / "home"))
+    agent = setup.Agent("claude", "Claude Code", "/bin/claude", "2")
+    found = setup.Found((agent,), (HERE,), setup.Hardware((), 0, 0))
+    monkeypatch.setattr(setup, "find", lambda **_: found)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))  # Never the owner's key.
+    monkeypatch.setattr("facilitator.core.providers.ask_all", lambda _: ())  # Nobody is asked.
+    said = ["1", "1", "3", "1", "1"]
+    monkeypatch.setattr("builtins.input", lambda _: said.pop(0))
+    assert cli.main(["setup", str(tmp_path), "--allow-cloud", "--no-check"]) == 0
+    ((_, change),) = cli._build(str(tmp_path)).mode_changes()
+    assert (change.old, change.new, change.by) == (
+        "", "best quality", "the owner, with `facilitator setup`",
+    )  # fmt: skip
+
+
+class Ollama:
+    """A stand-in for a local Ollama, which can change in the middle of a build."""
+
+    def __init__(self) -> None:
+        self.digest, self.remote, self.cloud_off = "abc", "", True
+        self.reply: bytes = b'{"model": "here:9b", "content": [{"text": "\\"remote_host\\": 1"}]}'
+        self.asked = 0
+        self.url = ""
+
+    async def handle(self, request: web.Request) -> web.StreamResponse:
+        match request.path:
+            case "/api/version":
+                return web.json_response({"version": "0.1"})
+            case "/api/show":
+                return web.json_response({"remote_host": self.remote} if self.remote else {})
+            case "/api/tags":
+                entry = {"name": "here:9b", "digest": self.digest, "size": 5_000_000_000}
+                return web.json_response({"models": [entry]})
+            case "/api/status":
+                return web.json_response({"cloud": {"disabled": self.cloud_off}})
+        self.asked += 1
+        response = web.StreamResponse()
+        await response.prepare(request)
+        half = len(self.reply) // 2  # In two pieces, so that a name can be cut in two.
+        await response.write(self.reply[:half])
+        await response.write(self.reply[half:])
+        return response
+
+
+@pytest.fixture
+async def ollama() -> AsyncIterator[Ollama]:
+    state = Ollama()
+    app = web.Application()
+    app.router.add_route("*", "/{path:.*}", state.handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "127.0.0.1", 0).start()
+    state.url = f"http://127.0.0.1:{runner.addresses[0][1]}"
+    yield state
+    await runner.cleanup()
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"digest": "other"}, "the name now stands for another"),
+        ({"remote": "https://ollama.com"}, "its server says remote_host"),
+    ],
+)
+async def test_a_local_model_that_changes_in_the_middle_of_a_build_is_dropped(
+    ollama: Ollama, change: dict[str, str], why: str
+) -> None:
+    async def recheck() -> str:
+        return await still(ollama.url, "here:9b", "abc")
+
+    proxy = free(ollama.url, recheck=recheck, recheck_every=0)
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+            async with agent.post("/v1/messages", data=body) as reply:
+                # A model may write about a remote host. That is text, and not what the server says.
+                assert reply.status == 200 and b"remote_host" in await reply.read()
+            vars(ollama).update(change)  # The server changes while the build runs.
+            async with agent.post("/v1/messages", data=body) as reply:
+                assert reply.status == 403 and why in (await reply.json())["error"]["message"]
+            vars(ollama).update({"digest": "abc", "remote": ""})  # Changing back does not reopen.
+            async with agent.post("/v1/messages", data=body) as reply:
+                assert reply.status == 403
+        assert ollama.asked == 1 and why in proxy.closed
+    finally:
+        await proxy.close()
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        b'{"model": "here:9b", "remote_host": "https://ollama.com", "content": []}',
+        b'{"model": "here:9b", "remote_model": "big", "content": []}',
+        b'event: message_start\ndata: {"message": {"model": "big:cloud"}}\n\n',
+        b'{"model":"big-cloud","content":[]}',
+    ],
+)
+async def test_a_reply_that_names_a_remote_host_or_model_is_cut_off(
+    ollama: Ollama, reply: bytes
+) -> None:
+    proxy, ollama.reply = free(ollama.url), reply
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+            with pytest.raises(aiohttp.ClientError):
+                async with agent.post("/v1/messages", data=body) as answer:
+                    await answer.read()
+            assert "remote host or model" in proxy.closed or "cloud" in proxy.closed
+            async with agent.post("/v1/messages", data=body) as answer:
+                assert answer.status == 403  # And nothing more goes to that server.
+        assert ollama.asked == 1
+    finally:
+        await proxy.close()
+
+
+async def test_a_reply_that_says_null_for_the_remote_host_passes(ollama: Ollama) -> None:
+    proxy = free(ollama.url)
+    ollama.reply = b'{"model": "here:9b", "remote_host": null, "remote_model": "", "content": []}'
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+            async with agent.post("/v1/messages", data=body) as answer:
+                assert answer.status == 200 and await answer.read() == ollama.reply
+    finally:
+        await proxy.close()
+
+
+async def test_setup_says_if_ollamas_own_cloud_is_on_and_changes_nothing(ollama: Ollama) -> None:
+    address = ollama.url.removeprefix("http://")
+    model = setup.Model("here:9b", "Ollama", address=address, api="ollama")
+    found = setup.Found((), (model,), setup.Hardware((), 0, 0))
+    assert await asyncio.to_thread(cli.cloud_setting, found) == []
+    ollama.cloud_off = False
+    (line,) = await asyncio.to_thread(cli.cloud_setting, found)
+    assert "can pass requests on to its own cloud" in line
+    assert "The tool never changes that setting" in line
+    assert await cloud_off("http://127.0.0.1:1") is None

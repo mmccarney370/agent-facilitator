@@ -9,6 +9,8 @@ from typing import Any
 
 from aiohttp import web
 
+from facilitator.testing.fake_model import on_this_machine
+
 
 @dataclass
 class FakeResponses:
@@ -21,6 +23,7 @@ class FakeResponses:
     async def start(self) -> str:
         app = web.Application(client_max_size=64 * 1024 * 1024)
         app.router.add_post("/v1/responses", self._respond)
+        on_this_machine(app)
         self._runner = web.AppRunner(app, shutdown_timeout=0.5)
         await self._runner.setup()
         await web.TCPSite(self._runner, "127.0.0.1", 0).start()

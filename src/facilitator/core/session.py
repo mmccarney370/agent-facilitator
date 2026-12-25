@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import re
 import tempfile
-import time
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import asdict, dataclass, field, replace
@@ -18,6 +17,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
 
+from facilitator import pause
 from facilitator.agents.base import (
     AgentAdapter,
     MessageChunk,
@@ -306,6 +306,34 @@ def _choose(
     return "send it back"
 
 
+_LOST_TO_A_PAUSE = (
+    "Your last request did not get through, because the computer was needed for other work for a "
+    "while. Nothing is wrong, and nothing of yours was lost. Go on where you were."
+)
+
+
+async def _unpaused(
+    agent: AgentAdapter,
+    session: str,
+    message: str,
+    may: Decide,
+    limits: TurnLimits,
+    must_stop: Callable[[], bool],
+) -> TurnResult:
+    """A turn, asked again if a pause of quiet mode broke it. That is never the agent's failure.
+
+    An agent can give up a request that waited at the gate for a long time, and end its turn with
+    an error. Such an end is no stop of its own, so it is not checked and not counted.
+    """
+    while True:
+        before = pause.count()
+        turn = await run_turn(agent, session, message, may, limits, must_stop)
+        broken = turn.ended.reason == "error" and turn.stopped_by == "agent" and not turn.killed
+        if not broken or pause.count() == before:
+            return turn
+        message = _LOST_TO_A_PAUSE
+
+
 async def run_plan(
     plan: Sequence[Step],
     work: Path,
@@ -419,18 +447,18 @@ async def run_plan(
                         return False  # A file moved while we looked. Look again next time.
 
                 while True:
-                    began = time.monotonic()
+                    began = pause.now()
                     told = message
-                    turn = await run_turn(agent, session, message, may, limits.turn, must_stop)
+                    turn = await _unpaused(agent, session, message, may, limits.turn, must_stop)
                     # An agent that is gone has no container left to freeze.
                     gone = turn.killed or turn.ended.reason == "crashed"
-                    stopped = time.monotonic()
+                    stopped = pause.now()
                     async with nullcontext() if gone else agent.command.frozen():
                         replace_contents(work, copy)
-                        checking = time.monotonic()
+                        checking = pause.now()
                         start = judged_from if judged_from and number == 0 else snapshots.verified
                         verdict = await verify(plan[number], start, copy, _claims_done(turn))
-                        checked = time.monotonic()
+                        checked = pause.now()
                         if isinstance(verdict, Judged):  # The history only names these texts.
                             store.keep_evidence(verdict.evidence)
                         found = Findings()
@@ -488,7 +516,7 @@ async def run_plan(
                     replace_contents(copy, previous)
                     stop = Stop(
                         number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
-                        verdict, stopped - began, checked - checking, time.monotonic() - stopped,
+                        verdict, stopped - began, checked - checking, pause.now() - stopped,
                         commit, found, question, notes, asks,
                         _refused(turn, charter) if charter else (),
                     )  # fmt: skip

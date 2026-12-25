@@ -88,8 +88,18 @@ class Outcome(_Part):
     tokens: int = 0
 
 
+class ModeSet(_Part):
+    """What a build of this project may use, each time that this changed. The entry has the time."""
+
+    kind: Literal["mode"] = "mode"
+    old: str  # Empty the first time.
+    new: str
+    by: str  # The owner's own command, or that nobody knows.
+
+
 Body = Annotated[
-    OwnerSaid | Answered | TryEnded | Answer | Choice | Outcome, Field(discriminator="kind")
+    OwnerSaid | Answered | TryEnded | Answer | Choice | Outcome | ModeSet,
+    Field(discriminator="kind"),
 ]
 _BODY: TypeAdapter[Body] = TypeAdapter(Body)
 

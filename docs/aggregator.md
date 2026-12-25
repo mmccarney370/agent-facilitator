@@ -388,8 +388,18 @@ A free cloud model is only used if the provider's own list says that this exact 
 - **After a failure** nothing switches to a paid model. The build ends with "N of M steps are not proven, so they are not finished", and `facilitator status` repeats it.
 - **Whatever is missing, unknown or half allowed in the saved choice counts as free only.**
 
-**Not built:** the other two modes still mean "the one paid model that you name does every step", and say so. The mode is read when a build starts and not again at each request, and a change of mode is not yet an entry in the history.
-A free cloud tier and a plan's login are not used at all. One limit stays from before: a local server could itself pass a request on to the cloud. The tool asks the server about the model before each start, and not during the build.
+**Closed after a review on 24 December 2026:**
+
+- **The mode is read again before each request.** A change to free only holds at once, and ends a paid run. A change to a looser mode holds from the next start. A paid run that has once seen free only stays blocked until the next start, even if the mode is switched back at once.
+- **Each change of the mode is an entry in the history:** old, new, the time, and by whom. A change that was not made with `facilitator setup` is recorded as "not known" and said at the next start.
+- **The local model is asked about again during a build,** at most a minute apart: the same digest, and no remote host. The proxy also cuts off a reply that names a remote host or model, and then passes nothing more on.
+- **A server that does not answer clearly is refused.** An error, a timeout, a redirect, an answer that is not Ollama's, or a model without a size no longer count as "fine". A review found that a 503 let a remote model pass.
+- **The model that writes the checks has the same guard.** Our own code asks it, around the proxy: this machine only, one model, no redirect, and no reply that names a remote host or model.
+- **Setup says if Ollama's own cloud is turned on,** and never changes that setting.
+- **No test can read the owner's key or reach another machine.** A review found a test that ran setup with cloud models allowed and no stand-in, so a stored key would have gone to its provider. [`conftest.py`](../tests/conftest.py) now points every test at an empty folder for the key and refuses each connection and each name lookup beyond this machine; [`test_guard.py`](../tests/test_guard.py) tries both. Programs that a test starts are not covered by the connection guard.
+- **Approvals, judgements and the choices of setup need a real terminal.** Input from a pipe or another program is refused. That stops accidents. It does not stop a program that pretends to be a terminal.
+
+**Not built:** the other two modes still mean "the one paid model that you name does every step", and say so. A free cloud tier and a plan's login are not used at all.
 
 ### The default for a new user
 
@@ -421,7 +431,24 @@ Work: **small** is one command or file with its tests; **medium** touches severa
 - **Notices:** a desktop notice when a question starts to wait, and when a run ends, is stuck or was stopped by something other than the owner. The function that sends one takes a kind and no text, so nothing of a project can get into it. `facilitator start --no-notices` turns them off.
 - **The summary** after each run and in `facilitator status`: built, judged, checks passed, proven, in doubt, waiting, time and cost. "Proven" needs both the verifier's checks and the owner's own "right".
 - **Hidden verdicts:** a new command, `facilitator judge`, shows each built step and asks "right, wrong or unsure". Only then is the verifier's verdict shown. Until then `status` and the summary give the number of steps that wait, and nothing that would give a verdict away. Enter and "yes" are not judgements. A judgement cannot be changed after the verdict was seen.
-- **Not built:** a message to a phone; a notice while a step has been waiting for a long time; and the summary does not yet say which checks protect a step. `judge` shows the command for the step's changes and does not show the changes themselves.
+- **Reminders,** added after a review: while a question waits, one after 10 minutes, one after 30, and then one each hour until the owner has answered. `facilitator start --no-reminders-between 22-7` sets hours without reminders, and is kept with the project. One that fell into those hours comes once when they end.
+- **Not built:** a message to a phone, which stays off until the owner turns it on; and the summary does not yet say which checks protect a step. `judge` shows the command for the step's changes and does not show the changes themselves.
+
+**Built on 24 December 2026: quiet mode,** `facilitator start --quiet`, in [`quiet.py`](../src/facilitator/core/quiet.py) and [`pause.py`](../src/facilitator/pause.py), tested with made-up load in [`test_quiet.py`](../tests/test_quiet.py).
+
+- **It only looks, and only holds the tool's own work.** It stops no other program and changes no setting.
+- **The gate is asked before every single request to a model,** by the agent and by the model that writes the checks, and before every run of checks.
+- **How long until the computer is free.** A request to a local model that is still out 3 minutes into a pause is taken back and asked again later; for the model that writes the checks that is 1 minute. So the models are quiet after 3 minutes at most.
+  A command that the agent has already started in its container may run for 10 minutes into a pause. Then the container is frozen, and it goes on where it was when the build goes on. Nothing is ended, so it cannot count against the agent. The agent's own timer for that command keeps running, so the agent may see its command time out and run it again.
+  Only a run of checks that is under way is not cut off. It has 10 seconds for each check.
+- **It frees the graphics memory in a pause,** but only of a model that this build loaded itself and that nobody else used during half a minute of watching. If it cannot be sure, the model stays loaded and it says why.
+  It cannot know that no other program will want that model later. A wrong guess costs that program one loading of the model.
+- **A pause counts against nobody.** The agent's turn, the step, the day and the project are measured with a clock that stands still in a pause.
+  **A long pause may make an agent give up a request, Codex above all;** for Claude that time was raised. A turn that ends with an error after a pause is asked again and is not counted as the agent's failure.
+- **It goes on only after a calm stretch:** plugged in, nobody else on the card, and the processors calm for 5 minutes at night and 15 by day.
+- **Its own load is not other work.** The processor time of the tool, its containers and its model server while it answers us is taken off before the processors are judged. For containers that works on Linux with cgroups of version 2; elsewhere they count as other work.
+- **After three pauses in a row soon after going on, it stays paused,** sends a notice and waits for `facilitator resume`. It does not end the build.
+- **Not tested on a real server:** freeing the card was tested with a stand-in only, because the sealed tries use the real one.
 
 What each has to get right:
 

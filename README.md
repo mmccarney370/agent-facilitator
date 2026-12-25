@@ -245,6 +245,11 @@ key is read, and a paid model is never used, not even after a failure. The tool 
 proven and asks you. The other two modes need `--allow-cloud`, and today both mean that the one paid model you
 name does every step.
 
+A build tells you with a desktop notice when it needs you, and reminds you until you answer. `facilitator start
+--quiet` pauses its own work while somebody else needs the computer. `facilitator judge` asks you whether each
+built step is right before it shows the verifier's verdict. Approvals and judgements have to be typed in a real
+terminal.
+
 Beside each model it shows whether this machine has a
 scorecard for it and whether the model passed. A scorecard counts only for the same build of the
 model, the same settings (context, thinking, samples, prompts and the code that judges the answers) and this machine, and only

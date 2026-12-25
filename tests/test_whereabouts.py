@@ -13,10 +13,11 @@ from aiohttp import web
 from pydantic import SecretStr
 
 from facilitator.agents.sandboxed import CodeWouldLeave, NoLimit, sandboxed_claude, sandboxed_codex
+from facilitator.verify.reviewer import ollama as ask_ollama
 from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI, CredentialProxy
 from facilitator.workspace.exact import Refused, read
 from facilitator.workspace.spending import Spending
-from facilitator.workspace.whereabouts import check
+from facilitator.workspace.whereabouts import Elsewhere, Local, check, still
 
 FAR = {"remote_host": "https://ollama.com:443", "remote_model": "gpt-oss:120b"}
 
@@ -30,9 +31,18 @@ class Ollama:
     show: dict[str, Any] = field(default_factory=dict)
     broken: bool = False
     unknown: bool = False
+    fails: dict[str, int] = field(default_factory=dict)  # A path, and the error that it gives.
+    chat: bytes = b'{"model": "here:9b", "message": {"content": "{\\"a\\": 1}"}}'
     asked: list[bytes] = field(default_factory=list)
 
     async def handle(self, request: web.Request) -> web.StreamResponse:
+        if request.path in self.fails:
+            status = self.fails[request.path]
+            headers = {"Location": "https://ollama.com/"} if 300 <= status < 400 else {}
+            return web.Response(status=status, text="no", headers=headers)
+        if request.path == "/api/chat":
+            self.asked.append(await request.read())
+            return web.Response(body=self.chat, content_type="application/json")
         if request.path == "/api/version":
             return web.json_response({"version": "0.40.25"})
         if self.broken:
@@ -104,7 +114,7 @@ def test_a_name_in_capitals_has_two_readings() -> None:
 
 async def test_no_answer_is_no_permission(ollama: Ollama) -> None:
     ollama.broken = True
-    assert "does not say" in await check(ollama.url, "here:9b")
+    assert "did not answer clearly" in await check(ollama.url, "here:9b")
 
 
 async def test_no_agent_starts_on_such_a_model(ollama: Ollama, tmp_path: Path) -> None:
@@ -148,3 +158,98 @@ async def test_the_agent_cannot_ask_for_another_model(ollama: Ollama) -> None:
             assert reply.status == 200
     await made.close()
     assert ollama.asked == [fine]
+
+
+# --- A server that does not answer clearly has not said that the model is here. ---
+
+
+@pytest.mark.parametrize("path", ["/api/version", "/api/show", "/api/tags"])
+@pytest.mark.parametrize("status", [503, 500, 401, 302, 204])
+async def test_an_error_from_the_server_refuses(path: str, status: int, ollama: Ollama) -> None:
+    """Found in a review: with a 503 for its version, a model that ran elsewhere passed."""
+    ollama.tags["here:9b"] |= FAR
+    ollama.fails = {path: status}
+    assert await check(ollama.url, "here:9b") != ""
+    ollama.tags["here:9b"] = {"size": 6 * 2**30}  # Also for a model that is really here.
+    assert "did not answer clearly" in await check(ollama.url, "here:9b")
+    assert "did not answer clearly" in await still(ollama.url, "here:9b", "")
+
+
+async def test_a_server_that_is_not_there_or_is_not_ollama_refuses(ollama: Ollama) -> None:
+    assert "did not answer clearly" in await check("http://127.0.0.1:1", "here:9b")
+    ollama.broken = True  # It answers, with something that Ollama would not say.
+    assert await check(ollama.url, "here:9b") != ""
+
+
+@pytest.mark.parametrize("size", [None, 0, -1, "6000000000", 6.5e9, True])
+async def test_a_missing_or_empty_size_refuses(size: object, ollama: Ollama) -> None:
+    ollama.tags["here:9b"] = {} if size is None else {"size": size}
+    assert "gives no size" in await check(ollama.url, "here:9b")
+
+
+async def test_no_agent_starts_on_a_server_that_gives_an_error(
+    ollama: Ollama, tmp_path: Path
+) -> None:
+    ollama.fails = {"/api/version": 503}
+    claude = replace(ANTHROPIC, base_url=ollama.url)
+    with pytest.raises(CodeWouldLeave, match="did not answer clearly"):
+        async with sandboxed_claude(tmp_path, claude, SecretStr("x"), "here:9b"):
+            pass
+
+
+# --- The model that writes the checks is asked by our own code, around the proxy. ---
+
+
+async def test_the_check_writer_is_held_to_this_machine_and_one_model(ollama: Ollama) -> None:
+    async with aiohttp.ClientSession() as http:
+        for url, model, why in (
+            ("https://ollama.com", "here:9b", "is not this machine"),
+            ("http://192.168.1.20:11434", "here:9b", "is not this machine"),
+            (ollama.url, "big:cloud", "in the cloud"),
+        ):
+            with pytest.raises(Elsewhere, match=why):
+                Local(http, url, model)
+        guard = Local(http, ollama.url, "here:9b")
+        ask = ask_ollama(guard, ollama.url, "here:9b")  # type: ignore[arg-type]
+        assert await ask("a question", {}, 1) == {"a": 1}
+        assert len(ollama.asked) == 1
+        # The same code, told to ask another model or another place, reaches nobody.
+        with pytest.raises(Elsewhere, match="only here:9b may be asked"):
+            await ask_ollama(guard, ollama.url, "other:9b")("q", {}, 1)  # type: ignore[arg-type]
+        with pytest.raises(Elsewhere, match="may be asked, and not"):
+            await ask_ollama(guard, "https://ollama.com", "here:9b")("q", {}, 1)  # type: ignore[arg-type]
+        assert len(ollama.asked) == 1
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"chat": b'{"model": "here:9b", "remote_host": "https://ollama.com"}'}, "names a remote"),
+        ({"chat": b'{"model": "here:9b", "remote_model": "big", "message": {}}'}, "names a remote"),
+        ({"chat": b'{"model": "big:cloud", "message": {"content": "{}"}}'}, "in the cloud"),
+        ({"fails": {"/api/chat": 302}}, "tried to send the request somewhere else"),
+    ],
+)  # fmt: skip
+async def test_a_server_that_changes_in_the_middle_of_a_build_stops_the_check_writer(
+    change: dict[str, Any], why: str, ollama: Ollama
+) -> None:
+    async with aiohttp.ClientSession() as http:
+        guard = Local(http, ollama.url, "here:9b")
+        ask = ask_ollama(guard, ollama.url, "here:9b")  # type: ignore[arg-type]
+        assert await ask("one", {}, 1) == {"a": 1}
+        vars(ollama).update(change)  # The server changes while the build runs.
+        with pytest.raises(Elsewhere, match=why):
+            await ask("two", {}, 1)
+        asked = len(ollama.asked)
+        vars(ollama).update({"chat": Ollama().chat, "fails": {}})  # Changing back opens nothing.
+        with pytest.raises(Elsewhere, match=why):
+            await ask("three", {}, 1)
+        assert len(ollama.asked) == asked
+
+
+async def test_a_model_may_write_about_a_remote_host(ollama: Ollama) -> None:
+    text = json.dumps({"a": 'set "remote_host": "x" and "model": "big:cloud" in the file'})
+    ollama.chat = json.dumps({"model": "here:9b", "message": {"content": text}}).encode()
+    async with aiohttp.ClientSession() as http:
+        ask = ask_ollama(Local(http, ollama.url, "here:9b"), ollama.url, "here:9b")  # type: ignore[arg-type]
+        assert "remote_host" in (await ask("one", {}, 1))["a"]

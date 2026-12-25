@@ -13,7 +13,8 @@ import hmac
 import json
 import logging
 import secrets
-from collections.abc import Mapping
+import time
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from yarl import URL
 
 from facilitator.workspace.exact import Refused, read
 from facilitator.workspace.spending import Later, Reply, Spending, TooMuch
-from facilitator.workspace.whereabouts import LOOPBACK, elsewhere
+from facilitator.workspace.whereabouts import LOOPBACK, Replies, elsewhere
 
 _log = logging.getLogger(__name__)
 
@@ -96,6 +97,23 @@ class CredentialProxy:
     # The lock of a project that is free only. It holds whatever the code that made this proxy got
     # wrong: nothing leaves this machine, nothing can cost money, and no real key is held.
     free: bool = False
+    # Asked before each request: is the project free only now? A change to the stricter mode holds
+    # at once. A change to a looser one does not reach a run that started as free.
+    now_free: Callable[[], bool] | None = None
+    # Asked before a request, if the last time is `recheck_every` seconds ago: is the local model
+    # still the one that the build started with? Any answer but "" closes the proxy for good.
+    recheck: Callable[[], Awaitable[str]] | None = None
+    recheck_every: float = 60
+    # Quiet mode's gate. A request waits here while the computer is given back to somebody else.
+    gate: Callable[[], Awaitable[None]] | None = None
+    # For how long that gate has been closed, in seconds. A reply that is still coming in after
+    # `grace` seconds of a pause is cut off, so that the computer is free by then. The agent asks
+    # again, and that request waits at the gate.
+    paused_for: Callable[[], float] | None = None
+    grace: float = 180
+    active: int = field(default=0, init=False)  # Requests that are with the model now.
+    closed: str = field(default="", init=False)  # Why nothing goes out any more.
+    _checked: float = field(default=0.0, init=False, repr=False)
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
     _http: aiohttp.ClientSession | None = field(default=None, init=False, repr=False)
@@ -113,6 +131,9 @@ class CredentialProxy:
 
     def locked(self) -> str:
         """Why a free proxy passes nothing on. Empty if it may, or if it is not a free one."""
+        if not self.free and self.now_free is not None and self.now_free():
+            # Once seen, it holds until the next start, even if the mode is switched back at once.
+            self.free = True
         if not self.free:
             return ""
         host = URL(self.upstream.base_url).host
@@ -158,6 +179,16 @@ class CredentialProxy:
         self.records.append(ProxyRecord(request.method, path, status, forwarded))
         _log.info("%s %s -> %d%s", request.method, path, status, "" if forwarded else " (refused)")
 
+    async def _in_a_pause(
+        self, paused_for: Callable[[], float], handler: asyncio.Task[object] | None, cut: list[bool]
+    ) -> None:
+        """Take a request back that is still with the model `grace` seconds into a pause."""
+        while paused_for() <= self.grace:  # noqa: ASYNC110 - the gate belongs to another module
+            await asyncio.sleep(min(1.0, max(0.05, self.grace / 4)))
+        if handler is not None:
+            cut.append(True)
+            handler.cancel()
+
     def _refuse(self, request: web.Request, status: int, message: str) -> web.Response:
         self._record(request, status, forwarded=False)
         return web.json_response(
@@ -177,8 +208,17 @@ class CredentialProxy:
             return self._refuse(request, 403, "this path is not on the proxy's allow list")
         if self._http is None:
             return self._refuse(request, 503, "proxy is shutting down")
-        if why := self.locked():  # Asked each time: the fields of a proxy can be changed.
-            return self._refuse(request, 403, f"the request was not sent: {why}")
+        if self.gate is not None:
+            await self.gate()  # After the token and the path: only our own agent waits here.
+        if shut := self.locked():  # Asked each time: the fields of a proxy can be changed.
+            return self._refuse(request, 403, f"the request was not sent: {shut}")
+        local = URL(self.upstream.base_url).host in LOOPBACK
+        if local and self.recheck and time.monotonic() - self._checked >= self.recheck_every:
+            self._checked = time.monotonic()
+            if gone := await self.recheck():
+                self.closed = f"{self.model or 'the model'} is no longer used: {gone}"
+        if self.closed:
+            return self._refuse(request, 403, f"the request was not sent: {self.closed}")
 
         dropped = _NOT_FORWARDED | _CREDENTIAL_HEADERS
         headers = [(k, v) for k, v in request.headers.items() if k.lower() not in dropped]
@@ -189,6 +229,11 @@ class CredentialProxy:
         if request.rel_url.raw_query_string:
             url = URL(f"{url}?{request.rel_url.raw_query_string}", encoded=True)
         paid: Reply | None = None
+        watched = Replies() if local else None
+        if watched is not None:
+            # A reply that we cannot read could say anything about where it came from.
+            headers = [(k, v) for k, v in headers if k.lower() != "accept-encoding"]
+            headers.append(("Accept-Encoding", "identity"))
         try:
             if request.method == "POST":
                 self._exact(request, body)
@@ -201,6 +246,15 @@ class CredentialProxy:
             return self._refuse(request, 403, f"the request was not sent: {why}")
 
         response: web.StreamResponse | None = None
+        self.active += 1
+        # Only a request to a model on this machine is cut off in a pause. A paid one uses no
+        # processor here, and cutting it off would spend money for nothing.
+        cut: list[bool] = []
+        guard = (
+            asyncio.create_task(self._in_a_pause(self.paused_for, asyncio.current_task(), cut))
+            if watched is not None and self.paused_for is not None
+            else None
+        )
         try:
             async with self._http.request(
                 request.method, url, headers=headers, data=body or None, allow_redirects=False
@@ -208,6 +262,9 @@ class CredentialProxy:
                 if 300 <= reply.status < 400:
                     return self._refuse(request, 502, "upstream tried to redirect")
                 self._record(request, reply.status, forwarded=True)
+                if watched and reply.headers.get("Content-Encoding", "identity") != "identity":
+                    self.closed = "a reply of the local server was packed, so it cannot be read"
+                    return self._refuse(request, 502, f"the reply was not passed on: {self.closed}")
                 response = web.StreamResponse(status=reply.status, reason=reply.reason)
                 for name, value in reply.headers.items():
                     if name.lower() not in _NOT_FORWARDED | {"set-cookie"}:
@@ -216,6 +273,13 @@ class CredentialProxy:
                 async for chunk in reply.content.iter_any():
                     if paid is not None:
                         paid.see(chunk)
+                    if watched is not None and (far := watched.see(chunk)):
+                        # This piece does not reach the agent, and nothing more goes out.
+                        self.closed = far
+                        _log.warning("a reply was cut off: %s", far)
+                        if request.transport is not None:
+                            request.transport.abort()
+                        return response
                     await response.write(chunk)
                 if paid is not None:
                     paid.done(reply.status)
@@ -230,7 +294,23 @@ class CredentialProxy:
             if request.transport is not None:
                 request.transport.abort()
             return response
+        except asyncio.CancelledError:
+            me = asyncio.current_task()
+            if not cut or me is None:
+                raise
+            me.uncancel()
+            _log.info("a request was taken back: the computer is needed for other work")
+            if response is None or not response.prepared:
+                return self._refuse(
+                    request, 503, "the computer is needed for other work; ask again"
+                )
+            if request.transport is not None:
+                request.transport.abort()
+            return response
         finally:
+            if guard is not None:
+                guard.cancel()
+            self.active -= 1
             if paid is not None:
                 paid.back()
 

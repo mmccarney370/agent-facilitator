@@ -3,8 +3,10 @@
 import argparse
 import asyncio
 import inspect
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -95,7 +97,7 @@ async def test_a_question_is_told_at_once_and_only_once(sent: Any) -> None:
             return [0] * self.waiting
 
     build = Asking()
-    task = asyncio.create_task(cli._until_asked(build, every=0.01))  # type: ignore[arg-type]
+    task = asyncio.create_task(cli._until_asked(build, Path(), every=0.01))  # type: ignore[arg-type]
     await asyncio.sleep(0.05)
     assert sent.read() == []
     build.waiting = 2
@@ -112,7 +114,7 @@ async def run_ends(project: Path, monkeypatch: pytest.MonkeyPatch, ended: Any, *
     async def claude(*args: Any, **kwargs: Any) -> AsyncIterator[Any]:
         yield "adapter", None
 
-    async def run(self: b.Build, _: Any, start_agent: Any, *__: Any) -> Any:
+    async def run(self: b.Build, _: Any, start_agent: Any, *__: Any, **___: Any) -> Any:
         async with start_agent():
             return ended
 
@@ -143,7 +145,7 @@ async def test_no_notice_if_the_owner_turned_them_off_or_stopped_it(
 def test_the_flag_reaches_the_run(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[bool] = []
 
-    async def start(build: b.Build, where: Path, *, notify: bool = True) -> int:
+    async def start(build: b.Build, where: Path, *, notify: bool = True, watch: Any = None) -> int:
         seen.append(notify)
         return 0
 
@@ -205,3 +207,104 @@ async def test_unproven_work_that_the_owner_calls_right_is_still_in_doubt(projec
     summary = build.status().summary
     assert (summary.passed, summary.proven, summary.doubt) == (0, 0, 2)
     assert "In doubt: 2" in "\n".join(summary.told())
+
+
+# --- An answer has to be typed by a person, and a question that waits is not forgotten. ---
+
+
+def test_an_approval_or_a_judgement_from_a_pipe_is_refused(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A program could otherwise answer "yes" or "right" for the owner without anybody seeing it."""
+
+    def never(_prompt: str = "") -> str:
+        raise AssertionError("the piped answer was read")
+
+    monkeypatch.setattr(cli, "at_a_terminal", lambda: sys.stdin.isatty() and sys.stderr.isatty())
+    monkeypatch.setattr("builtins.input", never)
+    assert not cli.at_a_terminal()  # Tests have no terminal, like a pipe.
+    build = planned(project, PLAN, sign=False)
+    assert cli.main(["start", str(project)]) == 1  # It would ask to approve the charter.
+    assert "Run this yourself in a terminal" in capsys.readouterr().err
+    assert build.unsigned()
+    with pytest.raises(ValueError, match="must not come from a pipe"):
+        cli.typed("Do you allow this? ")
+
+
+async def test_a_judgement_from_a_pipe_is_refused(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    build = planned(project, PLAN)
+    await go(build, project, state="done")
+    monkeypatch.setattr(cli, "at_a_terminal", lambda: False)
+    monkeypatch.setattr("builtins.input", lambda _: "right")
+    assert cli.main(["judge", str(project)]) == 1
+    assert "Run this yourself in a terminal" in capsys.readouterr().err
+    assert build.to_judge() == ["S1", "S2"]  # Nothing was recorded, and the verdicts stay hidden.
+
+
+def test_reminders_come_after_10_and_30_minutes_and_then_each_hour() -> None:
+    times = notices.due()
+    assert [next(times) for _ in range(6)] == [10, 30, 90, 150, 210, 270]
+
+
+class Time:
+    """A clock that only moves when somebody sleeps, and a day that starts at a given hour."""
+
+    def __init__(self, hour: int = 12) -> None:
+        self.seconds, self.start = 0.0, hour
+
+    def sleep(self, seconds: float) -> None:
+        self.seconds += seconds
+
+    def now(self) -> datetime:
+        hours = self.start + self.seconds / 3600
+        return datetime(2026, 12, 24 + int(hours // 24), int(hours % 24), int(hours * 60 % 60))
+
+
+def reminded(time: Time, answered_after: float, quiet: str = "") -> list[float]:
+    """The minutes at which a reminder was sent, if the owner answers after so many minutes."""
+    sent: list[float] = []
+    notices.remind(
+        lambda: time.seconds < answered_after * 60, notices.hours(quiet),
+        tell=lambda kind: sent.append(round(time.seconds / 60)), clock=lambda: time.seconds,
+        now=time.now, sleep=time.sleep,
+    )  # fmt: skip
+    return sent
+
+
+def test_the_owner_is_reminded_until_they_answer() -> None:
+    assert reminded(Time(), 5) == []
+    assert reminded(Time(), 20) == [10]
+    assert reminded(Time(), 200) == [10, 30, 90, 150]
+
+
+def test_no_reminder_in_the_owners_quiet_hours_and_one_when_they_end() -> None:
+    # The question comes at 21:00. Quiet from 22 to 7: two reminders before, then one at 7.
+    sent = reminded(Time(hour=21), 60 * 12, quiet="22-7")
+    assert sent[:2] == [10, 30] and all(not 60 <= minute < 600 for minute in sent)
+    assert sent[2] == 600  # 7 o'clock: one, and not one for each hour of the night.
+    assert sent[3:] == [630, 690]
+    assert notices.silent(datetime(2026, 1, 1, 23), (22, 7))
+    assert notices.silent(datetime(2026, 1, 1, 6, 59), (22, 7))
+    assert not notices.silent(datetime(2026, 1, 1, 7), (22, 7))
+    assert notices.silent(datetime(2026, 1, 1, 13), (12, 14))
+    assert not notices.silent(datetime(2026, 1, 1, 13), None)
+    for wrong in ("22", "22-24", "a-b", "7 to 9"):
+        with pytest.raises(ValueError, match="FROM-TO"):
+            notices.hours(wrong)
+
+
+def test_the_quiet_hours_are_kept_with_the_project_and_reminders_know_what_waits(
+    project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build = planned(project, PLAN)
+    monkeypatch.setattr(cli, "_start", lambda *_, **__: asyncio.sleep(0, 0))
+    assert cli.main(["start", str(project), "--no-reminders-between", "22-7"]) == 0
+    assert (build.folder / "no-reminders").read_text() == "22-7"
+    assert cli.main(["start", str(project), "--no-reminders-between", "25-7"]) == 1
+    assert (build.folder / "no-reminders").read_text() == "22-7"
+    assert not cli.waits_for_the_owner(build)
+    build.ended_by(b.told(Ended("needs_owner")))
+    assert cli.waits_for_the_owner(build)
+    assert not notices.remind_later(project, build.folder)  # Tests leave no program behind.

@@ -147,7 +147,7 @@ async def test_the_build_uses_the_key_and_the_sum_and_stops_when_it_is_gone(
         given.append((args, more))
         yield "adapter", None
 
-    async def run(self: b.Build, _: Any, start_agent: Any, *__: Any) -> Any:
+    async def run(self: b.Build, _: Any, start_agent: Any, *__: Any, **___: Any) -> Any:
         async with start_agent():
             money: Spending = given[0][1]["spending"]
             money.stop("the limit of $15.00 is reached")

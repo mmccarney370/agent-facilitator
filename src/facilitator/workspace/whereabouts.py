@@ -9,11 +9,13 @@ on as well, and need not say so.
 
 from __future__ import annotations
 
+import json
 import re
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
 import aiohttp
+from yarl import URL
 
 LOOPBACK = frozenset({"127.0.0.1", "::1", "localhost"})
 _NAMED = re.compile(r"[:-]cloud(:latest)?$", re.IGNORECASE)
@@ -33,32 +35,182 @@ def elsewhere(name: str, said: Mapping[str, Any]) -> str:
     return ""
 
 
-async def check(base_url: str, model: str | None) -> str:
-    """Asks the server now. Returns why the model may not run here, or "" if nothing says so."""
-    if model is not None and (why := elsewhere(model, {})):
+async def still(base_url: str, model: str, digest: str) -> str:
+    """Asks again during a build. Why this is no longer the model that it started with, or ""."""
+    if why := await check(base_url, model):
         return why
+    if not digest:
+        return ""
     timeout = aiohttp.ClientTimeout(total=30)
-    async with aiohttp.ClientSession(timeout=timeout) as http:
-        try:
-            async with http.get(f"{base_url}/api/version") as reply:
-                version = await reply.json(content_type=None)
-        except (aiohttp.ClientError, TimeoutError, ValueError):
-            return ""  # Not Ollama.
-        if not isinstance(version, dict) or not isinstance(version.get("version"), str):
-            return ""
-        if model is None:
-            return "no model was named, and Ollama could pass the request on"
-        try:
-            async with http.post(f"{base_url}/api/show", json={"model": model}) as reply:
-                if reply.status != 200:
-                    return "Ollama does not have it, and could pass the request on"
-                said = await reply.json(content_type=None)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as http:
             async with http.get(f"{base_url}/api/tags") as reply:
                 listed = (await reply.json(content_type=None))["models"]
-            full = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
-            entry = next(one for one in listed if one["name"] == full)
-            return elsewhere(model, said) or elsewhere(model, entry)
-        except (aiohttp.ClientError, TimeoutError, ValueError, LookupError, TypeError):
-            return "Ollama does not say where it runs"
-        except StopIteration:
-            return "Ollama does not list it, and could pass the request on"
+        full = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+        now = next(one["digest"] for one in listed if one["name"] == full)
+    except (aiohttp.ClientError, TimeoutError, ValueError, LookupError, TypeError, StopIteration):
+        return "its server no longer says which model it is"
+    if now != digest:
+        return "it is not the model that the build started with: the name now stands for another"
+    return ""
+
+
+async def cloud_off(base_url: str) -> bool | None:
+    """Does this Ollama say that its own cloud is turned off? None if it does not say."""
+    timeout = aiohttp.ClientTimeout(total=10)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as http:
+            async with http.get(f"{base_url}/api/status") as reply:
+                said = await reply.json(content_type=None)
+        off = said["cloud"]["disabled"]
+    except (aiohttp.ClientError, TimeoutError, ValueError, LookupError, TypeError):
+        return None
+    return off if isinstance(off, bool) else None
+
+
+# A key of a reply, and never a part of what a model wrote: inside a text the quotes are escaped.
+_REMOTE = re.compile(rb'"remote_(?:host|model)"\s*:\s*(?!null|""|\s)')
+_ANSWERED_BY = re.compile(rb'"model"\s*:\s*"([^"\\]{1,200})"')
+
+
+class Replies:
+    """Reads a reply as it passes, piece by piece. Says why it shows a model that runs elsewhere."""
+
+    def __init__(self) -> None:
+        self._end = b""
+
+    def see(self, chunk: bytes) -> str:
+        text = self._end + chunk
+        self._end = text[-256:]  # A name can be cut in two by the end of a piece.
+        if _REMOTE.search(text):
+            return "the reply names a remote host or model"
+        for name in _ANSWERED_BY.findall(text):
+            if why := elsewhere(name.decode(errors="replace"), {}):
+                return f"the reply came from {name.decode(errors='replace')}: {why}"
+        return ""
+
+
+class Elsewhere(RuntimeError):
+    """A request or a reply shows that a model does not run on this machine."""
+
+
+def _unpacked(reply: aiohttp.ClientResponse) -> bool:
+    return reply.headers.get("Content-Encoding", "identity") == "identity"
+
+
+class _Answer:
+    """One reply of a local server, read whole and looked at before anybody uses it."""
+
+    def __init__(self, status: int, raw: bytes) -> None:
+        self.status, self._raw = status, raw
+
+    def raise_for_status(self) -> None:
+        if self.status >= 400:
+            raise Elsewhere(f"the server answered with the error {self.status}")
+
+    async def json(self) -> Any:
+        return json.loads(self._raw)
+
+
+class _Asking:
+    def __init__(self, local: Local, url: str, body: dict[str, Any]) -> None:
+        self._local, self._url, self._body = local, url, body
+
+    async def __aenter__(self) -> _Answer:
+        local = self._local
+        if local.gate is not None:
+            await local.gate()
+        if local.closed:
+            raise Elsewhere(local.closed)
+        if URL(self._url).host not in LOOPBACK or not self._url.startswith(local.base_url + "/"):
+            raise Elsewhere(f"only {local.base_url} may be asked, and not {self._url}")
+        if self._body.get("model") != local.model:
+            raise Elsewhere(f"only {local.model} may be asked, and not {self._body.get('model')}")
+        headers = {"Accept-Encoding": "identity"}
+        async with local.http.post(
+            self._url, json=self._body, headers=headers, allow_redirects=False
+        ) as reply:
+            raw = await reply.read()
+            if 300 <= reply.status < 400:
+                local.closed = "the server tried to send the request somewhere else"
+            elif not _unpacked(reply):
+                local.closed = "a reply was packed, so it cannot be read"
+            elif why := Replies().see(raw):
+                local.closed = why
+            if local.closed:
+                raise Elsewhere(local.closed)
+            return _Answer(reply.status, raw)
+
+    async def __aexit__(self, *_: object) -> None:
+        return None
+
+
+class Local:
+    """Asks one model on this machine, for a model that our own code calls without the proxy.
+
+    It holds what the proxy holds for an agent: this machine only, one fixed model, no redirect,
+    and no reply that names a remote host or model. After one such reply nothing more is asked.
+    It has `post` as a session of aiohttp has, so that code which expects one can be given this.
+    """
+
+    def __init__(
+        self,
+        http: aiohttp.ClientSession,
+        base_url: str,
+        model: str,
+        gate: Callable[[], Awaitable[None]] | None = None,
+    ) -> None:
+        self.gate = gate  # Quiet mode's. Each single request asks it first.
+        if URL(base_url).host not in LOOPBACK:
+            raise Elsewhere(f"{URL(base_url).host} is not this machine")
+        if why := elsewhere(model, {}):
+            raise Elsewhere(f"{model} is not used: {why}")
+        self.http, self.base_url, self.model = http, base_url.rstrip("/"), model
+        self.closed = ""  # Why nothing is asked any more.
+
+    def post(self, url: str, *, json: dict[str, Any]) -> _Asking:
+        return _Asking(self, url, json)
+
+
+_UNCLEAR = "its server did not answer clearly, so nothing shows that the model runs here"
+
+
+async def check(base_url: str, model: str | None) -> str:
+    """Asks the server now. Returns why the model may not run here, or "" if all of it says so.
+
+    A build only uses Ollama. So an error, a timeout, a redirect or an answer that is not Ollama's
+    refuses: a server that says nothing has not said that the model is here.
+    """
+    if model is None:
+        return "no model was named, and its server could pass the request on"
+    if why := elsewhere(model, {}):
+        return why
+    timeout = aiohttp.ClientTimeout(total=30)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as http:
+            async with http.get(f"{base_url}/api/version", allow_redirects=False) as reply:
+                version = await reply.json(content_type=None) if reply.status == 200 else None
+            if not isinstance(version, dict) or not isinstance(version.get("version"), str):
+                return _UNCLEAR
+            async with http.post(
+                f"{base_url}/api/show", json={"model": model}, allow_redirects=False
+            ) as reply:
+                if reply.status == 404:
+                    return "Ollama does not have it, and could pass the request on"
+                said = await reply.json(content_type=None) if reply.status == 200 else None
+            async with http.get(f"{base_url}/api/tags", allow_redirects=False) as reply:
+                listed = (
+                    (await reply.json(content_type=None))["models"] if reply.status == 200 else None
+                )
+    except (aiohttp.ClientError, TimeoutError, ValueError, LookupError, TypeError):
+        return _UNCLEAR
+    if not isinstance(said, dict) or not isinstance(listed, list):
+        return _UNCLEAR
+    full = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+    entry = next((one for one in listed if isinstance(one, dict) and one.get("name") == full), None)
+    if entry is None:
+        return "Ollama does not list it, and could pass the request on"
+    size = entry.get("size")
+    if type(size) is not int or size <= 0:
+        return "Ollama gives no size for it, so nothing shows that it is on this machine"
+    return elsewhere(model, said) or elsewhere(model, entry)

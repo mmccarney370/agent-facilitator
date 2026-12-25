@@ -265,7 +265,7 @@ async def test_the_check_writer_is_looked_at_again_before_each_question(
     monkeypatch.setattr(setup, "find", lambda **_: found)
     said, asked = ["", "it runs elsewhere"], []
 
-    async def check(url: str, model: str) -> str:
+    async def check(url: str, model: str, digest: str) -> str:
         return said.pop(0)
 
     def writer(*_: Any, **__: Any) -> Any:
@@ -275,11 +275,11 @@ async def test_the_check_writer_is_looked_at_again_before_each_question(
 
         return ask
 
-    async def run(_: Any, __: Any, ___: Any, judge: Any, *____: Any) -> Any:
+    async def run(_: Any, __: Any, ___: Any, judge: Any, *____: Any, **_____: Any) -> Any:
         await judge(None)._ask("one", {}, 1)
         await judge(None)._ask("two", {}, 1)
 
-    monkeypatch.setattr(cli, "check", check)
+    monkeypatch.setattr(cli, "still", check)
     monkeypatch.setattr(cli, "ollama", writer)
     monkeypatch.setattr(b.Build, "run", run)
     with pytest.raises(CodeWouldLeave, match="here:9b is not used"):

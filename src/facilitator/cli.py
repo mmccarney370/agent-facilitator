@@ -8,18 +8,20 @@ import contextlib
 import getpass
 import json
 import sys
-from collections.abc import AsyncIterator, Callable, Sequence
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
 from textwrap import dedent, indent
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import aiohttp
 from pydantic import SecretStr, ValidationError
 
+from facilitator import pause
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
-from facilitator.core import modes, notices, providers
+from facilitator.core import modes, notices, providers, quiet
 from facilitator.core import paid as p
 from facilitator.core import setup as s
 from facilitator.core.build import JUDGEMENTS, Build, told
@@ -36,7 +38,7 @@ from facilitator.verify.suite import Suite
 from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
 from facilitator.workspace.spending import Spending
-from facilitator.workspace.whereabouts import check
+from facilitator.workspace.whereabouts import Elsewhere, Local, cloud_off, still
 
 Ask = Callable[[str], str]
 
@@ -85,6 +87,45 @@ def cloud_report(listings: Sequence[providers.Listing]) -> str:
     if not listings:
         lines.append("  No key of a provider was found on this machine, so none was asked.")
     return "\n".join(lines)
+
+
+def cloud_setting(found: s.Found) -> list[str]:
+    """Says of each Ollama on this machine whether its own cloud is turned off. Changes nothing."""
+    servers = sorted({m.address for m in found.models if m.api == "ollama" and not s.why_not(m)})
+    lines = []
+    for address in servers:
+        off = asyncio.run(cloud_off(f"http://{address}"))
+        if off is False:
+            lines.append(
+                f"\nOllama at {address} can pass requests on to its own cloud: its setting to "
+                "disable the cloud is off.\n  The tool refuses the ways that it knows, before and "
+                "during a build. To close this at the source, turn\n  the cloud off in Ollama "
+                "yourself. The tool never changes that setting."
+            )
+        elif off is None:
+            lines.append(
+                f"\nOllama at {address} does not say whether its own cloud is turned off. "
+                "The tool refuses the ways that it knows."
+            )
+    return lines
+
+
+def at_a_terminal() -> bool:
+    return sys.stdin.isatty() and sys.stderr.isatty()
+
+
+def typed(prompt: str) -> str:
+    """An answer that a person typed. A pipe, a file or a program that feeds the input is refused.
+
+    This stops accidents, such as a script that answers "yes" for the owner. It does not stop a
+    program that pretends to be a terminal.
+    """
+    if not at_a_terminal():
+        raise ValueError(
+            "Run this yourself in a terminal. An approval, a judgement or a choice of yours "
+            "must not come from a pipe or from another program."
+        )
+    return input(prompt)
 
 
 def cost_mode(ask: Ask, *, allow_cloud: bool, saved: modes.Mode = modes.FREE) -> modes.Mode:
@@ -232,7 +273,7 @@ def choose(
 
 
 def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
-    ask = ask or input
+    ask = ask or typed
     project = str(Path(args.project).resolve())
     path = Path(args.config) if args.config else s.config_path(Path(args.project))
     config = s.load(path)
@@ -249,6 +290,8 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
             "\nCloud models are not shown, and no provider was asked: "
             "this project does not allow them (see --allow-cloud)."
         )
+    for line in cloud_setting(found):
+        print(line)
     if args.list:
         return 0
     here = s.machine()
@@ -264,6 +307,7 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
                 print(f"\nNothing was saved: {problem}")
                 return 1
     s.save(chosen, path)
+    Build(path.parent).record_mode(chosen.cost, by_setup=True)
     print(f"\nSaved to {path}\nWhat a build may use: {chosen.cost}.")
     shadow = sorted(role for role, c in chosen.roles.items() if c.shadow)
     if shadow:
@@ -397,7 +441,110 @@ def chosen(
     return agent, roles, writer, _local(str(agent["model"]), models)
 
 
-async def _start(build: Build, project: Path, *, notify: bool = True) -> int:
+GRACE = 60  # Seconds that a question to the check writer may still take once a pause began.
+STILL = 600  # Seconds that a command of the agent may still run once a pause began.
+
+
+async def _held_still(agent: object, gate: pause.Gate, after: float | None = None) -> None:
+    """Freeze the agent's container if it is still at work `after` seconds into a pause.
+
+    A command that the agent started before the pause would otherwise run for as long as it
+    likes. Freezing ends nothing: the command goes on where it was when the build goes on, and
+    the clocks of the run stand still meanwhile. So it cannot count against the agent.
+    """
+    command = getattr(agent, "command", None)
+    if command is None:
+        return
+    while True:
+        await asyncio.sleep(0.05 if after is not None and after < 5 else 1)
+        if gate.held() <= (STILL if after is None else after):
+            continue
+        try:
+            async with command.frozen():
+                await _while_closed(gate)
+        except RuntimeError:
+            # It is frozen already, for the checks of a step, or it is gone. Nothing to do.
+            await _while_closed(gate)
+
+
+async def _while_closed(gate: pause.Gate) -> None:
+    while gate.why:  # noqa: ASYNC110 - the gate has no event for "closed"
+        await asyncio.sleep(0.2)
+
+
+async def _quietly(
+    watch: quiet.Watch,
+    gate: pause.Gate,
+    folder: Path,
+    awake: quiet.Awake | None = None,
+    free: Callable[[], Coroutine[Any, Any, object]] | None = None,
+    tell: Callable[[notices.Kind], object] = notices.send,
+) -> None:
+    """Close the gate while somebody else needs the computer, and open it after a calm stretch.
+
+    After three pauses in a row soon after going on, it stays paused and waits for the owner: then
+    it is most likely the tool's own load that it sees, and it cannot go on by itself.
+    """
+    rules, soon, went_on = watch.rules, 0, 0.0
+    mark, waits, go_on = folder / "paused", folder / "waits", folder / "go-on"
+    for old in (waits, go_on):
+        old.unlink(missing_ok=True)
+    freeing: asyncio.Task[object] | None = None
+    gate.close("it waits for a calm stretch before it starts")
+    print("Quiet mode: waiting for a calm stretch before it starts.")
+    while True:
+        await asyncio.to_thread(watch.look)
+        if waits.exists():
+            if go_on.exists():
+                for old in (waits, go_on):
+                    old.unlink(missing_ok=True)
+                soon = 0
+                watch.fresh()
+                print("Quiet mode: you let it go on. It waits for a calm stretch first.")
+        elif gate.why:
+            if not await asyncio.to_thread(watch.waits_for):
+                if freeing:
+                    freeing.cancel()
+                gate.open()
+                watch.fresh()
+                went_on = time.monotonic()
+                mark.unlink(missing_ok=True)
+                if awake:
+                    awake.hold(True)
+                print("Quiet mode: the computer is calm, so the build goes on.")
+        elif why := await asyncio.to_thread(watch.must_stop):
+            soon = soon + 1 if time.monotonic() - went_on < rules.soon * 60 else 1
+            gate.close(why)
+            watch.fresh()
+            mark.write_text(why)
+            if awake:
+                awake.hold(False)
+            print(
+                f"Quiet mode: paused, {why}. What is under way ends first. Nothing is lost, "
+                "and the pause counts against nobody."
+            )
+            if free:
+                freeing = asyncio.create_task(free())
+            if soon >= rules.in_a_row:
+                said = (
+                    f"it had to pause {rules.in_a_row} times in a row soon after going on, so it "
+                    "may be its own load that it sees. It stays paused until you say: "
+                    "facilitator resume"
+                )
+                mark.write_text(said)
+                waits.touch()
+                print(f"Quiet mode: {said}")
+                tell("paused")
+        await asyncio.sleep(rules.every)
+
+
+async def _start(
+    build: Build,
+    project: Path,
+    *,
+    notify: bool = True,
+    watch: quiet.Watch | bool | None = None,
+) -> int:
     money = p.paid(build.folder)
     agent, roles, writer, worker = chosen(project, paid=money is not None)
     mode = modes.of(s.load(s.config_path(project)))
@@ -408,6 +555,46 @@ async def _start(build: Build, project: Path, *, notify: bool = True) -> int:
         key, sum_ = p.key(), p.spending(build.folder)
     elif worker is not None:
         url = f"http://{worker.address}"
+    halted: list[str] = []  # Why the tool itself ended the run. The first reason counts.
+    gate = pause.Gate() if watch else None
+    if gate:
+        # Closed before anything can ask it. Quiet mode opens it after the first calm stretch.
+        gate.close("it waits for a calm stretch before it starts")
+    hold = gate.wait if gate else None
+    held = gate.held if gate else None
+    awake = quiet.Awake() if watch else None
+    proxies: list[Any] = []  # Of the agents that were started, to see whether a request is out.
+    writing = [0]  # Questions that are with the check writer now.
+
+    def asking() -> bool:
+        return bool(writing[0] or any(getattr(one, "active", 0) for one in proxies))
+
+    if watch is True:  # The real machine. Its own work is told apart from other work.
+        used = {one.address for one in (writer, worker) if one is not None}
+        watch = quiet.Watch(machine=quiet.for_servers(used, asking))
+    ours = {(one.address, one.name) for one in (writer, worker) if one is not None}
+    loaded = [quiet.Loaded(address, name) for address, name in sorted(ours)] if watch else []
+    for one in loaded:
+        await asyncio.to_thread(one.before)  # Before our first request: what is there is not ours.
+
+    async def free_the_card() -> None:
+        for one in loaded:
+            print(f"Quiet mode: {await asyncio.to_thread(one.free, lambda: not asking())}.")
+
+    def halt(why: str) -> None:
+        halted.append(why)
+        build.button.press("now")
+
+    def now_free() -> bool:
+        """Read again before each request. Stricter holds at once, looser from the next start."""
+        return modes.of(s.load(s.config_path(project))) == modes.FREE
+
+    async def same_model() -> str:
+        """Asked again and again during the build: is the local model still the one we started?"""
+        why = await still(url, worker.name, worker.digest) if worker else ""
+        if why:
+            halt(f"{worker.name if worker else 'the model'} is no longer used: {why}")
+        return why
 
     @asynccontextmanager
     async def start_agent() -> AsyncIterator[SessionAdapter]:
@@ -415,31 +602,54 @@ async def _start(build: Build, project: Path, *, notify: bool = True) -> int:
         if money:
             started = sandboxed_claude(
                 build.work, ANTHROPIC, key, money.model, cloud=True, base=base, spending=sum_,
-                effort="medium",
+                effort="medium", now_free=now_free, gate=hold, paused_for=held,
             )  # fmt: skip
         elif worker is None:
             raise ValueError("no model builds: neither a local one nor a paid one")
         elif agent["program"] == "claude":
             upstream = replace(ANTHROPIC, base_url=url)
-            started = sandboxed_claude(build.work, upstream, key, worker.name, base=base, free=free)
+            started = sandboxed_claude(
+                build.work, upstream, key, worker.name,
+                base=base, free=free, now_free=now_free, recheck=same_model,
+                gate=hold, paused_for=held,
+            )  # fmt: skip
         else:
             upstream = replace(OPENAI, base_url=url)
-            started = sandboxed_codex(build.work, upstream, key, worker.name, base=base, free=free)
-        async with started as (adapter, _):
-            yield adapter
+            started = sandboxed_codex(
+                build.work, upstream, key, worker.name,
+                base=base, free=free, now_free=now_free, recheck=same_model,
+                gate=hold, paused_for=held,
+            )  # fmt: skip
+        async with started as (adapter, proxy):
+            proxies.append(proxy)
+            still = asyncio.create_task(_held_still(adapter, gate)) if gate else None
+            try:
+                yield adapter
+            finally:
+                if still:
+                    still.cancel()
 
     probes = build.plan().rules().probes()
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as http:
         serving = roles["check_writer"].serving
+        # The check writer is asked by our own code, and not through the agent's proxy. So it gets
+        # a guard of its own that holds the same: this machine, one model, no redirect, and no
+        # reply that names a remote host or model.
+        guard = Local(http, f"http://{writer.address}", writer.name, gate=hold)
         ask_writer = ollama(
-            http, f"http://{writer.address}", writer.name,
+            cast(aiohttp.ClientSession, guard), f"http://{writer.address}", writer.name,
             think=serving.thinking, context=serving.context,
         )  # fmt: skip
 
         async def write(prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
-            if why := await check(f"http://{writer.address}", writer.name):
+            if why := await still(f"http://{writer.address}", writer.name, writer.digest):
+                halt(f"{writer.name} is no longer used: {why}")
                 raise CodeWouldLeave(f"{writer.name} is not used: {why}")
-            return await ask_writer(prompt, schema, seed)
+            try:
+                return await patiently(lambda: ask_writer(prompt, schema, seed), gate, writing)
+            except Elsewhere as far:
+                halt(f"{writer.name} is no longer used: {far}")
+                raise CodeWouldLeave(f"{writer.name} is not used: {far}") from far
 
         def judge(suite: Suite | None) -> Judge:
             return Judge(write, suite)
@@ -453,20 +663,36 @@ async def _start(build: Build, project: Path, *, notify: bool = True) -> int:
                 "so the paid model does every step."
             )
         print("To stop it from another terminal: facilitator stop, or facilitator stop --now")
-        watch = asyncio.create_task(_until_spent(sum_, build)) if sum_ else None
-        asked = asyncio.create_task(_until_asked(build)) if notify else None
+        spent = asyncio.create_task(_until_spent(sum_, build)) if sum_ else None
+        asked = asyncio.create_task(_until_asked(build, project)) if notify else None
+        stricter = asyncio.create_task(_until_stricter(now_free, halt)) if money else None
+        calm = (
+            asyncio.create_task(_quietly(watch, gate, build.folder, awake, free_the_card))
+            if watch and gate
+            else None
+        )
         try:
             ended = await build.run(
                 project, start_agent, judge, EditsWithinRoot(WORKSPACE),
-                prover(probes) if probes else None,
+                prover(probes) if probes else None, gate=hold,
             )  # fmt: skip
         finally:
-            for task in (watch, asked):
+            for task in (spent, asked, stricter, calm):
                 if task:
                     task.cancel()
                     with contextlib.suppress(asyncio.CancelledError):
                         await task
-    if sum_ and sum_.stopped:
+            if gate:
+                gate.open()  # So that the clock of the next run does not stand still.
+            if awake:
+                awake.hold(False)
+            for left in ("paused", "waits", "go-on"):
+                (build.folder / left).unlink(missing_ok=True)
+    if halted:
+        # Never to be mistaken for something that the agent failed at, or that the owner did.
+        build.ended_by(f"the tool ended it: {halted[0]}")
+        print(f"Stopped: the tool ended it: {halted[0]}")
+    elif sum_ and sum_.stopped:
         # Never to be mistaken for something that the agent failed at.
         why = f"the money, and not the agent, ended it: {sum_.stopped}"
         build.ended_by(why)
@@ -476,8 +702,10 @@ async def _start(build: Build, project: Path, *, notify: bool = True) -> int:
     if sum_:
         print(f"Spent so far, by our own count: ${sum_.spent:.2f} of ${sum_.dollars:.2f}")
     print(summary(build, mode))
-    if notify and (kind := _notice(ended, bool(sum_ and sum_.stopped))):
+    if notify and (kind := _notice(ended, bool(halted or (sum_ and sum_.stopped)))):
         notices.send(kind)
+    if notify and waits_for_the_owner(build):
+        notices.remind_later(project, build.folder)
     return 0
 
 
@@ -507,7 +735,68 @@ def _notice(ended: Ended | Halted, money_ended: bool) -> notices.Kind | None:
     return "stuck" if ended.outcome in ("stuck", "blocked") else "ended"
 
 
-async def _until_asked(build: Build, every: float = 5) -> None:
+async def _until_stricter(
+    now_free: Callable[[], bool], halt: Callable[[str], None], every: float = 5
+) -> None:
+    """A paid run ends as soon as the project is set to free only. The proxy refuses by then."""
+    while not now_free():  # noqa: ASYNC110 - a file is read, and no event tells of it
+        await asyncio.sleep(every)
+    halt("the project was set to free only while a paid model was building")
+
+
+async def patiently[T](
+    ask: Callable[[], Awaitable[T]], gate: pause.Gate | None, under_way: list[int]
+) -> T:
+    """Ask a model of our own. In a pause, wait at the gate; a question that is still out after
+    `GRACE` seconds of a pause is taken back and asked again later, with the same words."""
+    while True:
+        if gate:
+            await gate.wait()
+        under_way[0] += 1
+        task = asyncio.ensure_future(ask())
+        try:
+            while not task.done():
+                await asyncio.wait({task}, timeout=1)
+                if gate and gate.held() > GRACE and not task.done():
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+                    break
+            else:
+                return task.result()
+        finally:
+            under_way[0] -= 1
+            if not task.done():
+                task.cancel()
+
+
+def resume(args: argparse.Namespace) -> int:
+    """The owner lets a build go on that quiet mode keeps paused."""
+    folder = _build(args.project).folder
+    if not (folder / "waits").exists():
+        print("No build of this project waits for you to let it go on.")
+        return 0
+    (folder / "go-on").touch()
+    print("It goes on after the next calm stretch.")
+    return 0
+
+
+def waits_for_the_owner(build: Build) -> bool:
+    """Is there something that only the owner can move on?"""
+    if build.questions() or (build.running() and (build.folder / "waits").exists()):
+        return True
+    return not build.running() and build.status().last == told(Ended("needs_owner"))
+
+
+def remind(args: argparse.Namespace) -> int:
+    """Runs apart from a build, and reminds until the owner has answered. Not for typing in."""
+    build = _build(args.project)
+    file = build.folder / "no-reminders"
+    quiet = notices.hours(file.read_text() if file.exists() else "")
+    notices.remind(lambda: waits_for_the_owner(build), quiet)
+    return 0
+
+
+async def _until_asked(build: Build, project: Path, every: float = 5) -> None:
     """A notice as soon as a question waits, and not only when the run is over."""
     known = len(build.questions())
     while True:
@@ -515,12 +804,13 @@ async def _until_asked(build: Build, every: float = 5) -> None:
         now = len(build.questions())
         if now > known:
             notices.send("needs you")
+            notices.remind_later(project, build.folder)
         known = now
 
 
 def judge(args: argparse.Namespace, ask: Ask | None = None) -> int:
     """The owner says whether each built step is right, and only then sees the verdict on it."""
-    build, ask = _build(args.project), ask or input
+    build, ask = _build(args.project), ask or typed
     plan, waiting = build.plan().named(), build.to_judge()
     if not waiting:
         print("No step waits for your judgement.")
@@ -590,13 +880,22 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
     if args.plan:
         build.take_plan(Path(args.plan).read_text())
-    ask = ask or input
+    ask = ask or typed
+    if args.no_reminders_between is not None:
+        notices.hours(args.no_reminders_between)  # Refused here if it cannot be read.
+        build.folder.mkdir(parents=True, exist_ok=True)
+        (build.folder / "no-reminders").write_text(args.no_reminders_between)
     build.no_secrets(project)  # Before any question, and once more when it is copied.
     # Also before any question: whatever would stop the build from starting.
     chosen(project, paid=p.wanted(build.folder, args.paid, args.limit) is not None)
+    if (change := build.record_mode(_mode(args.project), by_setup=False)) and change.old:
+        print(
+            f"What a build may use was changed outside `facilitator setup`, from {change.old} "
+            f"to {change.new}. That is now in the project's history."
+        )
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
-    return asyncio.run(_start(build, project, notify=not args.no_notices))
+    return asyncio.run(_start(build, project, notify=not args.no_notices, watch=bool(args.quiet)))
 
 
 def stop(args: argparse.Namespace) -> int:
@@ -616,6 +915,9 @@ def status(args: argparse.Namespace) -> int:
     build = _build(args.project)
     now = build.status()
     print("Running" if now.running else "Not running")
+    paused = build.folder / "paused"
+    if now.running and paused.exists():
+        print(f"Paused by quiet mode: {paused.read_text()}. Nothing is lost.")
     if now.running and now.pressed:
         print(f"You asked it to stop: {now.pressed}")
     for id, goal, how in now.steps:
@@ -627,6 +929,9 @@ def status(args: argparse.Namespace) -> int:
     if now.questions:
         print("To see each and answer: facilitator start")
     print(summary(build, _mode(args.project)))
+    for when, change in build.mode_changes()[-3:]:
+        was = f"from {change.old} " if change.old else ""
+        print(f"What a build may use: set {was}to {change.new} on {when[:10]}, by {change.by}")
     print(f"The files: {build.work}")
     return 0
 
@@ -669,10 +974,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "--no-notices", action="store_true",
                 help="send no desktop notice when the build needs you, ends or is stuck",
             )  # fmt: skip
+            more.add_argument(
+                "--quiet",
+                action="store_true",
+                help="pause while somebody else needs this computer, and go on when it is calm",
+            )
+            more.add_argument(
+                "--no-reminders-between", metavar="FROM-TO",
+                help='hours without reminders, such as 22-7. It is kept. "" removes it',
+            )  # fmt: skip
         if name == "stop":
             more.add_argument(
                 "--now", action="store_true", help="do not wait for the end of the step"
             )
+    one = commands.add_parser("resume", help="let a build go on that quiet mode keeps paused")
+    one.add_argument("project", nargs="?", default=".", help="the project folder")
+    one = commands.add_parser("remind", help=argparse.SUPPRESS)
+    one.add_argument("project")
     one = commands.add_parser(
         "judge", help="say whether each built step is right, and then see the verifier's verdict"
     )
@@ -687,9 +1005,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("\nNothing was saved.", file=sys.stderr)
             return 1
     try:
-        return {"start": start, "stop": stop, "status": status, "key": key, "judge": judge}[
-            args.command
-        ](args)
+        return {
+            "start": start,
+            "stop": stop,
+            "status": status,
+            "key": key,
+            "judge": judge,
+            "remind": remind,
+            "resume": resume,
+        }[args.command](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)
     except ValidationError as error:

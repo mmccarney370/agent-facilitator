@@ -18,13 +18,14 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import time
 from collections.abc import Callable, Coroutine
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
+
+from facilitator import pause
 
 How = Literal["after this step", "now"]
 
@@ -79,7 +80,7 @@ class Clock:
 
     def tick(self, commit: str) -> None:
         """Add the time since the last tick. `commit` is the newest one."""
-        now = time.monotonic()
+        now = pause.now()  # A pause of quiet mode is nobody's time.
         spent = 0.0 if self._last is None else now - self._last
         self._last = now
         day = self._today()
