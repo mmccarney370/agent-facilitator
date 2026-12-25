@@ -11,12 +11,12 @@ STEP 1 OF 7: Write down what each trip costs
   The program starts, keeps your trips and asks for each cost.
 
   When it is done, this holds:
-   13. You use it in the terminal on your laptop, and start it with one command.
-   14. It needs nothing but Python.
-    1. You write down each cost: who paid, how much, and for what.
+   17. You use it in the terminal on your laptop, and start it with one command.
+   18. It needs nothing but Python.
+    5. You write down each cost: who paid, how much, and for what.
    26. When you enter a cost, it asks for one thing after the other: who paid, how much, for
        what, who shares it.
-   12. It keeps all your trips, each one apart from the others, also after you close it.
+   16. It keeps all your trips, each one apart from the others, also after you close it.
 
   You try it: Start the trip Rome with Ana, Ben and Carla, and enter that Ana paid 30.00 for
     dinner. Close the program and start it again. Then start a second trip, Oslo.
@@ -29,9 +29,9 @@ STEP 2 OF 7: See who has to pay whom
   It shares each cost out to the cent and shows who pays whom.
 
   When it is done, this holds:
-    2. At the end it shows who has to pay whom, and how much.
-    3. If nothing else is said, everybody on the trip pays the same part of a cost.
-   20. If an amount can't be divided evenly, the person who paid the bill pays the cents
+    6. At the end it shows who has to pay whom, and how much.
+    7. If nothing else is said, everybody on the trip pays the same part of a cost.
+   23. If an amount can't be divided evenly, the person who paid the bill pays the cents
        that are left.
    27. After everything you do, what people still have to pay and what others still get back
        is the same amount, to the cent. So each trip adds up to exactly 0.00.
@@ -50,10 +50,10 @@ STEP 3 OF 7: Leave somebody out, or join later
   days on which they were there.
 
   When it is done, this holds:
-    4. For each cost you can name who is left out. They pay nothing for it.
-   21. If the person who paid is left out of the cost, the cents that are left go to the
+    8. For each cost you can name who is left out. They pay nothing for it.
+   24. If the person who paid is left out of the cost, the cents that are left go to the
        first of those who share it, in the order of the trip's list.
-    9. Every cost has a date. Whoever joins later pays nothing for costs from before the day
+   13. Every cost has a date. Whoever joins later pays nothing for costs from before the day
        they joined.
        Everything from the steps before still holds too.
        Tried again after this step: line 27.
@@ -73,11 +73,11 @@ STEP 4 OF 7: Put mistakes right, and pay each other back
   payments as possible.
 
   When it is done, this holds:
-    7. You can correct the amount of a cost.
-   15. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
-   11. You can write down that somebody paid something back, and the list at the end takes
+   11. You can correct the amount of a cost.
+   19. You can delete a cost. It stays in the list, marked as deleted, and no longer counts.
+   15. You can write down that somebody paid something back, and the list at the end takes
        it into account.
-   19. The list at the end has as few payments as possible, also if somebody then pays a
+   22. The list at the end has as few payments as possible, also if somebody then pays a
        person they never shared a cost with.
        Everything from the steps before still holds too.
        Tried again after this step: line 27.
@@ -93,12 +93,12 @@ STEP 5 OF 7: Share a cost in different parts
   Instead of sharing equally, you say who pays what, and it checks that it adds up.
 
   When it is done, this holds:
-    5. For a cost you can type the exact amount that each person pays.
-    6. If exact amounts don't add up to the bill, it saves nothing and says how much is
+    9. For a cost you can type the exact amount that each person pays.
+   10. If exact amounts don't add up to the bill, it saves nothing and says how much is
        missing or too much.
-    8. If you correct a cost with exact amounts, it asks for the new amounts too, and saves
+   12. If you correct a cost with exact amounts, it asks for the new amounts too, and saves
        nothing until they add up to the new bill.
-   16. You can't type an exact amount for somebody who had not joined on that day. It saves
+    1. You can't type an exact amount for somebody who had not joined on that day. It saves
        nothing and says that they joined later.
        Everything from the steps before still holds too.
        Tried again after this step: line 27.
@@ -117,11 +117,11 @@ STEP 6 OF 7: Pay in two currencies
   cent.
 
   When it is done, this holds:
-   10. A trip can have two currencies, with one rate for the whole trip.
-   18. The list at the end is in one main currency, which you choose when the trip starts.
-   17. A bill in the other currency is converted and rounded to the cent once, half a cent
+   14. A trip can have two currencies, with one rate for the whole trip.
+   21. The list at the end is in one main currency, which you choose when the trip starts.
+   20. A bill in the other currency is converted and rounded to the cent once, half a cent
        up. The parts are worked out from that, and add up to exactly the rounded bill.
-   23. What somebody pays back is written down in the main currency.
+    2. What somebody pays back is written down in the main currency.
        Everything from the steps before still holds too.
        Tried again after this step: line 27.
 
@@ -138,10 +138,10 @@ STEP 7 OF 7: Change the rate, and type exact amounts in dollars
   currencies.
 
   When it is done, this holds:
-   25. If you change the rate, all costs of the trip are worked out again with the new one.
-   24. If the rate changes after somebody paid back, that payment stays as it was, and the
+    4. If you change the rate, all costs of the trip are worked out again with the new one.
+    3. If the rate changes after somebody paid back, that payment stays as it was, and the
        list shows the difference.
-   22. Exact amounts of a bill in the other currency are each converted and rounded to the
+   25. Exact amounts of a bill in the other currency are each converted and rounded to the
        cent. Whoever pays the odd cents takes the difference, so they add up to exactly the
        rounded bill.
        Everything from the steps before still holds too.

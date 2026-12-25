@@ -12,6 +12,12 @@ THE TOOL CAN'T BUILD ALL OF THIS YET
     one computer, without the internet. You can sign, but nothing is built from this charter
     as long as they are in it.
 
+WHERE YOU ARE NEEDED. It has 9 lines, and all are below.
+
+  - Your words and choices: line 1. Do they say what you meant?
+  - You left it to us: lines 3 to 5, 7 to 9. You typed "any", or left us the details.
+  - Can't be built yet: lines 2, 6. See above.
+
 YOUR WORDS AND YOUR CHOICES
 
   1. It tells you when each plant needs water.
@@ -28,7 +34,7 @@ WHAT THESE ANSWERS PROMISE
      You see it like this: A plant is due at 9:00 and the program is closed. At 9:00 the
        phone shows a reminder with its name.
 
-OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF
+WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE
 
   3. You enter a few facts about each plant once. After that you only tick what is done.
      From our suggestion for question 3: "A few facts once, and later only a short tick when

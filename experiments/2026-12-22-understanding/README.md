@@ -94,7 +94,7 @@ model. For each kind there are 20 cases with a planted fault and 20 twins that a
 - Our proposal was 18 of 20 in each kind. A planner that notices 90% would have passed that 6 times in 100.
 - Fresh sessions write the cases, as with the briefs. The owner is asked before they start, and nothing runs before the sealed score. The three ideas in
   the planner's folder never count, because the planner was written with them.
-- **Not covered by these cases:** whether it notices what the tool can't build yet, and whether its steps are good. The steps have
+- **Not covered by these cases:** whether it notices what the tool can't build yet, whether what it calls small in the charter really is, and whether its steps are good. The steps have
   [their own bar](../../docs/research-plan.md#4-plan-and-instruct).
 
 ## Prediction

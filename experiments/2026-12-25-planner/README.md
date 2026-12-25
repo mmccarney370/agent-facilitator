@@ -36,6 +36,7 @@ facilitator idea --scripted experiments/2026-12-25-planner/shared-costs.json
 | **Lines that affect each other** | Each line is looked at with every other one. A pair without a reply blocks the signature. A case that the model names is asked, gets a suggestion of ours, or stands at the top of the charter | Noticing the case |
 | **"As few as possible"** | Words that promise the most or the least are found by code. Such a line says up to what size it holds and what happens beyond, or it says NOT CHECKED | Whether that size is true. For the example we [measured it](#as-few-payments-as-possible) |
 | **Rounding** | Lines that divide, convert or work out a part need a rule for it. Without one, or without a reply, the charter names the open case | Whether the rule is complete |
+| **What needs a decision** | The charter begins with an overview that names every line once. What we suggested without asking, and what changes a result, comes first, with our reason and the other answers. `decide 2` lets the owner choose | Judging that no result depends on a small thing. So the other answers stand there too |
 | **What always has to hold** | It stands apart as our addition, names the lines that it follows from, and is tried again after each later step | Finding it, and a test that really shows it |
 | **What the tool can't build yet** | The warning stands at the question, at the sentence of the idea and at the owner's own words, before anything is signed. No steps are made from such a charter. Words such as "phone" or "e-mail" count until the model clears them | Noticing it without such a word |
 | **Steps** | Each line is in exactly one step. Each has a test. No step has more than 5 lines. Each says what the owner does and sees. A question left open is asked before a step that needs it, or before every step if the model names none. Each step is signed alone, and any change takes its signature away | A sensible order, whether a step can be built from what is there, and whether the values are right |
@@ -61,9 +62,43 @@ The smallest example has five people: three owe 15, 10 and 10, and two get 20 an
 **So the charter says "up to 15 people".** The sure method took a quarter of a second for 18 people here, and trying every way is only possible up to about 8. Above
 that, its result rests on the method and not on a comparison. [The output](fewest.txt), and [the script](fewest.py).
 
+## Where the questions to the model go
+
+Shared costs took 93 questions to the model, and 56 of them only looked at pairs of lines. We counted with [a script](calls.py) and [the scripted replies](calls.txt). No model ran.
+
+| When | Before | Now | Of these, pairs |
+|---|---|---|---|
+| Before the owner sees the first question | 12 | 12 | 0 |
+| After the first answers, up to the second batch | 27 | 27 | 17 |
+| After the second answers, up to the charter | 53 | 26 | 12 |
+| After signing, for the steps | 1 | 1 | 0 |
+| **Together** | **93** | **66** | **29** |
+
+**What was saved costs nothing.** When lines were added, every old line was asked about the new ones. Now the new line is asked about all the others at once. The same 331 pairs are looked at, and every page came out the same.
+
+**Should code pick the pairs first, such as those that share an amount, a date or a person?** Not to leave any out. 6 of the 325 different pairs in this example leave a case open, and we know which:
+
+| Kept are only pairs that share | Pairs | Cases found |
+|---|---|---|
+| a word | 180 of 325 | 4 of 6 |
+| a word other than "cost" and "trip" | 135 | 4 of 6 |
+| an amount, a date, a person or a currency | 255 | 5 of 6 |
+| two of these four | 134 | 2 of 6 |
+
+The strict one even loses "correct a cost" with "type exact amounts", the case that led to this check. The lines that clash often use other words for the same thing. These are six cases of our own, so this shows that a filter can miss some, and not how often.
+
+**What we would do next, in this order, once a real model may run:**
+
+1. **Measure the time first,** for each kind of question.
+2. **The same beginning in each question,** with the list of lines on top. The server then doesn't have to read it again. The same pairs are looked at.
+3. **Work while the owner reads and answers.** Lines that come straight from the idea can be compared before the answers are there.
+4. **Several lines in one question.** Two at a time would make about 15 of the 29. Code could pick here: pairs that share something are asked alone, and the others together. It may make the model less careful, so it only stays if the
+   [planted cases](../2026-12-22-understanding/README.md#planted-cases-for-the-planner) are noticed as often as before.
+
 ## What it costs and what is not known
 
-- **Many questions to the model.** Shared costs take 93 calls, and 56 of them only look at pairs of lines. We don't know yet how long a local model needs for that.
+- **Many questions to the model.** Shared costs take [66](#where-the-questions-to-the-model-go). We don't know yet how long a local model needs for that.
+- **27 lines to sign.** 4 of them need a decision, 14 are the owner's own words and choices, 3 were left to us, 5 are small, and 1 follows from the others.
 - Only pairs are looked at. A case that needs three lines at once can still be missed.
 - 5 lines for a step is a guess. In the one real build, the steps had 2 or 3.
 - The code can't tell whether a step's test uses something that is only built later. The model is told, and the owner sees it.

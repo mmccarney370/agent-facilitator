@@ -117,7 +117,7 @@
      ],
      "suggested": 1,
      "reason": "Then everything is in whole cents from the start, and a trip adds up to exactly zero. Rounded at the end, a cent can be left that belongs to nobody.",
-     "matters": "wrong",
+     "matters": "comfort",
      "detail": false,
      "about": [
       {
@@ -185,7 +185,7 @@
      ],
      "suggested": 1,
      "reason": "You type what stands on the bill, and the parts still add up to it exactly.",
-     "matters": "wrong",
+     "matters": "comfort",
      "detail": false,
      "about": [
       {

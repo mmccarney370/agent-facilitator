@@ -17,7 +17,8 @@ from facilitator.planner.talk import Talk
 from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
 
-Group = Literal["yours", "promise", "ours", "always"]
+# "decide" is a suggestion of ours that changes what comes out, and that we never asked about.
+Group = Literal["decide", "yours", "promise", "ours", "always"]
 _NUMBER = re.compile(r"\d+(?:[.,:]\d+)*")
 
 

@@ -232,6 +232,16 @@ def _not_asked(batch: Batch) -> list[str]:
     return lines
 
 
+def take_care(heard: Said) -> str:
+    """Said at once if the owner's own words sound like something that can't be built."""
+    if heard.how != "own words" or not (needs := able.sign(heard.words)):
+        return ""
+    return (
+        f"Take care: this sounds as if it needs {able.CANT[needs]}, and the tool can't build that "
+        f"yet. {able.TODAY}"
+    )
+
+
 def _ours(one: Question, how: How, said: Mapping[str, Said], tell: Callable[[str], None]) -> Said:
     made = taken(one, how, said)
     tell(f"Question {one.id[1:]}: we take {LETTERS[(made.option or 1) - 1]}. {made.words}")
@@ -281,11 +291,7 @@ def answer(
                 said[one.id] = _ours(one, "any", said, tell)
             else:
                 said[one.id] = heard
-                needs = able.sign(heard.words) if heard.how == "own words" else ""
-                if needs:
-                    tell(
-                        f"Take care: this sounds as if it needs {able.CANT[needs]}, and the tool "
-                        f"can't build that yet. {able.TODAY}"
-                    )
+                if care := take_care(heard):
+                    tell(care)
         tell("")
     return tuple(said.values())

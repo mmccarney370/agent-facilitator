@@ -19,7 +19,7 @@ from facilitator.planner.lines import Line
 from facilitator.planner.questions import MOST, ask_about
 from facilitator.planner.scripted import Scripted
 from facilitator.planner.second import go_over
-from facilitator.planner.talk import LEAVE, Talk
+from facilitator.planner.talk import LEAVE, Said, Talk
 
 EXAMPLES = Path(__file__).parents[1] / "experiments" / "2026-12-25-planner"
 THIS, THAT = "This one.", "That one."
@@ -132,7 +132,8 @@ def test_each_line_says_where_it_comes_from_and_ours_stand_apart() -> None:
     assert 'From your sentence 1: "a list of my books"' in shown
     assert 'From your answer to question 1: "This one."' in shown
     assert 'From our suggestion for question 2: "This one."' in shown
-    assert shown.index("YOUR WORDS") < shown.index("OUR SUGGESTIONS") < shown.index("It does that")
+    places = [shown.index(one) for one in ("YOUR WORDS", "WHAT YOU LEFT TO US", "It does that")]
+    assert places == sorted(places)
 
 
 def test_no_answer_and_no_suggestion_gets_lost() -> None:
@@ -143,8 +144,9 @@ def test_no_answer_and_no_suggestion_gets_lost() -> None:
     told = {one.text: one.group for one in result.lines}
     assert told["Case 0? My own words."] == "yours"
     assert told["Case 1? That one."] == "yours"
-    ours = [text for text, group in told.items() if group == "ours"]
-    assert len(ours) == 7  # "any", four details left to us, and two that were never asked.
+    ours = [group for group in told.values() if group in ("ours", "decide")]
+    # "any" and four details were left to us. Two were never asked, and they change a result.
+    assert (ours.count("ours"), ours.count("decide")) == (5, 2)
     assert "We did not ask you" in charter.page(result)
     assert result.left_open == (("Q4", "Case 3?"),)
     assert result.unused == ("1", "2", "3")
@@ -220,7 +222,11 @@ def test_every_line_is_looked_at_with_every_other_one() -> None:
     assert len(seen) == 10 and model.asked.count("pairs") == 4
     more = [*lines, Line(group="yours", text="Line f.")]
     asyncio.run(gaps.cases(more, model, seen=seen))
-    assert len(seen) == 15 and model.asked.count("pairs") == 9  # Only the new pairs.
+    # Only the new pairs, all in one call: the new line with each of the others.
+    assert len(seen) == 15 and model.asked.count("pairs") == 5
+    last = model.prompts["pairs"]
+    assert "Take this one of them:\n\nLine f.\n" in last
+    assert re.findall(r"^\d\. (.*)$", last, re.MULTILINE) == [f"Line {n}." for n in "abcde"]
 
 
 @pytest.mark.parametrize(
@@ -245,7 +251,7 @@ def test_a_case_between_two_lines_is_asked_and_then_suggested_and_never_lost() -
     assert not asyncio.run(go_over(talk, Model(small))).questions  # No reason to ask again.
     # Without a second batch we suggest something, and it stands apart from what they chose.
     result = asyncio.run(draft(talk, model))
-    (ours,) = (one for one in result.lines if one.group == "ours")
+    (ours,) = (one for one in result.lines if one.group == "decide")
     assert ours.text == "What happens with both? This one."
     assert "We did not ask you" in charter.page(result)
     # Without a usable question the case itself is shown.
@@ -312,6 +318,75 @@ def test_what_always_holds_stands_apart_and_names_its_lines() -> None:
     nothing = {"always": {"rules": [rule | {"lines": [9]}, rule | {"text": ""}]}}
     assert len(drafted(replies | nothing).lines) == 2
     assert "what always has to hold" in charter.page(drafted(replies | {"always": None}))
+
+
+# --- What needs a decision, and what is small. ---
+
+
+def with_a_case(**changed: Any) -> tuple[Any, Model]:
+    opened = {"pairs": [{"number": 2, "open": True, "case": "Both at once, 3 and 4."}]}
+    asked = {**raw("What happens with both?", (4, THIS), (5, THAT), case=1), **changed}
+    return talk_of(TWO | {"pairs": opened, "cases": found(asked)}, THIS, THAT)
+
+
+@pytest.mark.parametrize(
+    ("changed", "group"),
+    [
+        ({"matters": "wrong"}, "decide"),
+        ({"matters": "useless"}, "decide"),
+        ({"matters": "wrong", "detail": True}, "decide"),  # Little work, but another result.
+        ({"matters": "comfort"}, "ours"),
+    ],
+)
+def test_only_what_changes_no_result_is_small_and_both_show_the_other_answers(
+    changed: dict[str, Any], group: str
+) -> None:
+    talk, model = with_a_case(**changed)
+    result = asyncio.run(draft(talk, model))
+    (line,) = (one for one in result.lines if one.group in ("decide", "ours"))
+    assert line.group == group
+    shown = flat(charter.page(result))
+    assert "You could choose instead: That one." in shown
+    assert ("Please decide: line 1." in shown) == (group == "decide")
+    assert ("Small things: line 3." in shown) == (group == "ours")
+    assert ("Why we took it:" in shown) == (group == "decide")
+
+
+@pytest.mark.parametrize("name", ["shared-costs", "very-vague", "contradicts-itself"])
+def test_the_overview_leaves_no_line_out(name: str) -> None:
+    text = (EXAMPLES / f"{name}-3-charter.txt").read_text()
+    top = text.index("WHERE YOU ARE NEEDED")
+    rows = flat(text[top : text.index("\n\n", text.index("  - ", top))]).split(" - ")[1:]
+    named = list[int]()
+    for row in rows:
+        numbers = re.match(r"[^:]*: lines? ((?:\d+(?: to \d+)?(?:, )?)+)", row)
+        assert numbers
+        for run in numbers[1].split(", "):
+            first, _, last = run.partition(" to ")
+            named += range(int(first), int(last or first) + 1)
+    lines = [int(n) for n in re.findall(r"^ *(\d+)\. ", text, re.MULTILINE)]
+    assert sorted(named) == lines == list(range(1, len(lines) + 1))
+
+
+def test_the_owners_choice_replaces_our_suggestion_and_stays() -> None:
+    talk, model = with_a_case()
+    before = asyncio.run(draft(talk, model))
+    (ours,) = before.ours
+    talk = talk.decided_later(ours.question, Said(question="", how="option", option=2, words="X."))
+    after = asyncio.run(draft(talk, model))
+    assert not after.ours and not any(one.group == "decide" for one in after.lines)
+    (line,) = (one for one in after.lines if "What happens with both?" in one.text)
+    assert (line.group, line.text) == ("yours", "What happens with both? X.")
+    assert 'From what you decided here, about "What happens with both?": "X."' in flat(
+        charter.page(after)
+    )
+    # Deciding again replaces it, and another answer to what it was about takes it back.
+    (id,) = (one.source for one in after.said if one.words == "X.")
+    again = ours.question.model_copy(update={"id": id})
+    talk = talk.decided_later(again, Said(question="", how="option", option=1, words="Y."))
+    assert [one.words for one in talk.statements() if one.asked == again.text] == ["Y."]
+    source = ours.question.about[0].source
+    assert not [one for one in talk.without(source).statements() if one.asked == again.text]
 
 
 # --- What the tool can't build yet. ---
@@ -433,6 +508,18 @@ def test_an_answer_can_be_changed_and_a_line_reworded(tmp_path: Path) -> None:
     assert not texts["It shows who owes what."].sources  # It is kept after another answer changed.
     assert any("in both currencies" in text for text in texts)
     assert not any("one main currency" in text for text in texts)
+
+
+def test_the_owner_can_decide_on_a_line_that_we_never_asked_about(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    typed = (*SHARED, "decide 9", "decide 99", "decide 2", "", "later", "decide 2", "a", "sign")
+    result = load_signed(run("shared-costs", tmp_path, *typed, "stop"))
+    said = capsys.readouterr().out
+    assert "Line 9 rests on no such suggestion." in said and "Line 99 rests on no" in said
+    assert "Then it stays as we suggested." in said
+    back = [one for one in result.lines if one.text.startswith("What somebody pays back")]
+    assert [one.group for one in back] == ["yours"] and "either currency" in back[0].text
 
 
 def test_a_question_that_gets_a_point_by_a_change_is_asked(tmp_path: Path) -> None:

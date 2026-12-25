@@ -36,16 +36,37 @@ from facilitator.planner.idea import Part, Quote, Statement, plain, shown
 from facilitator.planner.lines import Group, Line, written
 from facilitator.planner.questions import SETTLES, NotAsked, Question
 from facilitator.planner.second import clashes_left, suggested
-from facilitator.planner.talk import OURS, Talk
+from facilitator.planner.talk import OURS, Talk, suggestion
 from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
 
 TITLES: dict[Group, str] = {
+    "decide": "PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE",
     "yours": "YOUR WORDS AND YOUR CHOICES",
     "promise": "WHAT THESE ANSWERS PROMISE",
-    "ours": "OUR SUGGESTIONS, WHICH YOU HAVE NOT CHOSEN YOURSELF",
+    "ours": "WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE",
     "always": "WHAT ALWAYS HAS TO HOLD, ADDED BY US",
 }
+
+
+class Ours(Part):
+    """A suggestion that stands in the charter, although nobody asked the owner about it."""
+
+    question: Question
+    option: int
+    reason: str
+
+    @property
+    def small(self) -> bool:
+        """No result would be different. The model judges that, so the other answers are shown.
+
+        A detail that changes a result is not small: it only is little work to change.
+        """
+        return self.question.matters == "comfort"
+
+    @property
+    def others(self) -> list[str]:
+        return [one for n, one in enumerate(self.question.options, 1) if n != self.option]
 
 
 class Charter(Part):
@@ -53,6 +74,7 @@ class Charter(Part):
     said: tuple[Statement, ...]
     lines: tuple[Line, ...]
     left_open: tuple[tuple[str, str], ...] = ()  # The question's id and its text.
+    ours: tuple[Ours, ...] = ()
     open_cases: tuple[str, ...] = ()  # Nothing says what happens then.
     unsettled: tuple[str, ...] = ()  # Nothing can be signed before these are settled.
     unused: tuple[str, ...] = ()  # Sentences that no line rests on.
@@ -88,6 +110,15 @@ def _promises(talk: Talk) -> list[Line]:
                     Line(group="promise", text=one.line, example=one.test, sources=(source,))
                 )
     return found
+
+
+def _ours(talk: Talk) -> tuple[Ours, ...]:
+    said, found = talk.all_said(), list[Ours]()
+    for one in (one for batch in talk.batches for one in batch.later):
+        best = suggestion(one, said)
+        if best and said[one.id].how == "not asked":
+            found.append(Ours(question=one, option=best.option, reason=best.reason))
+    return tuple(found)
 
 
 def _sides(question: Question) -> str:
@@ -152,6 +183,14 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
     needs, replied = await able.beyond([one.text for one in lines], ask, seed)
     not_looked += [] if replied else ["what the tool can't build yet"]
     lines = [one.model_copy(update={"beyond": needs.get(n, "")}) for n, one in enumerate(lines)]
+    ours = _ours(talk)
+    big = {one.question.id for one in ours if not one.small}
+    lines = [
+        one.model_copy(update={"group": "decide"})
+        if one.group == "ours" and one.places & big
+        else one
+        for one in lines
+    ]
     clashes = await clashes_left(talk, ask, seed)
     if clashes is None:
         not_looked.append(w.LOOK["clash"][0])
@@ -161,6 +200,7 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
             said=said,
             lines=tuple(lines),
             left_open=tuple((one.id, one.text) for one in talk.left_open()),
+            ours=ours,
             open_cases=tuple(cases),
             unsettled=tuple(_unsettled(talk, clashes or ())),
             unused=tuple(
@@ -246,7 +286,54 @@ def _from(quote: Quote, by: Mapping[str, Statement]) -> str:
         return f'From our suggestion for question {quote.source[1:]}: "{quote.words}"'
     if one.whose == "suggestion":
         return f'From our suggestion. We did not ask you "{one.asked}": "{quote.words}"'
+    if not asked:
+        return f'From what you decided here, about "{one.asked}": "{quote.words}"'
     return f'From your answer to question {quote.source[1:]}: "{quote.words}"'
+
+
+def _which(some: Sequence[Line]) -> str:
+    """Lines 4 to 7 and 9."""
+    runs = list[list[int]]()
+    for one in some:
+        if runs and runs[-1][-1] == one.number - 1:
+            runs[-1].append(one.number)
+        else:
+            runs.append([one.number])
+    said = [f"{run[0]} to {run[-1]}" if len(run) > 2 else ", ".join(map(str, run)) for run in runs]
+    return f"line{'s' * (len(some) > 1)} {', '.join(said)}"
+
+
+def _overview(charter: Charter) -> list[str]:
+    """Where the owner is needed most. It leaves no line out."""
+    by = {
+        group: [one for one in charter.lines if one.group == group and not one.beyond]
+        for group in TITLES
+    }
+    never = {one.question.id for one in charter.ours}
+    small = [one for one in by["ours"] if one.places & never]
+    left = [one for one in by["ours"] if one not in small]
+    ours = [one for one in by["yours"] if one.added]
+    unseen = [one for one in charter.lines if not one.example or one.endless]
+    look = f" Look closest at {_which(ours)}, where we added words." if ours else ""
+    rows = [
+        (by["decide"], "Please decide", "Another answer gives another result, and we never asked."),
+        (by["yours"], "Your words and choices", f"Do they say what you meant?{look}"),
+        (by["promise"], "What the answers promise", "Do you want to rely on it?"),
+        (left, "You left it to us", 'You typed "any", or left us the details.'),
+        (small, "Small things", "The model judged that no result depends on them. We never asked."),
+        (by["always"], "Added by us", "It follows from your lines."),
+        ([one for one in charter.lines if one.beyond], "Can't be built yet", "See above."),
+    ]
+    out = lines_of(f"WHERE YOU ARE NEEDED. It has {len(charter.lines)} lines, and all are below.")
+    out.append("")
+    for some, name, why in rows:
+        if some:
+            out += lines_of(f"{name}: {_which(some)}. {why}", "  - ")
+    if unseen:
+        out += lines_of(
+            f"Not checked: {_which(unseen)}. Nothing would show that it is met.", "  - "
+        )
+    return [*out, ""]
 
 
 def page(charter: Charter) -> str:
@@ -281,6 +368,8 @@ def page(charter: Charter) -> str:
             "  ",
         )
         lines.append("")
+    lines += _overview(charter) if charter.lines else []
+    never = {one.question.id: one for one in charter.ours}
     for group, title in TITLES.items():
         some = [one for one in charter.lines if one.group == group]
         if not some:
@@ -290,6 +379,11 @@ def page(charter: Charter) -> str:
             lines += lines_of(one.text, f"{one.number:>3}. ")
             for quote in one.sources:
                 lines += lines_of(_from(quote, by), "     ", "       ")
+                if mine := never.get(quote.source):
+                    if not mine.small:
+                        lines += lines_of(f"Why we took it: {mine.reason}", "     ", "       ")
+                    others = " Or: ".join(mine.others)
+                    lines += lines_of(f"You could choose instead: {others}", "     ", "       ")
             if one.follows:
                 on = [str(two.number) for two in charter.lines if two.text in one.follows]
                 rests = f"It follows from line{'s' * (len(on) > 1)} {', '.join(on)}."

@@ -116,6 +116,8 @@ class Talk(Part):
         said = {one.question: one for one in self.answers}
         for batch in self.batches:
             for one in batch.later:
+                if one.id in said:
+                    continue  # The owner decided it while reading the charter.
                 if not applies(one, said):
                     said[one.id] = Said(question=one.id, how="does not apply")
                 else:
@@ -165,18 +167,39 @@ class Talk(Part):
             if one.kind in SETTLES and id in said and said[id].words
         )
 
+    def decided_later(self, question: Question, heard: Said) -> Talk:
+        """With the owner's answer to a suggestion that they first saw in the charter."""
+        batches, id = self.batches, question.id
+        if id not in {one.id for batch in batches for one in batch.later}:
+            # It came up while the charter was drafted, so no batch knows it yet.
+            last = batches[-1]
+            id = f"D{1 + sum(one.id.startswith('D') for one in last.later)}"
+            later = (*last.later, question.model_copy(update={"id": id}))
+            batches = (*batches[:-1], last.model_copy(update={"later": later}))
+        kept = tuple(one for one in self.answers if one.question != id)
+        return Talk(batches=batches, answers=(*kept, heard.model_copy(update={"question": id})))
+
     def without(self, id: str) -> Talk:
         """With one answer taken back, and all that was asked because of it."""
         gone = {id}
         for one in self.batches[-1].questions if len(self.batches) > 1 else ():
             if any(quote.source in gone for quote in one.about):
                 gone.add(one.id)
+        for one in (one for batch in self.batches for one in batch.later):
+            if any(quote.source in gone for quote in one.about):
+                gone.add(one.id)  # What was decided about it no longer counts.
         batches = tuple(
             batch.model_copy(
                 update={
                     "questions": tuple(
                         one for one in batch.questions if one.id not in gone or one.id == id
-                    )
+                    ),
+                    # If it still comes up, it is found again.
+                    "later": tuple(
+                        one
+                        for one in batch.later
+                        if one.id not in gone or not one.id.startswith("D")
+                    ),
                 }
             )
             for batch in self.batches

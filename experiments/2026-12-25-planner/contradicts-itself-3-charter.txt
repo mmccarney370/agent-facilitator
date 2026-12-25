@@ -12,6 +12,11 @@ THE TOOL CAN'T BUILD ALL OF THIS YET
     terminal of one computer, without the internet. You can sign, but nothing is built from
     this charter as long as they are in it.
 
+WHERE YOU ARE NEEDED. It has 9 lines, and all are below.
+
+  - Your words and choices: lines 1, 3, 4. Do they say what you meant?
+  - Can't be built yet: lines 2, 5 to 9. See above.
+
 YOUR WORDS AND YOUR CHOICES
 
   1. You write diary entries on your laptop.

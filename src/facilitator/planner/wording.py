@@ -78,7 +78,8 @@ be of use. Then give the number of that simpler one. They will see both.
 reason, and neither is "it is common". Do not name an option by its number or place, because the \
 order will change. Promise nothing that the program can't keep.
 - matters: "useless" if the program would be of no use to them with the wrong answer, "wrong" if \
-some of its results would be wrong, "comfort" if it would only be less pleasant to use.
+some of its results would be wrong, "comfort" if it would only be less pleasant to use, or if the \
+results only differ by the smallest amount there is, such as a cent.
 - detail: true if the answer changes only one small part, and could be changed later with little \
 work. False if it changes what has to be stored, how the parts fit together, or what is built.
 - about: the words of theirs that the question is about. Give the number that they stand under, \

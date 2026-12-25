@@ -21,13 +21,14 @@ from facilitator.planner.questions import SCRIPTED, ask_about
 from facilitator.planner.scripted import Scripted
 from facilitator.planner.second import go_over
 from facilitator.planner.steps import Steps
-from facilitator.planner.talk import Talk
+from facilitator.planner.talk import Said, Talk, understood
 from facilitator.verify.reviewer import Ask
 
 SIGN = "sign"
 PROMPT = "Type one of these. Enter does nothing: "
 CHARTER = f"""What now?
   {SIGN}        sign this charter
+  decide 2    choose for line 2, if it rests on a suggestion that we never asked you about
   change 3    answer question 3 again, and see the charter that follows
   fix 5       write line 5 in your own words
   add         write one more line
@@ -130,7 +131,7 @@ class Talking:
             again = False
             while not again:
                 typed = self.typed()
-                what = re.fullmatch(r"(change|fix) (\d+)", typed)
+                what = re.fullmatch(r"(change|fix|decide) (\d+)", typed)
                 if typed == "stop":
                     return None
                 if typed == SIGN:
@@ -140,6 +141,11 @@ class Talking:
                         print(error)
                 elif what and what[1] == "change":
                     changed = self.change(talk, f"Q{what[2]}")
+                    if again := changed is not None:
+                        talk = changed or talk
+                        draft = await charter.draft(talk, self.ask, seen=self.seen)
+                elif what and what[1] == "decide":
+                    changed = self.decide(talk, now, int(what[2]))
                     if again := changed is not None:
                         talk = changed or talk
                         draft = await charter.draft(talk, self.ask, seen=self.seen)
@@ -159,6 +165,30 @@ class Talking:
         for batch in talk.batches:
             said = answers.answer(batch, self.ask_owner, said)
         return Talk(batches=talk.batches, answers=said)
+
+    def decide(self, talk: Talk, draft: Charter, number: int) -> Talk | None:
+        """The owner chooses something that so far was only our suggestion."""
+        line = next((one for one in draft.lines if one.number == number), None)
+        ours = [one for one in draft.ours if line and one.question.id in line.places]
+        if not ours:
+            print(f"Line {number} rests on no such suggestion. Try fix, or change and a question.")
+            return None
+        found, said = None, talk.all_said()
+        for one in ours:
+            # The heading has a number of its own, which would look like a question that was asked.
+            print("\n".join(answers.shown_question(one.question, draft.said, said)[2:]))
+            heard: Said | str = ""
+            while isinstance(heard, str):
+                heard = understood(one.question, self.ask_owner("Your answer: "), said)
+                if isinstance(heard, str):
+                    print(heard)
+            if heard.how == "later":
+                print("Then it stays as we suggested.")
+                continue
+            if care := answers.take_care(heard):
+                print(care)
+            found = (found or talk).decided_later(one.question, heard)
+        return found
 
     def fix(self, draft: Charter, number: int) -> bool:
         line = next((one for one in draft.lines if one.number == number), None)

@@ -14,6 +14,7 @@ What code can't do: notice a case that the model does not see.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
@@ -42,33 +43,48 @@ def _rows(reply: dict[str, Any], key: str) -> list[dict[str, Any]]:
 
 
 async def _pairs(lines: Sequence[Line], ask: Ask, seed: int, seen: Seen) -> int:
-    """Fill `seen` for every pair of these lines. Returns how many got no reply."""
-    missed = 0
+    """Fill `seen` for every pair of these lines. Returns how many got no reply.
+
+    Each time it takes the line with the most pairs that are still open. So a line that is new is
+    looked at with all the others at once, and the others are not asked about it one by one.
+    """
     form = w.rows("pairs", **w.PAIRS_FORM)
-    for n, one in enumerate(lines):
-        after = list(enumerate(lines))[n + 1 :]
-        for again in range(2):
-            left = [(m, two) for m, two in after if frozenset((one.text, two.text)) not in seen]
-            if not left:
-                break
+
+    def left() -> set[frozenset[int]]:
+        texts = [one.text for one in lines]
+        return {
+            frozenset((n, m))
+            for n in range(len(lines))
+            for m in range(n + 1, len(lines))
+            if frozenset((texts[n], texts[m])) not in seen
+        }
+
+    for again in range(2):
+        pairs = left()
+        while pairs:
+            many = Counter(n for pair in pairs for n in pair)
+            most = min(many, key=lambda n: (-many[n], n))
+            others = sorted(m for pair in pairs if most in pair for m in pair - {most})
+            pairs = {pair for pair in pairs if most not in pair}
+            one = lines[most]
             prompt = w.PAIRS.format(
                 one=one.text,
-                others="\n".join(f"{m + 1}. {two.text}" for m, two in left),
+                others="\n".join(f"{m + 1}. {lines[m].text}" for m in others),
                 known="\n".join(f"- {two.text}" for two in lines if two is not one),
             )
             try:
                 rows = _rows(await ask(prompt, form, seed + again), "pairs")
             except NoAnswer:
                 continue
-            by = {m + 1: two for m, two in left}
             for row in rows:
-                two = by.get(row["number"]) if isinstance(row.get("number"), int) else None
-                case = shown(str(row.get("case", "")))
+                number, case = row.get("number"), shown(str(row.get("case", "")))
+                if not isinstance(number, int) or number - 1 not in others:
+                    continue
                 # "There is one", without saying which, is no reply.
-                if two and (row.get("open") is False or (row.get("open") is True and case)):
-                    seen[frozenset((one.text, two.text))] = case if row["open"] else ""
-        missed += sum(frozenset((one.text, two.text)) not in seen for _, two in after)
-    return missed
+                if row.get("open") is False or (row.get("open") is True and case):
+                    key = frozenset((one.text, lines[number - 1].text))
+                    seen[key] = case if row["open"] else ""
+    return len(left())
 
 
 async def _uneven(lines: Sequence[Line], ask: Ask, seed: int) -> list[str]:

@@ -46,10 +46,10 @@ WHAT WE DID NOT ASK
     happens to that payment? We would take: It stays as it was. The list shows the
     difference that is now left. You will see it again in the charter, marked as our
     suggestion.
+  - No room for: The person who paid is left out of the cost, and a cent is left. Who pays
+    it? We would take: The first of those who share it, in the order of the trip's list. You
+    will see it again in the charter, marked as our suggestion.
   - No room for: An amount in the other currency rarely comes out in whole cents. When
     should it be rounded? We would take: Once for each bill, to the nearest cent, and half a
     cent goes up. The parts are worked out from the rounded bill. You will see it again in
     the charter, marked as our suggestion.
-  - No room for: The person who paid is left out of the cost, and a cent is left. Who pays
-    it? We would take: The first of those who share it, in the order of the trip's list. You
-    will see it again in the charter, marked as our suggestion.
