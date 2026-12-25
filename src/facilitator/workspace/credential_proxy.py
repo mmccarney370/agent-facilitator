@@ -105,6 +105,7 @@ class CredentialProxy:
     # still the one that the build started with? Any answer but "" closes the proxy for good.
     recheck: Callable[[], Awaitable[str]] | None = None
     recheck_every: float = 60
+    clock: Callable[[], float] = time.monotonic
     # Quiet mode's gate. A request waits here while the computer is given back to somebody else.
     gate: Callable[[], Awaitable[None]] | None = None
     # For how long that gate has been closed, in seconds. A reply that is still coming in after
@@ -117,7 +118,9 @@ class CredentialProxy:
     unread: int = field(default=0, init=False)
     unreadable: Callable[[str], None] | None = field(default=None, init=False)
     closed: str = field(default="", init=False)  # Why nothing goes out any more.
-    _checked: float = field(default=0.0, init=False, repr=False)
+    # None: never yet. The clock counts from the start of the computer, so 0 would be a real time,
+    # and in the first minute after a start nothing would be checked.
+    _checked: float | None = field(default=None, init=False, repr=False)
     _checking: asyncio.Lock = field(default_factory=asyncio.Lock, init=False, repr=False)
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
@@ -243,11 +246,12 @@ class CredentialProxy:
             # One at a time: a request that arrives while a check is under way waits for its
             # answer. Two at once both got through before, although the model had moved.
             async with self._checking:
-                due = time.monotonic() - self._checked >= self.recheck_every
+                last = self._checked
+                due = last is None or self.clock() - last >= self.recheck_every
                 if due and not self.closed:
                     if gone := await self.recheck():
                         self.closed = f"{self.model or 'the model'} is no longer used: {gone}"
-                    self._checked = time.monotonic()
+                    self._checked = self.clock()
         if self.closed:
             return self._refuse(request, 403, f"the request was not sent: {self.closed}")
 

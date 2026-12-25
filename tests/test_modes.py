@@ -537,6 +537,30 @@ async def test_two_requests_at_once_both_wait_for_the_check(ollama: Ollama) -> N
         await proxy.close()
 
 
+async def test_the_first_request_is_checked_on_a_computer_that_has_just_started(
+    ollama: Ollama,
+) -> None:
+    """The clock counts from the start of the computer. The first minute used to go unchecked."""
+    clock, checks = 5.0, 0
+
+    async def recheck() -> str:
+        nonlocal checks
+        checks += 1
+        return ""
+
+    proxy = free(ollama.url, recheck=recheck, recheck_every=60, clock=lambda: clock)
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+            for clock, done in ((5.0, 1), (64.0, 1), (65.0, 2), (66.0, 2)):
+                async with agent.post("/v1/messages", data=body) as reply:
+                    await reply.read()
+                assert checks == done, f"at {clock} seconds"
+    finally:
+        await proxy.close()
+
+
 TOOL_CALL = {"type": "tool_use", "name": "write", "input": {"remote_host": "db.example.com"}}
 WRITTEN = [
     # A whole reply, with a tool input that is not escaped. This closed the proxy for good.

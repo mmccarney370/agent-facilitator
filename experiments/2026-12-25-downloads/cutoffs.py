@@ -20,7 +20,10 @@ from pathlib import Path
 TRIES = Path.home() / ".local/share/agent-facilitator/sealed-authors"
 BEGAN = datetime(2026, 12, 24, 15, 11, 18).timestamp()
 ENDED = datetime(2026, 12, 25, 7, 1, 27).timestamp()
-LIMIT = 5  # Minutes. The 40 oldest tries had 3 and are left out.
+LIMIT = 5  # Minutes.
+# The tries that were running then: 14 batches of 10 tasks, 2 agents, 3 tries. Batch 1 is in the
+# sealed set too, but its 140 tries were over and graded on 23 December.
+BATCHES, PLANNED = range(2, 16), 14 * 10 * 2 * 3
 
 
 @dataclass(frozen=True)
@@ -28,6 +31,7 @@ class Try:
     who: str
     task: str
     batch: int
+    number: int
     cut: bool
     began: float
     ended: float
@@ -43,11 +47,15 @@ class Try:
 def tries() -> list[Try]:
     found = []
     for path in TRIES.glob("b*/work/*.json"):
+        batch = int(path.parts[-3][1:])
+        if batch not in BATCHES:
+            continue
         row = json.loads(path.read_text())
-        if row.get("minutes") == LIMIT:
-            end, batch = path.stat().st_mtime, int(path.parts[-3][1:])
+        if row["minutes"] == LIMIT:
+            end = path.stat().st_mtime
             cut, task = bool(row["cut off"]), f"{batch}/{row['task']}"
-            found.append(Try(row["agent"], task, batch, cut, end - row["seconds"], end))
+            number = int(path.stem.rpartition("-")[2])
+            found.append(Try(row["agent"], task, batch, number, cut, end - row["seconds"], end))
     return found
 
 
@@ -100,7 +108,10 @@ def margin(first: list[Try], second: list[Try], rounds: int = 4000) -> str:
 
 def main() -> None:
     every = tries()
-    print(f"Tries with a limit of {LIMIT} minutes: {len(every)}\n")
+    different = {(one.batch, one.task, one.who, one.number) for one in every}
+    print(f"{len(different)} of {PLANNED} planned tries are done, {PLANNED - len(different)} left.")
+    aside = sum(len(list(TRIES.glob(f"b{n}/thrown-out/*.json"))) for n in BATCHES)
+    print(f"Counted twice: {len(every) - len(different)}. Thrown out, not counted: {aside}\n")
     for who in ("both", *sorted({one.who for one in every})):
         some = [one for one in every if who in ("both", one.who)]
         for when in ("before", "during", "after"):
