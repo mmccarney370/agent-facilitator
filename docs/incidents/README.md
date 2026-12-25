@@ -27,6 +27,7 @@ message are enough for those.
 | [UNITTEST-LOST](UNITTEST-LOST-good-checks-were-thrown-away.md) | Good checks were thrown away | 2026-12-23 | Open |
 | [SLOW-CHECKS](SLOW-CHECKS-our-checking-used-up-the-agents-time.md) | Our checking used up the agent's time | 2026-12-23 | Open |
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
+| [CUT-OFF-LOST](CUT-OFF-LOST-a-normal-time-limit-looked-like-a-server-fault.md) | A normal time limit looked like a server fault | 2026-12-25 | Open |
 
 ## Writing a report
 
