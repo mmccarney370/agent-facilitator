@@ -68,6 +68,8 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
 .narrow .inside { padding: 16px; }
 .narrow nav { padding: 0 16px; gap: 0 16px; }
 .narrow .drawing { padding: 4px 16px; }
+.you { color: var(--need); }
+.tall { min-height: 150px; }
 .later { border: 2px dashed var(--soft); border-radius: 8px; padding: 16px; color: var(--soft); }
 .wide { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
 @media (max-width: 640px) { .pair, .wide { grid-template-columns: 1fr; } }
@@ -78,7 +80,24 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
 <h1>How the interface would look</h1>
 <p>This is a drawing. Nothing in it works, and no part of it is built. The texts come from our example "shared costs", whose replies were written by hand. The verdicts, times and test names are made up. The design behind it: interface.md.</p>
 
-<p class="what">1. Waiting for me</p>
+<p class="what">1. My idea: where everything starts</p>
+<p class="about">You type or paste your idea. It is kept while you type. Enter makes a new line and sends nothing.</p>
+<div class="window">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span class="here">My idea</span><span>The build</span><span>Waiting for me</span></nav>
+  <div class="inside">
+    <h2>What do you want to have built?</h2>
+    <p>Write it as you would tell a friend. Small letters, half sentences and one thing on each line are fine.</p>
+    <div class="box tall">ok so me and my 3 roommates always argue about who does what at home. i want something that says whose turn it is every week<br>dishes, trash, bathroom, stuff like that<br>i dont want everyone to need an account or a password<br>maybe text us a reminder on sunday</div>
+    <p class="small">Saved on this computer. Nothing is sent anywhere.</p>
+    <p><b>What it can build today:</b> programs in Python for the terminal of one computer, without the internet.</p>
+    <p class="from">"maybe text us a reminder on sunday": it can't build that yet. You can leave it in. We ask what to do about it.</p>
+    <span class="button main">Ask me your questions</span><span class="button">Open another idea</span>
+    <p class="small">Gemma, a model on this computer, reads it now and asks at most 8 questions first. That can take some minutes. You can close the page meanwhile.</p>
+  </div>
+</div>
+
+<p class="what">2. Waiting for me</p>
 <p class="about">The page opens here if something waits. It lists all projects, the oldest first.</p>
 <div class="window">
   <div class="drawing">Drawing. Nothing works</div>
@@ -103,7 +122,7 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
   </div>
 </div>
 
-<p class="what">2. My idea: the questions</p>
+<p class="what">3. My idea: the questions</p>
 <p class="about">One question at a time. Nothing is chosen beforehand, and Enter does nothing.</p>
 <div class="window">
   <div class="drawing">Drawing. Nothing works</div>
@@ -123,7 +142,7 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
   </div>
 </div>
 
-<p class="what">3. My idea: signing the charter</p>
+<p class="what">4. My idea: signing the charter</p>
 <p class="about">It opens with the lines that need your decision. All other lines follow below them, open and in full.</p>
 <div class="window">
   <div class="drawing">Drawing. Nothing works</div>
@@ -131,40 +150,42 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
   <div class="inside">
     <h2>Your charter: 27 lines, not signed</h2>
     <p>The program is built from these lines alone. We looked at 351 of 351 pairs of lines together, for cases that nobody has decided.</p>
-    <h3>Please decide: 4 lines that we never asked you about</h3>
+    <h3>Please decide: 4 lines that we never asked you about. 1 of 4 is decided</h3>
     <div class="item need">
       <p class="title">1. You can't type an exact amount for somebody who had not joined on that day. It saves nothing and says that they joined later.</p>
       <p><b>Why we took it:</b> You wrote that they shouldn't pay for what came before. If it was a slip, you see it at once.</p>
       <p><b>You could choose instead:</b> It takes the amount, because you typed it yourself.</p>
       <p class="small"><b>You see it like this:</b> Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for Dan. It says that Dan joined on Wednesday, and nothing is saved.</p>
-      <p class="from">From your sentence 5: "they shouldn't pay for what came before"</p>
-      <span class="button">Choose something else</span>
+      <p class="from">From your sentence 5: "If somebody joins later, they shouldn't pay for what came before."</p>
+      <span class="button main">Kept: your decision</span><span class="button">Choose something else</span>
     </div>
     <div class="item need">
       <p class="title">2. What somebody pays back is written down in the main currency.</p>
       <p><b>Why we took it:</b> The list shows what is owed in that currency, so the two amounts can be compared at once. A new rate can't change it.</p>
       <p><b>You could choose instead:</b> In either currency, at the rate of that day.</p>
-      <span class="button">Choose something else</span>
+      <p class="you"><b>Not decided yet</b></p>
+      <span class="button">Keep this</span><span class="button">Choose something else</span>
     </div>
     <p class="cut">In this drawing only, line 2 is shortened, and lines 3 and 4 are left out.</p>
     <h3>Your words and your choices: 14 lines</h3>
     <div class="item">
       <p class="title">5. You write down each cost: who paid, how much, and for what.</p>
       <p class="small"><b>You see it like this:</b> You enter that Ana paid 30.00 for dinner. The list of costs then shows Ana, 30.00 and dinner.</p>
-      <p class="from">From your sentence 2: "We write down who paid for what"</p>
+      <p class="from">From your sentence 2: "We write down who paid for what, and at the end it tells us who has to pay whom."</p>
       <span class="button">Say it in my own words</span>
     </div>
     <p class="cut">Lines 6 to 27 follow here, all open: your words, left to us, small things, added by us.</p>
     <div class="sign">
-      <p><b>To sign all 27 lines, type <code>sign</code> and then press the button.</b> Enter does nothing.</p>
+      <p class="you"><b>You can't sign yet: lines 2, 3 and 4 still need your decision.</b></p>
+      <p>Then type <code>sign</code> and press the button, to sign all 27 lines. Enter does nothing.</p>
       <div class="box">&nbsp;</div>
       <span class="button off">Sign the charter</span>
-      <p class="small">The button works once the word is there. If a line changes before you press it, nothing is signed.</p>
+      <p class="small">The button works once every line is decided and the word is there. If a line changes before you press it, nothing is signed.</p>
     </div>
   </div>
 </div>
 
-<p class="what">4. My idea: signing the steps</p>
+<p class="what">5. My idea: signing the steps</p>
 <p class="about">Each step is signed by itself. There is no button for all of them.</p>
 <div class="window">
   <div class="drawing">Drawing. Nothing works</div>
@@ -186,7 +207,7 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
   </div>
 </div>
 
-<p class="what">5. My idea: the whole plan, with your computer's password</p>
+<p class="what">6. My idea: the whole plan, with your computer's password</p>
 <p class="about">An option. The page only starts it. The system asks in a window of its own, and the page never gets the password.</p>
 <div class="window">
   <div class="drawing">Drawing. Nothing works</div>
@@ -201,7 +222,7 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
   </div>
 </div>
 
-<p class="what">6. The build</p>
+<p class="what">7. The build</p>
 <p class="about">The verdict on a step that you haven't judged is not on the page, and nothing hints at it.</p>
 <div class="window">
   <div class="drawing">Drawing. Nothing works</div>
@@ -217,19 +238,20 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
       <li><b>4</b><span>Put mistakes right, and pay each other back</span><span class="how">Not built</span></li>
     </ul>
     <p class="cut">Steps 5 to 7 are left out of this drawing only.</p>
-    <p>To go on after your answer, type this in a terminal: <code>facilitator start</code></p>
-    <p class="small">While it runs, two buttons stand here: "Stop after this step" and "Stop now".</p>
+    <span class="button off">Go on with free models</span>
+    <p class="small">This works once you have given the answer. It can't spend money: a paid model is only allowed in the terminal, with <code>facilitator start</code>. While it runs, two buttons stand here: "Stop after this step" and "Stop now".</p>
   </div>
 </div>
 
-<p class="what">7. Judging a step</p>
+<p class="what">8. Judging a step</p>
 <p class="about">First before you have judged, then afterwards.</p>
 <div class="pair">
   <div class="window">
     <div class="drawing">Drawing. Nothing works</div>
     <div class="inside">
       <h2>Is step 2 right?</h2>
-      <p><b>To start it,</b> type this in a terminal: <code>facilitator try 2</code>. It runs locked in, without a network and without your files.</p>
+      <span class="button main">Start it in a window of its own</span>
+      <p class="small">A terminal opens with the program in it. It runs locked in, without a network and without your files. The same as <code>facilitator try 2</code>.</p>
       <p><b>Try it:</b> In Rome, enter that Ben paid 10.00 for coffee for all three. Then ask who has to pay whom.</p>
       <p><b>You should see:</b> Ben pays Ana 3.34, and Carla pays Ana 13.33.</p>
       <div class="choice"><div>Right</div></div>
@@ -251,7 +273,7 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
   </div>
 </div>
 
-<p class="what">8. In a narrow window</p>
+<p class="what">9. In a narrow window</p>
 <p class="about">The same page at 360 pixels. One column, and nothing to scroll sideways.</p>
 <div class="window narrow">
   <div class="drawing">Drawing. Nothing works</div>
@@ -263,18 +285,18 @@ code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--
       <p class="title">4. If you change the rate, all costs of the trip are worked out again with the new one.</p>
       <p><b>Why we took it:</b> You want one rate for the whole trip. If old costs kept theirs, there would be two.</p>
       <p><b>You could choose instead:</b> They keep the old rate. Only new costs get the new one.</p>
-      <span class="button">Choose something else</span>
+      <span class="button">Keep this</span><span class="button">Choose something else</span>
     </div>
   </div>
 </div>
 
-<p class="what">9. Where the two channels would go later</p>
+<p class="what">10. Where the two channels would go later</p>
 <p class="about">This is only a plan of the space. The first version shows none of it, not even an empty box.</p>
 <div class="window">
   <div class="drawing">A plan of the space. Not part of the first version</div>
   <div class="inside wide">
     <div>
-      <div class="later" style="min-height:130px">The steps of the build, as in drawing 6</div>
+      <div class="later" style="min-height:130px">The steps of the build, as in drawing 7</div>
       <div class="later" style="min-height:110px;margin-top:16px">Later: what the agents do, to watch only</div>
     </div>
     <div class="later">Later: the chat with the reasoning model, beside every screen. In a narrow window it is a fourth screen.</div>

@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**A design. Nothing of it is built.** Written on 25 December 2026, after the owner moved it forward. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. The owner has agreed to two parts, trying steps in the container and a notice for each signature. **The design as a whole is still being reviewed.**
+**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#in-which-order) is being built. There is no page yet.**
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -10,15 +10,25 @@
 
 | Screen | What it shows | What you do there |
 |---|---|---|
-| **My idea** | The questions, one at a time, with our suggestion and its reason. Then the charter. Then the steps | Answer, choose, use your own words, sign |
-| **The build** | Each step and how it stands, the time used today, what it may use, and how the last run ended | Stop after this step, or stop now |
-| **Waiting for me** | Everything that needs you, from all projects, the oldest first | Judge a step, allow or refuse what a step asks for, go to what isn't signed |
+| **My idea** | A box for your idea. Then the questions, one at a time, with our suggestion and its reason. Then the charter. Then the steps | Type or paste, answer, decide, use your own words, sign |
+| **The build** | Each step and how it stands, the time used today, what it may use, and how the last run ended | Start a free build, stop after this step, or stop now |
+| **Waiting for me** | Everything that needs you, from all projects, the oldest first | Try a step and judge it, allow or refuse what a step asks for, go to what isn't signed |
+
+- **Everything starts with the box for your idea.** What you type is kept on this computer while you type. Nothing is asked before you press the button, and Enter only makes a new line. The page says what the tool can build today and which model reads your idea. If a word points to something that can't be built yet, such as "text us", it says so there. **An idea can be up to 30,000 characters long.**
+- **Lines that need your decision have two buttons:** "Keep this" and "Choose something else". Neither is chosen beforehand, and there is no button that keeps all of them. **You can only sign once each one is decided.** The code that signs checks that, so it also holds in the terminal, where `keep 2` does the same. If a line changes later, it has to be decided again.
 
 - **The charter opens with the lines that need your decision,** in the order of the page that the command prints today: decide, your words, left to us, small, added by us. All groups are open. Nothing is folded away, and the page says how many lines there are.
 - **While a model works,** the page says what it does and since when. It shows no percentage, because we don't know one.
 - **An empty screen says so in one sentence.**
 
-**These stay in the terminal at first:** setup, the API key, allowing a paid model, and starting a build. The page shows the exact command to copy. So no click on the page can allow money. With the option on, the command asks for your computer's password as well.
+**These stay in the terminal:** setup, the API key, and everything with a paid model. The page shows the exact command to copy. So no click on the page can allow money. With the option on, the command asks for your computer's password as well.
+
+### Starting a free build, and trying a step
+
+- **The button starts a build with free models only.** The server sets that itself and takes no other mode from the page. If the project is set up for a paid model, the button isn't there, and the page shows the command.
+- **It starts nothing that you haven't signed,** and never a second build beside a running one. The same checks run as with the command, also those for memory and for keys in the project. If one refuses, you read its reason on the page.
+- **What a program could do with this button:** start work that you have signed, at a time that you didn't choose. That costs electricity and time, and no money. The agent works in its container as always.
+- **"Start it in a window of its own"** opens a terminal in which the built program runs in the container, without a network and without your files. The page itself never runs it and never shows what it prints. If no terminal can be opened, the page shows the command.
 
 ### Room for the two channels
 
@@ -60,7 +70,7 @@ The terminal has the same limit today: it refuses pipes and scripts, but not a p
 
 | What could help | What it gives | |
 |---|---|---|
-| **Try each step in the container,** with a command such as `facilitator try 3` | Closes the third way. The program sees only its own folder and has no network. It protects your files as well, and not only the signature | **Agreed by the owner.** To be built before the first small project |
+| **Try each step in the container,** with a button, or with a command such as `facilitator try 3` | Closes the third way. The program sees only its own folder and has no network. It protects your files as well, and not only the signature | **Agreed by the owner.** To be built before the first small project |
 | **The trace** from point 5 | You notice a signature that isn't yours. A program that hides its tracks could hide this too | **Agreed by the owner** |
 | **Your computer's password,** for the whole plan and for money | It stops a program that only clicks and types. See below | **An option,** proposed by the owner. We advise it for these two moments, and not for each step |
 | **A security key that you touch** | A program can't touch it. But one with your rights could change the code that checks it. It only holds if a second account on the computer does the checking | Not now. It costs a key and a lot of work |
@@ -115,22 +125,22 @@ Today the planner's command mixes three things: it prints, it reads what you typ
 
 ## What is missing for it
 
-1. **Decisions apart from printing,** as above.
-2. **A draft that is kept.** Today nothing is saved before you sign. A page can be closed or loaded again by accident, so your answers have to be kept as you give them.
-3. **One at a time.** If the page and the terminal have the same idea open, the second one is refused, with the reason.
+1. **Decisions apart from printing,** as above. Part 1.
+2. **A draft that is kept.** Until now nothing was saved before you signed. A page can be closed or loaded again by accident, so your answers have to be kept as you give them. Part 1.
+3. **One at a time.** Part 1. If the page and the terminal have the same idea open, the second one is refused, with the reason.
 4. **The planner's steps have to reach a build.** Today they end in a file. Until then "My idea" and "The build" show different projects.
 5. **A real model for the planner.** Until then "My idea" only plays the examples, and says so at the top.
 
 ## In which order
 
-Each part is reported before the next one starts. Nothing starts before you have approved this design, and nothing is pushed before the sealed tries have ended.
+Each part is reported before the next one starts.
 
 | | Part | It is good enough when |
 |---|---|---|
-| 1 | The decisions apart from printing, and the kept draft | The commands' pages and files stay the same to the last byte |
+| 1 | The decisions apart from printing, the kept draft, one at a time, and `keep` for the lines that need a decision | The pages and the signed files of the three examples stay the same to the last byte, apart from what `keep` adds. An idea that is stopped anywhere goes on from there and ends in the same files. No charter can be signed with a line undecided, whoever asks |
 | 2 | The server and its locks, with "Waiting for me" | Each row of [the table above](#one-command-and-who-can-reach-the-page) has a test that attacks it. A marked verdict appears in no byte that the server sends before the judgement |
-| 3 | "My idea" with questions and signing, the notice, and the option with the password | The same answers give the same signed files as the terminal. Enter, a click from a script and an old text sign nothing. Without a yes from the system, no whole plan and no money is allowed. A made-up password appears in none of our files and in nothing that the server receives |
-| 4 | "The build", and trying a step in the container | It shows the same as `facilitator status`, within the limits above. The tried program reaches no network and no file outside its folder |
+| 3 | "My idea" with the box for it, questions, decisions and signing, the notice, and the option with the password | The same answers give the same signed files as the terminal. Enter, a click from a script and an old text sign nothing. Without a yes from the system, no whole plan and no money is allowed. A made-up password appears in none of our files and in nothing that the server receives |
+| 4 | "The build" with starting a free one, and trying a step in the container | It shows the same as `facilitator status`, within the limits above. The button can't start a paid build, whatever the page sends. The tried program reaches no network and no file outside its folder |
 
 ## What could be wrong while every check passes?
 
