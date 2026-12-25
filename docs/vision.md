@@ -43,7 +43,7 @@ About six steps, in Python, with something to use at the end. You approve the pl
 | **1. Checks** | **Faster, with the same verdicts:** keep the written checks through a restart, and count the agent's time apart from ours. Replaying the saved sealed replies has to give every verdict again | The same two repairs, since they don't depend on the score. Then find the cause of the misses. A new version needs new sealed tasks, beside this path and not in front of it |
 | **2. Questions and planner** | A real model asks at most 10 questions and drafts requirements, steps and one example each. Code refuses a plan that leaves out a signed line. Try it on three practice ideas | The same. It doesn't use the verifier |
 | **3. You sign** | You correct and approve the plan and the examples | The same, with more care for the examples: they become the main check |
-| **4. The build** | You [try each step yourself](#how-you-judge-a-step) and judge it, then see the verdict. "Not done" sends the work back once you agree. A yes from you commits it | The same trying and judging. Our verdict is only recorded |
+| **4. The build** | You [try each step yourself](#how-you-judge-a-step) and judge it, then see the verdict, then [decide whether the work goes back](#who-sends-wrong-work-back) | The same. The verdict is shown as one from a checker that is not confirmed |
 | **5. First gap report** | After the last step, at most five notes, each tied to a signed line. You mark each as true or false, useful or not | The same |
 | **6. Finish** | A full pass, and a report: what is proven, what you judged, what is in doubt, what it cost | The same, but "finished" rests on your judgement, and the report says so |
 
@@ -88,22 +88,49 @@ The planner decides the steps, and not this page. Every rule still has to be cle
 
 **Why two parts:** if the agent without the tool knew the changes from the start, it could build around them. Then only the version with the tool would have to change earlier work.
 
-- **Hidden tests decide.** Two fresh sessions write and check them, after the brief is signed and before either build starts. The owner is told before they begin. At least 30 tests, with at least 3 for each requirement and 10 on what a later step changes. No builder sees them, nor any model that checks the work.
-- **The expected amounts don't come from those sessions.** The builder and the authors of the tests may be the same model and misread a rule in the same way. So for about 40 cases, two calculations work out the amounts from the signed brief: one in short, slow code that is kept as plain as possible, and one by a model of another maker. Where they differ, the brief is unclear, and the owner decides.
-- **The owner checks five cases by hand,** before seeing our amounts. Code picks the five in which the most rules meet.
+- **Hidden tests decide.** Two fresh sessions write and check them, after the brief is signed and before either build starts. The owner is told before they begin. At least 30 tests, with at least 3 for each requirement and 10 on what a later step changes.
+- **They run only after both builds are finished,** on saved copies of every stop, also of work that was sent back. Until then nothing from them reaches the agents, the models that check, the session that writes the tool, or the owner. These see how many tests there are and a fingerprint, which shows later that nobody changed them.
+- **The expected amounts don't come from those sessions.** The builder and the authors of the tests may be the same model and misread a rule in the same way. So for about 40 cases, two calculations work out the amounts from the signed brief: one in short, slow code that is kept as plain as possible, and one by a model of another maker.
+- **Where the two differ, the brief is unclear.** The owner is asked about the rule, with an example that is in no hidden test. The brief is corrected and signed again, and the cases in question are replaced. All of this happens before a build starts.
+- **The owner checks five cases by hand,** the ones in which the most rules meet, before seeing our amounts. That happens after both builds are finished and before any hidden test runs. Earlier, the owner would know part of the hidden tests while judging the steps.
 - **The owner can't compare blind,** after judging every step of one version. So the owner's impression of the two is only a note. If somebody else can try both without knowing which is which, that is noted beside it.
 - **Also compared:** cost, hours, the owner's minutes, and how often the owner was needed.
 - **One project is a first look and no proof.** Each version is built once, and single runs differ a lot. The version with the tool also gets more time, so a gain could come from that alone. Only the [main study](research-plan.md#the-main-study-does-supervision-help) can tell these apart.
 
+### Who sends wrong work back
+
+**The problem,** found in a review on 25 December 2026: the tool can only show its worth if a mistake is caught and mended. But a verdict may act on a project only after [at least 20 right and 17 wrong stops there](two-shapes.md#shadow-mode-comes-first), and six steps never get that far. So even after a good score, mistakes would only be written down, and both versions would be built in nearly the same way.
+
+| | What happens | What the comparison would show | What it would not show |
+|---|---|---|---|
+| **1. The tool alone, for this trial** | Needs a good score and the owner's signature for this one project. A "not done" with a concrete failing example goes back to the agent by itself. "Unproven" never does | What the tool does without a person | How it does with one. Nothing at all after a bad score. And it is an exception to our rule: right work can be sent back before the tool has earned trust here |
+| **2. The owner decides** | The owner judges first, then sees the verdict with its failing example, then chooses whether the work goes back. Works whatever the score is | What **the tool and the owner together** do, against the agent alone | What the tool does alone. A gain could be the owner's |
+| **3. The owner decides, and we count who found what** | As 2. The first judgement is given without knowing the verdict, so it shows what the owner would have found alone. Each repair is counted under the one who found the mistake | As 2, and also **which mistakes only the tool noticed** | Whether a build without the owner would have ended as well |
+| **4. Later, on copies** | After both builds, each saved stop with a "not done" goes to a fresh agent in a copy, with the tool's finding only. Hidden tests run before and after | What option 1 would have done at those stops, without letting it act on a project | What a whole build without the owner would look like. It costs money with a paid agent |
+
+**We recommend 3,** and 4 only if there is at least one "not done" and the owner agrees to its cost. It works after a bad score too, nothing goes back without the owner, and the rule for normal projects stays as it is. **It has to be said with every result: it measures the tool and the owner together.**
+
+| Who noticed it | The owner said first | The verdict | Counts for |
+|---|---|---|---|
+| Only the tool | right or unsure | not done | **the tool** |
+| Both | wrong | not done | both, and not as a gain of the tool |
+| Only the owner | wrong | done or unproven | the owner, and as a miss of the tool if it said "done" |
+| Nobody | right | done | nobody. The hidden tests show it afterwards |
+
+- **What goes back** is one concrete case: what was run, what the signed line asks for, and what came out. If only the owner noticed it, it is what the owner saw. "Unproven" alone is no reason to send work back.
+- **Wrongly sent back is counted too:** work that was right by the hidden tests and still went back.
+- **Every step is written down** in this order: the first judgement, the verdict, the choice, and what the agent was told.
+- **It is not built.** Today a build goes on to the next step without waiting, and `facilitator judge` only records the answer. The change comes after the score, as a choice that is off for every other project.
+
 ### What would count as success
 
-Fixed on 25 December 2026, before anything was built. Changed once the same day, after a review: the owner's own judgement no longer decides. The first row that fits is the result.
+Fixed on 25 December 2026, before anything was built. Changed twice the same day, after reviews: the owner's own judgement no longer decides, and a gain has to be the tool's. The first row that fits is the result.
 
 | Result | When |
 |---|---|
 | **Not useful** | Any one of these: the tool says "finished" while a hidden test shows a signed requirement broken; its version passes at least 10 points fewer hidden tests; or it doesn't finish within the limits and the other one does |
-| **Useful** | All of these: its version is finished; it passes no fewer hidden tests; the owner needed at most 2 hours; **and** it shows a real gain. That is 10 points more hidden tests, or a mistake that the tool caught and had mended, shown by a hidden test that fails on the work before and passes after |
-| **Unclear** | Everything else |
+| **Useful** | All of these: its version is finished; it passes no fewer hidden tests; the owner needed at most 2 hours; **and** it shows a real gain of the tool. That is a mistake that only the tool noticed and that was then mended, shown by a hidden test that fails on the work before and passes after. Or it is 10 points more hidden tests, if no repair came from the owner alone |
+| **Unclear** | Everything else. If the version with the tool is 10 points better and the owner alone found some of the mistakes, we say: better together, and the tool's part is not shown |
 
 Gap notes are counted and reported, with how many the owner calls true and useful. They don't decide the result.
 
@@ -113,7 +140,7 @@ Gap notes are counted and reported, with how many the owner calls true and usefu
 
 | If | Then |
 |---|---|
-| Both versions are perfect, built by the paid agent | The same comparison with the free agent, with the same brief and hidden tests. It makes more mistakes and costs no money |
+| Both versions are perfect, built by the paid agent | The same comparison with the free agent, with the same brief and hidden tests. It makes more mistakes and costs no money. So of the first comparison only the counts are shown until then |
 | Both versions are perfect, built by the free agent | The project was too easy. The next one is larger, and the paid agent is not tried on this one |
 | Neither version is finished | The other agent builds the same project, if the owner agrees to what it costs |
 | Anything else that is unclear | We report it as unclear, and nothing is run again to get a better answer |
