@@ -31,7 +31,7 @@ A *fixed task* has a brief and hidden tests that no worker sees. *Proven* means 
 | Agents | Ten programs by name on the PATH, with their versions | **Only Claude and Codex run in our container.** The other eight are offered and then refused at the start. The version shown is the one on the computer, and the container uses its own |
 | Local servers | Ollama, llama.cpp, LM Studio and vLLM at their usual ports, running servers on other ports, and any address that the owner names | **A build can only use Ollama.** The others are offered and then refused |
 | Local models | Name, size and digest | The context size, whether it can call tools or think, how it was compressed, and how fast it is here. Model files on a disk that no server has loaded |
-| Hardware | Nvidia cards and memory. Since 25 December a model that would [overload the machine](#hardware) is refused | Cards of other makers. The room for the context is a fixed share of the file size, and not measured |
+| Hardware | Nvidia cards and memory. Since 25 December a model that would [overload the machine](#hardware) is refused | Cards of other makers. How much context a server gives a model by itself, unless the model's settings say so |
 | Cloud models | Three fixed names of one provider, if its key is in the environment | **The names are out of date,** and all other providers are missing. A key saved with `facilitator key` is not noticed. A cloud model chosen here is refused at the start, because paid models go through `--paid` |
 | Plans that the user pays for | Nothing | Whether a program is signed in. We would only ask the program itself, and never read a login file |
 
@@ -322,7 +322,13 @@ never mixed in. Older tests and the charter count before any other check.
 - A model that does not fit is not chosen on its rank alone. If it is so slow that a step would not end within the time limit, it is not a candidate.
 - Checking is the bottleneck today, not the agent. A faster agent saves seconds.
 - **No model may overload the machine.** Built on 25 December 2026, after the owner asked for it. Setup doesn't offer a model that needs more than the card and half of the memory together, so the other half stays for the owner's
-  own work. A build also doesn't start if too little is free at that moment. What a model needs is estimated as its file size and 15% more. That share is a guess, until it is measured.
+  own work. A build also doesn't start if too little is free at that moment.
+  - **What it needs is worked out with its context:** the file, what each layer keeps for each token, and 1 GiB to work in. The check writer counts with the context that we ask for. For the agent's model, the server decides, and it only says
+    so if the model's own settings name a number. Otherwise we count the longest context that the model can take.
+  - **If a model doesn't say enough about itself, it is refused,** and the list says why.
+  - If the checks and the agent use two models, they count together, because a server may keep both loaded.
+  - Compared with one real case: `gemma4:12b` with 65,536 tokens took 9.5 GiB on the card, and we work out 10.4. Its file alone is 7.5.
+  - Not known: whether the server was told to answer several requests at once. Each one then takes a context of its own.
 
 **Settings for each device.** *Asked for by the owner on 25 December 2026. A design, not built.* The tool should find the models, choose the best one for each job and set it up for the device that it runs on. Finding is built, and the rule for
 choosing is [above](#the-rule-in-plain-code). The settings are still the same everywhere: 32,768 tokens of context, with thinking, one answer.
@@ -335,6 +341,26 @@ choosing is [above](#the-rule-in-plain-code). The settings are still the same ev
 6. **Do it again if the device changes,** such as a new card. Never in the middle of a build.
 
 Steps 2 and 3 load models, so they come after the sealed score. The tool only looks at models that a server on this machine offers. It doesn't search disks or load files by itself.
+
+**Models on another drive.** *Asked for by the owner on 25 December 2026. A design, not built.* The tool finds model files in folders that the owner names, and nowhere else.
+
+| | Rule |
+|---|---|
+| **Allowed folders** | None at first. The owner names each one in setup, for this computer. We keep its path together with the drive's own number, so another drive at the same place isn't taken for it. Links that lead out of the folder aren't followed |
+| **Looking** | Only names, sizes, dates and the first part of each file, where it says its kind, layers, compression and longest context. That is enough for the memory limit above. Nothing is started, copied, moved, renamed or written there |
+| **Which file it is** | Name, size, date and a fingerprint of that first part. A fingerprint of the whole file is made once, when a model is chosen, because results only count for exactly that file |
+| **Using one** | Our present server, Ollama, copies a file into its own store. That needs as much space again on the laptop's disk, so it would only happen after a yes from the owner, with the size shown. A server that opens the file where it is needs no copy, but a build can't use one yet. **That comes first,** or large models stay on the drive unused |
+| **Asleep or slow** | A drive may need seconds to wake up and minutes to read a model. That time doesn't count against a step |
+
+**If the drive is unplugged during a build:**
+
+1. Before a build starts, and before each step, code checks that the drive and the file are there and unchanged.
+2. If they are gone, the build pauses, as it does when a server stops. The owner gets a notice that names the drive. The clocks stand still.
+3. An answer that was being written is thrown away and asked for again. It never counts as a fault of the agent, and nothing is judged with half of an answer.
+4. **No other model takes over by itself,** local or paid. That would change what the results stand for. The owner can choose one, and then it counts as a new model.
+5. When the same drive is back, with the same file, the build goes on where it stopped. A changed file is a new model without results.
+
+To try before it is built: what the server really does when the file disappears while it is loaded. It may go on from the card, or crash. That needs a small model on a stick, and not the owner's drive.
 
 ### Privacy
 

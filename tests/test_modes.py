@@ -82,22 +82,25 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path / "game"
 
 
+@pytest.mark.parametrize(
+    ("ram", "free", "per_token", "why"),
+    [(64, 60, 2**17, ""), (64, 8, 2**17, "not enough free memory"), (16, 16, 2**17, "too large"),
+     (64, 60, 0, "does not say enough")],
+)  # fmt: skip
 def test_a_build_does_not_start_with_a_model_that_overloads_the_machine(
-    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    ram: int, free: int, per_token: int, why: str,
+) -> None:  # fmt: skip
     """Also if it was chosen on another day, or by hand in the file."""
-    large = replace(HERE, size=25 * 2**30)
-    for ram_free, why in ((60, ""), (8, "not enough free memory"), (0, "too large")):
-        ram = 64 if ram_free else 16
-        hardware = setup.Hardware((), ram * 1024, ram_free * 1024)
-        found = setup.Found((), (large,), hardware)
-        monkeypatch.setattr(setup, "find", lambda found=found, **_: found)
-        monkeypatch.setattr("builtins.input", lambda _: pytest.fail("it asked something first"))
-        if why:
-            assert cli.main(["start", str(project)]) == 1
-            assert why in capsys.readouterr().err
-        else:
-            assert cli.chosen(project, paid=False)[2] == large
+    large = replace(HERE, size=15 * 2**30, context=2**17, per_token=per_token)
+    found = setup.Found((), (large,), setup.Hardware((), ram * 1024, free * 1024))
+    monkeypatch.setattr(setup, "find", lambda **_: found)
+    monkeypatch.setattr("builtins.input", lambda _: pytest.fail("it asked something first"))
+    if why:
+        assert cli.main(["start", str(project)]) == 1
+        assert why in capsys.readouterr().err
+    else:
+        assert cli.chosen(project, paid=False)[2] == large
 
 
 def no_key() -> SecretStr:

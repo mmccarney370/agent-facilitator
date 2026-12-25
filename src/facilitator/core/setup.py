@@ -18,6 +18,7 @@ import hashlib
 import itertools
 import json
 import os
+import re
 import shutil
 import subprocess
 import tomllib
@@ -27,7 +28,7 @@ from collections.abc import Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, TypeGuard
 
 from facilitator.core import fingerprint
 from facilitator.core.bars import surely_below
@@ -90,13 +91,32 @@ class Model:
     )
     made: str = ""  # How it was compressed, such as "Q4_K_M".
     can: tuple[str, ...] = ()  # What the server says it can do, such as "tools" and "thinking".
+    given: int = 0  # The tokens of context that it gets if nobody asks for a number. 0: unknown.
+    per_token: int = 0  # Bytes that each token of context takes. 0 if that can't be worked out.
+    always: int = 0  # Bytes for the context that it takes however short that is.
 
     @property
     def key(self) -> str:
         return f"{self.name}@{self.digest[:12]}" if self.digest else self.name
 
+    def needs(self, context: int = 0) -> int | None:
+        """The MiB that it takes with so much context, or None if that can't be worked out.
 
-ROOM_TO_WORK = 1.15  # A model needs more than its file: the text that it reads and writes.
+        Without a number it is what the server gives by itself. If the server doesn't say, it is
+        the longest context that the model can take, because it never gets more than that.
+        """
+        tokens = context or self.given or self.context
+        if not self.size or not self.per_token or not tokens:
+            return None
+        if self.context:
+            tokens = min(tokens, self.context)
+        return (self.size + self.per_token * tokens + self.always) // 2**20 + TO_WORK
+
+
+# MiB for the working space of the program that runs a model. A guess on the safe side: on 25
+# December 2026, gemma4:12b with 65,536 tokens of context took 9,704 MiB on one card, and what is
+# worked out here is 10,680 MiB.
+TO_WORK = 1024
 LEFT_FREE = 4 * 1024  # MiB that stay free when a build starts.
 
 
@@ -106,38 +126,56 @@ class Hardware:
     ram: int  # MiB.
     ram_free: int
 
-    def fit(self, model: Model) -> str:
+    @property
+    def card(self) -> int:
+        """The most that a model may take on the largest card, in MiB."""
+        return max((total for _, total, _ in self.gpus), default=0) * 9 // 10
+
+    @property
+    def card_free(self) -> int:
+        return max((free for _, _, free in self.gpus), default=0) * 9 // 10
+
+    def fit(self, model: Model, context: int = 0) -> str:
         if model.cloud or not model.size:
             return ""
-        mib = model.size // 2**20
-        largest = max((free for _, _, free in self.gpus), default=0)
-        if mib < largest * 0.9:
+        needs = model.needs(context)
+        if needs is None:
+            return "nobody can tell how much memory it needs"
+        if needs < self.card_free:
             return "fits in GPU memory free now"
-        if self.gpus and mib < max(total for _, total, _ in self.gpus) * 0.9:
+        if needs < self.card:
             return "fits in GPU memory once it is free"
-        return "partly in RAM, slower" if mib < self.ram_free else "too large for free memory"
+        return "partly in RAM, slower" if needs < self.ram_free else "too large for free memory"
 
-    def too_much(self, model: Model, *, now: bool = False) -> str:
-        """Why this model would overload the machine. Empty if it would not, or nobody can tell.
+    def too_much(self, *asked: tuple[Model, int], now: bool = False) -> str:
+        """Why these models would overload the machine, each with its context. Empty if they don't.
 
-        Half of the memory stays for the owner's own work, whatever is free at the moment. `now`
-        also looks at what is free, for the moment in which a build starts.
+        Several are counted together, because a server may keep them loaded at the same time. Half
+        of the memory stays for the owner's own work, whatever is free at the moment. `now` also
+        looks at what is free, for the moment in which a build starts.
         """
-        if model.cloud or not model.size or not self.ram:
+        if not self.ram:
             return ""
-        needs = int(model.size * ROOM_TO_WORK) // 2**20
-        card = max((total for _, total, _ in self.gpus), default=0) * 9 // 10
-        most = card + self.ram // 2
-        if needs > most:
+        total = 0
+        for model, context in asked:
+            needs = 0 if model.cloud else model.needs(context)
+            if needs is None:
+                return (
+                    f"the server does not say enough about {model.name} to work out how much "
+                    "memory it needs with its context"
+                )
+            total += needs
+        most, one = self.card + self.ram // 2, len(asked) == 1
+        what = f"{'it needs' if one else 'together they need'} about {total / 1024:.0f} GiB"
+        if total > most:
             return (
-                f"it is too large for this machine: it needs about {needs / 1024:.0f} GiB, and "
-                f"{most / 1024:.0f} GiB is the most that leaves room for your own work"
+                f"{'it is' if one else 'they are'} too large for this machine: {what} with the "
+                f"context, and {most / 1024:.0f} GiB is the most that leaves room for your own work"
             )
-        free = max((free for _, _, free in self.gpus), default=0) * 9 // 10
-        if now and needs > free + self.ram_free - LEFT_FREE:
+        if now and total > self.card_free + self.ram_free - LEFT_FREE:
             return (
-                f"there is not enough free memory for it now: it needs about {needs / 1024:.0f} "
-                "GiB. Close something, or start the build later"
+                f"there is not enough free memory now: {what} with the context. Close something, "
+                "or start the build later"
             )
         return ""
 
@@ -203,6 +241,51 @@ def _post(url: str, body: dict[str, Any], seconds: float) -> object | None:
         return None
 
 
+def _context_memory(info: dict[str, Any]) -> tuple[int, int]:
+    """The bytes that each token of context takes, and those that it takes in any case.
+
+    Each layer keeps a key and a value for every token, in two bytes a number. What a model says of
+    itself makes it less: layers that look back only a short way, or that keep no such list. What
+    we don't know is counted in full, so this is rather too much than too little. (0, 0) if the
+    model does not say enough.
+    """
+    made = info.get("general.architecture")
+
+    def told(name: str) -> Any:
+        return info.get(f"{made}.{name}")
+
+    def whole(value: object) -> TypeGuard[int]:
+        return type(value) is int and value > 0
+
+    layers, heads = told("block_count"), told("attention.head_count")
+    keep = told("attention.head_count_kv")
+    keep = heads if keep is None else keep
+    if not whole(layers):
+        return 0, 0
+    each = keep if isinstance(keep, list) else [keep] * layers
+    if len(each) != layers or any(type(one) is not int or one < 0 for one in each):
+        return 0, 0
+    wide = told("embedding_length")
+    usual = wide // heads if whole(wide) and whole(heads) else None
+    key, value = told("attention.key_length") or usual, told("attention.value_length") or usual
+    if not whole(key) or not whole(value):
+        return 0, 0
+    without, short = told("attention.recurrent_layers"), told("attention.sliding_window_pattern")
+    window = told("attention.sliding_window")
+    per_token = always = 0
+    for n, one in enumerate(each):
+        if isinstance(without, list) and len(without) == layers and without[n] is True:
+            continue  # It keeps a summary of a fixed size, which is small.
+        near = isinstance(short, list) and len(short) == layers and short[n] is True
+        if near and whole(window):
+            sizes = told("attention.key_length_swa") or key, told("attention.value_length_swa")
+            # A round of reading, 2,048 tokens at the most, is kept on top of the window.
+            always += 2 * one * (sizes[0] + (sizes[1] or value)) * (window + 2048)
+        else:
+            per_token += 2 * one * (key + value)
+    return per_token, always
+
+
 def _described(model: Model, seconds: float) -> Model:
     """With what Ollama says about one model. Reading this loads nothing onto the card."""
     said = _post(f"http://{model.address}/api/show", {"model": model.name}, seconds)
@@ -215,8 +298,14 @@ def _described(model: Model, seconds: float) -> Model:
         if key.endswith(".context_length") and type(value) is int
     ]
     can = said.get("capabilities")
+    per_token, always = _context_memory(info) if isinstance(info, dict) else (0, 0)
+    # What the model's own settings ask for. The server's own default is not told by anybody.
+    given = re.search(r"^num_ctx\s+(\d+)\s*$", str(said.get("parameters", "")), re.MULTILINE)
     return replace(
         model,
+        given=int(given[1]) if given else 0,
+        per_token=per_token,
+        always=always,
         context=max(lengths, default=0),
         can=tuple(sorted(str(one) for one in can)) if isinstance(can, list) else (),
     )

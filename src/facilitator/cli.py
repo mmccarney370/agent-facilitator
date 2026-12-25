@@ -175,7 +175,7 @@ def report(found: s.Found, cards: Sequence[s.Scorecard]) -> str:
         fit = found.hardware.fit(model)
         lines.append(
             f"  {model.name}  [{model.where}]{'  ' + fit if fit else ''}"
-            f"{_about(model)}{_usable(s.why_not(model) or found.hardware.too_much(model))}"
+            f"{_about(model)}{_usable(s.why_not(model) or found.hardware.too_much((model, 0)))}"
         )
     if not found.models:
         lines.append("  none found")
@@ -224,7 +224,7 @@ def choose(
         found,
         agents=tuple(a for a in found.agents if not s.why_not(a)),
         models=tuple(
-            m for m in found.models if not s.why_not(m) and not found.hardware.too_much(m)
+            m for m in found.models if not s.why_not(m) and not found.hardware.too_much((m, 0))
         ),
     )
     if not found.agents:
@@ -439,9 +439,16 @@ def chosen(
             raise ValueError(f"{picked.model} for the {role.replace('_', ' ')} runs in the cloud")
     writer = _local(roles["check_writer"].model, models)
     worker = None if paid else _local(str(agent["model"]), models)
-    for one in dict.fromkeys(model for model in (writer, worker) if model):
-        if why := found.hardware.too_much(one, now=True):
-            raise ValueError(f"{one.name} can't be used: {why}.")
+    # The check writer gets the context that it was scored with. The worker gets what the server
+    # gives by itself, because its agent asks for no number.
+    context = roles["check_writer"].serving.context
+    used = [(writer, context)]
+    if worker and worker.key != writer.key:
+        used.append((worker, 0))
+    elif worker and (worker.needs() or 2**60) > (writer.needs(context) or 0):
+        used = [(worker, 0)]
+    if why := found.hardware.too_much(*used, now=True):
+        raise ValueError(f"{' and '.join(one.name for one, _ in used)} can't be used: {why}.")
     if paid:
         if agent["program"] != "claude":
             raise ValueError("a paid model can only be used with claude as the agent")

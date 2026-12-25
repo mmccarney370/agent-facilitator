@@ -17,6 +17,17 @@ from facilitator.core import setup as s
 from facilitator.verify import reviewer, rules, second
 
 GIB = 2**30
+# What the server says about a real model, without what plays no part. Its card use was measured.
+GEMMA = {
+    "general.architecture": "gemma4", "gemma4.block_count": 48,
+    "gemma4.context_length": 262144, "gemma4.embedding_length": 3840,
+    "gemma4.attention.head_count": 16,
+    "gemma4.attention.head_count_kv": [8, 8, 8, 8, 8, 1] * 8,
+    "gemma4.attention.key_length": 512, "gemma4.attention.value_length": 512,
+    "gemma4.attention.key_length_swa": 256, "gemma4.attention.value_length_swa": 256,
+    "gemma4.attention.sliding_window": 1024,
+    "gemma4.attention.sliding_window_pattern": [True, True, True, True, True, False] * 8,
+}  # fmt: skip
 TAGS = {"models": [{"name": "small:9b", "size": 6 * GIB, "digest": "abc123def4567890"}]}
 OPENAI = {"data": [{"id": "served-model"}]}
 
@@ -167,6 +178,7 @@ def test_the_list_says_of_each_entry_whether_a_build_can_use_it(
         found = replace(FOUND, agents=(entry,))
     else:
         found = replace(FOUND, agents=FOUND.agents[:1], models=(entry,))
+    found = replace(found, hardware=s.Hardware((), 0, 0))  # Its memory is another matter.
     text = cli.report(found, [])
     assert ("A build cannot use it" in text) == bool(why)
 
@@ -199,6 +211,11 @@ def test_what_ollama_says_about_a_model_is_shown_and_nothing_is_guessed() -> Non
         assert (model.context, model.made, model.can) == (65536, "Q4_K_M", ("completion", "tools"))
         text = cli.report(replace(FOUND, models=(model,)), [])
         assert "made for up to 65,536 tokens of context; Q4_K_M; can: completion, tools" in text
+    told = {"model_info": GEMMA, "parameters": "temperature    1\nnum_ctx    8192"}
+    for address in serve(TAGS, "/api/tags", posts={"/api/show": told}):
+        (model,) = s.servers([address])[1]
+        assert (model.per_token, model.always) == s._context_memory(GEMMA)
+        assert model.given == 8192 and model.needs() == model.needs(8192)
     for address in serve(TAGS, "/api/tags"):  # A server that does not say.
         (model,) = s.servers([address])[1]
         assert (model.context, model.made, model.can) == (0, "", ())
@@ -212,6 +229,13 @@ def test_the_list_names_the_agents_version_inside_the_container() -> None:
     assert f"Our container runs its own copy ({s.pinned()['claude']})" in text
 
 
+def needing(gib: float, name: str = "m", context: int = 1024) -> s.Model:
+    """A model that takes so much with its longest context, half of it for the context."""
+    half = int(gib * GIB) // 2
+    room = s.TO_WORK * 2**20
+    return s.Model(name, "x", half - room, name, context=context, per_token=half // context)
+
+
 @pytest.mark.parametrize(
     ("size", "fit"),
     [(6, "fits in GPU memory free now"), (10, "fits in GPU memory once it is free"),
@@ -219,38 +243,86 @@ def test_the_list_names_the_agents_version_inside_the_container() -> None:
 )  # fmt: skip
 def test_the_fit_is_judged_from_memory(size: int, fit: str) -> None:
     hardware = s.Hardware((("GPU", 12 * 1024, 8 * 1024),), 64 * 1024, 40 * 1024)
-    assert hardware.fit(s.Model("m", "x", size * GIB)) == fit
+    assert hardware.fit(needing(size)) == fit
+    assert "nobody can tell" in hardware.fit(s.Model("m", "x", size * GIB))
+
+
+def test_the_context_is_counted_as_it_was_measured_on_a_real_card() -> None:
+    per_token, always = s._context_memory(GEMMA)
+    size = int(7.47 * GIB)
+    model = s.Model("gemma", "x", size, context=262144, per_token=per_token, always=always)
+    needs = model.needs(65536)
+    assert needs is not None and 9704 <= needs <= 9704 * 1.1  # Rather too much than too little.
+    longest = model.needs()
+    assert longest == model.needs(262144) == model.needs(10**7)
+    assert longest is not None and longest - needs == 3 * 1024  # Four times the context.
+    assert replace(model, given=65536).needs() == needs
+
+
+def test_what_a_model_does_not_say_makes_it_larger_or_unknown_but_never_smaller() -> None:
+    known = s._context_memory(GEMMA)[0]
+    for gone in ("sliding_window", "sliding_window_pattern"):
+        less = {k: v for k, v in GEMMA.items() if k != f"gemma4.attention.{gone}"}
+        assert s._context_memory(less)[0] > known
+    for gone in ("general.architecture", "gemma4.block_count"):
+        assert s._context_memory({k: v for k, v in GEMMA.items() if k != gone}) == (0, 0)
+    for key, wrong in (("block_count", "48"), ("block_count", 47), ("attention.key_length", "x")):
+        assert s._context_memory(GEMMA | {f"gemma4.{key}": wrong}) == (0, 0)
+    plain = {
+        "general.architecture": "a", "a.block_count": 2, "a.embedding_length": 64,
+        "a.attention.head_count": 4,
+    }  # fmt: skip
+    assert s._context_memory(plain) == (2 * 2 * 4 * (16 + 16), 0)
+    mixed = plain | {"a.attention.recurrent_layers": [True, False]}
+    assert s._context_memory(mixed) == (2 * 4 * (16 + 16), 0)
+    assert s._context_memory({k: v for k, v in plain.items() if "head" not in k}) == (0, 0)
 
 
 @pytest.mark.parametrize(
     ("size", "free", "ever", "now"),
     [
-        (9, 40, "", ""), (33, 40, "", ""),  # On the card, and partly in memory.
-        (38, 60, "too large for this machine", "too large for this machine"),
-        (33, 25, "", "not enough free memory"),  # The owner's own work needs it at the moment.
-        (0, 1, "", ""),  # The server does not say how large it is.
+        (9, 40, "", ""), (40, 60, "", ""),  # On the card, and partly in memory.
+        (44, 60, "too large for this machine", "too large for this machine"),
+        (40, 25, "", "not enough free memory"),  # The owner's own work needs it at the moment.
     ],
 )  # fmt: skip
-def test_a_model_may_not_overload_the_machine(size: int, free: int, ever: str, now: str) -> None:
+def test_models_may_not_overload_the_machine(size: int, free: int, ever: str, now: str) -> None:
     hardware = s.Hardware((("GPU", 12 * 1024, 11 * 1024),), 64 * 1024, free * 1024)
-    model = s.Model("m", "x", size * GIB)
-    for said, why in ((hardware.too_much(model), ever), (hardware.too_much(model, now=True), now)):
-        assert why in said if why else not said
-    assert not s.Hardware((), 0, 0).too_much(model)  # Nothing is known, so nothing is claimed.
+    pair = (needing(size / 2, "a"), 0), (needing(size / 2, "b"), 0)
+    for asked in (((needing(size), 0),), pair):  # Two that are loaded together count together.
+        said = hardware.too_much(*asked), hardware.too_much(*asked, now=True)
+        for heard, why in zip(said, (ever, now), strict=True):
+            assert why in heard if why else not heard
+    assert not s.Hardware((), 0, 0).too_much(*pair)  # Nothing is known, so nothing is claimed.
+
+
+def test_a_longer_context_can_be_too_much() -> None:
+    hardware = s.Hardware((("GPU", 12 * 1024, 11 * 1024),), 64 * 1024, 60 * 1024)
+    model = needing(60, context=2**20)
+    assert "too large" in hardware.too_much((model, 0))
+    assert not hardware.too_much((model, 2**16))
 
 
 def test_setup_does_not_offer_a_model_that_would_overload_the_machine(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    huge = replace(FOUND.models[0], name="huge:95b", digest="other", size=50 * GIB)
+    small, huge, silent = (
+        replace(one, name=name, address="127.0.0.1:11434", api="ollama")
+        for one, name in (
+            (needing(8), "small:9b"), (needing(60), "huge:95b"),
+            (replace(needing(8), per_token=0), "silent:9b"),
+        )
+    )  # fmt: skip
     found = replace(
-        FOUND, models=(FOUND.models[0], huge),
+        FOUND, models=(small, huge, silent),
         hardware=s.Hardware((("GPU", 12 * 1024, 12 * 1024),), 64 * 1024, 60 * 1024),
     )  # fmt: skip
     listed = " ".join(cli.report(found, []).split())
-    assert "A build cannot use it: it is too large for this machine: it needs about" in listed
+    assert "A build cannot use it: it is too large for this machine: it needs about 60" in listed
+    assert "A build cannot use it: the server does not say enough about silent:9b" in listed
     cli.choose(found, [], answers("1", "1", "1", "1"), allow_cloud=False)
-    assert "huge:95b" not in capsys.readouterr().out
+    offered = capsys.readouterr().out
+    assert "small:9b" in offered and "huge:95b" not in offered and "silent:9b" not in offered
 
 
 HERE = "machine-1"
@@ -401,8 +473,25 @@ FOUND = s.Found(
         s.Agent("qwen", "Qwen Code", "/bin/qwen", "1"),
     ),
     (
-        s.Model("small:9b", "Ollama", 6 * GIB, "abc123def4567890", address=HOME, api="ollama"),
-        s.Model("big:30b", "Ollama", 20 * GIB, address=HOME, api="ollama"),
+        s.Model(
+            "small:9b",
+            "Ollama",
+            6 * GIB,
+            "abc123def4567890",
+            address=HOME,
+            api="ollama",
+            given=2**15,
+            per_token=2**15,
+        ),
+        s.Model(
+            "big:30b",
+            "Ollama",
+            20 * GIB,
+            address=HOME,
+            api="ollama",
+            given=2**15,
+            per_token=2**15,
+        ),
     ),
     s.Hardware((("GPU", 12 * 1024, 12 * 1024),), 64 * 1024, 40 * 1024),
 )
@@ -546,9 +635,8 @@ def test_a_chosen_model_must_answer(generate: str, api: Literal["ollama", "opena
 def test_nothing_is_saved_when_a_chosen_model_does_not_answer(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, generate: str
 ) -> None:
-    found = s.Found(
-        FOUND.agents, (s.Model("missing", "x", address=generate, api="ollama"),), FOUND.hardware
-    )
+    silent = replace(FOUND.models[0], name="missing", address=generate)
+    found = s.Found(FOUND.agents, (silent,), FOUND.hardware)
     monkeypatch.setattr(s, "find", lambda **kw: found)
     monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
     assert cli.main(["setup", str(tmp_path)]) == 1
