@@ -18,9 +18,22 @@ _since: float | None = None  # When the pause that is on began.
 _count = 0  # How many pauses have begun.
 
 
+_excused = 0  # How many requests failed for a reason outside the agent's work.
+
+
 def count() -> int:
-    """How many pauses have begun so far. Two readings that differ had a pause between them."""
-    return _count
+    """How many pauses have begun so far, and how many requests were excused.
+
+    Two readings that differ had something between them that is not the agent's failure.
+    """
+    return _count + _excused
+
+
+def excuse() -> None:
+    """A request of the agent failed for a reason that is not its own, such as a model server
+    whose reply could not be read. The turn that this breaks is asked again and not counted."""
+    global _excused
+    _excused += 1
 
 
 def now() -> float:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
@@ -70,6 +71,15 @@ async def cloud_off(base_url: str) -> bool | None:
 
 # A key of a reply, and never a part of what a model wrote: inside a text the quotes are escaped.
 _LONGEST = 64 * 2**20  # Bytes of a reply that are held back to be read.
+_LINE = 600.0  # Seconds that a line of a stream may take to get whole.
+_WHOLE = 1800.0  # Seconds that a reply which is not streamed may take.
+
+
+class Unreadable(str):
+    """Why a reply was given up: too long or too slow to be read. It says nothing about where
+    the model runs, so it closes nothing and is nobody's failure."""
+
+    __slots__ = ()
 
 
 def _says(reply: object) -> str:
@@ -112,8 +122,17 @@ class Replies:
     elsewhere reaches the agent.
     """
 
-    def __init__(self, streamed: bool) -> None:
+    def __init__(
+        self,
+        streamed: bool,
+        longest: int | None = None,
+        seconds: float | None = None,
+        now: Callable[[], float] = time.monotonic,
+    ) -> None:
         self.streamed, self._held = streamed, b""
+        self.longest, self._now = _LONGEST if longest is None else longest, now
+        self.seconds = seconds if seconds is not None else (_LINE if streamed else _WHOLE)
+        self._since = now()  # Since when the part that is held back has been waited for.
 
     @staticmethod
     def whole(raw: bytes) -> str:
@@ -126,14 +145,17 @@ class Replies:
     def take(self, chunk: bytes) -> tuple[str, bytes]:
         """The next piece. Gives why the reply must stop, and what may be passed on now."""
         self._held += chunk
-        if len(self._held) > _LONGEST:
-            return "a reply was too long to be read", b""
+        if len(self._held) > self.longest:
+            return Unreadable("a reply was too long to be read"), b""
+        if self._now() - self._since > self.seconds:
+            return Unreadable("a reply took too long to be read"), b""
         if not self.streamed:
             return "", b""
         done, _, self._held = self._held.rpartition(b"\n")
         if not done:
             return "", b""
         done += b"\n"
+        self._since = self._now()
         return next(filter(None, map(_line_says, done.splitlines())), ""), done
 
     def end(self) -> tuple[str, bytes]:

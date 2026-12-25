@@ -15,7 +15,7 @@ from aiohttp import web
 from pydantic import SecretStr
 from test_build import PLAN, chosen, planned
 
-from facilitator import cli
+from facilitator import cli, pause
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
 from facilitator.core import build as b
 from facilitator.core import modes, setup
@@ -24,7 +24,7 @@ from facilitator.core.coordinator import Ended
 from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, OPENAI, CredentialProxy
 from facilitator.workspace.exact import Refused
 from facilitator.workspace.spending import PRICES, Spending
-from facilitator.workspace.whereabouts import Replies, cloud_off, still
+from facilitator.workspace.whereabouts import Replies, Unreadable, cloud_off, still
 
 KEY = "sk-ant-api03-" + "pretend" * 5
 PAID = next(iter(PRICES))
@@ -583,5 +583,69 @@ async def test_what_the_server_itself_sets_still_cuts_the_reply_off(
             async with agent.post("/v1/messages", data=body) as answer:
                 assert answer.status == 403
         assert proxy.closed and Replies.whole(reply)
+    finally:
+        await proxy.close()
+
+
+# --- A reply that never ends, never breaks a line or grows very large. ---
+
+
+def test_a_held_back_reply_has_a_limit_on_size_and_on_time() -> None:
+    clock = [0.0]
+    stream = Replies(streamed=True, longest=100, seconds=600, now=lambda: clock[0])
+    assert stream.take(b"data: {}\n" * 5) == (
+        "",
+        b"data: {}\n" * 5,
+    )  # Lines pass.
+    why, passed = stream.take(b"x" * 101)  # No line break, and it grows.
+    assert isinstance(why, Unreadable) and "too long" in why and passed == b""
+    slow = Replies(streamed=True, seconds=600, now=lambda: clock[0])
+    assert slow.take(b"data: {") == ("", b"")
+    clock[0] = 599
+    assert slow.take(b'"a": 1') == ("", b"")
+    clock[0] = 601  # Ten minutes, and the line is still not whole.
+    why, _ = slow.take(b",")
+    assert isinstance(why, Unreadable) and "took too long" in why
+    lines = Replies(streamed=True, seconds=600, now=lambda: clock[0])
+    for clock[0] in (700, 1200, 1700, 2200):  # A long stream is fine: each line is in time.
+        assert lines.take(b"data: {}\n") == ("", b"data: {}\n")
+    whole = Replies(streamed=False, now=lambda: clock[0])
+    assert whole.take(b"{") == ("", b"")
+    clock[0] += 1801  # A reply that is not streamed and never ends.
+    assert isinstance(whole.take(b" ")[0], Unreadable)
+    # A reply that shows a model elsewhere is no such thing: that one closes the proxy.
+    assert not isinstance(Replies.whole(b'{"remote_host": "h"}'), Unreadable)
+
+
+async def test_an_unreadable_reply_closes_nothing_and_three_in_a_row_end_the_build(
+    ollama: Ollama, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("facilitator.workspace.whereabouts._LONGEST", 1000)
+    proxy, told = free(ollama.url), list[str]()
+    proxy.unreadable = told.append
+    good = b'data: {"message": {"model": "here:9b"}}\n\n'
+    ollama.kind = "text/event-stream"
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+
+            async def ask(reply: bytes) -> bytes:
+                ollama.reply = reply
+                async with agent.post("/v1/messages", data=body) as answer:
+                    assert answer.status == 200
+                    return await asyncio.wait_for(answer.read(), 5)
+
+            before = pause.count()
+            for _ in range(2):
+                with pytest.raises(aiohttp.ClientError):  # The agent sees a broken reply.
+                    await ask(b"x" * 5000)  # Very large, and never a line break.
+            assert not proxy.closed and pause.count() == before + 2 and not told  # Excused.
+            assert await ask(good) == good  # The proxy is still open, and the count starts again.
+            for _ in range(3):
+                with pytest.raises(aiohttp.ClientError):
+                    await ask(b"x" * 5000)
+            assert len(told) == 1 and "could not be read" in told[0]  # Said once.
+            assert not proxy.closed
     finally:
         await proxy.close()

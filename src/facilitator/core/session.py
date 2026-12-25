@@ -307,8 +307,9 @@ def _choose(
 
 
 _LOST_TO_A_PAUSE = (
-    "Your last request did not get through, because the computer was needed for other work for a "
-    "while. Nothing is wrong, and nothing of yours was lost. Go on where you were."
+    "Your last request did not get through, for a reason outside your work: the computer was "
+    "needed for other work for a while, or the model's reply could not be read. Nothing is wrong, "
+    "and nothing of yours was lost. Go on where you were."
 )
 
 

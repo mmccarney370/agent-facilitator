@@ -156,24 +156,25 @@ async def test_streams_without_buffering(client: aiohttp.ClientSession, backend:
         first = await asyncio.wait_for(reply.content.readany(), 5)
         assert first == b"first;\n"  # The backend has not been allowed to finish yet.
         backend.release.set()
-        assert await reply.content.read() == b"second"
+        assert await asyncio.wait_for(reply.content.read(), 5) == b"second"
 
 
 async def test_a_broken_stream_is_not_passed_off_as_complete(
     client: aiohttp.ClientSession, backend: Backend
 ) -> None:
     async with client.post("/v1/messages?mode=broken") as reply:
-        assert await reply.content.readany() == b"first;\n"
+        # With a time limit: a proxy that holds the first line back must fail here, and not hang.
+        assert await asyncio.wait_for(reply.content.readany(), 5) == b"first;\n"
         backend.release.set()
         with pytest.raises(aiohttp.ClientError):
-            await reply.content.read()
+            await asyncio.wait_for(reply.content.read(), 5)
 
 
 async def test_closes_promptly_with_a_stream_open(
     client: aiohttp.ClientSession, proxy: CredentialProxy
 ) -> None:
     async with client.post("/v1/messages?mode=stream") as reply:
-        await reply.content.readany()
+        await asyncio.wait_for(reply.content.readany(), 5)
         await asyncio.wait_for(proxy.close(), 5)
 
 

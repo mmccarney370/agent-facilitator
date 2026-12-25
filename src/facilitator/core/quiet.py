@@ -46,6 +46,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+GRAPHICS = 20  # Percent of the card. A program that draws counts from this much use on.
+
 
 @dataclass(frozen=True)
 class Rules:
@@ -59,6 +61,9 @@ class Rules:
     every: float = 15  # Seconds between two looks.
     soon: float = 10  # Minutes. A run that is stopped sooner than this was stopped "soon".
     in_a_row: int = 3  # So many of those in a row end the build.
+    # Percent of the card from which a program that draws counts as other work. Not yet measured
+    # against a real game. `facilitator start --quiet-card-percent` sets it.
+    graphics: int = GRAPHICS
 
     def looks(self, minutes: float) -> int:
         return max(1, round(minutes * 60 / self.every))
@@ -83,15 +88,13 @@ def slept() -> float:
     return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
 
 
-GRAPHICS = 20  # Percent of the card. A program that only draws counts from this much use on.
-
-
 def really_using(table: str, graphics: int = GRAPHICS) -> set[int]:
     """The programs in the table of `nvidia-smi pmon` that really use the card.
 
-    A program that computes on it counts as soon as it is there: it holds memory that we need.
-    A program that only draws, such as a game, counts only while it keeps the card busy. So the
-    desktop itself, which is always there and nearly idle, causes no pause.
+    A program that only computes on it counts as soon as it is there: it holds memory that we
+    need. A program that draws, such as a game, counts only while it keeps the card busy. So
+    does one that draws and computes, as a browser or another desktop program can: it is always
+    there, and it would keep a build waiting for ever. The desktop itself causes no pause.
     """
     found = set()
     for line in table.splitlines():
@@ -99,7 +102,7 @@ def really_using(table: str, graphics: int = GRAPHICS) -> set[int]:
         if line.startswith("#") or len(fields) < 4 or not fields[1].isdigit():
             continue
         kind, busy = fields[2], fields[3]
-        if "C" in kind or (busy.isdigit() and int(busy) >= graphics):
+        if kind == "C" or (busy.isdigit() and int(busy) >= graphics):
             found.add(int(fields[1]))
     return found
 
@@ -117,7 +120,7 @@ def _nvidia(*args: str) -> str | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def on_the_card() -> set[int] | None:
+def on_the_card(graphics: int = GRAPHICS) -> set[int] | None:
     """The programs that really use a graphics card. None if that cannot be asked.
 
     Programs that draw are asked for as well as those that compute: a game is one of the first,
@@ -127,7 +130,7 @@ def on_the_card() -> set[int] | None:
         return set()  # No card of a kind that we can ask, so there is nothing to give back.
     table = _nvidia("pmon", "-c", "1")
     if table is not None:
-        return really_using(table)
+        return really_using(table, graphics)
     listed = _nvidia("--query-compute-apps=pid", "--format=csv,noheader")  # Older drivers.
     return None if listed is None else {int(one) for one in listed.split() if one.isdigit()}
 
@@ -287,13 +290,18 @@ class Machine:
     own: Callable[[], float] = lambda: 0.0
 
 
-def for_servers(addresses: Iterable[str], asking: Callable[[], bool] = lambda: True) -> Machine:
+def for_servers(
+    addresses: Iterable[str],
+    asking: Callable[[], bool] = lambda: True,
+    graphics: int = GRAPHICS,
+) -> Machine:
     """This machine, with the model servers at these addresses counted as our own.
 
     `asking` says whether one of our own requests is with a model now.
     """
     ports = sorted({int(one.rsplit(":", 1)[1]) for one in addresses})
     return Machine(
+        card=lambda: on_the_card(graphics),
         ours=lambda: our_servers(ports),
         own=Own(ports, asking).look,
     )

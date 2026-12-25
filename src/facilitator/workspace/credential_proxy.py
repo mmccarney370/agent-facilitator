@@ -23,9 +23,10 @@ from aiohttp import web
 from pydantic import SecretStr
 from yarl import URL
 
+from facilitator import pause
 from facilitator.workspace.exact import Refused, read
 from facilitator.workspace.spending import Later, Reply, Spending, TooMuch
-from facilitator.workspace.whereabouts import LOOPBACK, Replies, elsewhere, streamed
+from facilitator.workspace.whereabouts import LOOPBACK, Replies, Unreadable, elsewhere, streamed
 
 _log = logging.getLogger(__name__)
 
@@ -112,6 +113,9 @@ class CredentialProxy:
     paused_for: Callable[[], float] | None = None
     grace: float = 180
     active: int = field(default=0, init=False)  # Requests that are with the model now.
+    # Replies in a row that were too long or too slow to be read, and whom to tell after three.
+    unread: int = field(default=0, init=False)
+    unreadable: Callable[[str], None] | None = field(default=None, init=False)
     closed: str = field(default="", init=False)  # Why nothing goes out any more.
     _checked: float = field(default=0.0, init=False, repr=False)
     _checking: asyncio.Lock = field(default_factory=asyncio.Lock, init=False, repr=False)
@@ -193,8 +197,19 @@ class CredentialProxy:
     def _cut_off(
         self, request: web.Request, response: web.StreamResponse, why: str
     ) -> web.StreamResponse:
-        """What was held back does not reach the agent, and nothing more goes to that server."""
-        self.closed = why
+        """What was held back does not reach the agent, and nothing more goes to that server.
+
+        A reply that was only too long or too slow to be read closes nothing. The agent sees a
+        broken reply and asks again, and that is excused. Three of them in a row end the build
+        with that reason, which is the server's and not the agent's.
+        """
+        if isinstance(why, Unreadable):
+            pause.excuse()
+            self.unread += 1
+            if self.unread >= 3 and self.unreadable is not None:
+                self.unreadable(f"the model server's replies could not be read: {why}, 3 times")
+        else:
+            self.closed = why
         _log.warning("a reply was cut off: %s", why)
         if request.transport is not None:
             request.transport.abort()
@@ -304,6 +319,7 @@ class CredentialProxy:
                         return self._cut_off(request, response, far)
                     if rest:
                         await response.write(rest)
+                    self.unread = 0  # One that could be read. Only those in a row count.
                 if paid is not None:
                     paid.done(reply.status)
                 await response.write_eof()

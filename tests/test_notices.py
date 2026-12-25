@@ -145,7 +145,7 @@ async def test_no_notice_if_the_owner_turned_them_off_or_stopped_it(
 def test_the_flag_reaches_the_run(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[bool] = []
 
-    async def start(build: b.Build, where: Path, *, notify: bool = True, watch: Any = None) -> int:
+    async def start(build: b.Build, where: Path, *, notify: bool = True, **_: Any) -> int:
         seen.append(notify)
         return 0
 

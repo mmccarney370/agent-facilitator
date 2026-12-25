@@ -196,8 +196,11 @@ PMON = """# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    
 
 def test_a_game_counts_and_the_desktop_does_not() -> None:
     """The list of programs that compute leaves a game out. The table of all programs has it."""
-    assert quiet.really_using(PMON) == {7002, 321234, 8003}
-    assert quiet.really_using(PMON, graphics=2) == {6001, 7002, 321234, 8003}
+    # 8003 draws and computes, as a browser can, and is idle: it counts as little as the desktop.
+    assert quiet.really_using(PMON) == {7002, 321234}
+    assert quiet.really_using(PMON, graphics=2) == {6001, 7002, 321234}  # The limit is a setting.
+    assert quiet.really_using(PMON.replace("C+G      0", "C+G     35")) == {7002, 321234, 8003}
+    assert quiet.Rules().graphics == quiet.GRAPHICS == 20
     assert quiet.really_using("") == set()
     made = Made()
     watch = made.watch()
@@ -643,6 +646,23 @@ async def test_a_turn_that_a_pause_broke_is_asked_again_and_is_not_the_agents_fa
         "s", "build the step", lambda call: "allow", limits, lambda: False,
     )  # fmt: skip
     assert turn.ended.reason == "error" and len(heard) == 2
+    # A reply of the model server that could not be read is excused in the same way.
+    heard.clear()
+
+    class Unread(GivesUp):
+        async def prompt(self, session: str, text: str) -> AsyncIterator[Any]:
+            heard.append(text)
+            if len(heard) == 1:
+                pause.excuse()
+                yield TurnEnded(reason="error")
+            else:
+                yield TurnEnded(reason="finished")
+
+    turn = await session_module._unpaused(
+        Unread(),  # type: ignore[arg-type]
+        "s", "build the step", lambda call: "allow", limits, lambda: False,
+    )  # fmt: skip
+    assert turn.ended.reason == "finished" and "could not be read" in heard[1]
 
 
 async def test_a_command_of_the_agent_is_frozen_some_time_into_a_pause_and_goes_on_after() -> None:

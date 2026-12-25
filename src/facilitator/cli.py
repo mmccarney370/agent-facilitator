@@ -553,6 +553,7 @@ async def _start(
     *,
     notify: bool = True,
     watch: quiet.Watch | bool | None = None,
+    card_percent: int = quiet.GRAPHICS,
 ) -> int:
     money = p.paid(build.folder)
     agent, roles, writer, worker = chosen(project, paid=money is not None)
@@ -580,7 +581,8 @@ async def _start(
 
     if watch is True:  # The real machine. Its own work is told apart from other work.
         used = {one.address for one in (writer, worker) if one is not None}
-        watch = quiet.Watch(machine=quiet.for_servers(used, asking))
+        rules = quiet.Rules(graphics=card_percent)
+        watch = quiet.Watch(rules, quiet.for_servers(used, asking, card_percent))
     ours = {(one.address, one.name) for one in (writer, worker) if one is not None}
     loaded = [quiet.Loaded(address, name) for address, name in sorted(ours)] if watch else []
     for one in loaded:
@@ -631,6 +633,8 @@ async def _start(
             )  # fmt: skip
         async with started as (adapter, proxy):
             proxies.append(proxy)
+            if proxy is not None:
+                proxy.unreadable = halt  # The server's fault ends the build, and not the agent's.
             still = asyncio.create_task(_held_still(adapter, gate)) if gate else None
             try:
                 yield adapter
@@ -904,7 +908,15 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
         )
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
-    return asyncio.run(_start(build, project, notify=not args.no_notices, watch=bool(args.quiet)))
+    return asyncio.run(
+        _start(
+            build,
+            project,
+            notify=not args.no_notices,
+            watch=bool(args.quiet),
+            card_percent=args.quiet_card_percent,
+        )
+    )
 
 
 def stop(args: argparse.Namespace) -> int:
@@ -987,6 +999,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "--quiet",
                 action="store_true",
                 help="experimental: pause while somebody else needs this computer, then go on",
+            )
+            more.add_argument(
+                "--quiet-card-percent",
+                type=int,
+                default=quiet.GRAPHICS,
+                metavar="PERCENT",
+                help="with --quiet: how busy a program that draws must keep the graphics card "
+                f"to count as other work. Default {quiet.GRAPHICS}",
             )
             more.add_argument(
                 "--no-reminders-between", metavar="FROM-TO",
