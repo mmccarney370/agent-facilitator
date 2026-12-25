@@ -1,6 +1,6 @@
 # CUT-OFF-LOST: a normal time limit looked like a server fault
 
-**Report ID:** CUT-OFF-LOST · **Date:** 2026-12-25 · **Status:** open, found while the sealed tries run
+**Report ID:** CUT-OFF-LOST · **Date:** 2026-12-25 · **Status:** open. The count is corrected, the script is not
 **Found:** in the count of the sealed tries, which showed five thrown out instead of four.
 
 ## Problem
@@ -19,15 +19,15 @@ Nobody has opened the task. We looked at counts, times and the kind of error, an
 
 None yet. The script that runs the sealed tries stays as it is until they have ended. Afterwards: an agent that has left is not a fault of the server.
 
-**The first try counts.** The owner decided it on 25 December 2026, before anything was graded, by the published rules: it reached the time limit, and none of the reasons for throwing out a try applies. The second is kept as "not counted". [`counts.py`](../../experiments/2026-12-22-sealed-set/counts.py) swaps them after the last try.
+**The first try counts.** The owner decided it on 25 December 2026, before anything was graded, by the published rules: it reached the time limit, and none of the reasons for throwing out a try applies. The second is kept as "not counted". [`counts.py`](../../experiments/2026-12-22-sealed-set/counts.py) swapped them at 13:32, after the last try and before any grade.
 
 We had proposed the first one too, but we already knew that it had changed no file. By the rules, such a try gives no piece of work. A proposal made with that knowledge must not decide, so the rule does.
 
 ## Verification
 
 - A small server with a client that leaves in the middle of a reply gives the same error.
-- Among the 762 kept tries, none has this error. So as far as the records show, it happened once.
-- Not proven: the same error could also come from the side of the model server. The try's 300 seconds and its cut-off speak against that.
+- None of the other 839 counted tries has this error. So as far as the records show, it happened once.
+- The model server's own log, read after the last try: it was answering. The reply began without an error, ran for 4 minutes 50 seconds and ended in the same second as the try's five minutes. Before that we had written "not proven", because the error could also have come from the server's side.
 
 ## Lesson
 

@@ -370,6 +370,24 @@ the script took that for a fault of the server ([report](../../docs/incidents/CU
 | 11, second | 24 December, 23:25 | The same |
 | 14, first | 25 December, 08:01 | The same |
 
+**All tries have ended: 25 December 2026, 13:31. These are the counts before any grade.** The two tries above were swapped at 13:32.
+
+| | Qwen | Gemma | Both |
+|---|---|---|---|
+| Planned, done and counted | 420 | 420 | 840 |
+| Ended by themselves | 301 | 365 | 666 |
+| Cut off by the time limit | 118 | 55 | 173 |
+| Broke off with an error, counted | 1 | 0 | 1 |
+| Thrown out by the rules, and done again | 0 | 4 | 4 |
+| Second tries, not counted | 0 | 1 | 1 |
+| Changed no file, so no piece of work | 0 | 103 | 103 |
+
+- **The last line:** 73 of Gemma's 103 ended by themselves and 30 were cut off. Only 7 of the 103 had met an error of the server at all. So 737 tries have something to grade.
+- **Complete:** 140 tasks, 2 agents and 3 tries each, and none is there twice.
+- **The verifier is still frozen:** the same fingerprint, and all 18 files as listed in `setup.json`.
+- **Nobody opened a task, as far as records show.** We searched the 509 records of all Claude sessions on this computer for 814 lines that stand in one task only, and found none. Two control phrases were found. This can't see what a person opens.
+- **A sentence of the rules that we first left out:** "A server that crashed, ran out of memory or did not answer is our fault as before, and the try is done again." It doesn't apply to the first try of batch 14. The server's log shows that it was answering: that reply began without an error, ran for 4 minutes 50 seconds, and ended in the same second as the try's five minutes.
+
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
 ### What is in it
