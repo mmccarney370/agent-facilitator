@@ -1,0 +1,150 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a small program for when a group of friends goes away together.
+   2  We write down who paid for what, and at the end it tells us who has to pay whom.
+   3  Usually everybody shares a cost equally, but sometimes somebody is left out, like the
+      one who doesn't drink when we buy wine.
+   4  Now and then we get an amount wrong and have to correct it or delete the whole thing.
+   5  If somebody joins later, they shouldn't pay for what came before.
+   6  On some trips we pay in two currencies, and we agree on one rate for the whole trip.
+   7  There should be as few payments as possible at the end.
+   8  I want to use it in the terminal on my laptop, and I don't want to install anything
+      except Python.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. Not said yet
+
+   You wrote (8): "I want to use it in the terminal on my laptop, and I don't want to
+                  install anything except Python."
+
+   Since you want to use the terminal, how would you like the program to remember your
+   information between different uses?
+
+     a) It should save a file automatically (e.g., a text file on your laptop).
+     b) You will type everything in every time and it won't save anything.
+
+   We suggest a. This addresses how the trip information is saved between separate runs of
+   the program.
+
+2. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   Can more than one person pay for a single item at the same time?
+
+     a) No, only one person can pay for an item at a time.
+     b) Yes, multiple people can pay for one item (e.g., Alice and Bob both paid 50 for a
+        hotel).
+
+   We suggest b. This clarifies if the program needs to handle split payments from the
+   person paying.
+
+3. Not said yet
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   When a new person joins later, should the program automatically exclude them from all
+   expenses that were already recorded?
+
+     a) No, the user will manually choose which old expenses to include them in.
+     b) Yes, they should be automatically excluded from past expenses.
+
+   We suggest b. This ensures that new participants are not held responsible for expenses
+   incurred before their arrival.
+   ! Promised by b, so we test it: New participants will never be charged for expenses that
+     occurred before they joined the trip. The test: If a $100 expense is logged before
+     'Charlie' is added to the list, Charlie's balance for that specific expense must be $0.
+
+4. Not said yet
+
+   You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
+                  out, like the one who doesn't drink when we buy wine."
+
+   When a cost is shared, does it always have to be divided equally among the people who are
+   included?
+
+     a) No, I want to be able to specify different shares for each person (e.g., Alice pays
+        70% and Bob pays 30%).
+     b) Yes, it is always split equally among the included people.
+
+   We suggest a. This clarifies if the program needs to support custom percentages or just
+   the 'included/excluded' logic already discussed.
+
+5. Not said yet
+
+   How would you like to enter the names of the people in your group?
+
+     a) Type all names at once (e.g., "Alice, Bob, Charlie").
+     b) Add names one by one as you go.
+
+   We suggest b. This allows the program to automatically track when a person joins, which
+   is necessary to fulfill the requirement of automatically excluding late joiners from
+   earlier expenses.
+
+6. Not said yet
+
+   You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
+                  out, like the one who doesn't drink when we buy wine."
+
+   How should you indicate who is excluded from a specific expense?
+
+     a) Specify who is excluded (e.g., "Charlie is not included in the wine cost").
+     b) Specify who is included (e.g., "Only Alice and Bob paid for wine").
+
+   We suggest b. This determines whether the way it works subtracts excluded people or only
+   includes specific ones.
+
+7. Not said yet
+
+   You wrote (4): "Now and then we get an amount wrong and have to correct it or delete the
+                  whole thing."
+
+   When you make a mistake, do you want to be able to change a specific entry or just clear
+   the whole list?
+
+     a) Clear the whole list and start over.
+     b) Edit a specific entry (e.g., change 50 to 60 for a meal).
+
+   We suggest b. This determines if the program needs a way to identify and update specific
+   entries.
+
+8. Not said yet
+
+   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
+                  whole trip."
+
+   When you start the trip, how would you like to provide the exchange rate for the two
+   currencies?
+
+     a) Type it in every time you enter an expense in a different currency.
+     b) Type it in once at the beginning (e.g., 1 Euro = 1.1 Dollars).
+
+   We suggest b. This determines if the exchange rate is a global setting or a per-entry
+   input.
+
+WHAT WE DID NOT ASK
+
+  - We looked for sentences that contradict each other and found none.
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: How should you indicate who is excluded from a
+    specific expense? / When a cost is shared, does it always have to be divided equally
+    among the people who are included? The reason: If the user can specify custom
+    percentages for every person, then a separate mechanism to define who is included or
+    excluded becomes redundant.
+  - No room for: To minimize payments, should the program find the fewest number of payments
+    to settle everyone's debts? We would take: Yes, find the fewest number of payments
+    (e.g., Bob pays Alice and Charlie). You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: When a cost cannot be divided evenly among people, how should the program
+    handle the remaining cents? We would take: Round to the nearest cent (e.g., 10.00
+    divided by 3 becomes 3.33 for two people and 3.34 for one). You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: Since you use two currencies, which one should the program use to show the
+    final 'who owes whom' amounts? We would take: I will specify which currency is the main
+    one for the final results. You will see it again in the charter, marked as our
+    suggestion.
+  - The model gave no usable reply, so we did not look for: words that can mean two things.

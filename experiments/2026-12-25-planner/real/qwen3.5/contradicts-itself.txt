@@ -1,0 +1,182 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a diary that runs on my laptop.
+      ! THE TOOL CAN'T BUILD THIS YET: it needs a window of its own on the screen. Today it
+        only builds Python programs that run in the terminal of one computer, without the
+        internet.
+   2  Nobody else should ever be able to read it, not even somebody who steals the laptop.
+      ! THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python. Today
+        it only builds Python programs that run in the terminal of one computer, without the
+        internet.
+   3  I don't want a password, because I always forget them.
+      ! THE TOOL CAN'T BUILD THIS YET: it needs a camera, a printer or another device. Today
+        it only builds Python programs that run in the terminal of one computer, without the
+        internet.
+   4  What I have written must never be changed afterwards.
+      ! THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python. Today
+        it only builds Python programs that run in the terminal of one computer, without the
+        internet.
+   5  I make a lot of typing mistakes, so I want to be able to fix old entries.
+
+5 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. Not said yet
+
+   You wrote (1): "I want a diary that runs on my laptop."
+
+   Where would you like this program to store your written words?
+
+     a) Inside a web service connected to internet and other computers.
+     b) On my laptop hard drive without going online.
+     c) Printed on paper sheets I keep in a folder at home.
+
+   We suggest b. Storing it locally matches your request for it to run here only.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs the internet while it runs; c needs a camera, a
+     printer or another device. Today it only builds Python programs that run in the
+     terminal of one computer, without the internet.
+   ! Promised by a, so we test it: Your notes live on a remote server connected to the
+     internet. The test: Check if you can access your data from another computer without
+     your laptop.
+   ! Promised by b, so we test it: Your notes live on the hard drive of your specific laptop
+     without an internet connection. The test: Shut off your laptop's wifi and verify you
+     can still open your notes.
+   ! Promised by b, so we test it: If you store locally, the program runs entirely on your
+     computer without online calls. The test: Disconnect internet and try to save a new
+     note; check for offline indicators.
+   ! Promised by c, so we test it: Your data exists as physical sheets of paper stored in a
+     folder at home. The test: Look inside the folder at home to see if the printed sheets
+     are there.
+
+2. Not said yet
+
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   How would you like to open this diary to write today?
+
+     a) Use a physical object I have attached to lock the screen safely.
+     b) Wait until someone else checks my identity for me first.
+     c) Just start typing without typing in any secret key at all.
+
+   We suggest c. This matches your wish not to remember a secret key to unlock it.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a camera, a printer or another device; b needs
+     another company's program or account; c needs a window of its own on the screen. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet. So it can build none of these answers.
+   ! Promised by a, so we test it: A physical hardware key can be used to verify identity
+     before screen access is granted. The test: Attach the provided key to a USB port and
+     try to log in without it.
+   ! Promised by b, so we test it: Access is delayed until an external service or person
+     verifies your identity first. The test: Wait to see if a second-party login prompt
+     appears before the app opens fully.
+   ! Promised by c, so we test it: You can begin entering data immediately after opening the
+     session without authentication keys. The test: Type text directly into the input field
+     upon startup and check for immediate acceptance.
+   ! Promised by c, so we test it: The system is configured so you do not need to memorize a
+     password to access your locked data. The test: Check settings or login flow for
+     presence of automatic biometric or keyless unlock options.
+
+3. Not said yet
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+
+   What happens if a thief takes your computer and opens it?
+
+     a) Your notes disappear instantly to keep everyone safe forever.
+     b) A thief can see all text immediately once they open the case.
+     c) They cannot read your notes even without knowing a secret code.
+
+   We suggest c. This ensures your private thoughts stay hidden from thieves without needing
+   a code you might forget.
+   If you answer c to question 2, we suggest a. If no password locks your device, you must
+   accept data disappears or becomes inaccessible rather than claiming hidden storage
+   without code.
+   ! THE TOOL CAN'T BUILD THIS YET: c needs something to install besides Python. Today it
+     only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is a or b.
+   ! Promised by a, so we test it: Notes vanish from storage if they are deemed unsafe to
+     keep permanently. The test: Attempt to open a protected document after triggering
+     safety protocols and verify deletion.
+   ! Promised by a, so we test it: Without a password lock, the system prioritizes data loss
+     over allowing unencrypted access. The test: Remove password protection and save; check
+     if recovery is impossible once locked.
+   ! Promised by b, so we test it: An unlocked physical device allows anyone with access to
+     see all plain text immediately. The test: Open the device case, remove batteries, or
+     bypass login and check file contents.
+   ! Promised by c, so we test it: Encrypted storage prevents reading of content without the
+     secret code key. The test: Attempt to open a locked file container without entering the
+     password; content should remain unreadable.
+   ! Promised by c, so we test it: Privacy is maintained automatically even if you choose
+     not to use a password for unlocking. The test: Verify that sensitive data remains
+     encrypted or inaccessible without user knowledge of a secret code.
+
+4. Not said yet
+
+   You wrote (4): "What I have written must never be changed afterwards."
+
+   Should old notes stay exactly as they were once you saved them?
+
+     a) Yes, the text stays frozen and untouched after saving each time.
+     b) No, you can edit and rewrite any part of past text later.
+     c) Keep old text but allow adding new comments on top only.
+
+   We suggest c. This keeps your old notes intact while adding comments that explain
+   mistakes without altering the original words forever. This is much more work to build.
+   The simpler way is b.
+   ! THE TOOL CAN'T BUILD THIS YET: a and c need something to install besides Python. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is b.
+   ! Promised by a, so we test it: Once saved, your text becomes read-only and unchanging in
+     the current session. The test: Edit a character in a saved file and check if the change
+     persists or reverts.
+   ! Promised by b, so we test it: You retain full permission to rewrite and edit any part
+     of the existing text later. The test: Modify past content directly after saving and
+     verify the change is recorded.
+   ! Promised by c, so we test it: The software allows keeping the original note while
+     adding comments on top as new lines. The test: Add a comment layer to a draft and
+     confirm it does not overwrite the base text.
+   ! Promised by c, so we test it: Mistakes in old notes can be explained with comments
+     while leaving the original words exactly as written. The test: Insert a new explanation
+     line next to an error without deleting the erroneous original text.
+
+5. Not said yet
+
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+                  entries."
+
+   What do you want if you find a mistake in an earlier note?
+
+     a) Keep the original text but add a new line explaining the mistake.
+     b) Allow editing the past text directly to correct the error fully.
+     c) Ignore all mistakes and let them remain forever without fixing.
+
+   We suggest b. This lets you correct typos so they do not remain in your record forever.
+   ! Promised by a, so we test it: You must preserve the original document content and only
+     add new lines of explanation. The test: Attempt to insert a comment block and verify
+     the previous paragraph remains untouched below it.
+   ! Promised by b, so we test it: You can directly overwrite past text to fully correct
+     errors without keeping traces. The test: Rewrite a typo in the main body of the note
+     and save; check if old error is gone.
+   ! Promised by b, so we test it: Typos can be edited directly so they do not stay in the
+     final record permanently. The test: Type a typo, save, correct it immediately, and
+     verify the correction is saved.
+   ! Promised by c, so we test it: The system ignores all mistakes and keeps your record
+     with errors visible forever after saving. The test: Save a file with known typos and
+     reload it to confirm they have not been corrected or removed.
+
+WHAT WE DID NOT ASK
+
+  - We looked for sentences that contradict each other and found none.
+  - Where would you like this program to store your written words? It is the same decision
+    as question 1.
+  - What happens if a thief takes your computer and opens it? It is the same decision as
+    question 3.
+  - How would you like to open this diary to write today? It is the same decision as
+    question 2.
+  - Should old notes stay exactly as they were once you saved them? It is the same decision
+    as question 4.
+  - What do you want if you find a mistake in an earlier note? It is the same decision as
+    question 5.

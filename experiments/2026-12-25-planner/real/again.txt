@@ -1,0 +1,29 @@
+gemma4:12b, very-vague: the same page again
+    questions: {'could be asked': 4}
+    quotes: {'the whole sentence': 4}
+    replies: 8, and 0 cut off at the limit
+gemma4:12b, contradicts-itself: the same page again
+    questions: {'could be asked': 5}
+    quotes: {'the whole sentence': 4}
+    replies: 8, and 1 cut off at the limit
+gemma4:12b, chores: the same page again
+    questions: {'could be asked': 19}
+    quotes: {'a part of it': 5, 'the whole sentence': 15}
+    replies: 15, and 3 cut off at the limit
+gemma4:12b, shared-costs: the same page again
+    questions: {'could be asked': 11}
+    quotes: {'a part of it': 2, 'the whole sentence': 8}
+    replies: 20, and 9 cut off at the limit
+qwen3.5:9b, very-vague: the same page again
+    questions: {'could be asked': 4}
+    quotes: {}
+    replies: 7, and 0 cut off at the limit
+qwen3.5:9b, contradicts-itself: the same page again
+    questions: {'could be asked': 10}
+    quotes: {'the whole sentence': 10}
+    replies: 16, and 5 cut off at the limit
+qwen3.5:9b, chores: not finished: the time was up at "missing"
+    questions: {'could be asked': 9}
+    quotes: {'the whole sentence': 9}
+    replies: 7, and 3 cut off at the limit
+qwen3.5:9b, shared-costs: never begun

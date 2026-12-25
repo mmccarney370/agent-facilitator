@@ -1,0 +1,101 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a diary that runs on my laptop.
+   2  Nobody else should ever be able to read it, not even somebody who steals the laptop.
+   3  I don't want a password, because I always forget them.
+   4  What I have written must never be changed afterwards.
+   5  I make a lot of typing mistakes, so I want to be able to fix old entries.
+
+5 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   Since you do not want a password, how should the diary stay private if the laptop is
+   stolen?
+
+     a) A physical item (Example: I plug in a special item to open the diary)
+     b) Use a password (Example: I will remember a password to keep it safe)
+     c) Accept that it can be read if stolen (Example: If the laptop is stolen, someone
+        could see my diary)
+
+   We suggest a. This allows the diary to stay private without using a password by requiring
+   a physical object to be present to open it.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a camera, a printer or another device. Today it
+     only builds Python programs that run in the terminal of one computer, without the
+     internet. What it can build now is b or c.
+   ! Promised by a, so we test it: The diary remains private as long as the physical object
+     is not present. The test: If a person has the laptop but not the physical object, then
+     they cannot see the diary contents.
+
+2. Not said yet
+
+   Who will be the person using the diary?
+
+     a) Only myself (Example: I am the only person who will ever see the diary)
+     b) More than one person (Example: I and a trusted family member will both see the
+        diary)
+
+   We suggest a. You said that nobody else should ever see the diary, so having only one
+   user is the best way to keep it private.
+   ! Promised by a, but NOT CHECKED, as we have no test for it: Only you will ever see the
+     diary.
+
+3. Not said yet
+
+   How would you like to provide the information for your diary?
+
+     a) Speaking it in (Example: I speak into the laptop and it saves my voice)
+     b) Typing it in (Example: I type my thoughts into a box on the screen)
+
+   We suggest b. Since you mentioned making typing mistakes, typing allows you to see and
+   fix your words before they are saved.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a camera, a printer or another device. Today it
+     only builds Python programs that run in the terminal of one computer, without the
+     internet.
+
+4. You wrote two things that can't both hold
+
+   You wrote (4): "What I have written must never be changed afterwards."
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+                  entries."
+
+   How should you fix a mistake without changing the original writing?
+
+     a) Write a new entry to correct it (Example: If I make a mistake, I write a new entry
+        that says the correct thing)
+     b) Never allow changes (Example: I will not be able to fix mistakes, and every entry
+        stays as it was first typed)
+     c) Replace the old entry (Example: If I make a mistake, the old version is replaced by
+        the new one)
+
+   We suggest a. This allows you to correct mistakes while ensuring the original writing is
+   never changed, by simply adding a new entry for the correction.
+   If you answer a to question 3, we suggest b. If the information is provided by speaking
+   it in, the user will not have typing mistakes to fix, making the need for a correction
+   entry unnecessary and allowing them to strictly forbid any changes.
+
+5. Not said yet
+
+   How would you like to see your diary entries when you open the program?
+
+     a) A list of all entries (Example: A page where I can see everything I have ever
+        written)
+     b) Only the newest entry (Example: A page that only shows the very last thing I wrote)
+
+   We suggest a. A list of all entries ensures you can see all your past writing, which fits
+   your goal of keeping a permanent record of what you write.
+
+WHAT WE DID NOT ASK
+
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

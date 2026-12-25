@@ -1,0 +1,90 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want something that helps me with my plants.
+
+4 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
+
+1. Not said yet
+
+   You wrote (1): "I want something that helps me with my plants."
+
+   How would you like to provide information to the program?
+
+     a) Typing in the details (e.g., typing "Watered the lily today")
+     b) Showing a photo (e.g., showing a picture of a brown leaf)
+
+   We suggest b. Allows you to share visual evidence of your plants' health to receive more
+   accurate help.
+   ! Promised by b, so we test it: The system provides more accurate help when visual
+     evidence is included. The test: If I provide a photo, then the help received is more
+     accurate than if no photo were provided.
+
+2. Not said yet
+
+   You wrote (1): "I want something that helps me with my plants."
+
+   What would you like the program to give back to you?
+
+     a) A list of tasks (e.g., "Water the fern tomorrow")
+     b) A health score (e.g., "Your plant is 80% healthy")
+     c) A summary of care instructions (e.g., "This plant likes indirect light")
+
+   We suggest c. This gives them direct care instructions based on the visual evidence of
+   the plants' health.
+   If you answer a to question 1, we suggest a. If you prefer typing in details, a list of
+   tasks is the most practical way to manage your routine.
+   ! Promised by a, but NOT CHECKED, as we have no test for it: A list of tasks is the most
+     practical way to manage a routine for those who prefer typing.
+   ! Promised by c, so we test it: The care instructions provided are directly derived from
+     the visual evidence of the plants' health. The test: If I upload a photo of a specific
+     plant issue (e.g., yellow leaves), then the instructions provided specifically address
+     the yellowing.
+
+3. Not said yet
+
+   You wrote (1): "I want something that helps me with my plants."
+
+   What information should the program remember for next time?
+
+     a) A catalog of your plants (e.g., "Lily - needs water every 3 days")
+     b) A history of your past actions (e.g., "Watered on Monday, June 1st")
+
+   We suggest a. Keeps your specific plant list and their individual requirements saved for
+   your future use.
+   ! Promised by a, so we test it: The system saves and preserves your plant list and
+     requirements for future use. The test: If I enter data today and open the app again
+     tomorrow, then the data is still there.
+
+4. Not said yet
+
+   You wrote (1): "I want something that helps me with my plants."
+
+   Where would you like to use this program?
+
+     a) A mobile app (e.g., installed on your phone)
+     b) A page on the internet (e.g., accessed through a web browser)
+
+   We suggest a. Provides a dedicated tool on your phone that is always close to your
+   plants.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a phone or a tablet; b needs a web page. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet. So it can build none of these answers.
+   ! Promised by a, so we test it: The tool is always physically accessible near the plants.
+     The test: If I am at my plants, then the tool is available on my phone.
+
+WHAT WE DID NOT ASK
+
+  - We looked for sentences that contradict each other and found none.
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: How would you like to provide information to
+    the program? / What would you like the program to give back to you? / What information
+    should the program remember for next time? The reason: Providing a photo of a symptom is
+    pointless if the program only provides general care facts already stored in the plant's
+    catalog.
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

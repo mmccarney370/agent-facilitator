@@ -1,0 +1,119 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want something that helps me with my plants.
+
+4 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
+
+1. Not said yet
+
+   Do you want it to remember past notes?
+
+     a) It keeps your plant history so you do not repeat mistakes.
+     b) It forgets everything once a week passes by.
+     c) It saves only the very first name you write down.
+
+   We suggest a. Knowing past care helps prevent watering too much and keeps advice specific
+   to your growing plants.
+   ! Promised by a, so we test it: The system stores your past plant care records to prevent
+     repeating mistakes. The test: Perform a wrong watering action today; revisit the app
+     tomorrow. Check if the history log shows that past entry remains.
+   ! Promised by a, so we test it: Care advice is customized based on stored past watering
+     information to avoid overwatering. The test: Check the advice section; ensure it
+     references specific plant history rather than giving generic instructions like 'water
+     every day.'
+   ! Promised by b, so we test it: All stored data is automatically deleted exactly one week
+     after it was saved. The test: Record new plant data on Day 0. Wait until Day 7 without
+     interacting. Open the app to check if the Day 0 entry is missing.
+   ! Promised by c, so we test it: The system saves exclusively the first plant name entered
+     in each category. The test: Enter two names for one plant type (e.g., 'Rose', then
+     'Rosebud'). Check if only 'Rose' persists in the records.
+
+2. Not said yet
+
+   How do you give information to this tool?
+
+     a) Upload photos of leaves for identification purposes today.
+     b) Type the names of your plants into a list here.
+     c) Describe how often you water them with words only.
+
+   We suggest b. Text works on any screen and lets you start immediately without needing
+   special camera apps.
+   ! Promised by a, so we test it: The application processes leaf photos for identification
+     today. The test: Try uploading a photo now using the standard camera; observe if it
+     identifies or accepts it.
+   ! Promised by b, so we test it: You can enter plant names into a dedicated list field
+     within the app. The test: Tap the text input area and type 'Plant Name'; verify it
+     appears in the list view.
+   ! Promised by b, so we test it: The interface functions on any standard screen without
+     requiring external camera applications. The test: Run the app using your default
+     browser or OS camera; access features without installing third-party camera software.
+   ! Promised by c, so we test it: Watering frequency must be entered using only text input
+     fields. The test: Locate the watering section; attempt to use sliders if present—if
+     unavailable, check for a text box that is the only input option.
+
+3. Not said yet
+
+   Where do you look at these messages usually?
+
+     a) On a small phone screen near the soil itself.
+     b) On a printed paper sheet lying on your desk.
+     c) Inside a computer window that shows many tabs.
+
+   We suggest a. You can check needs on your phone while standing in the garden where you
+   tend them.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs a camera, a printer or another device; c needs a
+     window of its own on the screen. Today it only builds Python programs that run in the
+     terminal of one computer, without the internet.
+   ! Promised by a, so we test it: The application can be accessed while standing physically
+     near garden soil using a mobile device. The test: Stand at ground level in the garden
+     holding your phone; verify the app interface loads and functions without lag.
+   ! Promised by a, so we test it: You can verify plant needs using your phone without
+     moving from your current location in the garden. The test: Navigate to a specific plant
+     in the soil; hold up your phone and check if the need status updates correctly in
+     real-time.
+   ! Promised by b, so we test it: The content can be viewed on a physical printed paper
+     sheet resting on your desk. The test: Print the instruction pages or view the document
+     version of the app; read text legibly on the paper to confirm functionality.
+   ! Promised by c, so we test it: The tool runs inside a browser window supporting multiple
+     tabs simultaneously. The test: Open the link in your computer's web browser; observe
+     that you can switch between tabs while keeping this one open.
+
+4. Not said yet
+
+   What form should the help appear as?
+
+     a) An email sent every morning with a summary list.
+     b) Simple text lines showing what to do now.
+     c) A bright screen with pictures of healthy plants.
+
+   We suggest b. Text gives clear instructions you can read instantly without loading extra
+   images first.
+   If you answer a or c to question 2, we suggest c. Visual identification benefits from
+   seeing pictures when uploading photos.
+   ! Promised by a, so we test it: An automated email with a summary list is delivered to
+     your inbox each morning. The test: Wait until the next day's morning, then check your
+     email for the specific app message with the daily list.
+   ! Promised by b, so we test it: The interface displays only simple text lines describing
+     immediate actions. The test: Look at the main instruction area; confirm no images or
+     icons are shown, only plain text lines.
+   ! Promised by b, so we test it: Instruction text loads instantly without downloading
+     additional images first. The test: Open the instruction page; measure time to load. If
+     text appears within one second and no images are fetched, the test passes.
+   ! Promised by c, so we test it: The display shows a bright background with pictures of
+     healthy plants. The test: View the screen; verify brightness levels and check that
+     image content features living plants rather than dark or empty screens.
+   ! Promised by c, so we test it: Pictures are displayed on screen when uploading photos
+     for identification. The test: Navigate to the upload feature and attach a photo; watch
+     for an immediate preview of the image on the interface.
+
+WHAT WE DID NOT ASK
+
+  - We looked for sentences that contradict each other and found none.
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

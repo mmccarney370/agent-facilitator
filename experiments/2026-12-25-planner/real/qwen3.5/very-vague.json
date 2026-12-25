@@ -1,0 +1,239 @@
+{
+ "model": "qwen3.5:9b",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want something that helps me with my plants.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing",
+   "text": "Do you want it to remember past notes?",
+   "options": [
+    "It keeps your plant history so you do not repeat mistakes.",
+    "It forgets everything once a week passes by.",
+    "It saves only the very first name you write down."
+   ],
+   "suggested": 1,
+   "reason": "Knowing past care helps prevent watering too much and keeps advice specific to your growing plants.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "It keeps your plant history so you do not repeat mistakes.",
+     "line": "The system stores your past plant care records to prevent repeating mistakes.",
+     "test": "Perform a wrong watering action today; revisit the app tomorrow. Check if the history log shows that past entry remains."
+    },
+    {
+     "option": 2,
+     "words": "It forgets everything once a week passes by.",
+     "line": "All stored data is automatically deleted exactly one week after it was saved.",
+     "test": "Record new plant data on Day 0. Wait until Day 7 without interacting. Open the app to check if the Day 0 entry is missing."
+    },
+    {
+     "option": 3,
+     "words": "It saves only the very first name you write down.",
+     "line": "The system saves exclusively the first plant name entered in each category.",
+     "test": "Enter two names for one plant type (e.g., 'Rose', then 'Rosebud'). Check if only 'Rose' persists in the records."
+    },
+    {
+     "option": 1,
+     "words": "Knowing past care helps prevent watering too much and keeps advice specific to your growing plants.",
+     "line": "Care advice is customized based on stored past watering information to avoid overwatering.",
+     "test": "Check the advice section; ensure it references specific plant history rather than giving generic instructions like 'water every day.'"
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "How do you give information to this tool?",
+   "options": [
+    "Upload photos of leaves for identification purposes today.",
+    "Type the names of your plants into a list here.",
+    "Describe how often you water them with words only."
+   ],
+   "suggested": 2,
+   "reason": "Text works on any screen and lets you start immediately without needing special camera apps.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [],
+   "basic": "input",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Upload photos of leaves for identification purposes today.",
+     "line": "The application processes leaf photos for identification today.",
+     "test": "Try uploading a photo now using the standard camera; observe if it identifies or accepts it."
+    },
+    {
+     "option": 2,
+     "words": "Type the names of your plants into a list here.",
+     "line": "You can enter plant names into a dedicated list field within the app.",
+     "test": "Tap the text input area and type 'Plant Name'; verify it appears in the list view."
+    },
+    {
+     "option": 3,
+     "words": "Describe how often you water them with words only.",
+     "line": "Watering frequency must be entered using only text input fields.",
+     "test": "Locate the watering section; attempt to use sliders if present—if unavailable, check for a text box that is the only input option."
+    },
+    {
+     "option": 2,
+     "words": "Text works on any screen and lets you start immediately without needing special camera apps.",
+     "line": "The interface functions on any standard screen without requiring external camera applications.",
+     "test": "Run the app using your default browser or OS camera; access features without installing third-party camera software."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Where do you look at these messages usually?",
+   "options": [
+    "On a small phone screen near the soil itself.",
+    "On a printed paper sheet lying on your desk.",
+    "Inside a computer window that shows many tabs."
+   ],
+   "suggested": 1,
+   "reason": "You can check needs on your phone while standing in the garden where you tend them.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [],
+   "basic": "place",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "On a small phone screen near the soil itself.",
+     "line": "The application can be accessed while standing physically near garden soil using a mobile device.",
+     "test": "Stand at ground level in the garden holding your phone; verify the app interface loads and functions without lag."
+    },
+    {
+     "option": 2,
+     "words": "On a printed paper sheet lying on your desk.",
+     "line": "The content can be viewed on a physical printed paper sheet resting on your desk.",
+     "test": "Print the instruction pages or view the document version of the app; read text legibly on the paper to confirm functionality."
+    },
+    {
+     "option": 3,
+     "words": "Inside a computer window that shows many tabs.",
+     "line": "The tool runs inside a browser window supporting multiple tabs simultaneously.",
+     "test": "Open the link in your computer's web browser; observe that you can switch between tabs while keeping this one open."
+    },
+    {
+     "option": 1,
+     "words": "You can check needs on your phone while standing in the garden where you tend them.",
+     "line": "You can verify plant needs using your phone without moving from your current location in the garden.",
+     "test": "Navigate to a specific plant in the soil; hold up your phone and check if the need status updates correctly in real-time."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "device"
+    },
+    {
+     "what": "3",
+     "needs": "window"
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "What form should the help appear as?",
+   "options": [
+    "An email sent every morning with a summary list.",
+    "Simple text lines showing what to do now.",
+    "A bright screen with pictures of healthy plants."
+   ],
+   "suggested": 2,
+   "reason": "Text gives clear instructions you can read instantly without loading extra images first.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "output",
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q2",
+     "options": [
+      1,
+      3
+     ],
+     "suggested": 3,
+     "reason": "Visual identification benefits from seeing pictures when uploading photos.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 1,
+     "words": "An email sent every morning with a summary list.",
+     "line": "An automated email with a summary list is delivered to your inbox each morning.",
+     "test": "Wait until the next day's morning, then check your email for the specific app message with the daily list."
+    },
+    {
+     "option": 2,
+     "words": "Simple text lines showing what to do now.",
+     "line": "The interface displays only simple text lines describing immediate actions.",
+     "test": "Look at the main instruction area; confirm no images or icons are shown, only plain text lines."
+    },
+    {
+     "option": 3,
+     "words": "A bright screen with pictures of healthy plants.",
+     "line": "The display shows a bright background with pictures of healthy plants.",
+     "test": "View the screen; verify brightness levels and check that image content features living plants rather than dark or empty screens."
+    },
+    {
+     "option": 2,
+     "words": "Text gives clear instructions you can read instantly without loading extra images first.",
+     "line": "Instruction text loads instantly without downloading additional images first.",
+     "test": "Open the instruction page; measure time to load. If text appears within one second and no images are fetched, the test passes."
+    },
+    {
+     "option": 3,
+     "words": "Visual identification benefits from seeing pictures when uploading photos.",
+     "line": "Pictures are displayed on screen when uploading photos for identification.",
+     "test": "Navigate to the upload feature and attach a photo; watch for an immediate preview of the image on the interface."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "later": [],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [
+  "words that can mean two things",
+  "cases that nobody mentioned",
+  "places where the usual way may not be yours"
+ ],
+ "thrown_out": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": []
+}

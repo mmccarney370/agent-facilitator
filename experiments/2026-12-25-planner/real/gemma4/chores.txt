@@ -1,0 +1,200 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  ok so me and my 3 roommates always argue about who does what at home.
+   2  i want something that says whose turn it is every week
+   3  dishes, trash, bathroom, stuff like that
+   4  if someone is away they get skipped but they have to make up for it later
+   5  i dont want everyone to need an account or a password
+   6  it should be fair
+   7  maybe text us a reminder on sunday..
+      ! THE TOOL CAN'T BUILD THIS YET: it needs the internet while it runs. Today it only
+        builds Python programs that run in the terminal of one computer, without the
+        internet.
+   8  and i wanna see who skipped the most
+   9  nothing fancy, i just open my laptop and look
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (4): "if someone is away they get skipped but they have to make up for it
+                  later"
+   You wrote (8): "and i wanna see who skipped the most"
+
+   If a roommate is skipped but then makes up for it later, should that still count as a
+   "skip" in the tally of who skipped the most?
+
+     a) No, it should only count as a skip if they fail to make up for it. (Example: If Sam
+        skips his turn but does it later, his skip count stays at zero.)
+     b) Yes, it should count as a skip because they missed their scheduled turn. (Example:
+        If Sam skips his turn but does it later, his skip count still increases.)
+
+   We suggest a. This clarifies if the "skipped the most" tally includes people who
+   eventually complete their chores or only those who leave them unfinished. This is much
+   more work to build. The simpler way is b.
+
+2. Not said yet
+
+   You wrote (4): "if someone is away they get skipped but they have to make up for it
+                  later"
+
+   How should you and your roommates mark a chore as finished or skip a turn?
+
+     a) Checking a box (e.g., checking a box next to "Dishes")
+     b) Clicking a button (e.g., clicking a "Done" button next to "Trash")
+     c) Typing a note (e.g., typing "John skipped" into a box)
+
+   We suggest b. This gives everyone a clear, visual way to update the status of chores
+   without having to remember what specific information to type in.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs a window of its own on the screen. Today it only
+     builds Python programs that run in the terminal of one computer, without the internet.
+     What it can build now is a or c.
+
+3. Not said yet
+
+   You wrote (2): "i want something that says whose turn it is every week"
+
+   How should the program remember who did what so that it can show the history and skip
+   counts every week?
+
+     a) A shared spreadsheet (e.g., a Google Sheet that everyone can see)
+     b) A file on your laptop (e.g., a file on your computer that you open)
+     c) A shared link (e.g., a private web address for your house)
+
+   We suggest c. This allows everyone to see the same history and skip counts at any time,
+   ensuring the system stays fair and consistent for everyone.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs another company's program or account; c needs
+     the internet while it runs. Today it only builds Python programs that run in the
+     terminal of one computer, without the internet. What it can build now is b.
+
+4. This can mean more than one thing
+
+   You wrote (2): "i want something that says whose turn it is every week"
+
+   Should the program assign one person to do all the chores for the week, or should each
+   chore have its own turn?
+
+     a) One person for all chores. (e.g., This week, Sam does dishes, trash, and the
+        bathroom.)
+     b) Separate turns for each chore. (e.g., Sam does dishes, Jordan does trash, and Alex
+        does the bathroom.)
+
+   We suggest a. This aligns with the request to see 'whose turn it is' as a single weekly
+   status, which is simpler for the user to check at a glance.
+
+5. This can mean more than one thing
+
+   You wrote (4): "if someone is away they get skipped but they have to make up for it
+                  later"
+
+   If a roommate is away and is skipped, does the next person in line do their chore, or is
+   the chore left for them to do later?
+
+     a) The chore is left. (e.g., If Sam is away, the dishes are not done until Sam does
+        them later.)
+     b) The next person does it. (e.g., If Sam is away, Jordan does the dishes.)
+
+   We suggest a. This ensures the chore is actually completed by the person who missed it,
+   as the user specifically mentioned they 'have to make up for it later'.
+
+6. This can mean more than one thing
+
+   You wrote (6): "it should be fair"
+
+   Should the program treat all chores as equal, or should some chores count for more than
+   others?
+
+     a) Chores have different values. (e.g., Cleaning the bathroom counts as two turns,
+        while dishes count as one.)
+     b) All chores are equal. (e.g., Dishes and cleaning the bathroom both count as one
+        turn.)
+
+   We suggest a. This addresses the 'fair' requirement by allowing the program to account
+   for the fact that some tasks (like cleaning a bathroom) take more effort than others.
+   If you answer a to question 4, we suggest b. Since one person performs all chores each
+   week, individual chore weights are unnecessary as the weekly rotation automatically
+   distributes the total workload equally.
+   ! Promised by b, so we test it: The weekly rotation automatically distributes the total
+     workload equally. The test: If the program completes a rotation cycle where chores have
+     different values, then the sum of values assigned to each person must be equal.
+
+7. Not said yet
+
+   You wrote (1): "ok so me and my 3 roommates always argue about who does what at home."
+
+   If a roommate moves out, what should happen to the chores they were supposed to do?
+
+     a) Delete those chores from the list for that week. (e.g., If Sarah leaves, her chores
+        are simply removed.)
+     b) Give them to the person next in line. (e.g., If Sarah leaves, her chores go to
+        Mark.)
+     c) Give them to all remaining roommates to split. (e.g., If Sarah leaves, the remaining
+        three roommates share her chores.)
+
+   We suggest b. Ensures chores are always completed by someone. Assigning them to the next
+   person in line maintains the rotation flow naturally without complicating the math for
+   the remaining roommates.
+
+8. Usually done one way. Is it your way?
+
+   You wrote (1): "ok so me and my 3 roommates always argue about who does what at home."
+
+   How should the program know who the roommates are?
+
+     a) A list of names (e.g., Sam, Jordan, Alex, and Sarah)
+     b) An empty list
+
+   We suggest a. You need to provide the names so the program knows who to assign chores to
+   and who to track for skips.
+
+WHAT WE DID NOT ASK
+
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: Should the program assign one person to do all
+    the chores for the week, or should each chore have its own turn? / If two people are
+    away at the same time, should the next person in line do both of their chores, or just
+    one? The reason: If one person is assigned all chores for the week, it is impossible for
+    another person to perform the specific chores belonging to two other roommates.
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: If a roommate is away and is skipped, does the
+    next person in line do their chore, or is the chore left for them to do later? / If two
+    people are away at the same time, should the next person in line do both of their
+    chores, or just one? The reason: One suggestion says the chore should be left for the
+    person who was away, while the other says the next person should do it.
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: Should the program assign one person to do all
+    the chores for the week, or should each chore have its own turn? / Should the program
+    treat all chores as equal, or should some chores count for more than others? The reason:
+    If one person performs all chores each week, individual chore weights do not influence
+    the rotation or the fairness of the weekly assignment.
+  - How should the program handle a roommate who is away? It is the same decision as
+    question 5.
+  - No room for: How should the program decide whose turn it is every week? We would take:
+    Automatically rotate the chores between everyone each week You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: What chores should be on the list? We would take: Dishes, trash, and
+    bathroom You will see it again in the charter, marked as our suggestion.
+  - No room for: How should the program make sure it is fair? We would take: By giving
+    everyone an equal number of turns You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: How should the program show who skipped the most? We would take: A list of
+    names and their skip counts You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: How should the program send a reminder on Sunday? We would take: A text
+    message to everyone You will see it again in the charter, marked as our suggestion.
+  - No room for: If two people are away at the same time, should the next person in line do
+    both of their chores, or just one? We would take: Do both chores. (e.g., If Sam and
+    Jordan are away, Alex does both their chores.) You will see it again in the charter,
+    marked as our suggestion.
+  - No room for: When someone makes up for a skipped turn, should they do the exact chore
+    they missed, or just any chore that is currently due? We would take: The exact chore
+    they missed. (e.g., If they missed trash, they must do trash.) You will see it again in
+    the charter, marked as our suggestion.
+  - No room for: When you first set up the program, how should the chores for the very first
+    week be assigned? We would take: Assigned randomly. (e.g., The computer picks who does
+    what for week one.) You will see it again in the charter, marked as our suggestion.
+  - No room for: How should you and your roommates see the information? We would take: By
+    just opening your laptop You will see it again in the charter, marked as our suggestion.
+  - No room for: What should you see when you open your laptop? We would take: The current
+    weekly schedule and skip counts You will see it again in the charter, marked as our
+    suggestion.

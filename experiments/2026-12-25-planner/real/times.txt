@@ -1,0 +1,68 @@
+gemma4, chores: 15 calls, 24.9 minutes, 100 s each, 3 without a usable reply
+    basics: 48 s
+    open: 49 s
+    contradiction: 161, 128 s
+    vague: 122 s
+    missing: 61 s
+    habit: 152, 94 s
+    same: 141, 139 s
+    said: 85 s
+    fit: 64 s
+    fit again: 102 s
+    promises: 94 s
+    able: 56 s
+gemma4, contradicts-itself: 8 calls, 14.4 minutes, 108 s each, 1 without a usable reply
+    basics: 71 s
+    open: 122 s
+    contradiction: 103 s
+    same: 97 s
+    fit: 141 s
+    promises: 84 s
+    able: 157, 89 s
+gemma4, shared-costs: 20 calls, 41.7 minutes, 125 s each, 9 without a usable reply
+    basics: 89 s
+    open: 149, 137 s
+    contradiction: 46 s
+    vague: 151, 155, 160 s
+    missing: 164, 103 s
+    habit: 160 s
+    same: 149, 148, 122 s
+    said: 160, 72 s
+    fit: 158, 114 s
+    fit again: 128 s
+    promises: 85 s
+    able: 52 s
+gemma4, very-vague: 8 calls, 7.9 minutes, 59 s each, 0 without a usable reply
+    basics: 13 s
+    open: 93 s
+    contradiction: 4 s
+    same: 85 s
+    fit: 67 s
+    fit again: 125 s
+    promises: 60 s
+    able: 27 s
+qwen3.5, chores: 7 calls, 23.5 minutes, 202 s each, 3 without a usable reply
+    basics: 209 s
+    open: 216, 192 s
+    contradiction: 216, 216, 196 s
+    vague: 168 s
+qwen3.5, contradicts-itself: 16 calls, 48.0 minutes, 180 s each, 5 without a usable reply
+    basics: 215, 197 s
+    open: 208 s
+    contradiction: 216, 182 s
+    vague: 152 s
+    missing: 153 s
+    habit: 216, 217, 184 s
+    same: 60 s
+    fit: 167 s
+    fit again: 216, 195 s
+    promises: 145 s
+    able: 159 s
+qwen3.5, very-vague: 7 calls, 16.2 minutes, 139 s each, 0 without a usable reply
+    basics: 117 s
+    open: 200 s
+    contradiction: 83 s
+    same: 79 s
+    fit: 182 s
+    promises: 150 s
+    able: 162 s

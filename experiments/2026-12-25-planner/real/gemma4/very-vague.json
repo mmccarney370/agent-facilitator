@@ -1,0 +1,196 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want something that helps me with my plants.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing",
+   "text": "How would you like to provide information to the program?",
+   "options": [
+    "Typing in the details (e.g., typing \"Watered the lily today\")",
+    "Showing a photo (e.g., showing a picture of a brown leaf)"
+   ],
+   "suggested": 2,
+   "reason": "Allows you to share visual evidence of your plants' health to receive more accurate help.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want something that helps me with my plants.",
+     "without": ""
+    }
+   ],
+   "basic": "input",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Allows you to share visual evidence of your plants' health to receive more accurate help.",
+     "line": "The system provides more accurate help when visual evidence is included.",
+     "test": "If I provide a photo, then the help received is more accurate than if no photo were provided."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "What would you like the program to give back to you?",
+   "options": [
+    "A list of tasks (e.g., \"Water the fern tomorrow\")",
+    "A health score (e.g., \"Your plant is 80% healthy\")",
+    "A summary of care instructions (e.g., \"This plant likes indirect light\")"
+   ],
+   "suggested": 3,
+   "reason": "This gives them direct care instructions based on the visual evidence of the plants' health.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want something that helps me with my plants.",
+     "without": ""
+    }
+   ],
+   "basic": "output",
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q1",
+     "options": [
+      1
+     ],
+     "suggested": 1,
+     "reason": "If you prefer typing in details, a list of tasks is the most practical way to manage your routine.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 3,
+     "words": "This gives them direct care instructions based on the visual evidence of the plants' health.",
+     "line": "The care instructions provided are directly derived from the visual evidence of the plants' health.",
+     "test": "If I upload a photo of a specific plant issue (e.g., yellow leaves), then the instructions provided specifically address the yellowing."
+    },
+    {
+     "option": 1,
+     "words": "If you prefer typing in details, a list of tasks is the most practical way to manage your routine.",
+     "line": "A list of tasks is the most practical way to manage a routine for those who prefer typing.",
+     "test": ""
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "What information should the program remember for next time?",
+   "options": [
+    "A catalog of your plants (e.g., \"Lily - needs water every 3 days\")",
+    "A history of your past actions (e.g., \"Watered on Monday, June 1st\")"
+   ],
+   "suggested": 1,
+   "reason": "Keeps your specific plant list and their individual requirements saved for your future use.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want something that helps me with my plants.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Keeps your specific plant list and their individual requirements saved for your future use.",
+     "line": "The system saves and preserves your plant list and requirements for future use.",
+     "test": "If I enter data today and open the app again tomorrow, then the data is still there."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "Where would you like to use this program?",
+   "options": [
+    "A mobile app (e.g., installed on your phone)",
+    "A page on the internet (e.g., accessed through a web browser)"
+   ],
+   "suggested": 1,
+   "reason": "Provides a dedicated tool on your phone that is always close to your plants.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want something that helps me with my plants.",
+     "without": ""
+    }
+   ],
+   "basic": "place",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Provides a dedicated tool on your phone that is always close to your plants.",
+     "line": "The tool is always physically accessible near the plants.",
+     "test": "If I am at my plants, then the tool is available on my phone."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "phone"
+    },
+    {
+     "what": "2",
+     "needs": "browser"
+    }
+   ]
+  }
+ ],
+ "later": [],
+ "waiting": [],
+ "unfit": [
+  {
+   "questions": [
+    "Q1",
+    "Q2",
+    "Q3"
+   ],
+   "why": "Providing a photo of a symptom is pointless if the program only provides general care facts already stored in the plant's catalog."
+  }
+ ],
+ "answered": [],
+ "folded": [],
+ "too_early": [
+  "words that can mean two things",
+  "cases that nobody mentioned",
+  "places where the usual way may not be yours"
+ ],
+ "thrown_out": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": []
+}

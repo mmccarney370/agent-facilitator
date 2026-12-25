@@ -1,0 +1,380 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want a small program for when a group of friends goes away together.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "We write down who paid for what, and at the end it tells us who has to pay whom.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Usually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Now and then we get an amount wrong and have to correct it or delete the whole thing.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "If somebody joins later, they shouldn't pay for what came before.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "On some trips we pay in two currencies, and we agree on one rate for the whole trip.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "There should be as few payments as possible at the end.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "I want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing",
+   "text": "Since you want to use the terminal, how would you like the program to remember your information between different uses?",
+   "options": [
+    "It should save a file automatically (e.g., a text file on your laptop).",
+    "You will type everything in every time and it won't save anything."
+   ],
+   "suggested": 1,
+   "reason": "This addresses how the trip information is saved between separate runs of the program.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "I want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "Can more than one person pay for a single item at the same time?",
+   "options": [
+    "No, only one person can pay for an item at a time.",
+    "Yes, multiple people can pay for one item (e.g., Alice and Bob both paid 50 for a hotel)."
+   ],
+   "suggested": 2,
+   "reason": "This clarifies if the program needs to handle split payments from the person paying.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "We write down who paid for what",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "When a new person joins later, should the program automatically exclude them from all expenses that were already recorded?",
+   "options": [
+    "No, the user will manually choose which old expenses to include them in.",
+    "Yes, they should be automatically excluded from past expenses."
+   ],
+   "suggested": 2,
+   "reason": "This ensures that new participants are not held responsible for expenses incurred before their arrival.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "If somebody joins later, they shouldn't pay for what came before.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "This ensures that new participants are not held responsible for expenses incurred before their arrival.",
+     "line": "New participants will never be charged for expenses that occurred before they joined the trip.",
+     "test": "If a $100 expense is logged before 'Charlie' is added to the list, Charlie's balance for that specific expense must be $0."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "When a cost is shared, does it always have to be divided equally among the people who are included?",
+   "options": [
+    "No, I want to be able to specify different shares for each person (e.g., Alice pays 70% and Bob pays 30%).",
+    "Yes, it is always split equally among the included people."
+   ],
+   "suggested": 1,
+   "reason": "This clarifies if the program needs to support custom percentages or just the 'included/excluded' logic already discussed.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "Usually everybody shares a cost equally, but sometimes somebody is left out",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "How would you like to enter the names of the people in your group?",
+   "options": [
+    "Type all names at once (e.g., \"Alice, Bob, Charlie\").",
+    "Add names one by one as you go."
+   ],
+   "suggested": 2,
+   "reason": "This allows the program to automatically track when a person joins, which is necessary to fulfill the requirement of automatically excluding late joiners from earlier expenses.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "How should you indicate who is excluded from a specific expense?",
+   "options": [
+    "Specify who is excluded (e.g., \"Charlie is not included in the wine cost\").",
+    "Specify who is included (e.g., \"Only Alice and Bob paid for wine\")."
+   ],
+   "suggested": 2,
+   "reason": "This determines whether the way it works subtracts excluded people or only includes specific ones.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "Usually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "missing",
+   "text": "When you make a mistake, do you want to be able to change a specific entry or just clear the whole list?",
+   "options": [
+    "Clear the whole list and start over.",
+    "Edit a specific entry (e.g., change 50 to 60 for a meal)."
+   ],
+   "suggested": 2,
+   "reason": "This determines if the program needs a way to identify and update specific entries.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "Now and then we get an amount wrong and have to correct it or delete the whole thing.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "When you start the trip, how would you like to provide the exchange rate for the two currencies?",
+   "options": [
+    "Type it in every time you enter an expense in a different currency.",
+    "Type it in once at the beginning (e.g., 1 Euro = 1.1 Dollars)."
+   ],
+   "suggested": 2,
+   "reason": "This determines if the exchange rate is a global setting or a per-entry input.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "On some trips we pay in two currencies, and we agree on one rate for the whole trip.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "To minimize payments, should the program find the fewest number of payments to settle everyone's debts?",
+   "options": [
+    "Yes, find the fewest number of payments (e.g., Bob pays Alice and Charlie).",
+    "No, just list everyone who owes what to whom."
+   ],
+   "suggested": 1,
+   "reason": "This clarifies if the goal is to minimize the number of payments or just show individual debts.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "There should be as few payments as possible at the end.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "missing",
+   "text": "When a cost cannot be divided evenly among people, how should the program handle the remaining cents?",
+   "options": [
+    "Round to the nearest cent (e.g., 10.00 divided by 3 becomes 3.33 for two people and 3.34 for one).",
+    "Keep the exact amount for the result and only round the final amount shown to the user (e.g., 10.00 divided by 3 stays as 3.333... until the end)."
+   ],
+   "suggested": 1,
+   "reason": "Rounding to the nearest cent ensures that the final amounts everyone owes are practical numbers that can actually be paid.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "7",
+     "words": "There should be as few payments as possible at the end.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Rounding to the nearest cent ensures that the final amounts everyone owes are practical numbers that can actually be paid.",
+     "line": "The rounding logic will result in final amounts that are physically payable in standard currency.",
+     "test": "If a debt is calculated as 3.333..., the final output shown to the user must be exactly 3.33 or 3.34."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "missing",
+   "text": "Since you use two currencies, which one should the program use to show the final 'who owes whom' amounts?",
+   "options": [
+    "The first currency used during the trip.",
+    "I will specify which currency is the main one for the final results.",
+    "The second currency used during the trip."
+   ],
+   "suggested": 2,
+   "reason": "Since there are two currencies, the program needs to know which one to use for the final 'who owes whom' summary.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "On some trips we pay in two currencies, and we agree on one rate for the whole trip.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [
+  {
+   "questions": [
+    "Q6",
+    "Q4"
+   ],
+   "why": "If the user can specify custom percentages for every person, then a separate mechanism to define who is included or excluded becomes redundant."
+  }
+ ],
+ "answered": [],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "still_open": [],
+ "not_looked": [
+  "words that can mean two things"
+ ],
+ "beyond": []
+}
