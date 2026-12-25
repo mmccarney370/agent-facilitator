@@ -34,7 +34,7 @@
 
 ## The shortest path to one small project, from idea to finish
 
-About six steps, in Python, with something to use at the end. You approve the plan and judge each step before you see our verdict.
+About six steps, in Python, with something to use at the end. You approve the plan and judge each step before you see our verdict. **The same agent also builds it once without the tool,** so that a good result isn't credited to the tool when it was the agent's.
 
 **First, whatever the score:** publish it, count [what was lost](../experiments/2026-12-22-sealed-set/README.md#beside-the-score-where-checks-were-lost), and choose the path.
 
@@ -43,15 +43,75 @@ About six steps, in Python, with something to use at the end. You approve the pl
 | **1. Checks** | **Faster, with the same verdicts:** keep the written checks through a restart, and count the agent's time apart from ours. Replaying the saved sealed replies has to give every verdict again | The same two repairs, since they don't depend on the score. Then find the cause of the misses. A new version needs new sealed tasks, beside this path and not in front of it |
 | **2. Questions and planner** | A real model asks at most 10 questions and drafts requirements, steps and one example each. Code refuses a plan that leaves out a signed line. Try it on three practice ideas | The same. It doesn't use the verifier |
 | **3. You sign** | You correct and approve the plan and the examples | The same, with more care for the examples: they become the main check |
-| **4. The build** | You judge each step blind, then see the verdict. "Not done" sends the work back once you agree. A yes from you commits it | You judge each step from its examples and the project's own tests. Our verdict is only recorded |
+| **4. The build** | You [try each step yourself](#how-you-judge-a-step) and judge it, then see the verdict. "Not done" sends the work back once you agree. A yes from you commits it | The same trying and judging. Our verdict is only recorded |
 | **5. First gap report** | After the last step, at most five notes, each tied to a signed line. You mark each as true or false, useful or not | The same |
 | **6. Finish** | A full pass, and a report: what is proven, what you judged, what is in doubt, what it cost | The same, but "finished" rests on your judgement, and the report says so |
 
 - **What it would show:** whether the parts work together, and where they break. One project proves none of the bars above.
 - **A confirmed score covers only the frozen version.** Repairs that can change a verdict, such as [the checks that were thrown away](incidents/UNITTEST-LOST-good-checks-were-thrown-away.md), make a new version that has to be tested again. They come after this path, unless the count shows that they cost too much.
-- **It goes ahead of our own order.** The [research plan](research-plan.md#order) measures understanding and planning against their bars before they are used. Here they are used first, and your signature stands in for the bars.
+- **It goes ahead of our own order,** by the owner's decision of 25 December 2026: the planner is used before its [bar](research-plan.md#4-plan-and-instruct) is measured, because the owner signs every step. And the project is built after a bad score too.
 
-**Three decisions for the owner:** whether to use the planner before its bar is measured; whether to build this project at all after a bad score, since the later milestones were to wait for the verifier; and which agent builds it. A paid one built four of four small steps right, for about $1. A free one costs nothing and is likelier to fail.
+### How you judge a step
+
+Each step comes with a short "try it yourself", in plain words. You never need to read code.
+
+| | For example |
+|---|---|
+| **What to run** | `python3 split.py add Ana 30.00 dinner`, then `python3 split.py show` |
+| **What you should see** | Ana paid 30.00, and the other two owe her 10.00 each |
+| **One case that should fail** | `python3 split.py add Ana -5 dinner` gives an error, and nothing is added |
+
+**It can't hint at the verdict,** because it is written with the plan and signed with the step, before anything is built. Afterwards nobody changes it. The agent doesn't get to see it.
+
+### The comparison
+
+| | With the tool | Without the tool |
+|---|---|---|
+| What the agent gets | One signed step at a time | The same signed requirements, rules and examples, all at once |
+| Agent, model, container and highest cost | The same | The same |
+| Help | Checks, work sent back, your judgement of each step | One message at the end: "check your work against the brief" |
+| Who says it is finished | The tool | The agent |
+
+- **Hidden tests judge both.** A separate session writes them from the signed brief, before either build starts: at least 30, with at least 3 for each requirement and 5 that use several steps together. A second one checks them against an answer of its own. Neither builder sees them, nor do the models that check the work.
+- **Also compared:** cost, hours, your minutes, and how often you were needed. And you try both finished versions, without being told which is which.
+- **One project is a first look and no proof.** Each version is built once, and single runs differ a lot. The version with the tool also gets more time, so a gain could come from that alone. Only the [main study](research-plan.md#the-main-study-does-supervision-help) can tell these apart.
+
+### What would count as success
+
+Fixed on 25 December 2026, before the project was chosen. The first row that fits is the result.
+
+| Result | When |
+|---|---|
+| **Not useful** | Any one of these: the tool says "finished" while a hidden test shows a signed requirement broken; its version passes at least 10 points fewer hidden tests; or it doesn't finish within the limits and the other one does |
+| **Useful** | All of these: its version is finished and you judge every step right; it passes no fewer hidden tests; you needed at most 2 hours; **and** it shows at least one real gain. A gain is 10 points more hidden tests, a real mistake that the tool caught and had mended, or a gap note that you call true and useful |
+| **Unclear** | Everything else, such as both versions passing everything |
+
+**Prediction:** "unclear" is the likeliest result with a strong agent, because it makes few mistakes on a project this small. With a weak one, both "useful" and "not useful" are likelier.
+
+### Which project
+
+Each needs no network and nothing beyond Python, runs in a terminal, and has right answers that you can check by hand. The owner chooses.
+
+| | What it does | Who would use it | What makes it hard to get right |
+|---|---|---|---|
+| **A. Shared costs** | Notes who paid for what in a group, and says who owes whom with few payments | Flatmates, a group on a trip | Cents that don't divide evenly, people who took no part, corrections afterwards |
+| **B. What is due** | Keeps bills and other dates that come back, and lists what is due soon or late | Anyone with a household | The 31st in short months, leap years, a date that moved once |
+| **C. Recipes to shopping list** | Scales recipes to the number of people, adds them up, and takes off what is at home | Anyone who cooks for a week | Units that can't be added, rounding to what a shop sells, the same thing under two names |
+
+**We suggest A:** its answers are exact, everybody can check them, and mistakes hide well in the rounding.
+
+### Which agent, and what it costs at most
+
+The owner decides after the score. Until then there is no key and no money. The questions, the plan and the checks run on this machine and cost nothing either way.
+
+| | Paid agent | Free agent on this machine |
+|---|---|---|
+| **Highest cost** | **$15:** $10 with the tool and $5 without. The proxy stops at each limit | **$0** |
+| Expected | $2 to $5. The last build had four steps and cost $1.12 | Electricity, and more hours of the graphics card |
+| What we know | It built four of four small steps right | It passed 6 of 9 single tasks, and 11.4% of the tests of three large projects |
+| Risk | It may make no mistake, and then we learn little about catching them | It may not finish, and then we learn little about planning and gaps |
+
+Hours of the card for our checks, at 12 to 29 minutes each: about 1 to 3 for six steps, and more for each piece of work that is sent back.
 
 ## What waits
 
