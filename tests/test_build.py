@@ -102,7 +102,13 @@ async def test_a_build_runs_to_the_end_whatever_the_verdicts(project: Path, stat
     assert how(build) == ["not built", "not built"]
     ended, _ = await go(build, project, state=state)
     assert isinstance(ended, Ended) and ended.outcome == "steps_done"
-    assert how(build) == [f"built, the verifier says: {state.replace('_', ' ')}"] * 2
+    hidden = "built, waiting for you to judge it. The verifier's verdict is hidden until then"
+    assert how(build) == [hidden] * 2
+    assert state.replace("_", " ") not in str(build.status())
+    for id in build.to_judge():
+        build.judge(id, "right")
+    said = f"built, you said: right. The verifier says: {state.replace('_', ' ')}"
+    assert how(build) == [said] * 2
     assert (build.work / "a.py").read_text() == ONE + TWO
     assert (project / "a.py").read_text() == ""  # The project's own folder is only read.
     assert not build.running() and build.status().last == "every step is built"
@@ -121,6 +127,8 @@ async def test_status_says_how_many_older_tests_protect_a_step(
     monkeypatch.setattr(Says, "__call__", judged)
     build = planned(project)
     await go(build, project)
+    assert "Older tests" not in how(build)[0]  # Hidden with the verdict that it belongs to.
+    build.judge("S1", "unsure")
     assert "Older tests: 2 protect this step. 1 passed with your own command" in how(build)[0]
     assert "t.py::c" in how(build)[0]
 
@@ -139,7 +147,8 @@ async def test_it_goes_on_with_the_step_that_was_cut_off(project: Path) -> None:
     ended, _ = await go(build, project, worker)
     await presser
     assert isinstance(ended, Halted) and ended.by == "owner"
-    assert how(build) == ["built, the verifier says: unproven", "not built"]
+    assert how(build)[1] == "not built" and build.to_judge() == ["S1"]
+    assert build.judge("S1", "wrong").state == "unproven"
     seen = []
 
     class Looks(Worker):

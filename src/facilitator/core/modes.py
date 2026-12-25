@@ -74,13 +74,22 @@ def refuse(mode: Mode, *, paid: bool) -> None:
         )
 
 
-def unfinished(mode: Mode, steps: int, proven: int) -> str:
-    """What a free build says of the steps that no free model got proven. Never "finished"."""
+def unfinished(mode: Mode, steps: int, proven: int, hidden: int = 0) -> str:
+    """What a free build says of the steps that no free model got proven. Never "finished".
+
+    `hidden`: steps whose verdict the owner has not judged yet. Their number is given, and not how
+    many of them the verifier let pass, since that would give the verdicts away.
+    """
     if mode != FREE or proven >= steps:
         return ""
+    paid = "No paid model was used, and none will be unless you change the mode"
+    if hidden:
+        return (
+            f"Free only: {proven} of {steps} steps are proven so far, and {hidden} wait for your "
+            f"judgement (facilitator judge). Nothing else counts as finished. {paid}."
+        )
     return (
         f"Free only: {steps - proven} of {steps} steps are not proven, so they are not finished. "
-        "No paid model was used for them, and none will be unless you change the mode. "
-        "You can try again, give a step to a stronger local model, or change the mode in "
-        "`facilitator setup --allow-cloud`."
+        f"{paid}. You can try again, give a step to a stronger local model, or change the mode "
+        "in `facilitator setup --allow-cloud`."
     )

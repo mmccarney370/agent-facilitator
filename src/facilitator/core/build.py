@@ -13,14 +13,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Annotated
+from typing import Annotated, Literal, get_args
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from facilitator.agents.turn import Decide
 from facilitator.core.control import Budgets, Button, Clock, Halted, controlled
 from facilitator.core.coordinator import Ended, run_project
-from facilitator.core.history import Choice, OwnerSaid
+from facilitator.core.history import Choice, Outcome, OwnerSaid
 from facilitator.core.message import read
 from facilitator.core.record import Decision
 from facilitator.core.session import Prove, StartAgent
@@ -117,6 +117,56 @@ class Plan(_Part):
         )
 
 
+Judgement = Literal["right", "wrong", "unsure"]
+JUDGEMENTS: tuple[Judgement, ...] = get_args(Judgement)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    """What the verifier said about a step, and what the owner said without having seen that."""
+
+    entry: int  # Where the history holds it.
+    state: str
+    older: str = ""
+    owner: str = ""  # Empty until the owner has judged the step.
+
+
+@dataclass(frozen=True)
+class Summary:
+    """A run in numbers. "The checks passed" and "proven" are two things, and stay apart.
+
+    The verifier's verdicts count only for steps that the owner has judged. The others are hidden,
+    here as well, because a sum would give them away.
+    """
+
+    steps: int
+    built: int
+    hidden: int  # Steps whose verdict waits for the owner's own judgement.
+    passed: int  # Of the judged ones: the verifier's checks passed.
+    proven: int  # Of those: the owner also said that the step is right.
+    doubt: int  # Of the judged ones: the verifier or the owner did not say so.
+    questions: int
+
+    def told(self) -> list[str]:
+        lines = [f"Built: {self.built} of {self.steps} steps"]
+        judged = self.passed + self.doubt
+        if judged:
+            lines += [
+                f"Judged by you: {judged}",
+                f"  The verifier's checks passed: {self.passed}",
+                f'  Proven, which needs the checks and your own "right": {self.proven}',
+                f"  In doubt: {self.doubt}",
+            ]
+        if self.hidden:
+            lines.append(
+                f"Waiting for your judgement: {self.hidden}. The verifier's verdict on them is "
+                "hidden until then: facilitator judge"
+            )
+        if self.questions:
+            lines.append(f"Waiting for your answer: {self.questions}. To answer: facilitator start")
+        return lines
+
+
 @dataclass(frozen=True)
 class Status:
     steps: tuple[tuple[str, str, str], ...]  # Id, goal, and how it stands.
@@ -126,6 +176,7 @@ class Status:
     minutes: float
     last: str  # How the last run ended.
     questions: tuple[Proposal, ...] = ()  # What waits for the owner's answer.
+    summary: Summary = Summary(0, 0, 0, 0, 0, 0, 0)
 
 
 class Build:
@@ -317,27 +368,79 @@ class Build:
         except RuntimeError:
             return True
 
-    def status(self) -> Status:
-        plan, clock = self.plan().named(), Clock(self.folder)
-        unsigned = {name for name, _ in self.unsigned()}
-        built = self._built()
-        said: dict[str, str] = {}
+    def verdicts(self) -> dict[str, Verdict]:
+        """The last verdict on each step, with the owner's own judgement of it if there is one."""
+        plan, found, judged = self.plan().named(), dict[str, Verdict](), dict[int, str]()
         for entry in self.store.history.read():
             body = entry.body
             if isinstance(body, Choice) and "verdict" in body.state:
                 brief = body.state["brief"]
                 about = next((id for id, one in plan.items() if one.brief() == brief), "")
-                said[about] = str(body.state["verdict"]["state"]).replace("_", " ")
-                if older := body.state["verdict"].get("evidence", {}).get("older"):
-                    said[about] += f"\n      Older tests: {OlderTests(**older).told()}"
+                older = body.state["verdict"].get("evidence", {}).get("older")
+                found[about] = Verdict(
+                    entry.number,
+                    str(body.state["verdict"]["state"]).replace("_", " "),
+                    OlderTests(**older).told() if older else "",
+                )
+            elif isinstance(body, Outcome) and body.confirmed_by == "owner":
+                judged[body.of] = body.ended
+        return {
+            id: Verdict(one.entry, one.state, one.older, judged.get(one.entry, ""))
+            for id, one in found.items()
+        }
+
+    def to_judge(self) -> list[str]:
+        """The built steps whose verdict the owner has not judged yet, in the plan's order."""
+        verdicts, built = self.verdicts(), self._built()
+        return [
+            id for id in self.plan().named()
+            if id in built and id in verdicts and not verdicts[id].owner
+        ]  # fmt: skip
+
+    def judge(self, step: str, said: Judgement) -> Verdict:
+        """Only for the owner's own command. Returns the verdict, which may be shown from now on."""
+        if step not in self.to_judge():
+            raise ValueError(f"{step} has no verdict that waits for you")
+        if said not in JUDGEMENTS:
+            raise ValueError(f"say one of: {', '.join(JUDGEMENTS)}")
+        verdict = self.verdicts()[step]
+        self.store.history.add(
+            Outcome(of=verdict.entry, ended=said, failed=said == "wrong", confirmed_by="owner")
+        )
+        return self.verdicts()[step]
+
+    def change(self, step: str) -> str:
+        """The command that shows what a step changed. Empty if it is not built."""
+        names = [name for name, _, text in self.snapshots.commits() if read(text).step == step]
+        where = self.folder / "record" / "record.git"
+        return f"git --git-dir='{where}' show {names[-1]}" if names else ""
+
+    def status(self) -> Status:
+        plan, clock = self.plan().named(), Clock(self.folder)
+        unsigned = {name for name, _ in self.unsigned()}
+        built = self._built()
+        verdicts = self.verdicts()
         steps = []
         for id, step in plan.items():
             how = "built" if id in built else "not built"
+            said = verdicts.get(id)
             if id in unsigned:
                 how += ", waiting for you to approve it"
-            elif id in said:
-                how += f", the verifier says: {said[id]}"
+            elif said and not said.owner:
+                # The owner judges first. A verdict that is seen before can no longer be checked.
+                how += ", waiting for you to judge it. The verifier's verdict is hidden until then"
+            elif said:
+                how += f", you said: {said.owner}. The verifier says: {said.state}"
+                how += f"\n      Older tests: {said.older}" if said.older else ""
             steps.append((id, step.goal, how))
+        judged = [one for id, one in verdicts.items() if one.owner and id in plan]
+        passed = [one for one in judged if one.state == "done"]
+        proven = sum(one.owner == "right" for one in passed)
+        questions = tuple(self.questions())
+        summary = Summary(
+            len(plan), len(built & set(plan)), len(self.to_judge()),
+            len(passed), proven, len(judged) - proven, len(questions),
+        )  # fmt: skip
         return Status(
             tuple(steps),
             self.running(),
@@ -345,7 +448,8 @@ class Build:
             clock.today() / 60,
             sum(clock.days.values()) / 60,
             self._last.read_text() if self._last.exists() else "",
-            tuple(self.questions()),
+            questions,
+            summary,
         )
 
 

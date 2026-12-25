@@ -19,11 +19,12 @@ import aiohttp
 from pydantic import SecretStr, ValidationError
 
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
-from facilitator.core import modes, providers
+from facilitator.core import modes, notices, providers
 from facilitator.core import paid as p
 from facilitator.core import setup as s
-from facilitator.core.build import Build, told
+from facilitator.core.build import JUDGEMENTS, Build, told
 from facilitator.core.control import Halted
+from facilitator.core.coordinator import Ended
 from facilitator.core.session import SessionAdapter
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.policy.proposal import Proposal
@@ -396,7 +397,7 @@ def chosen(
     return agent, roles, writer, _local(str(agent["model"]), models)
 
 
-async def _start(build: Build, project: Path) -> int:
+async def _start(build: Build, project: Path, *, notify: bool = True) -> int:
     money = p.paid(build.folder)
     agent, roles, writer, worker = chosen(project, paid=money is not None)
     mode = modes.of(s.load(s.config_path(project)))
@@ -453,16 +454,18 @@ async def _start(build: Build, project: Path) -> int:
             )
         print("To stop it from another terminal: facilitator stop, or facilitator stop --now")
         watch = asyncio.create_task(_until_spent(sum_, build)) if sum_ else None
+        asked = asyncio.create_task(_until_asked(build)) if notify else None
         try:
             ended = await build.run(
                 project, start_agent, judge, EditsWithinRoot(WORKSPACE),
                 prover(probes) if probes else None,
             )  # fmt: skip
         finally:
-            if watch:
-                watch.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await watch
+            for task in (watch, asked):
+                if task:
+                    task.cancel()
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await task
     if sum_ and sum_.stopped:
         # Never to be mistaken for something that the agent failed at.
         why = f"the money, and not the agent, ended it: {sum_.stopped}"
@@ -472,15 +475,76 @@ async def _start(build: Build, project: Path) -> int:
         print(f"Stopped: {ended.why}" if isinstance(ended, Halted) else f"It ended: {told(ended)}")
     if sum_:
         print(f"Spent so far, by our own count: ${sum_.spent:.2f} of ${sum_.dollars:.2f}")
-    if said := _unfinished(build, mode):
-        print(said)
+    print(summary(build, mode))
+    if notify and (kind := _notice(ended, bool(sum_ and sum_.stopped))):
+        notices.send(kind)
     return 0
 
 
-def _unfinished(build: Build, mode: modes.Mode) -> str:
-    steps = build.status().steps
-    proven = sum(how.split("\n")[0].endswith("the verifier says: done") for _, _, how in steps)
-    return modes.unfinished(mode, len(steps), proven)
+def summary(build: Build, mode: modes.Mode) -> str:
+    """What a run leaves behind, in a few lines: built, proven, in doubt, waiting, and the cost."""
+    now = build.status()
+    lines = ["", "Summary", *(f"  {line}" for line in now.summary.told())]
+    lines.append(f"  Time used: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all")
+    if p.paid(build.folder):
+        money = p.spending(build.folder)
+        lines.append(f"  Spent, by our own count: ${money.spent:.2f} of ${money.dollars:.2f}")
+    else:
+        lines.append("  Spent: nothing. No paid model was used.")
+    if said := modes.unfinished(mode, now.summary.steps, now.summary.proven, now.summary.hidden):
+        lines.append(f"  {said}")
+    return "\n".join(lines)
+
+
+def _notice(ended: Ended | Halted, money_ended: bool) -> notices.Kind | None:
+    """Which notice the end of a run deserves. None if the owner ended it and knows."""
+    if money_ended:
+        return "stopped"
+    if isinstance(ended, Halted):
+        return None if ended.by == "owner" else "stopped"
+    if ended.outcome == "needs_owner":
+        return "needs you"
+    return "stuck" if ended.outcome in ("stuck", "blocked") else "ended"
+
+
+async def _until_asked(build: Build, every: float = 5) -> None:
+    """A notice as soon as a question waits, and not only when the run is over."""
+    known = len(build.questions())
+    while True:
+        await asyncio.sleep(every)
+        now = len(build.questions())
+        if now > known:
+            notices.send("needs you")
+        known = now
+
+
+def judge(args: argparse.Namespace, ask: Ask | None = None) -> int:
+    """The owner says whether each built step is right, and only then sees the verdict on it."""
+    build, ask = _build(args.project), ask or input
+    plan, waiting = build.plan().named(), build.to_judge()
+    if not waiting:
+        print("No step waits for your judgement.")
+        return 0
+    for id in waiting:
+        rules = "\n".join(f"  - {one.text}" for one in plan[id].requirements)
+        print(
+            f"\n--- {id}: {plan[id].goal} ---\nIt has to hold:\n{rules}\n"
+            f"The files: {build.work}\nWhat the step changed: {build.change(id)}"
+        )
+        said = ""
+        while said not in JUDGEMENTS:
+            said = ask(
+                "Is this step right? Type right, wrong or unsure, or nothing to decide later: "
+            )
+            said = said.strip().lower()
+            if not said:
+                print("Nothing was recorded for this step, and its verdict stays hidden.")
+                return 0
+        verdict = build.judge(id, said)
+        print(f"Recorded. The verifier says: {verdict.state}")
+        if verdict.older:
+            print(f"  Older tests: {verdict.older}")
+    return 0
 
 
 async def _until_spent(money: Spending, build: Build) -> None:
@@ -532,7 +596,7 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     chosen(project, paid=p.wanted(build.folder, args.paid, args.limit) is not None)
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
-    return asyncio.run(_start(build, project))
+    return asyncio.run(_start(build, project, notify=not args.no_notices))
 
 
 def stop(args: argparse.Namespace) -> int:
@@ -556,18 +620,13 @@ def status(args: argparse.Namespace) -> int:
         print(f"You asked it to stop: {now.pressed}")
     for id, goal, how in now.steps:
         print(f"  {id}  {goal.splitlines()[0][:70]}\n      {how}")
-    print(f"Time used: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all")
     if now.last and not now.running:
         print(f"The last run ended: {now.last}")
     for one in now.questions:
         print(f"Waiting for your answer: {one.step}, {one.about} {one.name}")
     if now.questions:
         print("To see each and answer: facilitator start")
-    if p.paid(build.folder):
-        money = p.spending(build.folder)
-        print(f"Spent, by our own count: ${money.spent:.2f} of ${money.dollars:.2f}")
-    if not now.running and (said := _unfinished(build, _mode(args.project))):
-        print(said)
+    print(summary(build, _mode(args.project)))
     print(f"The files: {build.work}")
     return 0
 
@@ -606,10 +665,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             more.add_argument(
                 "--limit", type=float, metavar="DOLLARS", help="the most that it may cost in all"
             )
+            more.add_argument(
+                "--no-notices", action="store_true",
+                help="send no desktop notice when the build needs you, ends or is stuck",
+            )  # fmt: skip
         if name == "stop":
             more.add_argument(
                 "--now", action="store_true", help="do not wait for the end of the step"
             )
+    one = commands.add_parser(
+        "judge", help="say whether each built step is right, and then see the verifier's verdict"
+    )
+    one.add_argument("project", nargs="?", default=".", help="the project folder")
     one = commands.add_parser("key", help="keep the API key for a paid model on this machine")
     one.add_argument("--remove", action="store_true", help="delete it from this machine")
     args = parser.parse_args(argv)
@@ -620,7 +687,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print("\nNothing was saved.", file=sys.stderr)
             return 1
     try:
-        return {"start": start, "stop": stop, "status": status, "key": key}[args.command](args)
+        return {"start": start, "stop": stop, "status": status, "key": key, "judge": judge}[
+            args.command
+        ](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)
     except ValidationError as error:

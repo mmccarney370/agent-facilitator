@@ -255,7 +255,8 @@ async def test_lock_three_a_free_build_reads_no_key_and_says_what_is_not_finishe
     assert "Free only: models on this machine build and check. No paid model is used." in said
     # Nothing was proven, and nothing switched to a paid model to get there.
     assert "Free only: 2 of 2 steps are not proven, so they are not finished." in said
-    assert "No paid model was used for them" in said
+    assert "No paid model was used, and none will be unless you change the mode" in said
+    assert "Spent: nothing. No paid model was used." in said
     assert cli.main(["status", str(project)]) == 0
     assert "Free only: 2 of 2 steps are not proven" in capsys.readouterr().out
 

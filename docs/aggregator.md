@@ -387,6 +387,13 @@ Work: **small** is one command or file with its tests; **medium** touches severa
 
 **The first three to build: notices, the summary and quiet mode.** The first two are small and would have saved the lost hour. The third matters most to somebody who runs this on the computer that they work on, since checking a step held the card for 12 to 29 minutes.
 
+**Built on 24 December 2026: the notices and the summary,** in [`notices.py`](../src/facilitator/core/notices.py), [`build.py`](../src/facilitator/core/build.py) and [`test_notices.py`](../tests/test_notices.py).
+
+- **Notices:** a desktop notice when a question starts to wait, and when a run ends, is stuck or was stopped by something other than the owner. The function that sends one takes a kind and no text, so nothing of a project can get into it. `facilitator start --no-notices` turns them off.
+- **The summary** after each run and in `facilitator status`: built, judged, checks passed, proven, in doubt, waiting, time and cost. "Proven" needs both the verifier's checks and the owner's own "right".
+- **Hidden verdicts:** a new command, `facilitator judge`, shows each built step and asks "right, wrong or unsure". Only then is the verifier's verdict shown. Until then `status` and the summary give the number of steps that wait, and nothing that would give a verdict away. Enter and "yes" are not judgements. A judgement cannot be changed after the verdict was seen.
+- **Not built:** a message to a phone; a notice while a step has been waiting for a long time; and the summary does not yet say which checks protect a step. `judge` shows the command for the step's changes and does not show the changes themselves.
+
 What each has to get right:
 
 - **Notices** hold a fixed text: "A build needs your answer", without the project's name, the step or anything that an agent wrote. Details are only on the computer. The default is a desktop notice. A message to a phone goes through another company, so it is off until the owner turns it on.
