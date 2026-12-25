@@ -12,7 +12,7 @@ from typing import Any, Literal
 import pytest
 
 from facilitator import cli
-from facilitator.core import fingerprint, providers
+from facilitator.core import fingerprint, modes, providers
 from facilitator.core import setup as s
 from facilitator.verify import reviewer, rules, second
 
@@ -406,7 +406,7 @@ def test_advanced_mode_sets_each_role_and_asks_again_after_a_bad_answer() -> Non
 def test_the_choice_is_saved_where_the_project_is_not_touched(tmp_path: Path) -> None:
     project = tmp_path / "shop"
     chosen = cli.choose(
-        FOUND, [], answers("1", "1", "1", "2"), allow_cloud=True, project=str(project)
+        FOUND, [], answers("1", "1", "", "1", "2"), allow_cloud=True, project=str(project)
     )
     project.mkdir()
     path = s.config_path(project)
@@ -414,7 +414,7 @@ def test_the_choice_is_saved_where_the_project_is_not_touched(tmp_path: Path) ->
     assert not any(project.iterdir())
     saved = tomllib.loads(path.read_text())
     assert saved["agent"] == {"program": "claude", "model": ""}
-    assert saved["models"] == {"mode": "simple", "allow_cloud": True}
+    assert saved["models"] == {"mode": "simple", "allow_cloud": True, "cost": "free only"}
     assert saved["project"] == str(project)
     assert saved["roles"]["proofreader"]["model"] == "big:30b"
     assert saved["roles"]["proofreader"]["shadow"] is True
@@ -436,8 +436,16 @@ def test_setup_saves_the_project_choice_and_cloud_stays_allowed(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr(s, "find", lambda **kw: FOUND)
-    monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
+    monkeypatch.setattr("builtins.input", answers("1", "1", "3", "1", "1", "1", "1", "", "1", "1"))
     assert cli.main(["setup", str(tmp_path), "--allow-cloud", "--no-check"]) == 0
+    said = capsys.readouterr().out
+    assert "What a build may use: best quality." in said
+    # All three were shown side by side, with what each costs and what is known of its quality.
+    for mode in modes.MODES:
+        assert all(line in said for line in modes.TOLD[mode])
+    # The next time, Enter keeps what was chosen, and the permission for the cloud stays.
+    assert cli.main(["setup", str(tmp_path), "--no-check"]) == 0
+    assert modes.of(s.load(s.config_path(tmp_path))) == "best quality"
     assert "Shadow mode only for: check writer, proofreader, reviewer" in capsys.readouterr().out
     seen: list[dict[str, object]] = []
 
@@ -460,7 +468,7 @@ def test_cloud_allowed_for_one_project_is_not_allowed_for_another(
         return FOUND
 
     monkeypatch.setattr(s, "find", find)
-    monkeypatch.setattr("builtins.input", answers("1", "1", "1", "1"))
+    monkeypatch.setattr("builtins.input", answers("1", "1", "", "1", "1"))
     one, two = tmp_path / "a" / "app", tmp_path / "b" / "app"
     one.mkdir(parents=True)
     two.mkdir(parents=True)

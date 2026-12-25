@@ -351,6 +351,17 @@ A free cloud model is only used if the provider's own list says that this exact 
 - **Three locks that do not rely on each other:** the choice leaves the entry out, the proxy refuses it, and in "free only" no paid key is even loaded.
 - **Tests:** a scripted agent asks for a paid model by name, by another name, and after a failure. Nothing may go out. The same for a free model whose price changes during a build.
 
+**Built on 24 December 2026, for "free only":** [`modes.py`](../src/facilitator/core/modes.py), the proxy's own lock in [`credential_proxy.py`](../src/facilitator/workspace/credential_proxy.py), and tests in [`test_modes.py`](../tests/test_modes.py) that fail if any one lock is taken out.
+
+- **The choice:** `facilitator start` refuses a paid model before its first question, also one that was allowed for the build earlier.
+- **The proxy:** it does not start unless the server is on this machine, one local model is named, there is no spending limit and no key. It asks the same again at each request, and passes on nothing that names another model.
+- **The key:** a free build never reads the stored key, and hands the container only a placeholder.
+- **After a failure** nothing switches to a paid model. The build ends with "N of M steps are not proven, so they are not finished", and `facilitator status` repeats it.
+- **Whatever is missing, unknown or half allowed in the saved choice counts as free only.**
+
+**Not built:** the other two modes still mean "the one paid model that you name does every step", and say so. The mode is read when a build starts and not again at each request, and a change of mode is not yet an entry in the history.
+A free cloud tier and a plan's login are not used at all. One limit stays from before: a local server could itself pass a request on to the cloud. The tool asks the server about the model before each start, and not during the build.
+
 ### The default for a new user
 
 **"Free only", with local models alone, is preselected, as the owner decided. At the first start all three modes are shown side by side, with what each costs and what is known about its quality.** At that point the user has allowed nothing. Any other preselection could send their code away or cost money because somebody did not read a question. A disappointing first result can be repaired, and those cannot.

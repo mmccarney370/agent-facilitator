@@ -40,6 +40,8 @@ async def _started(
     base: Sandbox | None,
 ) -> AsyncIterator[Started]:
     host = URL(proxy.upstream.base_url).host
+    if proxy.free and (cloud or (why := proxy.locked())):
+        raise CodeWouldLeave(why if not cloud else "free only: nothing may be sent to the cloud")
     if host not in LOOPBACK:
         if not cloud:
             raise CodeWouldLeave(f"the owner has not allowed code to be sent to {host}")
@@ -75,13 +77,15 @@ async def sandboxed_claude(
     base: Sandbox | None = None,
     spending: Spending | None = None,
     effort: str | None = None,
+    free: bool = False,
 ) -> AsyncIterator[Started]:
     """Yields a started Claude. `model` is needed when the upstream is not Anthropic's.
 
     `cloud` is the owner's permission to send the project's code to a model elsewhere. `base`
     holds the image and tools that the project needs. A model elsewhere also needs `spending`.
+    `free` is the lock of a project that is free only: the proxy then refuses all of that.
     """
-    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model)
+    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model, free=free)
     env = {
         "ANTHROPIC_API_KEY": proxy.placeholder,
         "ANTHROPIC_BASE_URL": PROXY_URL,
@@ -115,6 +119,7 @@ async def sandboxed_codex(
     cloud: bool = False,
     base: Sandbox | None = None,
     spending: Spending | None = None,
+    free: bool = False,
 ) -> AsyncIterator[Started]:
     """Yields a started Codex.
 
@@ -123,7 +128,7 @@ async def sandboxed_codex(
     Without `ask` everything runs and nothing is asked: only the container holds it back.
     """
     mode = "read-only" if ask else "agent-full-access"
-    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model)
+    proxy = CredentialProxy(upstream, api_key, spending=spending, model=model, free=free)
     provider = {
         "name": "facilitator",
         "base_url": f"{PROXY_URL}/v1",

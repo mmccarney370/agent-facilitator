@@ -19,8 +19,8 @@ import aiohttp
 from pydantic import SecretStr, ValidationError
 
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
+from facilitator.core import modes, providers
 from facilitator.core import paid as p
-from facilitator.core import providers
 from facilitator.core import setup as s
 from facilitator.core.build import Build, told
 from facilitator.core.control import Halted
@@ -32,7 +32,7 @@ from facilitator.verify.probes import prover
 from facilitator.verify.reviewer import ollama
 from facilitator.verify.step import Step
 from facilitator.verify.suite import Suite
-from facilitator.workspace.credential_proxy import ANTHROPIC, OPENAI
+from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
 from facilitator.workspace.spending import Spending
 from facilitator.workspace.whereabouts import check
@@ -84,6 +84,29 @@ def cloud_report(listings: Sequence[providers.Listing]) -> str:
     if not listings:
         lines.append("  No key of a provider was found on this machine, so none was asked.")
     return "\n".join(lines)
+
+
+def cost_mode(ask: Ask, *, allow_cloud: bool, saved: modes.Mode = modes.FREE) -> modes.Mode:
+    """All three modes side by side, with what each costs and what is known of its quality.
+
+    Free only is the one that Enter gives, the first time. Another one can only be chosen for a
+    project that allows cloud models, so that nothing is sent or spent by an unread question.
+    """
+    print("\nWhat a build may use")
+    for number, mode in enumerate(modes.MODES, 1):
+        print(f"  {number}. {mode}\n      {modes.TOLD[mode][0]}\n      {modes.TOLD[mode][1]}")
+    if not allow_cloud:
+        print(
+            "  This project is free only. The other two need cloud models, which it does not "
+            "allow (see --allow-cloud)."
+        )
+        return modes.FREE
+    default = modes.MODES.index(saved) + 1
+    while True:
+        answer = ask(f"Choose 1-{len(modes.MODES)} [{default}]: ").strip() or str(default)
+        if answer.isdigit() and 1 <= int(answer) <= len(modes.MODES):
+            return modes.MODES[int(answer) - 1]
+        print("  Please give one of the numbers.")
 
 
 def report(found: s.Found, cards: Sequence[s.Scorecard]) -> str:
@@ -147,6 +170,7 @@ def choose(
     allow_cloud: bool,
     here: str = "",
     project: str = "",
+    saved: modes.Mode = modes.FREE,
 ) -> s.Setup:
     if not found.agents:
         raise SystemExit(
@@ -174,12 +198,13 @@ def choose(
     ]
     picked = _menu(f"Model for {agent.name}", worker_options, ask)
     agent_model = "" if picked == 0 else found.models[picked - 1].key
+    cost = cost_mode(ask, allow_cloud=allow_cloud, saved=saved)
     if not found.models:
         print(
             "\nNo model that a build can use was found for the reviewing roles. "
             "Start Ollama on this machine, then run setup again."
         )
-        return s.Setup(agent.program, agent_model, "simple", {}, allow_cloud, project)
+        return s.Setup(agent.program, agent_model, "simple", {}, allow_cloud, project, cost)
     modes: tuple[Literal["simple", "advanced"], ...] = ("simple", "advanced")
     mode = modes[
         _menu(
@@ -202,7 +227,7 @@ def choose(
         labels = [_role_label(m, group, cards, found.hardware.fit(m), here) for m in found.models]
         model = found.models[_menu(title, labels, ask)]
         roles.update({role: s.choice(model, role, cards, here) for role in group})
-    return s.Setup(agent.program, agent_model, mode, roles, allow_cloud, project)
+    return s.Setup(agent.program, agent_model, mode, roles, allow_cloud, project, cost)
 
 
 def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
@@ -226,7 +251,10 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
     if args.list:
         return 0
     here = s.machine()
-    chosen = choose(found, cards, ask, allow_cloud=allow_cloud, here=here, project=project)
+    before = modes.of(config) if config.get("project") == project else modes.FREE
+    chosen = choose(
+        found, cards, ask, allow_cloud=allow_cloud, here=here, project=project, saved=before
+    )
     if not args.no_check:
         picked = {c.model for c in chosen.roles.values()} | {chosen.agent_model} - {""}
         for model in (m for m in found.models if m.key in picked):
@@ -235,7 +263,7 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
                 print(f"\nNothing was saved: {problem}")
                 return 1
     s.save(chosen, path)
-    print(f"\nSaved to {path}")
+    print(f"\nSaved to {path}\nWhat a build may use: {chosen.cost}.")
     shadow = sorted(role for role, c in chosen.roles.items() if c.shadow)
     if shadow:
         print(
@@ -244,6 +272,10 @@ def setup(args: argparse.Namespace, ask: Ask | None = None) -> int:
             "so its verdicts are recorded and change nothing."
         )
     return 0
+
+
+def _mode(project: str) -> modes.Mode:
+    return modes.of(s.load(s.config_path(Path(project))))
 
 
 def _build(project: str) -> Build:
@@ -345,6 +377,7 @@ def chosen(
     question, so that the owner does not approve texts for a build that cannot begin.
     """
     config = s.load(s.config_path(project))
+    modes.refuse(modes.of(config), paid=paid)  # Before anything else, and before any key is read.
     agent, models = config.get("agent"), s.find(cloud=True).models
     roles = s.recheck(config, models, s.scorecards(), s.machine())
     if not isinstance(agent, dict) or "check_writer" not in roles:
@@ -366,8 +399,11 @@ def chosen(
 async def _start(build: Build, project: Path) -> int:
     money = p.paid(build.folder)
     agent, roles, writer, worker = chosen(project, paid=money is not None)
-    key, sum_ = SecretStr("ollama"), None
+    mode = modes.of(s.load(s.config_path(project)))
+    free = mode == modes.FREE
+    key, sum_ = SecretStr(NO_KEY), None
     if money:
+        modes.refuse(mode, paid=True)  # Once more, where the key would be read.
         key, sum_ = p.key(), p.spending(build.folder)
     elif worker is not None:
         url = f"http://{worker.address}"
@@ -384,10 +420,10 @@ async def _start(build: Build, project: Path) -> int:
             raise ValueError("no model builds: neither a local one nor a paid one")
         elif agent["program"] == "claude":
             upstream = replace(ANTHROPIC, base_url=url)
-            started = sandboxed_claude(build.work, upstream, key, worker.name, base=base)
+            started = sandboxed_claude(build.work, upstream, key, worker.name, base=base, free=free)
         else:
             upstream = replace(OPENAI, base_url=url)
-            started = sandboxed_codex(build.work, upstream, key, worker.name, base=base)
+            started = sandboxed_codex(build.work, upstream, key, worker.name, base=base, free=free)
         async with started as (adapter, _):
             yield adapter
 
@@ -408,6 +444,13 @@ async def _start(build: Build, project: Path) -> int:
             return Judge(write, suite)
 
         print("Shadow mode: the verdicts are recorded and change nothing.")
+        if free:
+            print("Free only: models on this machine build and check. No paid model is used.")
+        elif money and mode == "balanced":
+            print(
+                "Balanced: no free model is proven close enough to the best one, "
+                "so the paid model does every step."
+            )
         print("To stop it from another terminal: facilitator stop, or facilitator stop --now")
         watch = asyncio.create_task(_until_spent(sum_, build)) if sum_ else None
         try:
@@ -429,7 +472,15 @@ async def _start(build: Build, project: Path) -> int:
         print(f"Stopped: {ended.why}" if isinstance(ended, Halted) else f"It ended: {told(ended)}")
     if sum_:
         print(f"Spent so far, by our own count: ${sum_.spent:.2f} of ${sum_.dollars:.2f}")
+    if said := _unfinished(build, mode):
+        print(said)
     return 0
+
+
+def _unfinished(build: Build, mode: modes.Mode) -> str:
+    steps = build.status().steps
+    proven = sum(how.split("\n")[0].endswith("the verifier says: done") for _, _, how in steps)
+    return modes.unfinished(mode, len(steps), proven)
 
 
 async def _until_spent(money: Spending, build: Build) -> None:
@@ -515,6 +566,8 @@ def status(args: argparse.Namespace) -> int:
     if p.paid(build.folder):
         money = p.spending(build.folder)
         print(f"Spent, by our own count: ${money.spent:.2f} of ${money.dollars:.2f}")
+    if not now.running and (said := _unfinished(build, _mode(args.project))):
+        print(said)
     print(f"The files: {build.work}")
     return 0
 

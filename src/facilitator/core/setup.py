@@ -31,6 +31,7 @@ from typing import Any, Literal
 
 from facilitator.core import fingerprint
 from facilitator.core.bars import surely_below
+from facilitator.core.modes import FREE, Mode
 from facilitator.workspace.whereabouts import LOOPBACK, elsewhere
 
 ROLES = ("check_writer", "reviewer", "proofreader")
@@ -495,6 +496,7 @@ class Setup:
     roles: dict[str, Choice]
     allow_cloud: bool = False
     project: str = ""  # The project's full path.
+    cost: Mode = FREE  # What a build may use. Anything but free only needs `allow_cloud`.
 
 
 def choice(
@@ -593,6 +595,7 @@ def save(setup: Setup, path: Path) -> None:
         "[models]",
         f"mode = {_string(setup.mode)}",
         f"allow_cloud = {str(setup.allow_cloud).lower()}",
+        f"cost = {_string(setup.cost if setup.allow_cloud else FREE)}",
     ]
     lines[3:3] = [f"project = {_string(setup.project)}", ""]
     for role, chosen in setup.roles.items():

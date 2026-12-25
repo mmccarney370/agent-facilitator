@@ -24,6 +24,7 @@ from yarl import URL
 
 from facilitator.workspace.exact import Refused, read
 from facilitator.workspace.spending import Later, Reply, Spending, TooMuch
+from facilitator.workspace.whereabouts import LOOPBACK, elsewhere
 
 _log = logging.getLogger(__name__)
 
@@ -67,6 +68,10 @@ OPENAI = Upstream(
 )
 
 
+# What stands in for a key at a model server on this machine, which asks for none.
+NO_KEY = "ollama"
+
+
 @dataclass(frozen=True)
 class ProxyRecord:
     method: str
@@ -88,6 +93,9 @@ class CredentialProxy:
     # The only model that may be asked for. The agent writes the requests, so it could name another
     # one, and Ollama would pass that on to its cloud.
     model: str | None = None
+    # The lock of a project that is free only. It holds whatever the code that made this proxy got
+    # wrong: nothing leaves this machine, nothing can cost money, and no real key is held.
+    free: bool = False
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
     _http: aiohttp.ClientSession | None = field(default=None, init=False, repr=False)
@@ -103,9 +111,28 @@ class CredentialProxy:
         await web.TCPSite(runner, host, 0).start()
         return f"http://{host}:{runner.addresses[0][1]}"
 
+    def locked(self) -> str:
+        """Why a free proxy passes nothing on. Empty if it may, or if it is not a free one."""
+        if not self.free:
+            return ""
+        host = URL(self.upstream.base_url).host
+        if host not in LOOPBACK:
+            return f"free only: {host} is not this machine"
+        if self.spending is not None:
+            return "free only: a spending limit means that something could be spent"
+        if self.api_key.get_secret_value() != NO_KEY:
+            return "free only: a key was given, and a model on this machine needs none"
+        if self.model is None:
+            return "free only: no single model was named, so any could be asked for"
+        if why := elsewhere(self.model, {}):
+            return f"free only: {self.model} is not used, {why}"
+        return ""
+
     async def _start(self) -> web.AppRunner:
         if self._runner is not None:
             raise RuntimeError("proxy is already running")
+        if why := self.locked():
+            raise Refused(why)
         app = web.Application(client_max_size=self.max_request_bytes)
         app.router.add_route("*", "/{path:.*}", self._handle)
         self._runner = web.AppRunner(app, access_log=None, shutdown_timeout=self.close_timeout)
@@ -150,6 +177,8 @@ class CredentialProxy:
             return self._refuse(request, 403, "this path is not on the proxy's allow list")
         if self._http is None:
             return self._refuse(request, 503, "proxy is shutting down")
+        if why := self.locked():  # Asked each time: the fields of a proxy can be changed.
+            return self._refuse(request, 403, f"the request was not sent: {why}")
 
         dropped = _NOT_FORWARDED | _CREDENTIAL_HEADERS
         headers = [(k, v) for k, v in request.headers.items() if k.lower() not in dropped]
@@ -207,7 +236,7 @@ class CredentialProxy:
 
     def _exact(self, request: web.Request, body: bytes) -> None:
         """Refuse what the server could read in another way than we do."""
-        if self.model is None and self.spending is None:
+        if self.model is None and self.spending is None and not self.free:
             return
         if request.headers.get("Content-Encoding", "identity") != "identity":
             raise Refused("it is packed, so it cannot be read")

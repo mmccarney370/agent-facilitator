@@ -130,6 +130,7 @@ def ready(project: Path, monkeypatch: pytest.MonkeyPatch, program: str = "claude
     here = setup.Model("here:9b", "", address="127.0.0.1:1", api="ollama")
     config = chosen()
     config["agent"] = {"program": program, "model": ""}
+    config["models"] = {"allow_cloud": True, "cost": "best quality"}
     monkeypatch.setattr(setup, "load", lambda _: config)
     found = setup.Found((), (here,), setup.Hardware((), 0, 0))
     monkeypatch.setattr(setup, "find", lambda **_: found)
