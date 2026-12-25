@@ -64,3 +64,4 @@
 | 2026-12-24 | A project's spending limit can only be raised by the owner, with a new signed decision. The old limit stays in the record | The owner's decision. Until now a build's sum could never be raised |
 | 2026-12-24 | `facilitator status` and the summary hide the verdict on a step until the owner has judged it | The owner's decision. Showing it spoils the blind judgement that the trust rule needs |
 | 2026-12-24 | No money for testing cloud models yet. After the sealed score, a first test with 50 shared tasks and a fixed highest price is proposed | The owner's decision |
+| 2026-12-25 | A simple page on the owner's computer comes before the small project is finished, and not after it. It is designed first. **Design only:** [the interface](interface.md) | The owner's decision. As we understand it: the questions, charter and steps exist now, and they are where the owner reads and decides the most |

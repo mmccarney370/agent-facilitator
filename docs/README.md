@@ -3,6 +3,7 @@
 - [The vision](vision.md): every part of the goal, what works today, what is missing, and the shortest path to one finished project.
 - [Design](design.md): the full plan. Most of it is not built yet.
 - [The aggregator](aggregator.md): a design for whole builds with the best proven model for each job. Not built.
+- [The interface](interface.md): a design for a page on your own computer, with [a drawing](interface-drawing.html). Not built.
 - [Driving a whole build](driving-a-build.md): from the idea to a signed plan, through the steps, to "what is still missing?". A short design.
 - [Research plan](research-plan.md): the five reasoning jobs, what is measured, and the bar for each.
 - [Decisions](decisions.md): choices made so far, and why.

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing of the interface. Nothing works</title>
+<style>
+:root {
+  --paper: #f3f4f1; --sheet: #ffffff; --ink: #1d2421; --soft: #56605b; --line: #cfd5d0;
+  --mark: #14594a; --mark-soft: #e2eeea; --need: #8a4b08; --need-soft: #fbeedd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151917; --sheet: #1e2421; --ink: #e8ece9; --soft: #a7b1ab; --line: #3a433e;
+    --mark: #7fcbb6; --mark-soft: #21362f; --need: #f0b775; --need-soft: #3a2c1a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 16px 64px; background: var(--paper); color: var(--ink);
+  font: 16px/1.5 system-ui, "Segoe UI", Ubuntu, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
+.what { font-size: 18px; font-weight: 650; margin: 48px 0 4px; }
+.about { color: var(--soft); margin: 0 0 12px; max-width: 68ch; }
+.window { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.drawing {
+  background: repeating-linear-gradient(135deg, var(--need-soft) 0 12px, transparent 12px 24px);
+  color: var(--need); font-size: 14px; font-weight: 650; padding: 4px 20px;
+  border-bottom: 1px solid var(--line);
+}
+nav { display: flex; flex-wrap: wrap; gap: 0 24px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+nav span { padding: 12px 0 10px; color: var(--soft); border-bottom: 3px solid transparent; }
+nav .here { color: var(--ink); font-weight: 650; border-color: var(--mark); }
+nav b { background: var(--need-soft); color: var(--need); border-radius: 9px; padding: 1px 8px; font-size: 14px; }
+.inside { padding: 20px; }
+.inside > :first-child { margin-top: 0; }
+.inside > :last-child { margin-bottom: 0; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0 0 4px; }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.small { color: var(--soft); }
+.item { border-top: 1px solid var(--line); padding: 16px 0; }
+.item p { margin-bottom: 8px; }
+.item .title { font-weight: 650; }
+.need { border-left: 4px solid var(--need); padding-left: 16px; }
+.from { border-left: 3px solid var(--line); padding-left: 12px; color: var(--soft); }
+.button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; margin: 4px 8px 4px 0;
+  border: 1px solid var(--mark); border-radius: 8px; color: var(--mark); font-weight: 600;
+}
+.main { background: var(--mark); color: var(--sheet); }
+.off { border-color: var(--line); color: var(--soft); }
+.choice { display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; }
+.choice::before { content: ""; flex: 0 0 18px; height: 18px; margin-top: 3px; border: 2px solid var(--soft); border-radius: 50%; }
+.box { border: 1px solid var(--soft); border-radius: 8px; min-height: 44px; padding: 9px 12px; color: var(--soft); max-width: 420px; margin: 0 0 8px; }
+.sign { background: var(--mark-soft); border-radius: 8px; padding: 16px; margin-top: 24px; }
+.sign p:last-child { margin: 0; }
+.steps { list-style: none; margin: 16px 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; gap: 0 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.steps .how { grid-column: 2; color: var(--soft); }
+.steps .you { color: var(--need); font-weight: 600; }
+code { font: 15px/1.5 ui-monospace, "Ubuntu Mono", monospace; background: var(--paper); padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+.cut { text-align: center; color: var(--soft); border-top: 1px dashed var(--line); padding-top: 12px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.narrow { width: 360px; max-width: 100%; }
+.narrow .inside { padding: 16px; }
+.narrow nav { padding: 0 16px; gap: 0 16px; }
+.narrow .drawing { padding: 4px 16px; }
+.later { border: 2px dashed var(--soft); border-radius: 8px; padding: 16px; color: var(--soft); }
+.wide { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+@media (max-width: 640px) { .pair, .wide { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How the interface would look</h1>
+<p>This is a drawing. Nothing in it works, and no part of it is built. The texts come from our example "shared costs", whose replies were written by hand. The verdicts, times and test names are made up. The design behind it: interface.md.</p>
+
+<p class="what">1. Waiting for me</p>
+<p class="about">The page opens here if something waits. It lists all projects, the oldest first.</p>
+<div class="window">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span>My idea</span><span>The build</span><span class="here">Waiting for me <b>3</b></span></nav>
+  <div class="inside">
+    <h2>Three things wait for you</h2>
+    <div class="item">
+      <p class="title">Is step 2 right?</p>
+      <p>Shared costs: "See who has to pay whom" is built. Try it, then say whether it is right.</p>
+      <span class="button main">Try and judge step 2</span>
+    </div>
+    <div class="item">
+      <p class="title">Step 3 wants to change an older test</p>
+      <p>Shared costs: the test was made in step 2. The build has stopped until you decide.</p>
+      <span class="button main">See the old and the new test</span>
+    </div>
+    <div class="item">
+      <p class="title">A charter isn't signed</p>
+      <p>Photo diary: it has 9 lines.</p>
+      <span class="button main">Read the charter</span>
+    </div>
+  </div>
+</div>
+
+<p class="what">2. My idea: the questions</p>
+<p class="about">One question at a time. Nothing is chosen beforehand, and Enter does nothing.</p>
+<div class="window">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span class="here">My idea</span><span>The build</span><span>Waiting for me <b>3</b></span></nav>
+  <div class="inside">
+    <p class="small">Shared costs, question 3 of 8</p>
+    <h2>When a cost isn't shared equally, how do you want to say who pays what?</h2>
+    <p class="from">You wrote: "Usually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine."</p>
+    <div class="choice"><div>You only name who is left out. They pay nothing, and the others pay the same.<br><span class="small"><b>We suggest this.</b> Leaving somebody out is the only case you mention. It is quick to type, and there is less to get wrong.</span></div></div>
+    <div class="choice"><div>You can also give exact amounts. Example: Ana pays 30, Ben pays 10.</div></div>
+    <div class="choice"><div>You can also give parts of different sizes. Example: Ana pays two parts, Ben one.</div></div>
+    <div class="choice"><div>I don't mind</div></div>
+    <div class="choice"><div>Leave it open for later</div></div>
+    <p>Or in your own words:</p>
+    <div class="box">Your words</div>
+    <span class="button main">Save and go on</span><span class="button">Back to question 2</span>
+  </div>
+</div>
+
+<p class="what">3. My idea: signing the charter</p>
+<p class="about">It opens with the lines that need your decision. All other lines follow below them, open and in full.</p>
+<div class="window">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span class="here">My idea</span><span>The build</span><span>Waiting for me <b>3</b></span></nav>
+  <div class="inside">
+    <h2>Your charter: 27 lines, not signed</h2>
+    <p>The program is built from these lines alone. We looked at 351 of 351 pairs of lines together, for cases that nobody has decided.</p>
+    <h3>Please decide: 4 lines that we never asked you about</h3>
+    <div class="item need">
+      <p class="title">1. You can't type an exact amount for somebody who had not joined on that day. It saves nothing and says that they joined later.</p>
+      <p><b>Why we took it:</b> You wrote that they shouldn't pay for what came before. If it was a slip, you see it at once.</p>
+      <p><b>You could choose instead:</b> It takes the amount, because you typed it yourself.</p>
+      <p class="small"><b>You see it like this:</b> Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for Dan. It says that Dan joined on Wednesday, and nothing is saved.</p>
+      <p class="from">From your sentence 5: "they shouldn't pay for what came before"</p>
+      <span class="button">Choose something else</span>
+    </div>
+    <div class="item need">
+      <p class="title">2. What somebody pays back is written down in the main currency.</p>
+      <p><b>Why we took it:</b> The list shows what is owed in that currency, so the two amounts can be compared at once. A new rate can't change it.</p>
+      <p><b>You could choose instead:</b> In either currency, at the rate of that day.</p>
+      <span class="button">Choose something else</span>
+    </div>
+    <p class="cut">In this drawing only, line 2 is shortened, and lines 3 and 4 are left out.</p>
+    <h3>Your words and your choices: 14 lines</h3>
+    <div class="item">
+      <p class="title">5. You write down each cost: who paid, how much, and for what.</p>
+      <p class="small"><b>You see it like this:</b> You enter that Ana paid 30.00 for dinner. The list of costs then shows Ana, 30.00 and dinner.</p>
+      <p class="from">From your sentence 2: "We write down who paid for what"</p>
+      <span class="button">Say it in my own words</span>
+    </div>
+    <p class="cut">Lines 6 to 27 follow here, all open: your words, left to us, small things, added by us.</p>
+    <div class="sign">
+      <p><b>To sign all 27 lines, type <code>sign</code> and then press the button.</b> Enter does nothing.</p>
+      <div class="box">&nbsp;</div>
+      <span class="button off">Sign the charter</span>
+      <p class="small">The button works once the word is there. If a line changes before you press it, nothing is signed.</p>
+    </div>
+  </div>
+</div>
+
+<p class="what">4. My idea: signing the steps</p>
+<p class="about">Each step is signed by itself. There is no button for all of them.</p>
+<div class="window">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span class="here">My idea</span><span>The build</span><span>Waiting for me <b>3</b></span></nav>
+  <div class="inside">
+    <p class="small">Shared costs, 1 of 7 steps signed</p>
+    <h2>Step 2 of 7: See who has to pay whom</h2>
+    <p>It shares each cost out to the cent and shows who pays whom.</p>
+    <h3>When it is done, this holds</h3>
+    <p>6. At the end it shows who has to pay whom, and how much.<br>7. If nothing else is said, everybody on the trip pays the same part of a cost.<br>23. If an amount can't be divided evenly, the person who paid the bill pays the cents that are left.<br>27. After everything you do, what people still have to pay and what others still get back is the same amount, to the cent.</p>
+    <h3>How you will try it</h3>
+    <p>In Rome, enter that Ben paid 10.00 for coffee for all three. Then ask who has to pay whom.</p>
+    <p><b>You see:</b> Ben pays Ana 3.34, and Carla pays Ana 13.33.</p>
+    <div class="sign">
+      <p><b>To sign this step, type <code>sign 2</code> and then press the button.</b></p>
+      <div class="box">&nbsp;</div>
+      <span class="button off">Sign step 2</span><span class="button">Something is wrong with this step</span>
+    </div>
+  </div>
+</div>
+
+<p class="what">5. The build</p>
+<p class="about">The verdict on a step that you haven't judged is not on the page, and nothing hints at it.</p>
+<div class="window">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span>My idea</span><span class="here">The build</span><span>Waiting for me <b>3</b></span></nav>
+  <div class="inside">
+    <h2>Shared costs: stopped, it needs your answer</h2>
+    <p>2 of 7 steps are built. It worked for 1 hour 12 minutes today. It may only use free models.</p>
+    <span class="button main">See what it needs</span>
+    <ul class="steps">
+      <li><b>1</b><span>Write down what each trip costs</span><span class="how">Built. You said: right. The verifier says: done</span></li>
+      <li><b>2</b><span>See who has to pay whom</span><span class="how you">Built. Waiting for you to judge it. The verdict is hidden until then</span></li>
+      <li><b>3</b><span>Leave somebody out, or join later</span><span class="how you">Waiting for your answer about an older test</span></li>
+      <li><b>4</b><span>Put mistakes right, and pay each other back</span><span class="how">Not built</span></li>
+    </ul>
+    <p class="cut">Steps 5 to 7 are left out of this drawing only.</p>
+    <p>To go on after your answer, type this in a terminal: <code>facilitator start</code></p>
+    <p class="small">While it runs, two buttons stand here: "Stop after this step" and "Stop now".</p>
+  </div>
+</div>
+
+<p class="what">6. Judging a step</p>
+<p class="about">First before you have judged, then afterwards.</p>
+<div class="pair">
+  <div class="window">
+    <div class="drawing">Drawing. Nothing works</div>
+    <div class="inside">
+      <h2>Is step 2 right?</h2>
+      <p><b>Try it:</b> In Rome, enter that Ben paid 10.00 for coffee for all three. Then ask who has to pay whom.</p>
+      <p><b>You should see:</b> Ben pays Ana 3.34, and Carla pays Ana 13.33.</p>
+      <div class="choice"><div>Right</div></div>
+      <div class="choice"><div>Wrong</div></div>
+      <div class="choice"><div>Unsure</div></div>
+      <p>You can't change it afterwards. The verifier's verdict is hidden until you have saved.</p>
+      <span class="button off">Save my judgement</span>
+    </div>
+  </div>
+  <div class="window">
+    <div class="drawing">Drawing. Nothing works</div>
+    <div class="inside">
+      <h2>Step 2 is judged</h2>
+      <p><b>You said:</b> right</p>
+      <p><b>The verifier says:</b> unproven</p>
+      <p class="small">Unproven means that it couldn't show that the step is right. It doesn't mean that something is wrong.</p>
+      <span class="button">Back to what waits</span>
+    </div>
+  </div>
+</div>
+
+<p class="what">7. In a narrow window</p>
+<p class="about">The same page at 360 pixels. One column, and nothing to scroll sideways.</p>
+<div class="window narrow">
+  <div class="drawing">Drawing. Nothing works</div>
+  <nav><span class="here">My idea</span><span>The build</span><span>Waiting <b>3</b></span></nav>
+  <div class="inside">
+    <h2>Your charter: 27 lines, not signed</h2>
+    <h3>Please decide: 4 lines that we never asked you about</h3>
+    <div class="item need">
+      <p class="title">4. If you change the rate, all costs of the trip are worked out again with the new one.</p>
+      <p><b>Why we took it:</b> You want one rate for the whole trip. If old costs kept theirs, there would be two.</p>
+      <p><b>You could choose instead:</b> They keep the old rate. Only new costs get the new one.</p>
+      <span class="button">Choose something else</span>
+    </div>
+  </div>
+</div>
+
+<p class="what">8. Where the two channels would go later</p>
+<p class="about">This is only a plan of the space. The first version shows none of it, not even an empty box.</p>
+<div class="window">
+  <div class="drawing">A plan of the space. Not part of the first version</div>
+  <div class="inside wide">
+    <div>
+      <div class="later" style="min-height:130px">The steps of the build, as in drawing 5</div>
+      <div class="later" style="min-height:110px;margin-top:16px">Later: what the agents do, to watch only</div>
+    </div>
+    <div class="later">Later: the chat with the reasoning model, beside every screen. In a narrow window it is a fourth screen.</div>
+  </div>
+</div>
+</main>
+</body>
+</html>

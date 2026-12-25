@@ -17,7 +17,7 @@
 | 7 | **The best available model for each task** | Setup lists agents and models, and says which a build can use | Choosing. Today one model does every step | [Proven](aggregator.md#9-experiments-with-a-prediction-and-a-bar) at least 5 points better than the best single model | 4 |
 | 8 | **Free only** | Built with three locks, tested with stand-in servers | A real build in this mode. A free agent that is strong enough: ours passed [11.4% of the tests](../experiments/2026-12-22-agent-alone/README.md) of three large projects | Nothing is ever paid, and one small project is finished with every step judged right by you | 2, 4 |
 | 9 | **Learn across projects without filling the disk** | A format for lessons, with five on trial | Using them in a build, measuring them, and limits on size. Nothing is compressed or deleted yet | A lesson helps in [two projects](design.md#lesson-lifecycle), and storage stays under a limit that you set | 2, and many builds |
-| 10 | **A simple interface, with one channel to watch the agents and one to talk to the reasoning model** | Commands: setup, start, stop, status, judge. Desktop notices | Both channels, and a page to correct and sign a plan | Proposed: someone new takes a small project to its end without help and without opening a file of ours | 1, 2 |
+| 10 | **A simple interface, with one channel to watch the agents and one to talk to the reasoning model** | Commands: setup, start, stop, status, judge. Desktop notices | A page for your idea, the build and what waits for you: [designed](interface.md), not built. Both channels | Proposed: someone new takes a small project to its end without help and without opening a file of ours | 1, 2 |
 | 11 | **Any project and any model** | Claude and Codex as agents. Models through Ollama. Projects with Python tests | [Other languages](https://github.com/mmccarney370/agent-facilitator/issues/37), [other model servers](https://github.com/mmccarney370/agent-facilitator/issues/10), more agents | Proposed: three languages and three kinds of model server, each through one whole small project | 2, 4 |
 | 12 | **One complete game, from start to finish** | Nothing | Everything above except 7 and 9 | Every signed requirement proven or judged right by you, and you can play it from start to end | 1 to 5, 10 |
 
@@ -168,8 +168,15 @@ The owner decides after the score. Until then there is no key and no money.
 
 The two sessions for the hidden tests run on the owner's existing plan. They are part of the comparison and not of the tool.
 
+## What was moved forward
+
+**A simple page on your own computer,** by the owner on 25 December 2026. It was to wait until the small project is finished. Now it is [designed](interface.md) first, and built only after the owner has approved the design.
+
+- **Why:** the owner wants a simple one sooner than planned. The reason behind it is our understanding, and the owner may correct it: the questions, the charter and the steps exist now. They are where the owner reads and decides the most, and that is hard in a terminal with 27 lines.
+- **What it doesn't change:** the order of the sealed score and the small project, and every bar.
+
 ## What waits
 
-- **Until the small project is finished:** choosing between models, learning across projects, other languages and model servers, both channels of the interface, suggestions for improvement, the large studies, and the game.
+- **Until the small project is finished:** choosing between models, learning across projects, other languages and model servers, the agent channel and the chat with the reasoning model, suggestions for improvement, the large studies, and the game.
 - **Further safety and comfort work,** such as more on quiet mode, notices and phone messages, unless it blocks the path or could cause harm. The one short trial of quiet mode can be part of the small project's build.
 - **The game comes after the small project,** and only once gaps are found and a longer build has stayed true to its goal.
