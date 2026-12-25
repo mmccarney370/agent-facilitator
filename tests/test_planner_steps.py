@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_planner_charter import SEVEN, SHARED, drafted, line, run
+from test_planner_charter import KEEP, SEVEN, SHARED, drafted, line, run
 from test_planner_questions import Model, flat, found, raw
 
 from facilitator.planner import charter, steps
@@ -156,7 +156,7 @@ def test_each_step_needs_its_own_signature_and_enter_is_none(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     typed = ("sign", "", "yes", "sign", "sign 1", "", "y", "sign 3", "sign 9", "stop")
-    path = run("shared-costs", tmp_path, *SHARED, *typed[3:])
+    path = run("shared-costs", tmp_path, *SHARED, *KEEP, *typed[3:])
     said = capsys.readouterr().out
     assert "Signed: step 1. Not signed yet: 2, 3, 4, 5, 6, 7." in said
     assert "step 3 can't be signed: it needs your answer to question 6 first" in said
@@ -167,7 +167,7 @@ def test_each_step_needs_its_own_signature_and_enter_is_none(
 def test_an_answer_to_what_was_left_open_changes_the_charter_and_keeps_equal_steps(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    typed = (*SHARED, "sign", "answer 2", "sign 1", "sign 2", "answer 6", STAYS, "sign")
+    typed = (*SHARED, *KEEP, "sign", "answer 2", "sign 1", "sign 2", "answer 6", STAYS, "sign")
     path = run("shared-costs", tmp_path, *typed, *SEVEN[2:])
     said = capsys.readouterr().out
     assert "Question 2 is not open." in said
@@ -180,7 +180,7 @@ def test_an_answer_to_what_was_left_open_changes_the_charter_and_keeps_equal_ste
 
 def test_the_owner_can_object_to_a_step_or_go_back(tmp_path: Path) -> None:
     typed = ("sign", "wrong 9", "wrong 2", "", "wrong 2", "Smaller.", "back", "add", "It is red.")
-    path = run("shared-costs", tmp_path, *SHARED, *typed, "", "sign", "sign 1", "stop")
+    path = run("shared-costs", tmp_path, *SHARED, *KEEP, *typed, "", "sign", "sign 1", "stop")
     assert any(one.text == "It is red." for one in charter.load_signed(path).lines)
     made = signed(*TEXTS[:1])
     model = Model({"steps": {"steps": [step(1)]}})

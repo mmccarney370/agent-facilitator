@@ -42,6 +42,10 @@ def line(text: str, *sources: tuple[int, str], example: str = "Try it.") -> dict
     return {"text": text, "example": example, "from": quotes}
 
 
+def keep_all(made: Charter) -> tuple[str, ...]:
+    return tuple(charter.mark(one, made) for one in charter.undecided(made))
+
+
 def with_own(made: Charter, own: Any, replies: dict[str, Any] | None = None) -> Charter:
     return asyncio.run(charter.reworded(made, own, Model(replies or {})))
 
@@ -51,6 +55,10 @@ def drafted(replies: dict[str, Any], *options: str) -> Charter:
     return asyncio.run(draft(talk, model))
 
 
+# Up to the charter. The third answer brings up both questions of the second batch.
+SHARED = ("a", "b", "I want to type exact amounts.", "any", "a", "later", LEAVE, "a", "b")
+KEEP = ("keep 1", "keep 2", "keep 3", "keep 4")  # The lines that need a decision.
+SEVEN = tuple(f"sign {n}" for n in range(1, 8))
 TWO = {"vague": found(raw("First?"), raw("Second?"))}
 
 
@@ -222,13 +230,13 @@ def lined(*texts: str) -> dict[str, Any]:
 def test_every_line_is_looked_at_with_every_other_one() -> None:
     model = Model({})
     lines = [Line(group="yours", text=f"Line {n}.") for n in "abcde"]
-    seen: gaps.Seen = {}
+    seen = gaps.Seen()
     assert asyncio.run(gaps.cases(lines, model, seen=seen)) == ([], [])
-    assert len(seen) == 10 and model.asked.count("pairs") == 4
+    assert len(seen.found) == 10 and model.asked.count("pairs") == 4
     more = [*lines, Line(group="yours", text="Line f.")]
     asyncio.run(gaps.cases(more, model, seen=seen))
     # Only the new pairs, all in one call: the new line with each of the others.
-    assert len(seen) == 15 and model.asked.count("pairs") == 5
+    assert len(seen.found) == 15 and model.asked.count("pairs") == 5
     last = model.prompts["pairs"]
     assert "Take this one of them:\n\nLine f.\n" in last
     assert re.findall(r"^\d\. (.*)$", last, re.MULTILINE) == [f"Line {n}." for n in "abcde"]
@@ -272,9 +280,12 @@ def every_pair(made: Charter) -> set[frozenset[str]]:
 @pytest.mark.parametrize(
     ("name", "typed"),
     [
-        ("shared-costs", ("sign", "stop")),
-        ("shared-costs", ("fix 5", "It is mine.", "Try.", "add", "And this.", "", "sign", "stop")),
-        ("shared-costs", ("decide 2", "a", "sign", "stop")),
+        ("shared-costs", (*KEEP, "sign", "stop")),
+        (
+            "shared-costs",
+            ("fix 5", "It is mine.", "Try.", "add", "And this.", "", *KEEP, "sign", "stop"),
+        ),
+        ("shared-costs", ("decide 2", "a", "keep 1", "keep 3", "keep 4", "sign", "stop")),
         ("very-vague", ("sign",)),
         ("contradicts-itself", ("sign",)),
     ],
@@ -345,10 +356,10 @@ def test_a_case_between_two_lines_is_asked_and_then_suggested_and_never_lost() -
 
 def test_an_answer_that_settles_a_case_is_heard() -> None:
     """The memory of the pairs may only keep that there was no case."""
-    seen = {frozenset(("a", "b")): "A case.", frozenset(("a", "c")): ""}
+    seen = gaps.Seen({frozenset(("a", "b")): "A case.", frozenset(("a", "c")): ""})
     lines = [Line(group="yours", text=one) for one in "abc"]
     assert asyncio.run(gaps.cases(lines, Model({}), seen=seen)) == ([], [])
-    assert set(seen.values()) == {""}
+    assert set(seen.found.values()) == {""}
 
 
 def test_what_calculates_has_to_say_how_it_is_rounded() -> None:
@@ -628,16 +639,11 @@ def run(name: str, folder: Path, *typed: str) -> Path:
     return folder / "ideas" / f"scripted-{name}.json"
 
 
-# Up to the charter. The third answer brings up both questions of the second batch.
-SHARED = ("a", "b", "I want to type exact amounts.", "any", "a", "later", LEAVE, "a", "b")
-SEVEN = tuple(f"sign {n}" for n in range(1, 8))
-
-
 def test_only_the_word_sign_signs(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    path = run("shared-costs", tmp_path, *SHARED, "", "yes", "y", "stop")
+    path = run("shared-costs", tmp_path, *SHARED, *KEEP, "", "yes", "y", "stop")
     assert not path.exists()
-    assert "Not signed. Nothing was saved." in capsys.readouterr().out
-    path = run("shared-costs", tmp_path, *SHARED, "", "sign", "stop")
+    assert "Not signed. Your answers are kept." in capsys.readouterr().out
+    path = run("shared-costs", tmp_path, "", "sign", "stop")
     assert load_signed(path).model == "scripted"
     assert path.with_suffix(".txt").read_text().rstrip().endswith(load_signed(path).signature[:16])
 
@@ -646,7 +652,7 @@ def test_an_answer_can_be_changed_and_a_line_reworded(tmp_path: Path) -> None:
     fixed = ("fix 2", "It shows who owes what.", "Ana paid 10.00 for Ben. It shows: Ben, 10.00.")
     typed = (*SHARED, *fixed, "change 4", "a", "change 77", "fix 88", "fix 1", "")
     added = ("add", "It shows the time.", "")
-    result = load_signed(run("shared-costs", tmp_path, *typed, *added, "sign", "stop"))
+    result = load_signed(run("shared-costs", tmp_path, *typed, *added, *KEEP, "sign", "stop"))
     texts = {one.text: one for one in result.lines}
     assert texts["It shows who owes what."].example.startswith("Ana paid")
     assert texts["It shows the time."].group == "yours"
@@ -659,11 +665,14 @@ def test_an_answer_can_be_changed_and_a_line_reworded(tmp_path: Path) -> None:
 def test_the_owner_can_decide_on_a_line_that_we_never_asked_about(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    typed = (*SHARED, "decide 9", "decide 99", "decide 2", "", "later", "decide 2", "a", "sign")
-    result = load_signed(run("shared-costs", tmp_path, *typed, "stop"))
+    typed = (*SHARED, "decide 9", "decide 99", "decide 2", "", "later", "sign", "decide 2", "a")
+    others = ("keep 1", "keep 3", "keep 4")
+    result = load_signed(run("shared-costs", tmp_path, *typed, *others, "sign", "stop"))
     said = capsys.readouterr().out
     assert "Line 9 rests on no such suggestion." in said and "Line 99 rests on no" in said
-    assert "Then it stays as we suggested." in said
+    assert "Then line 2 still needs your decision." in said
+    assert "Your decision is missing for lines 1 to 4." in said
+    assert "Noted. Your decision is still missing for lines 1, 3, 4." in said
     back = [one for one in result.lines if one.text.startswith("What somebody pays back")]
     assert [one.group for one in back] == ["yours"] and "either currency" in back[0].text
 
@@ -734,4 +743,4 @@ def test_every_answer_to_an_example_leads_to_a_charter(name: str) -> None:
         result = asyncio.run(draft(talk, ask))
         named = {quote.source for one in result.lines for quote in one.sources}
         assert {one.source for one in talk.statements() if one.asked} <= named
-        assert not why_not(result)
+        assert why_not(result.model_copy(update={"kept": keep_all(result)})) == []

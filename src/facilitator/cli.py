@@ -974,7 +974,7 @@ def status(args: argparse.Namespace) -> int:
 
 def idea(args: argparse.Namespace) -> int:
     """From an idea in plain words to a charter that the owner signs. Scripted replies for now."""
-    return planner.run(Path(args.scripted), s.home(), typed)
+    return planner.run(Path(args.scripted), s.home(), typed, args.again)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -987,6 +987,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--scripted", required=True, metavar="FILE",
         help="an idea with replies written beforehand; no real model is asked yet",
     )  # fmt: skip
+    plain.add_argument(
+        "--again", action="store_true", help="begin this idea again, and put your answers aside"
+    )
     one = commands.add_parser(
         "setup", help="find agents, model servers and hardware, and choose models"
     )

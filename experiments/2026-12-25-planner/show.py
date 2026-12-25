@@ -39,7 +39,7 @@ async def pages(name: str) -> dict[str, str]:
     def quiet(line: str) -> None:
         pass
 
-    seen: Seen = {}
+    seen = Seen()
     first = await ask_about(script["idea"], ask, SCRIPTED)
     talk = Talk(batches=(first,), answers=answers.answer(first, owner, tell=quiet))
     second = await go_over(talk, ask, seen=seen)
@@ -51,8 +51,9 @@ async def pages(name: str) -> dict[str, str]:
         f"{name}-3-charter.txt": charter.page(draft),
     }
     if not any(one.beyond for one in draft.lines):
-        # Signed here only to show the next page. In the command, nobody but the owner signs.
-        signed = charter.sign(draft)
+        # Kept and signed here only to show the next page. In the command, only the owner does it.
+        kept = tuple(charter.mark(one, draft) for one in charter.undecided(draft))
+        signed = charter.sign(draft.model_copy(update={"kept": kept}))
         made[f"{name}-4-steps.txt"] = steps.page(await steps.cut(signed, ask), signed)
     return made
 

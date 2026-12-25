@@ -173,7 +173,9 @@ class Talk(Part):
         if id not in {one.id for batch in batches for one in batch.later}:
             # It came up while the charter was drafted, so no batch knows it yet.
             last = batches[-1]
-            id = f"D{1 + sum(one.id.startswith('D') for one in last.later)}"
+            # Never the number of one that is still there: some may have been taken back.
+            used = [int(one.id[1:]) for one in last.later if one.id.startswith("D")]
+            id = f"D{1 + max(used, default=0)}"
             later = (*last.later, question.model_copy(update={"id": id}))
             batches = (*batches[:-1], last.model_copy(update={"later": later}))
         kept = tuple(one for one in self.answers if one.question != id)

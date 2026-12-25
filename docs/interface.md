@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#in-which-order) is being built. There is no page yet.**
+**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built) is built. There is no page yet.**
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -106,7 +106,7 @@ The terminal has the same limit today: it refuses pipes and scripts, but not a p
 
 ## The same code as the commands
 
-Today the planner's command mixes three things: it prints, it reads what you type, and it decides. The decisions move into functions of their own. The terminal and the page both call these, and neither has a rule of its own.
+The planner's command used to mix three things: it printed, it read what you typed, and it decided. Now all decisions stand in [`desk.py`](../src/facilitator/planner/desk.py), and [the command](../src/facilitator/planner/command.py) only shows and asks. The page will call the same functions, and neither has a rule of its own.
 
 **The test:** the same answers go in through the terminal and through the page, for all three examples, and the signed files have to be equal to the last byte. Each refusal is tested through both as well.
 
@@ -125,11 +125,9 @@ Today the planner's command mixes three things: it prints, it reads what you typ
 
 ## What is missing for it
 
-1. **Decisions apart from printing,** as above. Part 1.
-2. **A draft that is kept.** Until now nothing was saved before you signed. A page can be closed or loaded again by accident, so your answers have to be kept as you give them. Part 1.
-3. **One at a time.** Part 1. If the page and the terminal have the same idea open, the second one is refused, with the reason.
-4. **The planner's steps have to reach a build.** Today they end in a file. Until then "My idea" and "The build" show different projects.
-5. **A real model for the planner.** Until then "My idea" only plays the examples, and says so at the top.
+1. **Work of the model that is kept as well.** If you stop while it writes the charter, that charter is begun again. With a real model this can cost many minutes. It has to be there before a real model works for the page.
+2. **The planner's steps have to reach a build.** Today they end in a file. Until then "My idea" and "The build" show different projects.
+3. **A real model for the planner.** Until then "My idea" only plays the examples, and says so at the top.
 
 ## In which order
 
@@ -141,6 +139,20 @@ Each part is reported before the next one starts.
 | 2 | The server and its locks, with "Waiting for me" | Each row of [the table above](#one-command-and-who-can-reach-the-page) has a test that attacks it. A marked verdict appears in no byte that the server sends before the judgement |
 | 3 | "My idea" with the box for it, questions, decisions and signing, the notice, and the option with the password | The same answers give the same signed files as the terminal. Enter, a click from a script and an old text sign nothing. Without a yes from the system, no whole plan and no money is allowed. A made-up password appears in none of our files and in nothing that the server receives |
 | 4 | "The build" with starting a free one, and trying a step in the container | It shows the same as `facilitator status`, within the limits above. The button can't start a paid build, whatever the page sends. The tried program reaches no network and no file outside its folder |
+
+### Part 1 is built
+
+Tried with scripted replies, in the terminal only.
+
+| | What it does now | How we know |
+|---|---|---|
+| **The same as before** | The command prints and saves what it did before, apart from `keep` and what it says when you leave | 220 made-up sessions with random answers went through the old and the new command. Every page and every signed file was the same. The old one had [one fault mended](incidents/SETTLED-CASE-an-open-case-vanished.md) first |
+| **Nothing is lost** | Each answer is kept at once, in a file that only your account can read. The same command goes on from there | One session was stopped at each of its prompts, and another one was cut off at many places while the model was working. Both ended in the same files, to the last byte |
+| **One at a time** | A second terminal is refused. It says where the idea is open and since when | A test with two real programs. If the first one is killed, the next one gets in |
+| **Your decision** | `keep 2` takes line 2 as it stands, `decide 2` chooses something else. No charter can be signed before every such line is decided | The code that signs checks it, so the page can't forget it. A line that changes in one letter has to be decided again |
+| **One wait, not four** | What you choose is worked in once all these lines are decided. Until now the whole charter was written again after each choice | With our script this is 1 new charter instead of 4 |
+
+We broke 35 of its rules on purpose, one at a time, and a test noticed each. **To begin an idea again,** add `--again`. Your old answers are put aside and not deleted.
 
 ## What could be wrong while every check passes?
 

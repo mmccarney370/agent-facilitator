@@ -16,7 +16,8 @@ A model writes the lines. Plain code makes sure of this:
 - **Promises become lines,** with a test or marked as not checked. One of the most or the least
   says how far it holds.
 - **What the tool can't build yet is named** before the owner signs.
-- **What doesn't fit together can't be signed.** Neither can a charter that was not looked through.
+- **What doesn't fit together can't be signed.** Neither can a charter that was not looked through,
+  or one with a line that still needs the owner's decision.
 
 What code can't do: tell whether a line says what the owner meant. That is what reading and signing
 is for.
@@ -25,6 +26,7 @@ is for.
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
@@ -47,6 +49,7 @@ TITLES: dict[Group, str] = {
     "ours": "WHAT YOU LEFT TO US, AND SMALL THINGS THAT WE CHOSE",
     "always": "WHAT ALWAYS HAS TO HOLD, ADDED BY US",
 }
+DECIDED = "YOU DECIDED TO KEEP THESE, AS WE SUGGESTED THEM"
 
 
 class Ours(Part):
@@ -80,6 +83,7 @@ class Charter(Part):
     unused: tuple[str, ...] = ()  # Sentences that no line rests on.
     thrown_out: tuple[NotAsked, ...] = ()
     not_looked: tuple[str, ...] = ()
+    kept: tuple[str, ...] = ()  # Lines that the owner decided to keep, by all that they say.
     pairs: int = 0  # How many different pairs of its lines were looked at together.
     signature: str = ""
 
@@ -153,7 +157,8 @@ def _unsettled(talk: Talk, clashes: Sequence[Question]) -> list[str]:
 
 async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = None) -> Charter:
     """The charter as the owner reads it before signing. `seen` holds pairs looked at before."""
-    seen = {} if seen is None else seen
+    seen = gaps.Seen() if seen is None else seen
+    seen.forget()
     not_looked = list[str]()
     promised = _promises(talk)
     lines, thrown_out, replied = await written(talk, ask, seed, promised)
@@ -249,7 +254,7 @@ async def reworded(
     """
     if not own:
         return charter
-    seen = {} if seen is None else seen
+    seen = gaps.Seen() if seen is None else seen
     lines, mine_only = list(charter.lines), list[Line]()
     for old, mine in own.items():
         new = Line(
@@ -288,10 +293,33 @@ async def reworded(
     )
 
 
+def open_to(line: Line, charter: Charter) -> list[Ours]:
+    """The suggestions in this line that change a result, and that nobody asked about."""
+    return [one for one in charter.ours if not one.small and one.question.id in line.places]
+
+
+def mark(line: Line, charter: Charter) -> str:
+    """Changes with every letter that the owner reads about this line, but not with its number."""
+    ours = [one.model_dump() for one in open_to(line, charter)]
+    said = [line.model_dump(exclude={"number"}), ours]
+    return hashlib.sha256(json.dumps(said, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def undecided(charter: Charter) -> list[Line]:
+    """Lines where another answer gives another result, and the owner has not said which."""
+    return [
+        one
+        for one in charter.lines
+        if one.group == "decide" and mark(one, charter) not in charter.kept
+    ]
+
+
 def why_not(charter: Charter) -> list[str]:
     """What keeps the charter from being signed."""
     never = charter.all_pairs - charter.pairs
+    left = undecided(charter)
     return [
+        *([f"Your decision is missing for {which(left)}."] if left else []),
         *charter.unsettled,
         *(
             f"The model gave no usable reply, so we did not look for: {one}."
@@ -337,7 +365,7 @@ def _from(place: str, by: Mapping[str, Statement]) -> str:
     return f'From your answer to question {place[1:]}: "{one.words}"'
 
 
-def _which(some: Sequence[Line]) -> str:
+def which(some: Sequence[Line]) -> str:
     """Lines 4 to 7 and 9."""
     runs = list[list[int]]()
     for one in some:
@@ -357,17 +385,20 @@ def _overview(charter: Charter) -> list[str]:
     }
     never = {one.question.id for one in charter.ours}
     small = [one for one in by["ours"] if one.places & never]
-    left = [one for one in by["ours"] if one not in small]
+    gave = [one for one in by["ours"] if one not in small]
+    left = [one for one in undecided(charter) if not one.beyond]
+    kept = [one for one in by["decide"] if one not in left]
     ours = [one for one in by["yours"] if one.added]
     unseen = [one for one in charter.lines if not one.example or one.endless]
     turned = [one for one in charter.lines if one.turned]
-    look = f" Look closest at {_which(ours)}, where we added words." if ours else ""
+    look = f" Look closest at {which(ours)}, where we added words." if ours else ""
     rows = [
         (turned, "Perhaps the wrong way round", 'The model left out a "not" of yours.'),
-        (by["decide"], "Please decide", "Another answer gives another result, and we never asked."),
+        (left, "Please decide", "Another answer gives another result, and we never asked."),
+        (kept, "You decided to keep", "We had suggested it."),
         (by["yours"], "Your words and choices", f"Do they say what you meant?{look}"),
         (by["promise"], "What the answers promise", "Do you want to rely on it?"),
-        (left, "You left it to us", 'You typed "any", or left us the details.'),
+        (gave, "You left it to us", 'You typed "any", or left us the details.'),
         (small, "Small things", "The model judged that no result depends on them. We never asked."),
         (by["always"], "Added by us", "It follows from your lines."),
         ([one for one in charter.lines if one.beyond], "Can't be built yet", "See above."),
@@ -376,11 +407,9 @@ def _overview(charter: Charter) -> list[str]:
     out.append("")
     for some, name, why in rows:
         if some:
-            out += lines_of(f"{name}: {_which(some)}. {why}", "  - ")
+            out += lines_of(f"{name}: {which(some)}. {why}", "  - ")
     if unseen:
-        out += lines_of(
-            f"Not checked: {_which(unseen)}. Nothing would show that it is met.", "  - "
-        )
+        out += lines_of(f"Not checked: {which(unseen)}. Nothing would show that it is met.", "  - ")
     if charter.all_pairs:
         out.append("")
         out += lines_of(
@@ -428,9 +457,21 @@ def page(charter: Charter) -> str:
         some = [one for one in charter.lines if one.group == group]
         if not some:
             continue
-        lines += [title, ""]
+        left = undecided(charter) if group == "decide" else []
+        lines += [title if left or group != "decide" else DECIDED, ""]
+        if left:
+            lines += lines_of(
+                f'Type "keep {left[0].number}" to take line {left[0].number} as it stands, or '
+                f'"decide {left[0].number}" to choose something else. You can sign once each of '
+                "them is decided."
+            )
+            lines.append("")
         for one in some:
             lines += lines_of(one.text, f"{one.number:>3}. ")
+            if group == "decide":
+                lines.append(
+                    f"     {'NOT DECIDED YET.' if one in left else 'You decided: keep it.'}"
+                )
             for place in dict.fromkeys(quote.source for quote in one.sources):
                 lines += lines_of(_from(place, by), "     ", "       ")
                 if mine := never.get(place):

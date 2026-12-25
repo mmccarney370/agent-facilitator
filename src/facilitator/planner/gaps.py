@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from typing import Any
 
 from facilitator.planner import wording as w
@@ -35,7 +36,21 @@ _UNEVEN = re.compile(
     re.IGNORECASE,
 )
 NOT_ROUNDED = "Nothing says when the result is rounded, how, and what still has to add up exactly."
-Seen = dict[frozenset[str], str]  # Two lines, and the case that they leave open. Empty: none.
+
+
+@dataclass
+class Seen:
+    """The pairs of lines that were looked at, by their texts."""
+
+    found: dict[frozenset[str], str] = field(default_factory=dict)  # The open case, or nothing.
+    # Pairs that ever left a case open. An answer or a suggestion of ours may have settled it, and
+    # a later draft may be without that. So each draft looks at them again. Otherwise the case
+    # would be gone, and nobody would know.
+    once: set[frozenset[str]] = field(default_factory=set)
+
+    def forget(self) -> None:
+        for pair in self.once:
+            self.found.pop(pair, None)
 
 
 def _rows(reply: dict[str, Any], key: str) -> list[dict[str, Any]]:
@@ -46,7 +61,7 @@ def paired(lines: Sequence[Line], seen: Seen) -> int:
     """How many different pairs of these lines were looked at."""
     texts = [one.text for one in lines]
     return sum(
-        frozenset((one, two)) in seen for n, one in enumerate(texts) for two in texts[n + 1 :]
+        frozenset((one, two)) in seen.found for n, one in enumerate(texts) for two in texts[n + 1 :]
     )
 
 
@@ -64,7 +79,7 @@ async def _pairs(lines: Sequence[Line], ask: Ask, seed: int, seen: Seen) -> int:
             frozenset((n, m))
             for n in range(len(lines))
             for m in range(n + 1, len(lines))
-            if frozenset((texts[n], texts[m])) not in seen
+            if frozenset((texts[n], texts[m])) not in seen.found
         }
 
     for again in range(2):
@@ -91,7 +106,9 @@ async def _pairs(lines: Sequence[Line], ask: Ask, seed: int, seen: Seen) -> int:
                 # "There is one", without saying which, is no reply.
                 if row.get("open") is False or (row.get("open") is True and case):
                     key = frozenset((one.text, lines[number - 1].text))
-                    seen[key] = case if row["open"] else ""
+                    seen.found[key] = case if row["open"] else ""
+                    if row["open"]:
+                        seen.once.add(key)
     return len(left())
 
 
@@ -128,16 +145,16 @@ async def cases(
     rounding: bool = True,
 ) -> tuple[list[str], list[str]]:
     """The cases that these lines leave open, and what could not be looked for."""
-    seen = {} if seen is None else seen
-    for pair in [pair for pair, case in seen.items() if case]:
-        del seen[pair]  # An answer may have settled it since. What was no case stays none.
+    seen = Seen() if seen is None else seen
+    for pair in [pair for pair, case in seen.found.items() if case]:
+        del seen.found[pair]  # An answer may have settled it since. What was no case stays none.
     missed = await _pairs(lines, ask, seed, seen)
     texts = [one.text for one in lines]
     found = [
         case
         for n, one in enumerate(texts)
         for two in texts[n + 1 :]
-        if (case := seen.get(frozenset((one, two)), ""))
+        if (case := seen.found.get(frozenset((one, two)), ""))
     ]
     found += await _uneven(lines, ask, seed) if rounding else []
     many = len(lines) * (len(lines) - 1) // 2

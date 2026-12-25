@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from textwrap import wrap
+from typing import NamedTuple
 
 from facilitator.planner import able
 from facilitator.planner.idea import Statement, left_out, sides
@@ -250,10 +251,64 @@ def take_care(heard: Said) -> str:
     )
 
 
-def _ours(one: Question, how: How, said: Mapping[str, Said], tell: Callable[[str], None]) -> Said:
+def _ours(one: Question, how: How, said: Mapping[str, Said]) -> tuple[Said, str]:
     made = taken(one, how, said)
-    tell(f"Question {one.id[1:]}: we take {LETTERS[(made.option or 1) - 1]}. {made.words}")
-    return made
+    return made, f"Question {one.id[1:]}: we take {LETTERS[(made.option or 1) - 1]}. {made.words}"
+
+
+class Settled(NamedTuple):
+    said: tuple[Said, ...]
+    tell: list[str]  # What was settled now, for the owner to read.
+    question: Question | None  # The next one that needs them.
+
+
+def settled(batch: Batch, before: Sequence[Said], left_to_us: bool = False) -> Settled:
+    """Goes through a batch up to the first question that only the owner can answer.
+
+    Answers in `before` stay as they are. Only what they left to us follows a changed suggestion,
+    and only a question that had no point before is asked now, if it has one.
+    """
+    said, tell = {one.question: one for one in before}, list[str]()
+    for one in batch.questions:
+        old = said.pop(one.id, None)
+        if not applies(one, said):
+            said[one.id] = Said(question=one.id, how="does not apply")
+            if old is None or old.how != "does not apply":
+                tell.append(
+                    f"Question {one.id[1:]} has no point after your answers, so we skip it.\n"
+                )
+        elif old and old.how != "does not apply":
+            said[one.id] = taken(one, old.how, said) if old.how in OURS else old
+        elif one.detail and left_to_us:
+            said[one.id], text = _ours(one, "details", said)
+            tell.append(text)
+        else:
+            return Settled(tuple(said.values()), tell, one)
+    return Settled(tuple(said.values()), tell, None)
+
+
+class Reply(NamedTuple):
+    """What the owner typed at a question, as we understood it."""
+
+    said: Said | None  # None if it was no answer.
+    tell: list[str]
+    details: bool = False  # They left the details of this batch to us.
+
+
+def reply(one: Question, typed: str, said: Mapping[str, Said]) -> Reply:
+    if leaves_details(typed):
+        if not one.detail:
+            text = "Noted for the details. This one changes the plan, so please answer it."
+            return Reply(None, [text], details=True)
+        made, text = _ours(one, "details", said)
+        return Reply(made, [text, ""], details=True)
+    heard = understood(one, typed, said)
+    if isinstance(heard, str):
+        return Reply(None, [heard])
+    if heard.how == "any":
+        made, text = _ours(one, "any", said)
+        return Reply(made, [text, ""])
+    return Reply(heard, [care, ""] if (care := take_care(heard)) else [""])
 
 
 def answer(
@@ -262,44 +317,24 @@ def answer(
     before: Sequence[Said] = (),
     tell: Callable[[str], None] = print,
 ) -> tuple[Said, ...]:
-    """Take the owner's answers, one by one. `ask_owner` has to reach a person.
+    """A whole batch, one question after the other. `ask_owner` has to reach a person."""
+    left_to_us, said = False, tuple(before)
+    while True:
+        said, more, one = settled(batch, said, left_to_us)
+        for text in more:
+            tell(text)
+        if one is None:
+            return said
+        by = {two.question: two for two in said}
+        tell("\n".join(shown_question(one, batch.said, by)))
+        heard = Reply(None, [])
+        while heard.said is None:
+            heard = reply(one, ask_owner(your_answer(one)), by)
+            left_to_us = left_to_us or heard.details
+            for text in heard.tell:
+                tell(text)
+        said = (*said, heard.said)
 
-    Answers in `before` stay as they are. Only what they left to us follows a changed suggestion,
-    and only a question that had no point before is asked now, if it has one.
-    """
-    said = {one.question: one for one in before}
-    left_to_us = False
-    for one in batch.questions:
-        old = said.pop(one.id, None)
-        if not applies(one, said):
-            said[one.id] = Said(question=one.id, how="does not apply")
-            if old is None or old.how != "does not apply":
-                tell(f"Question {one.id[1:]} has no point after your answers, so we skip it.\n")
-            continue
-        if old and old.how != "does not apply":
-            said[one.id] = taken(one, old.how, said) if old.how in OURS else old
-            continue
-        if one.detail and left_to_us:
-            said[one.id] = _ours(one, "details", said, tell)
-            continue
-        tell("\n".join(shown_question(one, batch.said, said)))
-        while one.id not in said:
-            typed = ask_owner(f"Your answer to question {one.id[1:]}: ")
-            if leaves_details(typed):
-                left_to_us = True
-                if one.detail:
-                    said[one.id] = _ours(one, "details", said, tell)
-                else:
-                    tell("Noted for the details. This one changes the plan, so please answer it.")
-                continue
-            heard = understood(one, typed, said)
-            if isinstance(heard, str):
-                tell(heard)
-            elif heard.how == "any":
-                said[one.id] = _ours(one, "any", said, tell)
-            else:
-                said[one.id] = heard
-                if care := take_care(heard):
-                    tell(care)
-        tell("")
-    return tuple(said.values())
+
+def your_answer(one: Question) -> str:
+    return f"Your answer to question {one.id[1:]}: "

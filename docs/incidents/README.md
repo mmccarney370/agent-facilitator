@@ -29,6 +29,7 @@ message are enough for those.
 | [TITLE-STALL](TITLE-STALL-naming-the-session-held-up-the-work.md) | Naming the session held up the work | 2026-12-21 | Fixed |
 | [CUT-OFF-LOST](CUT-OFF-LOST-a-normal-time-limit-looked-like-a-server-fault.md) | A normal time limit looked like a server fault | 2026-12-25 | Open |
 | [FIRST-MINUTE](FIRST-MINUTE-a-check-was-skipped-after-a-restart.md) | A check was skipped in the first minute after a restart | 2026-12-25 | Fixed before use |
+| [SETTLED-CASE](SETTLED-CASE-an-open-case-vanished.md) | An open case vanished when the charter was written again | 2026-12-25 | Fixed before use |
 | [TURNED-WORDS](TURNED-WORDS-a-quote-could-say-the-opposite.md) | A quote could say the opposite of what the owner wrote | 2026-12-25 | Fixed before use |
 
 ## Writing a report

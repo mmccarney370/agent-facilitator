@@ -6,6 +6,10 @@ CHARTER: WHAT YOU ASK FOR
 The program is built from these lines alone. Each one says where it comes from, and how you
 could see that it is met. If a line is not what you mean, change it before you sign.
 
+YOU CAN'T SIGN THIS YET
+
+  - Your decision is missing for lines 1 to 4.
+
 WHERE YOU ARE NEEDED. It has 27 lines, and all are below.
 
   - Please decide: lines 1 to 4. Another answer gives another result, and we never asked.
@@ -20,8 +24,12 @@ We looked at 351 of 351 pairs of lines together, for cases that nobody has decid
 
 PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
 
+Type "keep 1" to take line 1 as it stands, or "decide 1" to choose something else. You can
+sign once each of them is decided.
+
   1. You can't type an exact amount for somebody who had not joined on that day. It saves
      nothing and says that they joined later.
+     NOT DECIDED YET.
      From our suggestion. We did not ask you "You type an exact amount for somebody who had
        not joined on that day. What should happen?": "It saves nothing and says that this
        person joined later."
@@ -34,6 +42,7 @@ PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
        Dan. It says that Dan joined on Wednesday, and nothing is saved.
 
   2. What somebody pays back is written down in the main currency.
+     NOT DECIDED YET.
      From our suggestion. We did not ask you "In which currency do you write down what
        somebody pays back?": "In the main currency, like the list."
      Why we took it: The list shows what is owed in that currency, so the two amounts can be
@@ -46,6 +55,7 @@ PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
 
   3. If the rate changes after somebody paid back, that payment stays as it was, and the
      list shows the difference.
+     NOT DECIDED YET.
      From our suggestion. We did not ask you "Somebody has already paid their part back, and
        then the rate changes. What happens to that payment?": "It stays as it was. The list
        shows the difference that is now left."
@@ -56,6 +66,7 @@ PLEASE DECIDE: WE NEVER ASKED YOU ABOUT THESE
        Ben pays 45.00 euros back. The rate becomes 0.94. Then it shows: Ben pays Ana 2.00.
 
   4. If you change the rate, all costs of the trip are worked out again with the new one.
+     NOT DECIDED YET.
      From our suggestion. We did not ask you "Halfway through the trip you agree on a new
        rate. What happens to the costs you already wrote down?": "They are worked out again
        with the new rate."

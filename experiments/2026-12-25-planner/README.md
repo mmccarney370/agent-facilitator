@@ -16,7 +16,7 @@ suggestions that don't fit together, words that the owner never said.
 
 ## Try it
 
-It asks you in the terminal and builds nothing. Later questions and lines depend on what you answer.
+It asks you in the terminal and builds nothing. Later questions and lines depend on what you answer. Your answers are kept: if you stop, the same command goes on from there. With `--again` you begin anew.
 
 ```
 facilitator idea --scripted experiments/2026-12-25-planner/shared-costs.json
@@ -36,7 +36,7 @@ facilitator idea --scripted experiments/2026-12-25-planner/shared-costs.json
 | **Lines that affect each other** | Each line is looked at with every other one, also what the answers promise, what always has to hold and the owner's own lines. Code counts the pairs, the page shows the count, and one that is missing blocks the signature. A case that the model names is asked, gets a suggestion of ours, or stands at the top of the charter | Noticing the case |
 | **"As few as possible"** | Words that promise the most or the least are found by code. Such a line says up to what size it holds and what happens beyond, or it says NOT CHECKED | Whether that size is true. For the example we [measured it](#as-few-payments-as-possible) |
 | **Rounding** | Lines that divide, convert or work out a part need a rule for it. Without one, or without a reply, the charter names the open case | Whether the rule is complete |
-| **What needs a decision** | The charter begins with an overview that names every line once. What we suggested without asking, and what changes a result, comes first, with our reason and the other answers. `decide 2` lets the owner choose | Judging that no result depends on a small thing. So the other answers stand there too |
+| **What needs a decision** | The charter begins with an overview that names every line once. What we suggested without asking, and what changes a result, comes first, with our reason and the other answers. **Each such line has to be decided:** `keep 2` takes it as it stands, `decide 2` chooses something else. Nobody can sign before | Judging that no result depends on a small thing. So the other answers stand there too |
 | **What always has to hold** | It stands apart as our addition, names the lines that it follows from, and is tried again after each later step | Finding it, and a test that really shows it |
 | **The owner's own words** | Sentences are told apart without capitals or full stops too, also when each stands on its own line. In doubt the words stay together. A quote has to be whole words, and the page always shows the whole sentence. If the quote leaves out a "not", "never", "no" or a word like them, the page says so, a charter line is written again once, and the quote can't count as an answer | Reading the sentence rightly. Code knows [a list of such words](../../src/facilitator/planner/idea.py). "Ads are the last thing I need" has none of them |
 | **What the tool can't build yet** | The warning stands at the question, at the sentence of the idea and at the owner's own words, before anything is signed. No steps are made from such a charter. Words such as "phone", "animations", "drag", "webcam" or "text me" count until the model clears them, and then the page still names the word and says what the model thinks | Noticing it without such a word |

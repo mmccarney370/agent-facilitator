@@ -68,11 +68,11 @@ async def main() -> None:
         seen: gaps.Seen | None = None,
         rounding: bool = True,
     ) -> tuple[list[str], list[str]]:
-        seen = {} if seen is None else seen
+        seen = gaps.Seen() if seen is None else seen
         said = await looked(lines, ask, seed, seen, rounding)
         texts = [one.text for one in lines]
         pairs.update(frozenset((a, b)) for n, a in enumerate(texts) for b in texts[n + 1 :])
-        cases.update({pair: case for pair, case in seen.items() if case})
+        cases.update({pair: case for pair, case in seen.found.items() if case})
         return said
 
     for name, before in BEFORE.items():
