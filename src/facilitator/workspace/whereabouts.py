@@ -69,25 +69,81 @@ async def cloud_off(base_url: str) -> bool | None:
 
 
 # A key of a reply, and never a part of what a model wrote: inside a text the quotes are escaped.
-_REMOTE = re.compile(rb'"remote_(?:host|model)"\s*:\s*(?!null|""|\s)')
-_ANSWERED_BY = re.compile(rb'"model"\s*:\s*"([^"\\]{1,200})"')
+_LONGEST = 64 * 2**20  # Bytes of a reply that are held back to be read.
+
+
+def _says(reply: object) -> str:
+    """Why a reply shows a model that runs elsewhere, by the fields that the server itself sets.
+
+    Those are the model's name and Ollama's `remote_host` and `remote_model`, at the top of a
+    reply and in its `message` or `response`. What the model wrote is never looked at: an agent
+    may well write code or a tool call with those very words in it.
+    """
+    if not isinstance(reply, dict):
+        return ""
+    for part in (reply, reply.get("message"), reply.get("response")):
+        if not isinstance(part, dict):
+            continue
+        if any(part.get(key) for key in ("remote_host", "remote_model")):
+            return "the reply names a remote host or model"
+        name = part.get("model")
+        if isinstance(name, str) and (why := elsewhere(name, {})):
+            return f"the reply came from {name[:200]}: {why}"
+    return ""
+
+
+def _line_says(line: bytes) -> str:
+    text = line.strip()
+    if text.startswith(b"data:"):
+        text = text[5:].strip()
+    if not text.startswith(b"{"):
+        return ""
+    try:
+        return _says(json.loads(text))
+    except ValueError:
+        return ""
 
 
 class Replies:
-    """Reads a reply as it passes, piece by piece. Says why it shows a model that runs elsewhere."""
+    """Reads a reply as it passes, and holds each part back until it has been read.
 
-    def __init__(self) -> None:
-        self._end = b""
+    A streamed reply is read line by line, and a line is passed on once it is whole and says
+    nothing wrong. Any other reply is held back whole. So nothing of a reply that shows a model
+    elsewhere reaches the agent.
+    """
 
-    def see(self, chunk: bytes) -> str:
-        text = self._end + chunk
-        self._end = text[-256:]  # A name can be cut in two by the end of a piece.
-        if _REMOTE.search(text):
-            return "the reply names a remote host or model"
-        for name in _ANSWERED_BY.findall(text):
-            if why := elsewhere(name.decode(errors="replace"), {}):
-                return f"the reply came from {name.decode(errors='replace')}: {why}"
-        return ""
+    def __init__(self, streamed: bool) -> None:
+        self.streamed, self._held = streamed, b""
+
+    @staticmethod
+    def whole(raw: bytes) -> str:
+        """Why a reply that is here whole shows a model elsewhere, or ""."""
+        try:
+            return _says(json.loads(raw))
+        except ValueError:  # Not one document, so lines of them.
+            return next(filter(None, map(_line_says, raw.splitlines())), "")
+
+    def take(self, chunk: bytes) -> tuple[str, bytes]:
+        """The next piece. Gives why the reply must stop, and what may be passed on now."""
+        self._held += chunk
+        if len(self._held) > _LONGEST:
+            return "a reply was too long to be read", b""
+        if not self.streamed:
+            return "", b""
+        done, _, self._held = self._held.rpartition(b"\n")
+        if not done:
+            return "", b""
+        done += b"\n"
+        return next(filter(None, map(_line_says, done.splitlines())), ""), done
+
+    def end(self) -> tuple[str, bytes]:
+        """The reply is over. Gives why it must not be used, and the rest of it."""
+        rest, self._held = self._held, b""
+        return (_line_says(rest) if self.streamed else self.whole(rest)), rest
+
+
+def streamed(content_type: str) -> bool:
+    return "event-stream" in content_type or "ndjson" in content_type
 
 
 class Elsewhere(RuntimeError):
@@ -135,7 +191,7 @@ class _Asking:
                 local.closed = "the server tried to send the request somewhere else"
             elif not _unpacked(reply):
                 local.closed = "a reply was packed, so it cannot be read"
-            elif why := Replies().see(raw):
+            elif why := Replies.whole(raw):
                 local.closed = why
             if local.closed:
                 raise Elsewhere(local.closed)

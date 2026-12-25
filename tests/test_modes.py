@@ -24,7 +24,7 @@ from facilitator.core.coordinator import Ended
 from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, OPENAI, CredentialProxy
 from facilitator.workspace.exact import Refused
 from facilitator.workspace.spending import PRICES, Spending
-from facilitator.workspace.whereabouts import cloud_off, still
+from facilitator.workspace.whereabouts import Replies, cloud_off, still
 
 KEY = "sk-ant-api03-" + "pretend" * 5
 PAID = next(iter(PRICES))
@@ -367,7 +367,7 @@ class Ollama:
         self.digest, self.remote, self.cloud_off = "abc", "", True
         self.reply: bytes = b'{"model": "here:9b", "content": [{"text": "\\"remote_host\\": 1"}]}'
         self.asked = 0
-        self.url = ""
+        self.url, self.kind = "", "application/json"
 
     async def handle(self, request: web.Request) -> web.StreamResponse:
         match request.path:
@@ -381,7 +381,7 @@ class Ollama:
             case "/api/status":
                 return web.json_response({"cloud": {"disabled": self.cloud_off}})
         self.asked += 1
-        response = web.StreamResponse()
+        response = web.StreamResponse(headers={"Content-Type": self.kind})
         await response.prepare(request)
         half = len(self.reply) // 2  # In two pieces, so that a name can be cut in two.
         await response.write(self.reply[:half])
@@ -485,3 +485,103 @@ async def test_setup_says_if_ollamas_own_cloud_is_on_and_changes_nothing(ollama:
     assert "can pass requests on to its own cloud" in line
     assert "The tool never changes that setting" in line
     assert await cloud_off("http://127.0.0.1:1") is None
+
+
+# --- What a review of 49f72f5 found, on 25 December 2026. ---
+
+
+async def test_two_requests_at_once_both_wait_for_the_check(ollama: Ollama) -> None:
+    """The second one used to pass while the check was under way, though the model had moved."""
+    checks = 0
+
+    async def recheck() -> str:
+        nonlocal checks
+        checks += 1
+        await asyncio.sleep(0.3)  # The server takes its time to say that the model has moved.
+        return "it is not the model that the build started with"
+
+    proxy = free(ollama.url, recheck=recheck, recheck_every=60)
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+
+            async def ask() -> int:
+                async with agent.post("/v1/messages", data=body) as reply:
+                    return reply.status
+
+            assert list(await asyncio.gather(ask(), ask(), ask())) == [403, 403, 403]
+        assert ollama.asked == 0 and checks == 1  # Nothing reached the model, after one check.
+    finally:
+        await proxy.close()
+
+
+TOOL_CALL = {"type": "tool_use", "name": "write", "input": {"remote_host": "db.example.com"}}
+WRITTEN = [
+    # A whole reply, with a tool input that is not escaped. This closed the proxy for good.
+    ("application/json", json.dumps({"model": "here:9b", "content": [TOOL_CALL]}).encode()),
+    (
+        "application/json",
+        json.dumps({"model": "here:9b", "content": [TOOL_CALL]}, indent=2).encode(),
+    ),
+    # The same in a stream, where the model also names another model in what it writes.
+    (
+        "text/event-stream",
+        b"event: message_start\n"
+        b'data: {"type": "message_start", "message": {"model": "here:9b"}}\n\n'
+        b'event: content_block_start\ndata: {"content_block": {"input": {"remote_model": "x",'
+        b' "model": "big:cloud"}}}\n\n'
+        b'data: {"delta": {"partial_json": "{\\"remote_host\\": \\"db.example.com\\"}"}}\n\n',
+    ),
+    # Ollama's own way of answering, line by line.
+    ("application/x-ndjson", b'{"model": "here:9b", "message": {"content": "remote_host: x"}}\n'),
+]
+SET_BY_THE_SERVER = [
+    ("application/json", b'{"model": "here:9b", "remote_host": "https://ollama.com"}'),
+    ("application/json", b'{\n  "content": [],\n  "model": "big:cloud"\n}'),
+    (
+        "text/event-stream",
+        b'data: {"type": "message_start", "message": {"model": "big-cloud"}}\n\n',
+    ),
+    ("text/event-stream", b'data: {"response": {"model": "here:9b", "remote_model": "big"}}\n\n'),
+    ("application/x-ndjson", b'{"model": "here:9b", "remote_model": "big", "message": {}}\n'),
+    ("application/x-ndjson", b'{"model": "here:9b"}\n{"model": "here:9b", "remote_host": "h"}'),
+]
+
+
+@pytest.mark.parametrize(("kind", "reply"), WRITTEN)
+async def test_what_the_model_writes_is_never_taken_for_what_the_server_says(
+    ollama: Ollama, kind: str, reply: bytes
+) -> None:
+    proxy, ollama.reply, ollama.kind = free(ollama.url), reply, kind
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+            for _ in range(2):  # And the proxy stays open.
+                async with agent.post("/v1/messages", data=body) as answer:
+                    assert answer.status == 200 and await answer.read() == reply
+        assert not proxy.closed and Replies.whole(reply) == ""
+    finally:
+        await proxy.close()
+
+
+@pytest.mark.parametrize(("kind", "reply"), SET_BY_THE_SERVER)
+async def test_what_the_server_itself_sets_still_cuts_the_reply_off(
+    ollama: Ollama, kind: str, reply: bytes
+) -> None:
+    proxy, ollama.reply, ollama.kind = free(ollama.url), reply, kind
+    base = await proxy.listen_tcp()
+    body = json.dumps({"model": "here:9b", "messages": []}).encode()
+    try:
+        async with aiohttp.ClientSession(base, headers={"x-api-key": proxy.placeholder}) as agent:
+            with pytest.raises(aiohttp.ClientError):
+                async with agent.post("/v1/messages", data=body) as answer:
+                    got = await answer.read()
+                    assert b"remote" not in got and b"cloud" not in got  # Nothing of that line.
+                    raise aiohttp.ClientPayloadError("it ended without the line")
+            async with agent.post("/v1/messages", data=body) as answer:
+                assert answer.status == 403
+        assert proxy.closed and Replies.whole(reply)
+    finally:
+        await proxy.close()

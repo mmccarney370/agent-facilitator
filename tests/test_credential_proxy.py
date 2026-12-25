@@ -31,9 +31,10 @@ class Backend:
             case "redirect":
                 return web.Response(status=302, headers={"Location": "https://example.com/"})
             case "stream" | "broken" as mode:
-                response = web.StreamResponse()
+                # As a model streams: in lines. A local reply is passed on line by line.
+                response = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
                 await response.prepare(request)
-                await response.write(b"first;")
+                await response.write(b"first;\n")
                 await self.release.wait()
                 if mode == "broken" and request.transport is not None:
                     request.transport.abort()
@@ -153,7 +154,7 @@ async def test_does_not_follow_or_pass_on_redirects(
 async def test_streams_without_buffering(client: aiohttp.ClientSession, backend: Backend) -> None:
     async with client.post("/v1/messages?mode=stream") as reply:
         first = await asyncio.wait_for(reply.content.readany(), 5)
-        assert first == b"first;"  # The backend has not been allowed to finish yet.
+        assert first == b"first;\n"  # The backend has not been allowed to finish yet.
         backend.release.set()
         assert await reply.content.read() == b"second"
 
@@ -162,7 +163,7 @@ async def test_a_broken_stream_is_not_passed_off_as_complete(
     client: aiohttp.ClientSession, backend: Backend
 ) -> None:
     async with client.post("/v1/messages?mode=broken") as reply:
-        assert await reply.content.readany() == b"first;"
+        assert await reply.content.readany() == b"first;\n"
         backend.release.set()
         with pytest.raises(aiohttp.ClientError):
             await reply.content.read()

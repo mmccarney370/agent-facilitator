@@ -10,13 +10,17 @@ import conftest
 import pytest
 
 from facilitator.core import paid
+from facilitator.core.providers import PROVIDERS
 
 
 def test_a_test_cannot_read_the_owners_key() -> None:
     where = paid.key_path()
     assert Path.home() not in where.parents  # Not the folder where the owner's key would be.
     assert not where.exists()
-    assert not any(os.environ.get(name) for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"))
+    wanted = {"ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"}
+    assert wanted | {"OPENROUTER_API_KEY"} <= conftest.KEY_NAMES  # Each provider's, not a few.
+    assert {name for one in PROVIDERS for name in one.keys} <= conftest.KEY_NAMES
+    assert not any(os.environ.get(name) for name in conftest.KEY_NAMES)
 
 
 async def test_a_test_cannot_reach_another_machine() -> None:

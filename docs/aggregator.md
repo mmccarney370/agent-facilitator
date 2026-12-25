@@ -393,6 +393,7 @@ A free cloud model is only used if the provider's own list says that this exact 
 - **The mode is read again before each request.** A change to free only holds at once, and ends a paid run. A change to a looser mode holds from the next start. A paid run that has once seen free only stays blocked until the next start, even if the mode is switched back at once.
 - **Each change of the mode is an entry in the history:** old, new, the time, and by whom. A change that was not made with `facilitator setup` is recorded as "not known" and said at the next start.
 - **The local model is asked about again during a build,** at most a minute apart: the same digest, and no remote host. The proxy also cuts off a reply that names a remote host or model, and then passes nothing more on.
+- **Closed after a review on 25 December 2026:** a request that arrives while the model is being asked about waits for that answer; two at once both got through before. And a reply is judged only by the fields that the server itself sets: the model's name and Ollama's `remote_host` and `remote_model`. What the model writes, such as a tool call with those words, is never looked at. For that a reply is held back until it has been read, a stream line by line and any other reply whole.
 - **A server that does not answer clearly is refused.** An error, a timeout, a redirect, an answer that is not Ollama's, or a model without a size no longer count as "fine". A review found that a 503 let a remote model pass.
 - **The model that writes the checks has the same guard.** Our own code asks it, around the proxy: this machine only, one model, no redirect, and no reply that names a remote host or model.
 - **Setup says if Ollama's own cloud is turned on,** and never changes that setting.
@@ -434,7 +435,7 @@ Work: **small** is one command or file with its tests; **medium** touches severa
 - **Reminders,** added after a review: while a question waits, one after 10 minutes, one after 30, and then one each hour until the owner has answered. `facilitator start --no-reminders-between 22-7` sets hours without reminders, and is kept with the project. One that fell into those hours comes once when they end.
 - **Not built:** a message to a phone, which stays off until the owner turns it on; and the summary does not yet say which checks protect a step. `judge` shows the command for the step's changes and does not show the changes themselves.
 
-**Built on 24 December 2026: quiet mode,** `facilitator start --quiet`, in [`quiet.py`](../src/facilitator/core/quiet.py) and [`pause.py`](../src/facilitator/pause.py), tested with made-up load in [`test_quiet.py`](../tests/test_quiet.py).
+**Built on 24 December 2026, and experimental: quiet mode,** `facilitator start --quiet`, in [`quiet.py`](../src/facilitator/core/quiet.py) and [`pause.py`](../src/facilitator/pause.py), tested with made-up load in [`test_quiet.py`](../tests/test_quiet.py).
 
 - **It only looks, and only holds the tool's own work.** It stops no other program and changes no setting.
 - **The gate is asked before every single request to a model,** by the agent and by the model that writes the checks, and before every run of checks.
@@ -448,6 +449,12 @@ Work: **small** is one command or file with its tests; **medium** touches severa
 - **It goes on only after a calm stretch:** plugged in, nobody else on the card, and the processors calm for 5 minutes at night and 15 by day.
 - **Its own load is not other work.** The processor time of the tool, its containers and its model server while it answers us is taken off before the processors are judged. For containers that works on Linux with cgroups of version 2; elsewhere they count as other work.
 - **After three pauses in a row soon after going on, it stays paused,** sends a notice and waits for `facilitator resume`. It does not end the build.
+- **The graphics card,** after a review on 25 December 2026:
+  - It asks for every program on the card, and not only for those that compute, since that list leaves games out. A program that computes counts as soon as it is there. One that only draws counts while it uses a fifth of the card or more, so the desktop causes no pause.
+  - A model server of our own account is known by its port. One that runs under its own account, as the standard installation on Linux does, is known if it is the only model server on the machine.
+  - With several model servers of other accounts, or none to be seen, it cannot tell its own from others without more rights. Then it says at the start that it does not watch the card, and watches only the processors, the plug and sleep.
+  - One case stays wrong: a model that is reached through a tunnel on this machine, next to one other model server here. That server is then taken for ours.
+- **What it waits for is always said,** at the start and in `facilitator status`.
 - **Not tested on a real server:** freeing the card was tested with a stand-in only, because the sealed tries use the real one.
 
 What each has to get right:

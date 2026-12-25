@@ -25,7 +25,7 @@ from yarl import URL
 
 from facilitator.workspace.exact import Refused, read
 from facilitator.workspace.spending import Later, Reply, Spending, TooMuch
-from facilitator.workspace.whereabouts import LOOPBACK, Replies, elsewhere
+from facilitator.workspace.whereabouts import LOOPBACK, Replies, elsewhere, streamed
 
 _log = logging.getLogger(__name__)
 
@@ -114,6 +114,7 @@ class CredentialProxy:
     active: int = field(default=0, init=False)  # Requests that are with the model now.
     closed: str = field(default="", init=False)  # Why nothing goes out any more.
     _checked: float = field(default=0.0, init=False, repr=False)
+    _checking: asyncio.Lock = field(default_factory=asyncio.Lock, init=False, repr=False)
     records: list[ProxyRecord] = field(default_factory=list, init=False)
     _runner: web.AppRunner | None = field(default=None, init=False, repr=False)
     _http: aiohttp.ClientSession | None = field(default=None, init=False, repr=False)
@@ -189,6 +190,16 @@ class CredentialProxy:
             cut.append(True)
             handler.cancel()
 
+    def _cut_off(
+        self, request: web.Request, response: web.StreamResponse, why: str
+    ) -> web.StreamResponse:
+        """What was held back does not reach the agent, and nothing more goes to that server."""
+        self.closed = why
+        _log.warning("a reply was cut off: %s", why)
+        if request.transport is not None:
+            request.transport.abort()
+        return response
+
     def _refuse(self, request: web.Request, status: int, message: str) -> web.Response:
         self._record(request, status, forwarded=False)
         return web.json_response(
@@ -213,10 +224,15 @@ class CredentialProxy:
         if shut := self.locked():  # Asked each time: the fields of a proxy can be changed.
             return self._refuse(request, 403, f"the request was not sent: {shut}")
         local = URL(self.upstream.base_url).host in LOOPBACK
-        if local and self.recheck and time.monotonic() - self._checked >= self.recheck_every:
-            self._checked = time.monotonic()
-            if gone := await self.recheck():
-                self.closed = f"{self.model or 'the model'} is no longer used: {gone}"
+        if local and self.recheck:
+            # One at a time: a request that arrives while a check is under way waits for its
+            # answer. Two at once both got through before, although the model had moved.
+            async with self._checking:
+                due = time.monotonic() - self._checked >= self.recheck_every
+                if due and not self.closed:
+                    if gone := await self.recheck():
+                        self.closed = f"{self.model or 'the model'} is no longer used: {gone}"
+                    self._checked = time.monotonic()
         if self.closed:
             return self._refuse(request, 403, f"the request was not sent: {self.closed}")
 
@@ -229,8 +245,9 @@ class CredentialProxy:
         if request.rel_url.raw_query_string:
             url = URL(f"{url}?{request.rel_url.raw_query_string}", encoded=True)
         paid: Reply | None = None
-        watched = Replies() if local else None
-        if watched is not None:
+        watched: Replies | None = None
+        watching = local
+        if watching:
             # A reply that we cannot read could say anything about where it came from.
             headers = [(k, v) for k, v in headers if k.lower() != "accept-encoding"]
             headers.append(("Accept-Encoding", "identity"))
@@ -252,7 +269,7 @@ class CredentialProxy:
         cut: list[bool] = []
         guard = (
             asyncio.create_task(self._in_a_pause(self.paused_for, asyncio.current_task(), cut))
-            if watched is not None and self.paused_for is not None
+            if watching and self.paused_for is not None
             else None
         )
         try:
@@ -262,7 +279,7 @@ class CredentialProxy:
                 if 300 <= reply.status < 400:
                     return self._refuse(request, 502, "upstream tried to redirect")
                 self._record(request, reply.status, forwarded=True)
-                if watched and reply.headers.get("Content-Encoding", "identity") != "identity":
+                if watching and reply.headers.get("Content-Encoding", "identity") != "identity":
                     self.closed = "a reply of the local server was packed, so it cannot be read"
                     return self._refuse(request, 502, f"the reply was not passed on: {self.closed}")
                 response = web.StreamResponse(status=reply.status, reason=reply.reason)
@@ -270,17 +287,23 @@ class CredentialProxy:
                     if name.lower() not in _NOT_FORWARDED | {"set-cookie"}:
                         response.headers.add(name, value)
                 await response.prepare(request)
+                if watching:
+                    watched = Replies(streamed(reply.headers.get("Content-Type", "")))
                 async for chunk in reply.content.iter_any():
                     if paid is not None:
                         paid.see(chunk)
-                    if watched is not None and (far := watched.see(chunk)):
-                        # This piece does not reach the agent, and nothing more goes out.
-                        self.closed = far
-                        _log.warning("a reply was cut off: %s", far)
-                        if request.transport is not None:
-                            request.transport.abort()
-                        return response
-                    await response.write(chunk)
+                    if watched is not None:
+                        far, chunk = watched.take(chunk)
+                        if far:
+                            return self._cut_off(request, response, far)
+                    if chunk:
+                        await response.write(chunk)
+                if watched is not None:
+                    far, rest = watched.end()
+                    if far:
+                        return self._cut_off(request, response, far)
+                    if rest:
+                        await response.write(rest)
                 if paid is not None:
                     paid.done(reply.status)
                 await response.write_eof()

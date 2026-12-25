@@ -10,6 +10,8 @@ from typing import Any
 
 import pytest
 
+from facilitator.core.providers import PROVIDERS
+
 NOTICES = Path(tempfile.mkdtemp(prefix="notices-"))
 _stand_in = NOTICES / "notify-send"
 _stand_in.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{NOTICES}/sent.txt"\n')
@@ -35,7 +37,9 @@ os.environ["XDG_CONFIG_HOME"] = os.environ.get("TRY_MADE_UP_KEY") or str(
     _ELSEWHERE / "config"
 )  # Where a stored key is looked for.
 os.environ.setdefault("FACILITATOR_HOME", str(_ELSEWHERE / "home"))
-for _name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY"):
+# Every variable in which a provider's key may be, from the list that the tool itself uses.
+KEY_NAMES = {name for one in PROVIDERS for name in one.keys} | {"ANTHROPIC_AUTH_TOKEN"}
+for _name in KEY_NAMES:
     os.environ.pop(_name, None)
 
 _LOCAL = {"localhost", "ip6-localhost", ""}
