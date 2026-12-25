@@ -147,6 +147,21 @@ def test_where_a_casual_sentence_ends(typed: str, cut: list[str] | None) -> None
     assert [one.words for one in sentences(typed)] == (cut or [typed])
 
 
+def test_the_casual_idea_of_the_real_try() -> None:
+    folder = Path(__file__).parents[1] / "experiments" / "2026-12-25-planner" / "real"
+    assert [one.words for one in sentences((folder / "chores.txt").read_text())] == [
+        "ok so me and my 3 roommates always argue about who does what at home.",
+        "i want something that says whose turn it is every week",
+        "dishes, trash, bathroom, stuff like that",
+        "if someone is away they get skipped but they have to make up for it later",
+        "i dont want everyone to need an account or a password",
+        "it should be fair",
+        "maybe text us a reminder on sunday..",
+        "and i wanna see who skipped the most",
+        "nothing fancy, i just open my laptop and look",
+    ]
+
+
 def test_lines_that_a_program_has_broken_are_joined() -> None:
     long = (
         "I want a small program for when a group of friends goes away together. We\n"

@@ -147,8 +147,13 @@ def _goes_on(before: str, line: str, lines: Sequence[str]) -> bool:
     signs = sum(len(re.findall(rf"[.!?]{_CLOSE}(?:\s|$)", one)) for one in lines)
     wrapped = _wrapped(lines)
     if _NEW.match(line) or _DOES.search(line):
-        # "if somebody joins later" and then "they pay nothing" are one.
-        half = _IF.match(before) and not re.match(r"if|when", line, re.IGNORECASE)
+        # "if somebody joins later" and then "they pay nothing" are one, but not if it already says
+        # what happens then.
+        half = (
+            _IF.match(before)
+            and len(_DOES.findall(before)) < 2
+            and not re.match(r"if|when", line, re.IGNORECASE)
+        )
         return bool(half) or (wrapped and (signs > 0 or len(lines) > 3))
     if _HALF.search(before) or (len(last) == 2 and last[0] in _NOT):  # "must not store", "names".
         return True
@@ -190,7 +195,8 @@ def _same(piece: str, rest: str) -> bool:
     if not rest[0].islower():
         return bool(re.match(r"n?or\b", rest, re.IGNORECASE)) and not _DOES.search(rest[:40])
     if re.search(r"\.\.$|…$", piece):
-        return bool(_OPEN.search(piece.rstrip(".… "))) or not _NEW.match(rest)
+        begins = _NEW.match(rest) or (_MAY.match(rest) and _DOES.search(rest[:20]))
+        return bool(_OPEN.search(piece.rstrip(".… "))) or not begins
     return bool(_GOES_ON.search(piece)) or _carries_on(re.split(r"[.!?]", rest)[0])
 
 
