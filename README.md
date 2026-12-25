@@ -246,7 +246,8 @@ proven and asks you. The other two modes need `--allow-cloud`, and today both me
 name does every step.
 
 A build tells you with a desktop notice when it needs you, and reminds you until you answer. `facilitator start
---quiet` pauses its own work while somebody else needs the computer. `facilitator judge` asks you whether each
+--quiet` pauses its own work while somebody else needs the computer. It is experimental: it has been tested with
+stand-ins only, and not yet in a real build. `facilitator judge` asks you whether each
 built step is right before it shows the verifier's verdict. Approvals and judgements have to be typed in a real
 terminal.
 

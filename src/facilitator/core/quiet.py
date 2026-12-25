@@ -83,21 +83,87 @@ def slept() -> float:
     return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
 
 
-def on_the_card() -> set[int] | None:
-    """The programs that compute on a graphics card. None if that cannot be asked."""
+GRAPHICS = 20  # Percent of the card. A program that only draws counts from this much use on.
+
+
+def really_using(table: str, graphics: int = GRAPHICS) -> set[int]:
+    """The programs in the table of `nvidia-smi pmon` that really use the card.
+
+    A program that computes on it counts as soon as it is there: it holds memory that we need.
+    A program that only draws, such as a game, counts only while it keeps the card busy. So the
+    desktop itself, which is always there and nearly idle, causes no pause.
+    """
+    found = set()
+    for line in table.splitlines():
+        fields = line.split()
+        if line.startswith("#") or len(fields) < 4 or not fields[1].isdigit():
+            continue
+        kind, busy = fields[2], fields[3]
+        if "C" in kind or (busy.isdigit() and int(busy) >= graphics):
+            found.add(int(fields[1]))
+    return found
+
+
+def _nvidia(*args: str) -> str | None:
     program = shutil.which("nvidia-smi")
     if program is None:
-        return set()  # No card of a kind that we can ask, so there is nothing to give back.
+        return ""
     try:
         done = subprocess.run(  # noqa: S603
-            [program, "--query-compute-apps=pid", "--format=csv,noheader"],
-            capture_output=True, text=True, timeout=20, check=False,
-        )  # fmt: skip
+            [program, *args], capture_output=True, text=True, timeout=20, check=False
+        )
     except (OSError, subprocess.SubprocessError):
         return None
-    if done.returncode != 0:
-        return None
-    return {int(one) for one in done.stdout.split() if one.isdigit()}
+    return done.stdout if done.returncode == 0 else None
+
+
+def on_the_card() -> set[int] | None:
+    """The programs that really use a graphics card. None if that cannot be asked.
+
+    Programs that draw are asked for as well as those that compute: a game is one of the first,
+    and the list of the second kind alone leaves it out.
+    """
+    if shutil.which("nvidia-smi") is None:
+        return set()  # No card of a kind that we can ask, so there is nothing to give back.
+    table = _nvidia("pmon", "-c", "1")
+    if table is not None:
+        return really_using(table)
+    listed = _nvidia("--query-compute-apps=pid", "--format=csv,noheader")  # Older drivers.
+    return None if listed is None else {int(one) for one in listed.split() if one.isdigit()}
+
+
+def model_servers() -> set[int]:
+    """Every `ollama serve` on this machine, of any account. Reading this needs no extra rights."""
+    found = set()
+    for one in Path("/proc").glob("[0-9]*/cmdline"):
+        with contextlib.suppress(OSError, ValueError):
+            words = one.read_bytes().split(b"\0")
+            if words[0].rsplit(b"/", 1)[-1] == b"ollama" and b"serve" in words[1:2]:
+                found.add(int(one.parent.name))
+    return found
+
+
+def our_servers(
+    ports: Iterable[int],
+    by_port: Callable[[int], set[int]] | None = None,
+    servers: Callable[[], set[int]] = model_servers,
+    with_children: Callable[[Iterable[int]], set[int]] | None = None,
+) -> set[int] | None:
+    """Our model servers and all that they started. None if they cannot be told from others.
+
+    A server of our own account is found by the port that it listens on. One that runs under an
+    account of its own, as the standard installation on Linux does, does not show that to us. If
+    it is then the only model server on this machine, it has to be the one that answers us. With
+    several of them, or with none to be seen, there is no way to tell without more rights.
+    """
+    by_port, with_children = by_port or listening, with_children or family
+    roots = {pid for port in ports for pid in by_port(port)}
+    if not roots:
+        every = servers()
+        if len(every) != 1:
+            return None
+        roots = every
+    return with_children(roots)
 
 
 def listening(port: int) -> set[int]:
@@ -213,7 +279,8 @@ class Machine:
     processors: Callable[[], tuple[int, int]] = processor_time
     plugged_in: Callable[[], bool] = plugged_in
     card: Callable[[], set[int] | None] = on_the_card
-    ours: Callable[[], set[int]] = set  # Our own model servers and what they started.
+    # Our own model servers and what they started. None: they cannot be told from others.
+    ours: Callable[[], set[int] | None] = set
     slept: Callable[[], float] = slept
     now: Callable[[], datetime] = datetime.now
     # Seconds of processor time that our own work has used so far. 0 where it cannot be told.
@@ -227,7 +294,7 @@ def for_servers(addresses: Iterable[str], asking: Callable[[], bool] = lambda: T
     """
     ports = sorted({int(one.rsplit(":", 1)[1]) for one in addresses})
     return Machine(
-        ours=lambda: family(pid for port in ports for pid in listening(port)),
+        ours=lambda: our_servers(ports),
         own=Own(ports, asking).look,
     )
 
@@ -261,21 +328,32 @@ class Watch:
         others = (new[0] - old[0]) - max(0.0, new[2] - old[2])
         return max(0.0, others) / max(1, new[1] - old[1])
 
-    def others_on_the_card(self, *, running: bool) -> str:
-        """Why the card is not free for us. `running`: our own models may be on it now."""
+    def others_on_the_card(self) -> str:
+        """Why the card is not free for us. Our own models may be on it at any time."""
         there = self.machine.card()
         if there is None:
             return "the graphics card cannot be asked who uses it"
         ours = self.machine.ours()
-        if running and not ours:
-            return ""  # Our server cannot be told from others, so this is not judged in a run.
+        if ours is None:
+            return ""  # Our server cannot be told from others, so the card is not judged at all.
         return "other work needs the graphics card" if there - ours else ""
+
+    def blind(self) -> str:
+        """What it cannot watch on this machine, to be said at the start. Empty if nothing."""
+        if self.machine.ours() is None:
+            return (
+                "it cannot tell its own model server from other programs here, so it does NOT "
+                "watch the graphics card. It watches the processors, the plug and sleep"
+            )
+        if self.machine.card() is None:
+            return "the graphics card cannot be asked who uses it, so it will not start"
+        return ""
 
     def waits_for(self) -> str:
         """Why no run may start yet. Empty once it may."""
         if not self.machine.plugged_in():
             return "the computer is not plugged in"
-        if why := self.others_on_the_card(running=False):
+        if why := self.others_on_the_card():
             return why
         whole = self.rules.looks(self.rules.calm_night if self.night() else self.rules.calm_day)
         if len(self._seen) <= whole:
@@ -294,7 +372,7 @@ class Watch:
             return "the computer slept"
         if not self.machine.plugged_in():
             return "the computer is not plugged in"
-        if why := self.others_on_the_card(running=True):
+        if why := self.others_on_the_card():
             return why
         stretch = self.rules.looks(self.rules.busy_minutes)
         if len(self._seen) > stretch:

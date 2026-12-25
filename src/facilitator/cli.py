@@ -491,7 +491,10 @@ async def _quietly(
         old.unlink(missing_ok=True)
     freeing: asyncio.Task[object] | None = None
     gate.close("it waits for a calm stretch before it starts")
-    print("Quiet mode: waiting for a calm stretch before it starts.")
+    print("Quiet mode (experimental): waiting for a calm stretch before it starts.")
+    if blind := getattr(watch, "blind", lambda: "")():
+        print(f"Quiet mode: {blind}.")
+    shown = ""
     while True:
         await asyncio.to_thread(watch.look)
         if waits.exists():
@@ -502,7 +505,13 @@ async def _quietly(
                 watch.fresh()
                 print("Quiet mode: you let it go on. It waits for a calm stretch first.")
         elif gate.why:
-            if not await asyncio.to_thread(watch.waits_for):
+            waiting = await asyncio.to_thread(watch.waits_for)
+            if waiting and waiting != shown:
+                shown = waiting  # Always said, so that a wait is never a riddle.
+                print(f"Quiet mode: it waits, because {waiting}.")
+                mark.write_text(f"it waits, because {waiting}")
+            if not waiting:
+                shown = ""
                 if freeing:
                     freeing.cancel()
                 gate.open()
@@ -977,7 +986,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             more.add_argument(
                 "--quiet",
                 action="store_true",
-                help="pause while somebody else needs this computer, and go on when it is calm",
+                help="experimental: pause while somebody else needs this computer, then go on",
             )
             more.add_argument(
                 "--no-reminders-between", metavar="FROM-TO",

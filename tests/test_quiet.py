@@ -114,16 +114,97 @@ def test_it_gives_the_computer_back_for_each_of_four_reasons() -> None:
     assert watch.must_stop() == "the computer slept"
 
 
-def test_a_card_that_cannot_be_asked_or_told_apart() -> None:
+def test_a_card_that_cannot_be_asked() -> None:
     made = Made()
     watch = made.watch()
     made.minutes(watch, 16, share=0.05)
     watch.machine.card = lambda: None
-    assert "cannot be asked" in watch.waits_for()
-    made.own, made.card = set(), {5}  # Our server belongs to another account.
-    watch.machine.card = lambda: set(made.card)
-    assert watch.must_stop() == ""  # In a run it cannot be judged, and it says so in the docs.
-    assert watch.waits_for() == "other work needs the graphics card"  # Paused, it can.
+    assert "cannot be asked" in watch.waits_for() and "cannot be asked" in watch.blind()
+
+
+SERVER, RUNNER, GAME = 100, 101, 500
+
+
+def test_a_model_server_of_another_account_is_known_if_it_is_the_only_one() -> None:
+    """The standard installation on Linux. A review found the card unwatched there, and a wait
+    that never ended because our own loaded model counted as somebody else's work."""
+    parents = {SERVER: 1, RUNNER: SERVER, GAME: 1}
+
+    def ours(servers: set[int]) -> set[int] | None:
+        return quiet.our_servers(
+            [11434],
+            by_port=lambda port: set(),  # Another account's server does not show its port to us.
+            servers=lambda: servers,
+            with_children=lambda roots: quiet.family(roots, parents),
+        )
+
+    assert ours({SERVER}) == {SERVER, RUNNER}
+    made = Made()
+    watch = made.watch()
+    watch.machine.ours = lambda: ours({SERVER})
+    made.card = {RUNNER}  # Our own model is loaded.
+    made.minutes(watch, 16, share=0.05)
+    assert watch.waits_for() == "" and watch.must_stop() == ""  # It no longer waits for itself.
+    made.card = {RUNNER, GAME}
+    assert watch.must_stop() == "other work needs the graphics card"  # And it no longer misses it.
+    assert watch.waits_for() == "other work needs the graphics card"
+    assert watch.blind() == ""
+
+
+def test_with_several_model_servers_it_says_that_it_does_not_watch_the_card() -> None:
+    by_port = {"by_port": lambda port: set[int]()}
+    assert quiet.our_servers([11434], servers=lambda: {100, 200}, **by_port) is None
+    assert quiet.our_servers([11434], servers=lambda: set(), **by_port) is None
+    made = Made()
+    watch = made.watch()
+    watch.machine.ours = lambda: None
+    made.card = {GAME}
+    made.minutes(watch, 16, share=0.05)
+    assert watch.must_stop() == "" and watch.waits_for() == ""  # Not judged, in neither way.
+    assert "does NOT watch the graphics card" in watch.blind()
+    # A server of our own account is found by its port, whatever else runs here.
+    found = quiet.our_servers(
+        [11435],
+        by_port=lambda port: {7},
+        servers=lambda: {100, 200},
+        with_children=lambda roots: set(roots) | {8},
+    )
+    assert found == {7, 8}
+
+
+def test_this_machines_model_servers_are_read_without_extra_rights() -> None:
+    assert all(isinstance(one, int) for one in quiet.model_servers())
+    stand_in = subprocess.Popen(["bash", "-c", "exec -a /opt/x/ollama sleep 30", "bash", "serve"])
+    try:
+        time.sleep(0.3)
+        assert stand_in.pid not in quiet.model_servers()  # `sleep 30` is no server.
+    finally:
+        stand_in.kill()
+        stand_in.wait()
+
+
+PMON = """# gpu         pid   type     sm    mem    enc    dec    jpg    ofa    command
+# Idx           #    C/G      %      %      %      %      %      %    name
+    0       5189     G      -      -      -      -      -      -    Xorg
+    0       6001     G      3      1      -      -      -      -    gnome-shell
+    0       7002     G     85     40      -      -      -      -    game.x86_64
+    0     321234     C     93     99      -      -      -      -    llama-server
+    0       8003   C+G      0      2      -      -      -      -    blender
+    0          -     -      -      -      -      -      -      -    -
+"""
+
+
+def test_a_game_counts_and_the_desktop_does_not() -> None:
+    """The list of programs that compute leaves a game out. The table of all programs has it."""
+    assert quiet.really_using(PMON) == {7002, 321234, 8003}
+    assert quiet.really_using(PMON, graphics=2) == {6001, 7002, 321234, 8003}
+    assert quiet.really_using("") == set()
+    made = Made()
+    watch = made.watch()
+    made.own, made.card = {321234}, quiet.really_using(PMON)
+    assert watch.must_stop() == "other work needs the graphics card"
+    made.card = quiet.really_using("\n".join(PMON.splitlines()[:4] + PMON.splitlines()[5:6]))
+    assert made.card == {321234} and watch.must_stop() == ""  # Only the desktop and ourselves.
 
 
 def test_our_own_server_and_what_it_started_are_known() -> None:
@@ -275,6 +356,7 @@ async def test_it_pauses_and_goes_on_only_after_the_calm(
     watch, gate, told = Scripted(quiet.Rules(every=0.01, soon=0)), pause.Gate(), list[str]()
     watch.waiting = "other work uses the processors"
     mark = tmp_path / "paused"
+    watch.blind = lambda: "it does NOT watch the graphics card"  # type: ignore[attr-defined]
     task = asyncio.create_task(cli._quietly(watch, gate, tmp_path, tell=told.append))  # type: ignore[arg-type]
     await asyncio.sleep(0.1)
     assert gate.why  # It does not even start while somebody else is at work.
@@ -291,7 +373,11 @@ async def test_it_pauses_and_goes_on_only_after_the_calm(
     task.cancel()
     said = capsys.readouterr().out
     assert "paused, other work needs the graphics card" in said and "Nothing is lost" in said
+    # What it waits for is always said, each reason once.
+    assert said.count("it waits, because other work uses the processors.") == 1
+    assert "it waits, because the processors have to be calm for some minutes first." in said
     assert said.count("so the build goes on") == 2 and not told
+    assert "Quiet mode: it does NOT watch the graphics card." in said and "experimental" in said
 
 
 async def test_after_three_quick_pauses_it_stays_paused_tells_the_owner_and_waits(
