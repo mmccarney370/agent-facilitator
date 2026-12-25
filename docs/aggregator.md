@@ -130,10 +130,19 @@ choose(job, project):
     return holder, with the evidence for it                 # also "no evidence, first in the starting order"
 
 after a test on fixed tasks:
-    if the new model is proven better:       it becomes the holder
-    else if they are proven to be tied:      the cheaper one, and if they cost the same, the faster one
-    else:                                    nothing changes
+    mark = the best model ever proven for this job           # kept with its results, also when it is gone
+    if the new model is proven better than the mark:         it becomes the holder and the new mark
+    else if it is proven better than the holder:             it becomes the holder; the mark stays
+    else if it is proven to be tied with the MARK:           the cheaper of it and the holder, then the faster
+    else:                                                    nothing changes
 ```
+
+**Ties must not add up.** Added on 24 December 2026, after a review. If B replaced A within 5 points, and C then replaced B within 5 points, C could be almost 10 points behind A, and after three swaps almost 15.
+So a tie is always proven against **the mark**, the best model ever proven for the job, and never against whoever holds the job now. However many swaps follow, the holder is proven to be within 5 points of the best one that we ever measured.
+
+- The mark's results on each fixed task are kept. So a later model can be compared with it on the same tasks, even if the mark is no longer offered or allowed.
+- If the fixed tasks have changed since, there is nothing to compare with. That is "not known", and the holder keeps the job.
+- Before any model was proven better, the mark is the first holder.
 
 A model that can call no tools, has too little context or fails to start is not a candidate. **Between two models without results, only the starting order decides,** and the record says so.
 
@@ -147,7 +156,7 @@ Both models do the same tasks. Only tasks count where one is right and the other
 | Result | Meaning | Who gets the job |
 |---|---|---|
 | **Better** | An exact test on those tasks gives less than 5% for luck. The 5% are shared among all models that are tested against the same holder: with five, each has 1% | The better one |
-| **Tied** | The whole 90% range of the difference lies within 5 points either way | The cheaper, then the faster |
+| **Tied** | The whole 90% range of the difference **to the mark** lies within 5 points either way | The cheaper, then the faster |
 | **Not known** | Everything else | **The holder. Cost plays no part** |
 
 ### How many results it takes
@@ -187,6 +196,26 @@ Trying a paid model costs money. **The owner's answer: none yet.** After the sea
 - **Found** at setup and at the start of each build. Then it waits for idle time, and it is not used on real work before it has won.
 - **If the old version is gone,** nothing proven is left. The next-best allowed model takes over, and the record says why.
 - **A provider can change a model under the same name,** and we cannot see that. A few fixed questions are asked again now and then. A change in the answers starts a new test. No change proves nothing, and the page that explains a choice says so.
+
+### A new model while the money for tests is 0
+
+Added on 24 December 2026, after a review. A new model has to win a test before it is used, and a cloud model cannot be tested without money. So with a test budget of 0, a better model could come out and the tool would never use it. The tool must not hide that, and it must not solve it by switching on its own.
+
+**The starting order: who, how often, from what.**
+
+- **Who:** the maintainers of this tool. It is a dated table in the repository, and it reaches a user with a release. The tool never rewrites it from the internet by itself.
+- **How often:** with every release, and at least once a month while the project is kept up. Each row has the date on which it was last checked. A row older than 90 days is shown as old.
+- **From what:** public results for agents that write code, with the agent and the date named. A model moves up only if two sources that do not depend on each other agree, and neither is its own maker. A maker's own numbers move nothing.
+  The sources and the exact rule are written into the table's header before the first update. As everywhere here, such results only order models that we have not measured.
+- **For local models** the same table holds, and they can be tested in idle time without money.
+
+**When a promising model appears,** the tool tells the owner and lets them decide. Promising means: a provider's list names a model that the table places above the holder of a job, or one that the table does not know at all.
+
+- The tool says so at setup, in the summary after a run, and with a notice of fixed words: "A newer model is available."
+- It shows the model's name and price, the table's sources and dates, and what a test would cost at most.
+- **The owner chooses one of three,** and the choice is an entry in the history: test it, with a sum set for that; use it without a test, which is recorded as "chosen by the owner, no evidence of ours"; or leave it.
+- **The tool never switches by itself,** and it never spends on a test that the owner did not allow.
+- With a budget of 0, every setup and summary also says how many listed models are untested for that reason, so that "the best proven one" is never read as "the best one".
 
 ### The checking models
 
@@ -414,7 +443,7 @@ Written on 24 December 2026, before any run and before any of our sealed tasks w
 | **2** | One long session, or a new one with notes for each step? | The same model on projects of several steps. A project is one case. Requirements met at the end | Within 5 points of each other, the new session slower | A new session for each step is only allowed if it is surely less than 5 points worse. Otherwise the long session stays |
 | **3** | Who should continue after a failure? | At least 60 pieces of wrong work from used sealed tasks. Four ways: the same session with the reasons; a new session of the same model; the next model on the old files with notes; the next model from the last commit with notes | From the last commit is best, at least 10 points above the same session. The last two are close | The way that is proven better than the same session becomes the rule. If two are not proven different, starting from the last commit, because it is simpler |
 | **4** | Are two candidates worth it? | **Mostly no card.** The graded tries and the sealed verdicts exist by then. Compare: the better model once, the same model twice, two models | One of two models is right on 10 to 20 points more tasks than the better one alone. Our checks recover half of that. Two models beat the same one twice by under 5 points | Proven better than one candidate, at least 5 points, **and not more wrong work called "done"** |
-| **5** | Does the whole aggregator beat the best single model for everything? | At least 20 projects of several steps, with the same money and time. Hidden tests | A gain of 0 to 5 points, and "not shown" is the likeliest result | At least 5 points, with the whole 95% range above zero, no more broken older requirements, and no more wrong work called "done" |
+| **5** | Does the whole aggregator beat the best single model for everything? | At least 20 projects of several steps, with the same money and time. Hidden tests. [Too small as it stands](#what-experiment-5-can-and-cannot-show) | A gain of 0 to 5 points, and "not known" is the likeliest result | **Helps:** at least 5 points, with the whole 95% range above zero, no more broken older requirements, and no more wrong work called "done". **Does not help:** the whole 95% range below 5 points. **Not known:** everything else |
 | **7** | Do the measures of quality beyond the checks say anything? | Fixed tasks of several steps. For pairs of passing versions of a step, a standard agent builds the next steps on each | Fewer unneeded changes predicts later success weakly. Size and nesting predict nothing that can be shown | A measure is used for choosing only if the version that it prefers is proven to do better in the later steps. Otherwise it is only shown |
 | **6** | Are the estimates honest? | Note the range before each of 12 builds | The first ranges are too narrow: 6 to 9 of 12 hold the true cost | 10 of 12. A first look and no proof |
 
@@ -429,6 +458,33 @@ Written on 24 December 2026, before any run and before any of our sealed tasks w
 - **The checks have the same blind spot as the builder,** so wrong work wins twice. Hidden tests decide the experiments, and never our own checks.
 - **A model learned the tasks.** Each use on a cloud model is written down, and used-up tasks are replaced.
 - **The tool always asks the owner,** and so never fails. Questions are counted.
+
+### What experiment 5 can and cannot show
+
+Added on 24 December 2026, after a review. Both ways of working build the same projects, and the measure is the share of a project's hidden tests that pass. What decides is how much the difference between the two varies from project to project.
+**We do not know that number.** The table takes 15 points for it, and shows 10 and 20 beside it.
+
+| The difference varies by | Smallest gain that 20 projects notice in 8 of 10 runs | Projects needed to notice 5 points |
+|---|---|---|
+| 10 points | about 7 points | about 35 |
+| **15 points** | **about 10 points** | **about 75** |
+| 20 points | about 13 points | about 130 |
+
+So with 20 projects the experiment notices a gain of about 10 points, and we expect 0 to 5. **It would most likely end without an answer, also if the aggregator helps.** An experiment that cannot tell must not be read as a no. Three results are kept apart:
+
+| Result | When | What happens |
+|---|---|---|
+| **Proven to help** | The gain is at least 5 points and the whole 95% range is above zero, with no more broken older requirements and no more wrong work called "done" | Choosing by measured results is turned on. The best single model stays the baseline, and is measured again with each new mark |
+| **Proven not to help** | The whole 95% range lies below 5 points. With 20 projects and 15 points of variation, that needs a measured result of about minus 2 points or worse | Choosing between models stays off, and the README says "tested, and it did not help". The inventory, the modes, the notices and the summary stay, since they do not depend on it |
+| **Not known** | Everything else. The likeliest result | The tool uses the best single model, as the rule without proof says. The README says "not known", with the range, and never "does not help". Then the owner decides whether to go on |
+
+**To get an answer at a price that is known before:**
+
+- **First measure the variation,** on the first 5 projects, before any result is compared. That gives the number of projects for a 5-point gain, and its price, before the rest is paid for.
+- **Grow in steps fixed ahead:** 20, then 40, then 75 projects, each with the owner's go and a highest price. The 5% for luck are split over the three looks, so that looking three times does not make a win likelier.
+- **Stop at 75** whatever it shows. If it is still "not known" then, the gain is small enough that the best single model is the right choice for now.
+- **Less variation is worth more than more projects:** the same projects for both, each built twice, and steps of similar size.
+- **Any harm ends it at once:** more broken older requirements, or more wrong work called "done".
 
 ## 10. Order
 
