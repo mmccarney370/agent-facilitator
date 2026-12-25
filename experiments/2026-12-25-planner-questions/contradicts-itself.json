@@ -1,0 +1,55 @@
+{
+  "idea": "I want a diary that runs on my laptop. Nobody else should ever be able to read it, not even somebody who steals the laptop. I don't want a password, because I always forget them. What I have written must never be changed afterwards. I make a lot of typing mistakes, so I want to be able to fix old entries.",
+  "replies": {
+    "basics": {"basics": [
+      {"name": "purpose", "sentence": 1, "words": "I want a diary"},
+      {"name": "people", "sentence": 2, "words": "Nobody else"},
+      {"name": "input", "sentence": 4, "words": "What I have written"},
+      {"name": "output", "sentence": 0, "words": ""},
+      {"name": "memory", "sentence": 4, "words": "must never be changed afterwards"},
+      {"name": "place", "sentence": 1, "words": "runs on my laptop"}
+    ]},
+    "open": {"questions": [
+      {"name": "output",
+       "question": "How do you want to find an old entry again?",
+       "options": ["By its day, and also by a word that is in it.", "Only by its day.", "You read from the newest entry backwards."],
+       "suggested": 1,
+       "reason": "After a year there are hundreds of entries, and you may remember what you wrote about, but not the day.",
+       "matters": "comfort",
+       "about": []}
+    ]},
+    "contradiction": {"questions": [
+      {"question": "Without a password, anybody who gets into your laptop can read the diary. Which matters more to you?",
+       "options": ["That nobody can read it. You type a password each time.", "That you need no password. Whoever gets into your laptop can read it.", "Some of both. It opens while you are logged in to the laptop, and stays locked for a thief who can't log in."],
+       "suggested": 3,
+       "reason": "You type nothing extra, and a thief without your login reads nothing. But it doesn't fully keep your second sentence: whoever sits at your laptop while you are logged in can read it.",
+       "matters": "useless",
+       "about": [{"sentence": 2, "words": "Nobody else should ever be able to read it"}, {"sentence": 3, "words": "I don't want a password"}]},
+      {"question": "May an old entry be changed or not?",
+       "options": ["Never. A correction goes below it with its date, and the old words stay.", "Yes, at any time. The old words are gone.", "Only on the day you wrote it. After that it is fixed."],
+       "suggested": 1,
+       "reason": "You can put every mistake right, and nothing that you wrote is ever lost. The mistake itself stays visible, though.",
+       "matters": "useless",
+       "about": [{"sentence": 4, "words": "must never be changed afterwards"}, {"sentence": 5, "words": "I want to be able to fix old entries"}]}
+    ]},
+    "vague": {"questions": []},
+    "missing": {"questions": [
+      {"question": "What should happen when you forget the password?",
+       "options": ["A second key opens it. You print it once and keep it at home.", "Nothing can be done. The diary stays locked for good."],
+       "suggested": 1,
+       "reason": "You write that you always forget them. Any way back in that needs no key at all would be open to a thief too.",
+       "matters": "useless",
+       "about": [{"sentence": 3, "words": "I always forget them"}],
+       "only_if": {"question": 2, "options": [2]}},
+      {"question": "If your laptop breaks or is stolen, is the diary gone?",
+       "options": ["No. It keeps a locked copy in a place you choose, such as a USB stick.", "Yes. There is only the one on the laptop."],
+       "suggested": 1,
+       "reason": "You think of theft yourself. The copy is locked in the same way, so whoever finds the stick can't read it.",
+       "matters": "useless",
+       "about": [{"sentence": 2, "words": "somebody who steals the laptop"}]}
+    ]},
+    "habit": {"questions": []},
+    "same": {"groups": []},
+    "said": {"answers": []}
+  }
+}

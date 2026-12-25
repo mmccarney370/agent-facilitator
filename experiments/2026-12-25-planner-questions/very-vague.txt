@@ -1,0 +1,78 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model's questions would
+be.
+
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want something that helps me with my plants.
+
+5 QUESTIONS, THE WEIGHTIEST FIRST
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those. A few more
+sentences from you would help more than any question of ours: what does a normal use look
+like, from start to end?
+
+1. Not said yet
+
+   You wrote (1): "I want something that helps me with my plants."
+
+   What is the hardest part about your plants, the one it should help you with?
+
+     a) Seeing how each one has done over time.
+     b) Remembering when each one needs water.
+     c) Knowing what each one needs, such as light, soil and food.
+
+   We suggest b. This is only a guess, since you don't say. A small program is good at
+   counting days. To know what a plant needs, somebody would first have to collect correct
+   facts about each kind.
+
+2. Not said yet
+
+   Where do you want to use it?
+
+     a) On your phone, where it can remind you.
+     b) Nowhere in particular. It sends you a message when something is due.
+     c) On your computer. You open it yourself, and it can't remind you while it is closed.
+
+   We suggest c. It is the smallest thing to build, and needs no account and no service that
+   always runs. If being reminded is the whole point for you, this is the wrong one.
+
+3. Not said yet
+
+   How much are you willing to type in for each plant?
+
+     a) A note each time you look at it.
+     b) A few facts once, and later only a short tick when something is done.
+     c) Only its name.
+
+   We suggest b. What takes work every day is soon given up. A few facts at the start are
+   enough for it to tell you something useful.
+
+4. Not said yet
+
+   What do you want to see first when you open it?
+
+     a) All your plants, each with how it is doing.
+     b) One plant that you look up.
+     c) Only the plants that need something today.
+
+   We suggest c. On most days you want to know quickly whether there is anything to do. The
+   full list can be one step further.
+
+5. Not said yet
+
+   What should it still know a year from now?
+
+     a) Everything you ever entered, with the dates.
+     b) Only your plants and how things are now.
+
+   We suggest a. It takes almost no space, and what was never kept can't be looked up later.
+
+WHAT WE DID NOT ASK
+
+  - We looked for contradictions in your text and found none.
+  - Too early to look for, as it depends on your answers: words that can mean two things,
+    cases that nobody mentioned, places where the usual way may not be yours.

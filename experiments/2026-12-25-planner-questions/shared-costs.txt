@@ -1,0 +1,164 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model's questions would
+be.
+
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a small program for when a group of friends goes away together.
+   2  We write down who paid for what, and at the end it tells us who has to pay whom.
+   3  Usually everybody shares a cost equally, but sometimes somebody is left out, like the
+      one who doesn't drink when we buy wine.
+   4  Now and then we get an amount wrong and have to correct it or delete the whole thing.
+   5  If somebody joins later, they shouldn't pay for what came before.
+   6  On some trips we pay in two currencies, and we agree on one rate for the whole trip.
+   7  There should be as few payments as possible at the end.
+   8  I want to use it in the terminal on my laptop, and I don't want to install anything
+      except Python.
+
+10 QUESTIONS, THE WEIGHTIEST FIRST
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. Not said yet
+
+   What should still be there when you close the program and open it again?
+
+     a) All your trips, each one apart from the others.
+     b) Only the trip you are on. A new trip replaces the old one.
+     c) Nothing. You enter everything in one go at the end.
+
+   We suggest a. You write costs down during the trip, so they have to be kept. With each
+   trip apart, you can look up an old one while a new one is running.
+
+2. This can mean more than one thing
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   Dan joins on Wednesday. On Thursday you write down Tuesday's dinner. Does Dan pay a part
+   of it?
+
+     a) Yes. What counts is when you write it down.
+     b) No. What counts is the day of the dinner, so every cost needs a date.
+
+   We suggest b. People often write costs down a day late. Without the date, Dan would pay
+   for a dinner that Dan wasn't at, which you ruled out.
+
+3. This can mean more than one thing
+
+   You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
+                  out, like the one who doesn't drink when we buy wine."
+
+   When a cost isn't shared equally, how do you want to say who pays what?
+
+     a) You only name who is left out. They pay nothing, and the others pay the same.
+     b) You can also give exact amounts. Example: Ana pays 30, Ben pays 10.
+     c) You can also give parts of different sizes. Example: Ana pays two parts, Ben one.
+
+   We suggest a. Leaving somebody out is the only case you mention. It is quick to type, and
+   there is less to get wrong.
+
+4. This can mean more than one thing
+
+   You wrote (7): "There should be as few payments as possible at the end."
+
+   May the list tell you to pay somebody you never shared a cost with, if that saves a
+   payment?
+
+     a) Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana pays Carla 10.
+     b) No. Everybody only pays people they shared a cost with, even if that takes more
+        payments.
+
+   We suggest a. You ask for as few payments as possible, and this is how payments are
+   saved. Everybody still pays exactly what they owe.
+
+5. This can mean more than one thing
+
+   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
+                  whole trip."
+
+   In which currency should the list at the end be?
+
+     a) In both, with a separate list for each currency.
+     b) In one main currency, which you choose when the trip starts.
+
+   We suggest b. Two lists would mean more payments, and you want as few as possible. You
+   already agree on a rate, so one currency is enough.
+
+6. Not said yet
+
+   You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
+                  out, like the one who doesn't drink when we buy wine."
+
+   Three people share 10.00. That is 3.33 each, and one cent is left. Who pays it?
+
+     a) Whoever comes first in the list of names.
+     b) The person who paid the bill.
+     c) Somebody else each time, so that it evens out over the trip.
+
+   We suggest b. It is easy to check by hand, and nobody has to ask why they pay a cent more
+   than the others.
+
+7. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   Ben gives Ana 50 back in cash during the trip. Should you be able to write that down?
+
+     a) Yes, and the list at the end takes it into account.
+     b) No. Nobody pays anything back before the end.
+
+   We suggest a. Without it, the list would ask Ben for the same 50 again. It is one more
+   kind of entry, and the sums stay simple.
+
+8. Not said yet
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   What happens if somebody goes home early?
+
+     a) From that day on they share no new costs. What they owe so far stays.
+     b) Nothing special. You leave them out of each cost by hand.
+
+   We suggest a. It is the same rule as for joining later, only the other way round, so
+   nobody has to think of it at every cost.
+
+9. Not said yet
+
+   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
+                  whole trip."
+
+   Halfway through the trip you agree on a new rate. What happens to the costs you already
+   wrote down?
+
+     a) They are worked out again with the new rate.
+     b) They keep the old rate. Only new costs get the new one.
+
+   We suggest a. You want one rate for the whole trip. If old costs kept theirs, there would
+   be two.
+
+10. Usually done one way. Is it your way?
+
+   You wrote (4): "Now and then we get an amount wrong and have to correct it or delete the
+                  whole thing."
+
+   You delete a cost. Should the others still be able to see that it was there?
+
+     a) Yes. It stays in the list, marked as deleted, and no longer counts.
+     b) No. It is gone, as if it had never been written down.
+
+   We suggest a. It is about money between friends. If a cost just disappeared, somebody
+   might wonder why the sum has changed.
+
+WHAT WE DID NOT ASK
+
+  - We looked for contradictions in your text and found none.
+  - Should it also work on a phone? You already wrote: "in the terminal on my laptop"
+  - Who gets the cent that is left over when an amount can't be divided evenly? It is the
+    same decision as question 6.
+  - No room for: How do you want to enter a cost? We would take: The program asks for one
+    thing after the other: who paid, how much, for what, who shares it. You will see it
+    again in the charter, marked as our suggestion.
+  - Thrown out: How should amounts in dollars be rounded? The reason: it quotes words that
+    are not in that sentence: "we pay in euros and dollars".

@@ -1,0 +1,90 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model's questions would
+be.
+
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a diary that runs on my laptop.
+   2  Nobody else should ever be able to read it, not even somebody who steals the laptop.
+   3  I don't want a password, because I always forget them.
+   4  What I have written must never be changed afterwards.
+   5  I make a lot of typing mistakes, so I want to be able to fix old entries.
+
+5 QUESTIONS, THE WEIGHTIEST FIRST
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   Without a password, anybody who gets into your laptop can read the diary. Which matters
+   more to you?
+
+     a) Some of both. It opens while you are logged in to the laptop, and stays locked for a
+        thief who can't log in.
+     b) That nobody can read it. You type a password each time.
+     c) That you need no password. Whoever gets into your laptop can read it.
+
+   We suggest a. You type nothing extra, and a thief without your login reads nothing. But
+   it doesn't fully keep your second sentence: whoever sits at your laptop while you are
+   logged in can read it.
+
+2. You wrote two things that can't both hold
+
+   You wrote (4): "What I have written must never be changed afterwards."
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+                  entries."
+
+   May an old entry be changed or not?
+
+     a) Only on the day you wrote it. After that it is fixed.
+     b) Yes, at any time. The old words are gone.
+     c) Never. A correction goes below it with its date, and the old words stay.
+
+   We suggest c. You can put every mistake right, and nothing that you wrote is ever lost.
+   The mistake itself stays visible, though.
+
+3. Not said yet
+
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   (Only if you answer b to question 1.)
+   What should happen when you forget the password?
+
+     a) Nothing can be done. The diary stays locked for good.
+     b) A second key opens it. You print it once and keep it at home.
+
+   We suggest b. You write that you always forget them. Any way back in that needs no key at
+   all would be open to a thief too.
+
+4. Not said yet
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+
+   If your laptop breaks or is stolen, is the diary gone?
+
+     a) No. It keeps a locked copy in a place you choose, such as a USB stick.
+     b) Yes. There is only the one on the laptop.
+
+   We suggest a. You think of theft yourself. The copy is locked in the same way, so whoever
+   finds the stick can't read it.
+
+5. Not said yet
+
+   How do you want to find an old entry again?
+
+     a) Only by its day.
+     b) By its day, and also by a word that is in it.
+     c) You read from the newest entry backwards.
+
+   We suggest b. After a year there are hundreds of entries, and you may remember what you
+   wrote about, but not the day.
+
+WHAT WE DID NOT ASK
+
+  - Nothing.
