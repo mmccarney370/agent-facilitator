@@ -24,7 +24,7 @@ of the chores instead of 7. For the plants we know why. A quick call took "where
 - **Three runs each,** with the seeds 1, 2 and 3, on the plants and the chores. The first run of A is done again with the mended code.
 - **The choice:** B, unless it notices fewer of the 15 points than A does, added up over the three runs. False contradictions count one point against it. We count the points ourselves and know which run is which, so this is a judgement.
 
-**Changed by the owner on 26 December 2026 at 13:50,** while the runs were going on. We had seen the times of the first run of B, and nobody had counted what any of the six noticed:
+**Changed by the owner on 26 December 2026 at 13:48,** while the runs were going on. We had seen the times of the first run of B, and nobody had counted what any of the six noticed:
 
 - **Noticing more comes before being faster,** as long as the first question comes within 5 minutes. So the setting that notices more is taken, and the faster one only if both notice the same.
 - **"As good as before" means 11 of the 15 points,** as in the first try, on average over the three runs. If neither A nor B reaches that, we try settings with more thinking where the points were lost, on the same two ideas and within the same 2 hours.
