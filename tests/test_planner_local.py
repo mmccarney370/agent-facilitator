@@ -80,7 +80,7 @@ def test_sorting_does_not_think_and_nothing_is_asked_twice(tmp_path: Path) -> No
 
 
 def test_a_call_that_mends_or_repeats_thinks_only_if_the_first_one_does(tmp_path: Path) -> None:
-    titles = ["open", "mend open", "same again", "fit", "fit again", "mend contradiction"]
+    titles = ["open", "mend open", "same again", "habit", "habit again", "mend contradiction"]
 
     async def use(ask: Local) -> None:
         for title in titles:

@@ -91,6 +91,39 @@ To count what the pages notice, they first get random names. Which setting made 
 - **The claims about the chores** that came up in the first try and in the trials: 6 different pairs, none of them a contradiction, in the four groups in which they were claimed. The more of them it takes back, the better.
 - It is one wording, tried once. We don't look for a better one with these examples.
 
+**What came of C, counted on 26 December 2026 at 16:06,** with five older pages mixed in and all eight under new names. All five got the same points as when they were first counted under a new name.
+
+| | C | A | D | The first try |
+|---|---|---|---|---|
+| Chores, of 9 | 6, 6, 7 | 5, 5, 8 | 7, 6, 5 | 7 |
+| **With the 4 points of the plants, on average** | **10.3** | **10.0** | **10.0** | **11** |
+| Of these, really asked, and not only in a line "No room for" | 6, 6, 7 | 5, 5, 7 | 6, 6, 4 | not counted |
+| Contradictions claimed in the chores that are none | 3, 3, 2 | 3, 3, 2 | 3, 3, 2 | 1 |
+| First question, in the chores | 149, 143 s | 202, 137, 126 s | 150, 148, 143 s | 25 min |
+| All questions, in the chores | 567, 604 s | 566, 452, 460 s | 214, 214, 245 s | 25 min |
+| Lines "No room for", which the owner has to read too | 2, 1, 1 | 1, 1, 8 | 7, 0, 5 | |
+
+The time of C's first run is left out, as written above: 134 and 633 seconds. Two of its other runs had small sessions of the grading beside them, which hardly need the processors.
+
+**We take C.** The reasons:
+
+- **Points:** by the total, the three are the same. 19, 18 and 18 of 27 is a difference that a count can't show. But C asks all of its 19 points, while A asks 17 and D 16. The rest of theirs stands only in lines at the end of the page.
+- **False contradictions:** no difference. With the same seed, all three claimed mostly the same ones.
+- **Time:** the first question comes after two and a half minutes with C and with D. After that, C needs about 6 minutes longer than D for the others. The owner wants noticing more before being faster, as long as the first question comes within 5 minutes.
+- **The shortest list at the end:** 4 more lines in three pages, instead of 10 and 12.
+- **What speaks against it:** it is the slowest of the three, and these are three pages about one idea. With other seeds, D might have won.
+
+**What came of the extra check, on 26 December 2026 at 16:06:** 45 seconds of the card for 15 calls.
+
+| | Claims | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|---|
+| The diary, both real | 2 | **2 stay** | **2 stay** | **2 stay** |
+| The chores, all false | 10 | 3 stay | 2 stay | 2 stay |
+
+- **Both real ones came through every time, so the check is used.** It takes back 23 of the 30 false claims.
+- **What it leaves is always one of the same three:** whose turn it is against making up for it, and an account against the text or against who skipped the most.
+- **What the test did not ask: false claims are often good questions under a wrong name.** "Are all chores worth the same?", "how is a week made up for?" and "how does it know who skipped?" were all asked as contradictions. **7 of C's 19 points stand only in such questions.** Whoever takes the claim back and only lists the two sentences may lose the question too. The later calls can ask it again, because they no longer see it on the page, but nobody has measured whether they do.
+
 ## What a good set of questions would notice
 
 "Noticed" means that a question asks it or that the page says it, as in the first try. For the shared costs and the diary, [the lists of the first try](../real/README.md#what-a-good-set-of-questions-would-notice) count, unchanged.

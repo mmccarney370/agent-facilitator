@@ -29,9 +29,10 @@ from facilitator.verify.reviewer import NoAnswer
 
 # What is asked for, by the title of its form. All the rest thinks. A call that mends or repeats one
 # of these, such as "mend open", is like the one that it belongs to.
-QUICK = frozenset({"basics", "open", "same", "said", "able", "promises", "proof"})
-# In letters, because the server only counts tokens at the end. About 4,000 tokens.
-THOUGHT = 14_000
+QUICK = frozenset({"basics", "open", "same", "said", "able", "promises", "fit", "proof"})
+# In letters, because the server only counts tokens at the end. With 14,000, most thoughts were cut
+# off, and it noticed no more than without thinking: experiments/2026-12-25-planner/real2.
+THOUGHT = 36_000
 REPLY = 12_000  # Letters too. The longest useful reply of the first try had about 4,300.
 ATTEMPTS = 3
 NOTES = """
