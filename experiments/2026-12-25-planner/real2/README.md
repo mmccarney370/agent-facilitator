@@ -83,6 +83,8 @@ To count what the pages notice, they first get random names. Which setting made 
 - **One cheap extra check against false contradictions:** for each claimed contradiction, the model has to name a concrete case in which following one sentence breaks the other. Without one, the page doesn't ask about it and lists it under "what we did not ask".
 - Then comes the real try, with the two new ideas.
 
+**C's times, written at 15:39, before anyone had looked at a page of C:** the full tests for a push started at 15:37, two minutes after C. They need the processors, so C's calls may have been slower meanwhile. The questions of such a run count like any others, because they don't depend on speed. Its time is left out, and C's time comes from the runs without tests beside them. If fewer than two are left, we say that C's time isn't known well enough, and count that against C.
+
 **The extra check, and how it is tested, written down before it ran:** one quick call, without thinking, gets all claimed pairs at once. A contradiction is only taken back if the model says that there is no case, or names none. If the reply is missing or broken, it is asked. The test is `python real2.py proof`, with three seeds:
 
 - **The diary's two real contradictions** have to come through each time. If one of them is lost even once, the check isn't used.
