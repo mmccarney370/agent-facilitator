@@ -22,6 +22,7 @@ import asyncio
 import contextlib
 import difflib
 import errno
+import fcntl
 import json
 import os
 import re
@@ -29,6 +30,7 @@ import subprocess
 import sys
 import time
 import traceback
+from collections import Counter
 from collections.abc import Callable, Coroutine
 from datetime import datetime
 from functools import partial
@@ -40,9 +42,10 @@ import sealed_verifier as v
 from sealed_verifier import Row, differences, sha
 
 from facilitator.verify import evidence, trials
-from facilitator.verify.reviewer import ollama
+from facilitator.verify.reviewer import NoAnswer, ollama
 
 SET = Path.home() / ".local/share/agent-facilitator/sealed-set"
+SERVER_LOG = SET.parent / "server.log"
 MAX_CELSIUS = 78
 # Shares of all processors in use. Above the first nothing starts. Above the second there is no room
 # for our containers, and a time limit could change a verdict. They can use 6 processors at most, so
@@ -54,6 +57,16 @@ CALM, FULL, WINDOW = 0.75, 0.94, 10
 LEAST_FREE, ROOM, SHORT = 10, 24, 8
 ALERT_AFTER = 6 * 3600
 TRIES, OUTAGES = 2, 5
+# A question that ended with an error of the server is asked again so often, each time with the
+# model loaded afresh. The longest reply of the verifier's model so far took 24 minutes.
+REPEATS, LONGEST = 3, 3600
+# Made up. It only shows whether the server answers anything at all.
+CONTROL = (
+    "Which day comes after Monday? Give its name.",
+    {"type": "object", "properties": {"day": {"type": "string"}}, "required": ["day"]},
+    1,
+)
+ASKED = re.compile(r"^\[GIN\].* POST +\"/(?:api/(?:chat|generate|embed)|v1/)", re.M)
 FULL_DISK = (errno.ENOSPC, errno.EDQUOT, errno.ENOMEM, errno.EMFILE, errno.ENFILE)
 
 
@@ -472,6 +485,194 @@ async def undisturbed(
         await waiting.nap(reasons[-1])
 
 
+# The model server. See "If the model server goes bad" in the README
+
+
+class Unanswerable(Exception):
+    """The server fails at this question alone, and answers another. So it is no fault of it."""
+
+
+def by_server(error: Exception) -> bool:
+    """An error of its own, a broken connection, or no end within the time. Not a refusal (4xx)."""
+    if isinstance(error, aiohttp.ClientResponseError):
+        return error.status >= 500
+    return isinstance(error, aiohttp.ClientError | TimeoutError)
+
+
+def mark(prompt: str, schema: Row, seed: int) -> str:
+    """Of a question, so that it can be found again among the ones that were asked."""
+    return sha(json.dumps([prompt, schema, seed], sort_keys=True))
+
+
+class Server:
+    """Asks the model again, loaded afresh, when the server failed. Goes by its errors alone.
+
+    What the model wrote plays no part, and neither does any verdict: there is none yet.
+    """
+
+    def __init__(self, http: aiohttp.ClientSession, waiting: Waiting, number: int) -> None:
+        self.http, self.waiting, self.number = http, waiting, number
+        self.model = ollama(http, v.URL, v.MODEL, think=True, context=v.CONTEXT)
+        # One for each question, in the order in which `sealed_verifier.write` keeps the replies.
+        self.questions: list[Row] = []
+
+    async def ready(self) -> None:
+        await give_way(self.http, self.waiting)
+        await calm(self.waiting)
+
+    async def ask(self, prompt: str, schema: Row, seed: int) -> Row:
+        await self.ready()
+        self.questions.append({"question": mark(prompt, schema, seed), "errors": 0})
+        repeat = 0
+        while repeat <= REPEATS:
+            began = time.monotonic()
+            try:
+                reply = await self.model(prompt, schema, seed)
+            except (aiohttp.ClientError, TimeoutError) as error:
+                if not by_server(error):
+                    raise
+                self.note(repeat, error, time.monotonic() - began)
+                self.questions[-1]["errors"] += 1
+                # A server that is not there has not failed at this question.
+                repeat += not isinstance(error, aiohttp.ClientConnectorError)
+            else:
+                if repeat:
+                    self.write({"went through at repeat": repeat})
+                return reply
+            await self.afresh()
+        if await self.answers():
+            self.write({"only this question fails": True})
+            raise Unanswerable
+        alert("the model server fails at every question, so the run stops and judges nothing")
+        raise SystemExit("the model server fails at every question")
+
+    async def afresh(self) -> None:
+        """Waits until the server is there, and takes the model out of its memory."""
+        await healthy(self.http, self.waiting)
+        await unload(self.http)
+        with contextlib.suppress(aiohttp.ClientError, TimeoutError):
+            for _ in range(60):
+                async with self.http.get(f"{v.URL}/api/ps") as reply:
+                    if not (await reply.json())["models"]:
+                        break
+                await asyncio.sleep(0.5)
+        await self.ready()
+
+    async def answers(self) -> bool:
+        try:
+            await self.model(*CONTROL)
+        except (aiohttp.ClientError, TimeoutError) as error:
+            return not by_server(error)
+        except NoAnswer:
+            pass  # It wrote something, and that is all we ask here.
+        return True
+
+    def write(self, row: Row) -> None:
+        with (SET / "server.jsonl").open("a") as file:
+            file.write(json.dumps({"task": self.number, "when": now()} | row) + "\n")
+
+    def note(self, repeat: int, error: Exception, seconds: float) -> None:
+        """What happened, with the end of the server's log. It stays on this machine."""
+        status = getattr(error, "status", None)
+        kind = f"error {status}" if status else type(error).__name__
+        self.write({"error": kind, "repeat": repeat, "seconds": round(seconds)})
+        place = SET / "server" / f"{time.time_ns()}"
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            place.mkdir(parents=True)
+            with SERVER_LOG.open("rb") as log:
+                log.seek(max(0, SERVER_LOG.stat().st_size - 2**21))
+                (place / "server.log").write_bytes(log.read())
+            (place / "card.txt").write_text(said("nvidia-smi", "-q"))
+
+
+class Alone:
+    """Notices if anything else asks the server while the run is going. Our own requests are
+    counted as they leave, and all requests stand in the server's log.
+
+    It also keeps every reply as it came, with the thinking, to look for nonsense after the score.
+    Nothing in the run reads that. It stays on this machine.
+    """
+
+    def __init__(self) -> None:
+        self.number = 0  # Of the task that is being judged.
+        self.ours = self.told = 0
+        self.at = SERVER_LOG.stat().st_size
+        self.seen = 0
+        self.trace = aiohttp.TraceConfig()
+        self.trace.on_request_start.append(self.count)
+        self.trace.on_request_end.append(self.failed)
+        self.trace.on_response_chunk_received.append(self.keep)
+
+    async def count(self, _: object, __: object, about: aiohttp.TraceRequestStartParams) -> None:
+        self.ours += about.method == "POST" and about.url.path != "/api/show"
+
+    async def failed(self, _: object, __: object, about: aiohttp.TraceRequestEndParams) -> None:
+        """What the server says about an error. Otherwise nobody would read it."""
+        if about.url.path == "/api/chat" and about.response.status >= 500:
+            await about.response.read()
+
+    async def keep(
+        self, _: object, __: object, about: aiohttp.TraceResponseChunkReceivedParams
+    ) -> None:
+        if about.url.path == "/api/chat":
+            place = SET / "raw"
+            place.mkdir(exist_ok=True)
+            (place / f"{self.number:03}-{time.time_ns()}.json").write_bytes(about.chunk)
+
+    def look(self, number: int) -> None:
+        """An entry is written when a request ends. So ours can be missing, but never too many."""
+        if SERVER_LOG.stat().st_size < self.at:
+            self.at = 0  # It was begun anew.
+        with SERVER_LOG.open("rb") as log:
+            log.seek(self.at)
+            new = log.read()
+        whole = new[: new.rfind(b"\n") + 1]
+        self.at += len(whole)
+        self.seen += len(ASKED.findall(whole.decode(errors="replace")))
+        if (others := self.seen - self.ours) > self.told:
+            self.told = others
+            alert(f"something else used the model server during task {number}: {others} requests")
+            with (SET / "server.jsonl").open("a") as file:
+                file.write(json.dumps({"task": number, "when": now(), "others": others}) + "\n")
+
+
+def server_told(results: list[Row], key: Row) -> list[str]:
+    """Beside the score: how often the server failed, and what came of the tasks where it did."""
+    path = SET / "server.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def many(what: str) -> str:
+        some = [row for row in rows if what in row]
+        return f"{len(some)}, in {len({row['task'] for row in some})} tasks"
+
+    hit = {row["task"] for row in rows if "error" in row}
+    ends = {
+        correct: Counter(
+            work["states"][v.RULES[0]]
+            for number, result in enumerate(results, 1)
+            for piece, work in result["work"].items()
+            if number in hit and key[piece]["correct"] == correct
+        )
+        for correct in (False, True)
+    }
+
+    def three(correct: bool) -> str:
+        return " / ".join(str(ends[correct][one]) for one in ("not_done", "unproven", "done"))
+
+    return [
+        "\n## The model server\n",
+        f"- Errors: {many('error')}",
+        f"- Questions that went through after loading the model afresh: "
+        f"{many('went through at repeat')}",
+        f"- Questions that failed each time, while another one was answered: "
+        f"{many('only this question fails')}",
+        f"- Requests by something else: {max((row.get('others', 0) for row in rows), default=0)}",
+        f"- Wrong pieces of the {len(hit)} tasks with an error, caught / unproven / called done: "
+        f"{three(False)}",
+        f"- Correct pieces of these, rejected / unproven / called done: {three(True)}",
+    ]
+
+
 # The run
 
 
@@ -497,13 +698,6 @@ async def healthy(http: aiohttp.ClientSession, waiting: Waiting) -> None:
 
 async def judge(http: aiohttp.ClientSession, number: int, task: Row, waiting: Waiting) -> Row:
     """The result of one task. If it breaks the verifier twice, nothing about it is proven."""
-    model = ollama(http, v.URL, v.MODEL, think=True, context=v.CONTEXT)
-
-    async def ask(prompt: str, schema: Row, seed: int) -> Row:
-        await give_way(http, waiting)
-        await calm(waiting)
-        return await model(prompt, schema, seed)
-
     noted = SET / "tries" / f"{number:03}.json"
     tries: list[str] = json.loads(noted.read_text()) if noted.exists() else []
     began, outages = time.monotonic(), 0
@@ -513,12 +707,14 @@ async def judge(http: aiohttp.ClientSession, number: int, task: Row, waiting: Wa
             await healthy(http, waiting)
             await must_be_frozen(http)
             row["fingerprints"] = must_be_sealed()
-            written = await v.write(ask, v.step_of(task), task["files"])
+            server = Server(http, waiting, number)
+            written = await v.write(server.ask, v.step_of(task), task["files"])
             work, disturbed = await undisturbed(partial(v.verify, task, written), http, waiting)
             await healthy(http, waiting)
             await must_be_frozen(http)  # Nothing was changed meanwhile either.
             must_be_sealed()
             row |= {"written": written, "work": work, "disturbed": disturbed}
+            row["questions"] = server.questions
             break
         except Exception as error:
             if outage(error) and outages < OUTAGES:
@@ -533,12 +729,30 @@ async def judge(http: aiohttp.ClientSession, number: int, task: Row, waiting: Wa
     return row | {"seconds": round(time.monotonic() - began)}
 
 
+@contextlib.contextmanager
+def the_only_one() -> Any:
+    """`hours.py` starts nothing that uses the model server while this lock is held."""
+    with (SET / "running").open("w") as file:
+        try:
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("the sealed run is going on already") from None
+        yield
+
+
 async def run() -> None:
+    with the_only_one():
+        await in_order()
+
+
+async def in_order() -> None:
     os.nice(15)
     if not said("journalctl", "-k", "-n", "1", "-o", "cat").strip():
         raise SystemExit("the log of the kernel cannot be read, so a kill would go unnoticed")
     waiting = Waiting()
-    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=4 * 3600)) as http:
+    alone = Alone()
+    limit = aiohttp.ClientTimeout(total=LONGEST)
+    async with aiohttp.ClientSession(timeout=limit, trace_configs=[alone.trace]) as http:
         await must_be_frozen(http)
         must_be_sealed()
         must_be_pushed()
@@ -549,7 +763,9 @@ async def run() -> None:
             if result(number).exists():
                 continue
             waiting.begin(number)
+            alone.number = number
             save(number, await judge(http, number, task, waiting))
+            alone.look(number)
             done += 1
             print(f"{done} of {len(tasks)} finished", flush=True)
 
@@ -569,6 +785,7 @@ def score() -> None:
         if row["fingerprints"] != prints:
             raise SystemExit(f"the result of {row['task']} is from another set or setup")
     v.report(tasks, read("key.json"), rows)
+    print("\n".join(server_told(rows, read("key.json"))))
 
 
 async def freeze(*, write_it: bool) -> None:

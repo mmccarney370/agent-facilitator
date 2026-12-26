@@ -39,6 +39,8 @@ def place(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     there.mkdir()
     monkeypatch.setattr(v, "HERE", here)
     monkeypatch.setattr(s, "SET", there)
+    monkeypatch.setattr(s, "SERVER_LOG", tmp_path / "server.log")
+    (tmp_path / "server.log").write_text("")
     monkeypatch.setattr(v, "code_prints", lambda: {"code.py": "b"})
     schedule = tmp_path / "sealed_run.py"
     schedule.write_text("# The schedule.\n")

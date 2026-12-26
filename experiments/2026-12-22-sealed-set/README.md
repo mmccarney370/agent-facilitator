@@ -579,6 +579,72 @@ From [`chance.py`](chance.py), 4,000 made-up runs each, with both tests. "Clumps
   never repaired.**
 - It gives way to other work on the machine, so it may take several nights.
 
+### If the model server goes bad
+
+**Written down on 26 December 2026, before the set was drawn and before the run.** The owner asked for it, after the model server had failed on that day in [another experiment](../2026-12-25-planner/real2/README.md).
+
+**Is it the same fault as before?** We compared the server's log, which goes back to 21 December:
+
+| | 22 December, the [open incident](../../docs/incidents/STUCK-MODEL-a-failing-server-looked-like-a-weak-agent.md) | The three stuck tries in batches 9, 11 and 14 | 26 December, the planner |
+|---|---|---|---|
+| Model | Gemma | Gemma | Gemma |
+| What it wrote before the error | `<unused49>`, a word without meaning, 101 times in a row. It stands in 14 of the 20 tries | Not kept. The server had counted 100 words each time, as on 22 December | `<unused49>`, as the first word |
+| The server's error | It repeats itself | It repeats itself | The word doesn't fit the form that was asked for |
+| Did the next questions fail too? | Yes, for 47 minutes | Yes, 3 of 3 | Yes, 3 of 3. In another run, we gave up after the first |
+| After loading the model afresh | It worked | The same request worked, 3 of 3 in each case | The same question worked |
+
+**So it is the same fault on 22 and on 26 December,** as the word shows. The three stuck tries were very probably the same too. Only the error reads differently, because the planner asks for a fixed form and the agents don't. Why a loaded model goes bad, we still don't know.
+
+**The verifier's own model, Nemotron, never had this fault** in 39 loads and 845 finished questions. But 6 of its questions ended with an error of the server, always a single one, after 1,400 to 4,300 words. In three cases, the very next question worked without loading the model again. In the other three, a question of the same length worked after that. At this rate, the sealed run, with 9 to 15 questions for each of its 162 tasks, will see between 10 and 17 such errors. What the server said, we had not kept.
+
+**What the frozen schedule would have done:** after an error, it waited a minute and began the task anew, with the same loaded model. After seven errors, it wrote the task down as "could not be judged", and all of its pieces as unproven. A server that had gone bad would have failed at every later task in the same way. The verifier isn't confirmed if there are more than 3 such tasks. **So a fault of the server alone could have decided the result.**
+
+**The rule.** It goes by the errors of the server alone, and never by what the model wrote or by a verdict:
+
+1. **The sign:** a question to the model ends with an error of the server (5xx), with a broken connection, or not at all within 60 minutes. The longest reply so far took 24 minutes.
+2. **Then:** the end of the server's log and the state of the card are saved. The model is taken out of the memory and loaded again, and **the same question is asked again, with the same seed.** This happens up to three times. Replies that the task had before stay, because they ended without an error.
+3. **If it goes through,** the task goes on. The error counts neither for nor against the verifier.
+4. **If it fails all four times,** the model gets another, made-up question:
+   - **If that one is answered,** the server works, and our question is one that this model can't answer. That is the verifier's own failure. The task begins anew once. If the same happens again, all of its pieces count as unproven, as was published before.
+   - **If that one fails too,** the server is at fault. The run stops, writes nothing down for this task, and sends the owner a notice. Later it begins this task anew.
+5. **A server that isn't there** has failed at no question. The run waits for it.
+6. **Nothing else uses this server while the run is going.** The run holds a lock, and our other work waits for it. The run also counts the requests in the server's log. If there are more than its own, it sends a notice and writes it down.
+7. **Beside the score,** we publish how many errors there were, on how many tasks, how each of them ended, and the verdicts on the tasks with an error.
+
+**The exam gets a help here that the tool doesn't have yet.** When the tool itself checks work and the model server ends a question with an error, it doesn't load the model afresh. So the score describes the verifier together with this rule, and not the tool as it is today. **Right after the score, the same rule goes into the tool, before the score is used to describe it.** Today the tool doesn't ask such a question again, and nobody has rehearsed what follows. Until the score is out, nothing around the verifier is changed. The owner decided this on 26 December 2026.
+
+**How much the rule helped** stands beside the score too, and doesn't replace it. [`without_help.py`](without_help.py) counts it once the score is on GitHub:
+
+- How many questions were asked again after an error of the server, in how many tasks.
+- **What the score would be if each of these had counted as "no answer".** The frozen verifier's own code goes through these tasks once more, with the replies that it had. A question that it would only have asked after such a gap was never asked, so it counts as no answer as well. That makes the help look as large as it can have been.
+- How many verdicts change if the same replies are only judged once more. That shows how much of the difference is chance.
+
+**What the rule can't see: a model that has gone bad and writes nonsense without an error.** The run keeps every reply as it came, with the thinking, on this machine only. After the score, [`nonsense.py`](nonsense.py) counts these signs. They were fixed on 26 December 2026, before the first sealed task ran:
+
+| Sign in a reply or in its thinking | In 637 older texts by the same model | In 14 tries of 22 December, when Gemma had gone bad |
+|---|---|---|
+| The same word 20 times in a row or more | 0 | 14 |
+| The same line 10 times in a row or more | 0 | |
+| A word that the model keeps for itself, such as `<unused49>` | 0 | 14 |
+| More than 1 letter in 20 from another script | 0 | |
+| Fewer than 20 words of thinking | Not known, the thinking was not kept then | |
+| No usable form, though the reply was not cut off | Not known, only usable ones were kept | |
+
+- It also says how many replies with a sign came directly after each other. A model that has gone bad would show it in every reply until it is loaded afresh. A single one is more likely a slip.
+- **This is only reported.** No verdict and no score changes because of it, whatever it finds.
+- Nonsense that looks like sense shows none of these signs, and nobody would notice it.
+
+**What was changed:** only [`sealed_run.py`](sealed_run.py), which says when a task runs, and [`hours.py`](hours.py). It also keeps the raw replies and a mark for each question, for the two reports above. The exact change stands in [`repairs.json`](repairs.json), as the plan asks. The verifier, the model, the server's version and its settings are the frozen ones.
+
+**Rehearsed with a stand-in** for the server, by [`server_rehearsal.py`](server_rehearsal.py). The verifier's own code asked it about 6 made-up tasks, and we compared every reply with a run on a healthy server ([all numbers](server_rehearsal.txt)):
+
+| The stand-in | With this rule | With the frozen schedule |
+|---|---|---|
+| Goes bad once, halfway | **6 of 6 tasks the same** | 1 of 6 the same, 5 lost |
+| Goes bad three times | **6 of 6 the same** | All 6 lost |
+| Can't answer about one task | 5 the same, that one lost | The same |
+| Fails at everything from halfway on | Stops at the second task, and nothing is lost | 1 the same, 5 lost |
+
 ### Proof of the order
 
 Each of these is pushed, and we check that it has landed, before the next begins:

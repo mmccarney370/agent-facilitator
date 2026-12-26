@@ -1,0 +1,22 @@
+
+## The schedule with the rule
+
+A healthy server: 6 of 6 tasks judged, 90 questions, 0 errors.
+
+| The server | Same as with a healthy one | Lost | Not judged | Errors | Ends |
+|---|---|---|---|---|---|
+| goes bad once, halfway | 6 of 6 | 0 | 0 | 1 | finished |
+| goes bad three times | 6 of 6 | 0 | 0 | 3 | finished |
+| can't answer about one task, and answers all others | 5 of 6 | 1 | 0 | 8 | finished |
+| fails at everything from halfway on | 1 of 6 | 0 | 5 | 5 | the model server fails at every question |
+
+## The schedule as it was frozen
+
+A healthy server: 6 of 6 tasks judged, 90 questions, 0 errors.
+
+| The server | Same as with a healthy one | Lost | Not judged | Errors | Ends |
+|---|---|---|---|---|---|
+| goes bad once, halfway | 1 of 6 | 5 | 0 | 35 | finished |
+| goes bad three times | 0 of 6 | 6 | 0 | 42 | finished |
+| can't answer about one task, and answers all others | 5 of 6 | 1 | 0 | 7 | finished |
+| fails at everything from halfway on | 1 of 6 | 5 | 0 | 35 | finished |

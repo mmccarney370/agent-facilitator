@@ -2,6 +2,9 @@
 
     python hours.py [--whole] -- COMMAND...
 
+While the sealed run is going, nothing else starts here, except with --whole: that is for tests and
+pushes, which don't use the model server.
+
 It starts when the machine is plugged in, nobody else uses the card, and the processors were calm:
 for 5 minutes from 11 PM to 7 AM, and for 15 minutes at any other time. If other work starts or the
 machine is unplugged, it stops the command, frees the card and waits again. Then the command starts
@@ -18,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import fcntl
 import json
 import os
 import signal
@@ -38,6 +42,7 @@ EVERY = 15  # Seconds.
 STRETCH, DAY_STRETCH = 20, 60  # How many of these make 5 and 15 minutes.
 NEXT = 120  # Seconds within which the next command may follow.
 ENDED = Path.home() / ".local/share/agent-facilitator/last-command-ended"
+SEALED = Path.home() / ".local/share/agent-facilitator/sealed-set/running"
 
 
 def night(now: datetime) -> bool:
@@ -91,6 +96,18 @@ def others_on_the_card() -> bool:
     return done.returncode != 0 or any(
         "agent-facil" not in one for one in done.stdout.splitlines() if one.strip()
     )
+
+
+def sealed_run_is_going() -> bool:
+    """It holds this lock, and nothing else may use the model server meanwhile."""
+    try:
+        with SEALED.open() as file:
+            fcntl.flock(file, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except OSError:
+        pass
+    return False
 
 
 def unload() -> None:
@@ -176,7 +193,8 @@ def in_turns(
             load.look()
             awake.hold(night(clock()))
             calm = at_once or load.calm(STRETCH if night(clock()) else DAY_STRETCH)
-            if calm and plugged_in() and not others_on_the_card():
+            free = not others_on_the_card() and (whole or not sealed_run_is_going())
+            if calm and plugged_in() and free:
                 break
             at_once = False
             sleep(EVERY)
