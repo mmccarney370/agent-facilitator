@@ -86,7 +86,7 @@ To count what the pages notice, they first get random names. Which setting made 
 **The extra check, and how it is tested, written down before it ran:** one quick call, without thinking, gets all claimed pairs at once. A contradiction is only taken back if the model says that there is no case, or names none. If the reply is missing or broken, it is asked. The test is `python real2.py proof`, with three seeds:
 
 - **The diary's two real contradictions** have to come through each time. If one of them is lost even once, the check isn't used.
-- **The claims about the chores** that came up in the first try and in the trials: 7 different pairs, none of them a contradiction, in the four groups in which they were claimed. The more of them it takes back, the better.
+- **The claims about the chores** that came up in the first try and in the trials: 6 different pairs, none of them a contradiction, in the four groups in which they were claimed. The more of them it takes back, the better.
 - It is one wording, tried once. We don't look for a better one with these examples.
 
 ## What a good set of questions would notice
