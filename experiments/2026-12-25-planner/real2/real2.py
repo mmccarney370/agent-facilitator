@@ -115,7 +115,8 @@ async def proof(ask: Local, folder: Path, seed: int) -> None:
                 await looking.take([raw], "contradiction", [""])
             assert len(looking.found) == len(claim)
             await looking.prove()
-            left = [[quote.words for quote in one.question.about] for one in looking.found]
+            left = [[quote.words for quote in one.question.about]
+                    for one in looking.found if one.question.kind == "contradiction"]  # fmt: skip
             row = {"idea": name, "seed": seed, "claimed": len(claim), "with a case": left}
             with (folder / "proof.jsonl").open("a") as file:
                 file.write(json.dumps(row, ensure_ascii=False) + "\n")

@@ -124,6 +124,14 @@ The time of C's first run is left out, as written above: 134 and 633 seconds. Tw
 - **What it leaves is always one of the same three:** whose turn it is against making up for it, and an account against the text or against who skipped the most.
 - **What the test did not ask: false claims are often good questions under a wrong name.** "Are all chores worth the same?", "how is a week made up for?" and "how does it know who skipped?" were all asked as contradictions. **7 of C's 19 points stand only in such questions.** Whoever takes the claim back and only lists the two sentences may lose the question too. The later calls can ask it again, because they no longer see it on the page, but nobody has measured whether they do.
 
+**So the owner decided on 26 December 2026 at about 17:50, before the real try:**
+
+- **A claim without a case stays on the page as an ordinary open question,** without saying that the owner contradicted themselves.
+- It counts towards the limit of 10, and it is dropped if the idea already answers it, like any other one.
+- **It never pushes out a more important question.** Among those that matter as much, it comes last. And it isn't shown before the search for the other questions has gone on, because what is shown keeps its place.
+- **One exception, by us:** if the question itself still speaks of a contradiction, or if it is our own "Which of these counts for you?", the two sentences are only listed at the end of the page.
+- **C is the setting.** The real try runs with all of this. Nothing about it is tried on the chores again, so nobody has measured how many of the 7 points stay.
+
 ## What a good set of questions would notice
 
 "Noticed" means that a question asks it or that the page says it, as in the first try. For the shared costs and the diary, [the lists of the first try](../real/README.md#what-a-good-set-of-questions-would-notice) count, unchanged.

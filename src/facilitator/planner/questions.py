@@ -9,8 +9,9 @@ usual way may not be the owner's. Plain code does the rest:
   It is never folded into another question or taken as answered. If the model's question about it
   can't be used, code asks in its own words and suggests nothing.
 - **Each claimed contradiction needs a case:** the model has to name one in which following one
-  sentence breaks the other. If it says that there is none, the page lists the two sentences under
-  "what we did not ask". Without a clear reply, the contradiction is asked.
+  sentence breaks the other. If it says that there is none, the question is asked like any other
+  one, and the page doesn't say that the owner contradicted themselves. Without a clear reply, the
+  contradiction stays.
 - **What the idea already answers is not asked,** if the model can show the words that answer it.
 - **A very vague idea gets only the basic questions.** Details would rest on our guess of what it is
   for. They come in the second batch, when the answers are known.
@@ -133,6 +134,8 @@ class Question(Part):
     detail: bool = False
     about: tuple[Quote, ...] = ()
     basic: str = ""  # Which of BASICS it asks for, if it does.
+    # The model first called it a contradiction, and then found no case. Now it is like any other.
+    doubted: bool = False
     only_if: Condition | None = None
     instead: tuple[Instead, ...] = ()
     promises: tuple[Promise, ...] = ()
@@ -165,7 +168,8 @@ class Batch(Part):
     folded: tuple[NotAsked, ...] = ()  # The same decision as another question, which is named.
     too_early: tuple[str, ...] = ()  # Not looked for yet, because the idea is still too open.
     thrown_out: tuple[NotAsked, ...] = ()
-    no_case: tuple[tuple[Quote, ...], ...] = ()  # Claimed to contradict each other, without a case.
+    # Claimed to contradict each other, without a case and without an ordinary question.
+    no_case: tuple[tuple[Quote, ...], ...] = ()
     still_open: tuple[str, ...] = ()  # Has to be known, and no usable question was found for it.
     not_looked: tuple[str, ...] = ()  # The model gave no usable reply when asked for this.
     beyond: tuple[Beyond, ...] = ()  # What the owner wrote that the tool can't build yet.
@@ -199,6 +203,12 @@ _EASY = re.compile(
 _STRONG = re.compile(
     r"\b(?:nobody|no one|never|nothing|always|impossible|guarantee\w*|safe|secure\w*|private"
     r"|locked|encrypted|any computer|can(?:no|')t be)\b",
+    re.IGNORECASE,
+)
+# Whoever asks an ordinary question must not say that the owner contradicted themselves.
+_CLAIMS = re.compile(
+    r"\b(?:contradict\w*|conflict\w*|inconsisten\w*|incompatib\w*|mutually exclusive"
+    r"|can(?:no|')t both|can not both|don't fit together|clash\w*)\b",
     re.IGNORECASE,
 )
 _OTHER = {"other", "somethingelse", "noneofthese", "noneoftheabove", "idontknow"}
@@ -235,6 +245,7 @@ class _Found:
     after: _Found | None = None
     when: tuple[int, ...] = ()
     into: _Found | None = None  # The one that it was folded into.
+    small: bool = False  # The model calls it a detail. Only looked at if it is no contradiction.
     shown: bool = False  # The owner may be answering it now, so nothing in it changes any more.
     instead: list[tuple[_Found, tuple[int, ...], int, str, int | None]] = field(
         default_factory=list
@@ -381,7 +392,10 @@ class Looking:
         """Every contradiction that was claimed needs a case.
 
         It is only taken back if the model says that there is no case, or names none. If the reply
-        is missing or broken in any other way, it is asked: losing a real one would be worse.
+        is missing or broken in any other way, it stays: losing a real one would be worse.
+
+        What is taken back is often a good question under a wrong name, so it is asked like any
+        other one. If its own words still speak of a contradiction, it is only listed.
         """
         claimed = [one for one in self.found if one.question.kind == "contradiction"]
         if not claimed:
@@ -398,12 +412,21 @@ class Looking:
             return
         for n, one in enumerate(claimed, 1):
             mine = [row for row in rows if isinstance(row, dict) and row.get("pair") == n]
-            if mine and all(_no_case(row) for row in mine):
-                self.no_case.append(one.question.about)
+            if not mine or not all(_no_case(row) for row in mine):
+                continue
+            asked = one.question
+            words = " ".join((asked.text, asked.reason, *asked.options))
+            if asked.suggested is None or _CLAIMS.search(words):
+                self.no_case.append(asked.about)
                 self.found.remove(one)
+            else:
+                one.question = asked.model_copy(
+                    update={"kind": "missing", "doubted": True, "detail": one.small}
+                )
 
     async def take(self, rows: list[Any], kind: Kind, basics: list[str]) -> None:
         """Keep what can be asked. What can't is asked for once more, with the fault named."""
+        rows = list(rows)
         made = [self.made(row, kind, name) for row, name in zip(rows, basics, strict=True)]
         broken = [n for n, one in enumerate(made) if isinstance(one, str)]
         if broken:
@@ -412,7 +435,7 @@ class Looking:
             for n, row in zip(broken, again, strict=True) if len(again) == len(broken) else ():
                 better = self.made(row, kind, basics[n])
                 if isinstance(better, Question):
-                    made[n] = better
+                    made[n], rows[n] = better, row
         kept = list[_Found]()
         for n, one in enumerate(made):
             if isinstance(one, str) and kind in SETTLES:
@@ -420,7 +443,8 @@ class Looking:
             if isinstance(one, str):
                 self.thrown_out.append(NotAsked(text=_text(rows[n]), why=one))
                 continue
-            kept.append(_Found(one))
+            small = rows[n].get("detail") is True and one.matters != "useless"
+            kept.append(_Found(one, small=small))
             condition = None if kind in SETTLES else _condition(rows[n], self.found)
             if condition:
                 kept[-1].after, kept[-1].when = condition
@@ -736,7 +760,9 @@ class Looking:
     ) -> Batch:  # fmt: skip
         """What the owner is asked now: at most `room` questions, the first one called `number`.
 
-        `more` is what we still look for. Until then the details wait: they come last."""
+        `more` is what we still look for. Until then the details wait: they come last. So does what
+        was no contradiction after all: a question that is shown keeps its place, and it must not
+        take one from a question that matters more."""
         await self.fold()
         await self.drop_answered()
         await self.fit()
@@ -744,9 +770,9 @@ class Looking:
         beyond = await self.able()
         ordered = _in_order(self.found)
         # What only makes it less pleasant is no reason to ask a second time.
-        asked = [
-            one for one in ordered if not _small_gap(one) and not (more and one.question.detail)
-        ][:room]
+        asked = [one for one in ordered if not _small_gap(one) and not (more and _can_wait(one))][
+            :room
+        ]
         rest = [one for one in ordered if one not in asked]
         waiting = [one for one in rest if one.question.suggested is None or _settles(one)]
         later = [one for one in rest if one not in waiting]
@@ -846,11 +872,15 @@ def _small_gap(one: _Found) -> bool:
     return one.question.kind == "gap" and one.question.matters == "comfort"
 
 
+def _can_wait(one: _Found) -> bool:
+    return one.question.detail or one.question.doubted
+
+
 def _settles(one: _Found) -> bool:
     return one.question.kind in SETTLES
 
 
-def _weight(one: _Found) -> tuple[bool, bool, bool, int, bool, int]:
+def _weight(one: _Found) -> tuple[bool, bool, bool, int, bool, bool, int]:
     """The smallest comes first: what changes the plan most."""
     asked = one.question
     return (
@@ -859,6 +889,7 @@ def _weight(one: _Found) -> tuple[bool, bool, bool, int, bool, int]:
         asked.detail,
         WEIGHT.index(asked.matters),
         not asked.basic,
+        asked.doubted,
         get_args(Kind).index(asked.kind),
     )
 
@@ -951,7 +982,7 @@ async def ask_first(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
         early = tuple(w.LOOK[kind][0] for kind in DETAILS)
         return await looking.batch(model, FIRST, too_early=early)
     left = list(DETAILS)
-    while left and all(one.question.detail for one in looking.found):
+    while left and all(_can_wait(one) for one in looking.found):
         await looking.look(left.pop(0))
     return await looking.batch(model, FIRST, more=tuple(left))
 

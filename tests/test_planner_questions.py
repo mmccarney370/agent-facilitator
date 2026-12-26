@@ -315,9 +315,12 @@ def proof(pair: int, case: str, *, found: bool) -> dict[str, Any]:
     return {"pair": pair, "case": case, "untrue": untrue, "found": found}
 
 
-def test_a_contradiction_without_a_case_is_listed_and_not_asked() -> None:
-    other = ((1, "a list of my books"), (3, "every day"))
-    claimed = found(raw("Change it or not?", *BOTH), raw("Which day?", *other))
+OTHER = ((1, "a list of my books"), (3, "every day"))
+NONE: dict[str, Any] = {"pairs": [proof(1, "", found=False)]}
+
+
+def test_a_contradiction_without_a_case_is_asked_like_any_other_question() -> None:
+    claimed = found(raw("Change it or not?", *BOTH), raw("Which day?", *OTHER))
     cases = [proof(1, "Ana changes it on Monday, and then it has changed.", found=True)]
     model = Model({
         "contradiction": claimed,
@@ -325,18 +328,89 @@ def test_a_contradiction_without_a_case_is_listed_and_not_asked() -> None:
         "missing": found(raw("What if there are none?")),
     })  # fmt: skip
     batch = asyncio.run(ask_about(IDEA, model, "scripted"))
-    assert [one.text for one in batch.questions] == ["Change it or not?", "What if there are none?"]
+    assert [(one.text, one.kind, one.doubted) for one in batch.questions] == [
+        ("Change it or not?", "contradiction", False),
+        ("What if there are none?", "missing", False),
+        ("Which day?", "missing", True),
+    ]
+    text = page(batch)
+    assert text.count("can't both hold") == 1 and "don't fit together" not in flat(text)
+    assert not batch.no_case
+    assert 'Pair 2: "a list of my books" / "every day"' in model.prompts["proof"]
+    # What is looked for next is told that this is asked already.
+    assert "Which day?" in model.prompts["missing"]
+    # An empty case is none, whatever else the model says.
+    batch = ask({"contradiction": claimed, "proof": {"pairs": [proof(1, " ", found=True)]}})
+    assert [(one.text, one.doubted) for one in batch.questions] == [
+        ("Which day?", False), ("Change it or not?", True),
+    ]  # fmt: skip
+
+
+def test_it_is_dropped_if_the_idea_already_answers_it() -> None:
+    said = {"answers": [{"question": 1, "number": 2, "words": "It must never change"}]}
+    claimed = found(raw("Which day?", *OTHER))
+    batch = ask({"contradiction": claimed, "proof": NONE, "said": said})
+    assert not batch.questions and [one.text for one in batch.answered] == ["Which day?"]
+    # A real contradiction is never taken as answered.
+    batch = ask({"contradiction": claimed, "said": said})
+    assert [one.text for one in batch.questions] == ["Which day?"]
+
+
+def test_it_takes_no_place_from_a_question_that_matters_as_much() -> None:
+    others = [raw(f"What about {n}?", matters="wrong") for n in range(8)]
+    replies = {"contradiction": found(raw("Which day?", *OTHER, matters="wrong")), "proof": NONE}
+    batch = ask(replies | {"vague": found(*others)})
+    assert len(batch.questions) == 8 and "Which day?" not in {one.text for one in batch.questions}
+    assert [one.text for one in batch.later] == ["Which day?"]
+    # One that only makes it less pleasant does wait for it.
+    less = found(raw("What about 7?", matters="comfort"))
+    batch = ask(replies | {"vague": found(*others[:7]), "missing": less})
+    assert [one.text for one in batch.questions][-1] == "Which day?"
+    assert [one.text for one in batch.later] == ["What about 7?"]
+
+
+def test_it_is_not_shown_before_we_know_what_else_there_is() -> None:
+    replies = {
+        "contradiction": found(raw("Which day?", *OTHER)),
+        "proof": NONE,
+        "vague": found(raw("Which list?")),
+    }
+    first = asyncio.run(ask_first(IDEA, Model(replies), "scripted"))
+    assert [one.text for one in first.questions] == ["Which list?"] and first.more
+    assert [(one.text, one.doubted) for one in first.later] == [("Which day?", True)]
+    whole = asyncio.run(ask_more(IDEA, first, Model(replies)))
+    assert [(one.text, one.doubted) for one in whole.questions] == [
+        ("Which list?", False), ("Which day?", True),
+    ]  # fmt: skip
+
+
+def test_it_is_a_detail_if_the_model_says_so() -> None:
+    for detail in (True, False):
+        claimed = found(raw("Which day?", *OTHER, detail=detail, matters="wrong"))
+        (one,) = ask({"contradiction": claimed}).questions
+        assert not one.detail  # A contradiction never is one.
+        (one,) = ask({"contradiction": claimed, "proof": NONE}).questions
+        assert one.detail is detail
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        {"reason": "Your two sentences contradict each other."},
+        {"reason": "A list can't both change and stay."},
+        {"options": ["Every day.", "The conflicting one."]},
+        {"question": "Which of these conflicting wishes counts?"},
+    ],
+)
+def test_if_its_own_words_claim_a_contradiction_it_is_only_listed(more: dict[str, Any]) -> None:
+    claimed = found(raw("Which day?", *OTHER) | more)
+    batch = ask({"contradiction": claimed, "proof": NONE})
+    assert not batch.questions
     assert [[quote.words for quote in pair] for pair in batch.no_case] == [
         ["a list of my books", "every day"]
     ]
     text = flat(page(batch))
     assert 'Perhaps these don\'t fit together: "a list of my books" / "every day"' in text
-    assert 'Pair 2: "a list of my books" / "every day"' in model.prompts["proof"]
-    # What is looked for next is not told that this was asked: it may still find a plain question.
-    assert "Which day?" not in model.prompts["missing"]
-    # An empty case is none, whatever else the model says.
-    batch = ask({"contradiction": claimed, "proof": {"pairs": [proof(1, " ", found=True)]}})
-    assert [one.text for one in batch.questions] == ["Which day?"]
 
 
 @pytest.mark.parametrize(
@@ -350,13 +424,14 @@ def test_a_contradiction_without_a_case_is_listed_and_not_asked() -> None:
 )  # fmt: skip
 def test_a_contradiction_stays_if_the_reply_about_its_case_is_not_clear(reply: Any) -> None:
     batch = ask({"contradiction": found(raw("Change it or not?", *BOTH)), "proof": reply})
-    assert [one.text for one in batch.questions] == ["Change it or not?"] and not batch.no_case
+    (one,) = batch.questions
+    assert one.kind == "contradiction" and not batch.no_case
 
 
 def test_what_had_no_case_is_still_listed_when_the_batch_goes_on() -> None:
     replies = {
-        "contradiction": found(raw("Change it or not?", *BOTH)),
-        "proof": {"pairs": [proof(1, "", found=False)]},
+        "contradiction": found(raw("Change it?", *BOTH) | {"reason": "They contradict."}),
+        "proof": NONE,
         "vague": found(raw("Which list?")),
     }
     first = asyncio.run(ask_first(IDEA, Model(replies), "scripted"))
