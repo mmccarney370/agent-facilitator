@@ -29,7 +29,7 @@ of the chores instead of 7. For the plants we know why. A quick call took "where
 - **Noticing more comes before being faster,** as long as the first question comes within 5 minutes. So the setting that notices more is taken, and the faster one only if both notice the same.
 - **"As good as before" means 11 of the 15 points,** as in the first try, on average over the three runs. If neither A nor B reaches that, we try settings with more thinking where the points were lost, on the same two ideas and within the same 2 hours.
 
-**Two runs were interrupted by a fault of the model server, on 26 December 2026.** At 14:12, in the third run of B, the server ended a call with an error, and our code gave up the whole run. We thought that the model had written a word that the form of the reply doesn't allow, and made the code try again with another seed. **That was the wrong cause.** At 14:59, in the first run of D, three seeds in a row failed. Then we compared: after the model had been loaded again, the very call that had failed at 14:12 worked at once, with the same seed. So the server's memory of earlier calls goes bad, and then nothing works until the model is loaded afresh. Our code does that now after each such error, with at most three attempts for one call. Why the memory goes bad, we don't know. In the server's log, which goes back to 21 December, the error stands four times, all on that day.
+**Two runs were interrupted by a fault of the model server, on 26 December 2026.** At 14:12, in the third run of B, the server ended a call with an error, and our code gave up the whole run. We thought that the model had written a word that the form of the reply doesn't allow, and made the code try again with another seed. **That was the wrong cause.** At 14:59, in the first run of D, three seeds in a row failed. Then we compared: after the model had been loaded again, the very call that had failed at 14:12 worked at once, with the same seed. So the loaded model goes bad, and then nothing works until it is loaded afresh. Our code does that now after each such error, with at most three attempts for one call. Why it goes bad, we don't know. The model then writes `<unused49>`, a word without meaning, again and again, and it did the same on 22 December: see the [incident](../../../docs/incidents/STUCK-MODEL-a-failing-server-looked-like-a-weak-agent.md).
 
 The runs go on from where they stopped, and the replies that they had stay. Nothing else about a setting is changed.
 
@@ -59,6 +59,22 @@ To count what the pages notice, they first get random names. Which setting made 
 - **False contradictions count too, by the owner on 26 December 2026, before D had a result:** a setting that notices more but claims more contradictions that are none than the first try isn't simply better. Both numbers are shown.
 - **Up to one more hour of the card, 3 in all,** by the owner on the same day, so that the real try can cover all four ideas.
 - **A longer page is a cost too.** We also count how many lines the owner has to read and sign. If D reaches its points only by lines that say "no room for", we say so.
+
+**What came of D, counted on 26 December 2026 at 15:10,** with the six old pages mixed in and all nine under new names:
+
+| | D | A | B | The first try |
+|---|---|---|---|---|
+| Chores, of 9 | 7, 6, 5 | 5, 5, 8 | 6, 5, 4 | 7 |
+| **With the 4 points of the plants, on average** | **10.0** | **10.0** | **9.0** | **11** |
+| Contradictions claimed in the chores that are none | 3, 3, 2 | 3, 3, 2 | 3, 3, 2 | 1 |
+| First question, in the chores | 150, 148, 143 s | 202, 137, 126 s | 80, 86, 80 s | 25 min |
+| All questions, in the chores | 214, 214, 245 s | 566, 452, 460 s | 120, 137, 108 s | 25 min |
+| Lines "No room for", which the owner has to read too | 7, 0, 5 | 1, 1, 8 | 0, 3, 0 | |
+
+- **D is not as good as before either,** so C is tried.
+- **One page of B got 4 points this time and 5 at the first count.** The others got the same. So a count can be off by a point, and a difference of one point says nothing.
+- **Longer thinking about contradictions did not help here.** All three thoughts of D ended by themselves, after 28,000 to 35,000 letters. They still claimed the same number of contradictions that are none.
+- One point of D's best page, whether being away counts as skipping, stands only in a line that says "No room for", and so does one of its third page, a roommate who moves out.
 
 ## What a good set of questions would notice
 

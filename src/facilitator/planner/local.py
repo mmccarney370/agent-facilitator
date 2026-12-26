@@ -46,8 +46,8 @@ Row = dict[str, Any]
 
 
 class Failed(OSError):
-    """The server gave up on one call. Its memory of earlier calls can go bad, and then every
-    further call fails, whatever the seed. Loaded afresh, the model can answer the same call."""
+    """The server gave up on one call. A loaded model can go bad, and then every further call
+    fails, whatever the seed. Loaded afresh, it can answer the same call."""
 
 
 class Local:
