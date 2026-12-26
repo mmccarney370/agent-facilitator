@@ -428,6 +428,14 @@ def test_a_contradiction_stays_if_the_reply_about_its_case_is_not_clear(reply: A
     assert one.kind == "contradiction" and not batch.no_case
 
 
+def test_our_own_words_about_two_sides_are_only_listed_without_a_case() -> None:
+    broken = raw("Which day", *OTHER)  # No question, so code asks in its own words.
+    batch = ask({"contradiction": found(broken)})
+    assert [one.text for one in batch.questions] == ["Which of these counts for you?"]
+    batch = ask({"contradiction": found(broken), "proof": NONE})
+    assert not batch.questions and len(batch.no_case) == 1
+
+
 def test_what_had_no_case_is_still_listed_when_the_batch_goes_on() -> None:
     replies = {
         "contradiction": found(raw("Change it?", *BOTH) | {"reason": "They contradict."}),

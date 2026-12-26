@@ -292,6 +292,15 @@ def test_the_list_holds_all_that_the_lot_looks_at(
         asyncio.run(m.larger())
 
 
+def test_no_draw_if_another_list_was_published(kept: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    name_the_list(kept, monkeypatch)
+    path = kept / "grades" / "larger.txt"  # The same pieces, under a new random word.
+    path.write_text("\n".join(["0" * 32, *path.read_text().splitlines()[1:]]) + "\n")
+    with pytest.raises(SystemExit, match="not on GitHub"):
+        asyncio.run(m.make(FIRST, LATER))
+    assert not (kept / "set").exists()
+
+
 def test_no_list_before_all_larger_tasks_are_there(
     kept: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
