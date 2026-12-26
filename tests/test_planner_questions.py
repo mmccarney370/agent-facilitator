@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from facilitator.planner import questions
+from facilitator.planner import able, questions
+from facilitator.planner.able import CANT
 from facilitator.planner.answers import answer, page
 from facilitator.planner.idea import LONGEST, plain, quoted, sentences
 from facilitator.planner.questions import BASICS, FIRST, MOST, Batch, Question, ask_about
@@ -28,11 +29,12 @@ class Model:
         self.replies = {"basics": {"basics": [said | {"name": name} for name in BASICS]}, **replies}
         self.asked: list[str] = []
         self.prompts: dict[str, str] = {}
+        self.forms: dict[str, dict[str, Any]] = {}
 
     async def __call__(self, prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
         title = schema["title"]
         self.asked.append(title)
-        self.prompts[title] = prompt
+        self.prompts[title], self.forms[title] = prompt, schema
         reply = self.replies.get(title, {})
         if reply is None:
             raise NoAnswer("nothing usable")
@@ -298,7 +300,7 @@ def test_a_contradiction_with_words_the_owner_never_wrote_is_thrown_out() -> Non
 
 
 def test_a_very_vague_idea_gets_basic_questions_first_and_details_in_the_second_batch() -> None:
-    basics = found(*(raw(f"What about {name}?", name=name) for name in BASICS))
+    basics = {name: raw(f"What about {name}?") for name in BASICS}
     model = Model({"basics": {"basics": []}, "open": basics, "vague": found(raw("A detail?"))})
     batch = asyncio.run(ask_about(IDEA, model, "scripted"))
     assert model.asked[:3] == ["basics", "open", "contradiction"]
@@ -316,6 +318,94 @@ def test_a_basic_thing_counts_as_said_only_with_real_words() -> None:
     batch = ask({"basics": {"basics": claims}, "open": None})
     assert batch.still_open == tuple(BASICS.values())
     assert "no good question for it: who will use it" in page(batch)
+
+
+def test_each_basic_thing_has_room_for_one_question_and_no_more() -> None:
+    """Two real models put a question about every sentence under the one thing that was missing."""
+    said = [{"name": name, "number": 1, "words": "I want a list"} for name in BASICS]
+    model = Model({
+        "basics": {"basics": [one for one in said if one["name"] not in ("memory", "place")]},
+        "open": {"memory": raw("What stays?"), "place": "no question", "input": raw("Which key?")},
+    })  # fmt: skip
+    batch = asyncio.run(ask_about(IDEA, model, "scripted"))
+    form = model.forms["open"]
+    assert form["required"] == ["memory", "place"] == list(form["properties"])
+    assert all(one["type"] == "object" for one in form["properties"].values())
+    assert [(one.text, one.basic) for one in batch.questions] == [("What stays?", "memory")]
+    assert batch.still_open == (BASICS["place"],)
+    assert not batch.thrown_out
+
+
+def test_the_page_never_says_that_nothing_contradicts() -> None:
+    """A real model missed two that stood side by side."""
+    text = flat(page(ask({})))
+    assert "The model found no sentences that contradict each other. It can miss them" in text
+    assert "found none" not in text
+
+
+@pytest.mark.parametrize(
+    ("option", "needs", "start"),
+    [
+        ("On a phone.", "phone", "THE TOOL CAN'T BUILD THIS YET: "),
+        ("No key at all.", "device", "PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that "),
+        ("Show a photo.", "nothing", "The words sound as if "),
+        ("On paper.", "nothing", ""),
+    ],
+)
+def test_a_mark_at_an_option_says_who_says_so(option: str, needs: str, start: str) -> None:
+    rows = found(raw("Which?", options=[option, "A list."]))
+    first = ask({"vague": rows}).questions[0].options.index(option) + 1
+    things = {"things": [{"number": first, "needs": needs}]}
+    batch = ask({"vague": rows, "able": things})
+    text = flat(page(batch))
+    marks = re.findall(r"! (THE TOOL CAN'T|PERHAPS THE TOOL|The words sound)", text)
+    assert len(marks) == bool(start)
+    if start:
+        assert f"! {start}{'ab'[first - 1]} needs " in text
+    assert ("Judge for yourself" in text) is (needs == "device")
+    built = f"What it can build now is {'ba'[first - 1]}." in text
+    assert built is (needs in CANT and batch.questions[0].suggested == first)
+
+
+@pytest.mark.parametrize(
+    ("needs", "start"),
+    [
+        ("device", "PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs a camera"),
+        ("", ""),
+    ],
+)
+def test_a_mark_at_a_sentence_says_who_says_so(needs: str, start: str) -> None:
+    things = [{"number": 2, "needs": needs}] if needs else []
+    text = flat(page(ask({"able": {"things": things}})))
+    assert (start in text) if start else ("CAN'T BUILD" not in text)
+    assert "! THE TOOL CAN'T" not in text
+
+
+def test_what_can_be_built_leaves_out_what_only_sounds_like_it() -> None:
+    options = ["On a phone.", "Show a photo.", "A list."]
+    rows = found(raw("Which?", options=options))
+    mixed = ask({"vague": rows}).questions[0].options
+    things = [{"number": mixed.index(options[1]) + 1, "needs": "nothing"}]
+    text = flat(page(ask({"vague": rows, "able": {"things": things}})))
+    assert f"What it can build now is {'abc'[mixed.index(options[2])]}." in text
+
+
+@pytest.mark.parametrize("built", [False, True])
+def test_where_it_runs_always_has_an_answer_that_can_be_built(built: bool) -> None:
+    options = ["On my phone.", "In a file." if built else "On a web page."]
+    said = [{"name": n, "number": 1, "words": "I want a list"} for n in BASICS if n != "place"]
+    batch = ask({"basics": {"basics": said}, "open": {"place": raw("Where?", options=options)}})
+    asked = batch.questions[0]
+    assert set(asked.options[:2]) == set(options)
+    assert asked.options[2:] == (() if built else (able.HERE,))
+    assert ("What it can build now is c." in flat(page(batch))) is not built
+
+
+def test_no_other_question_gets_an_answer_from_us() -> None:
+    said = [{"name": n, "number": 1, "words": "I want a list"} for n in BASICS if n != "input"]
+    options = ["By phone.", "On a web page."]
+    batch = ask({"basics": {"basics": said}, "open": {"input": raw("How?", options=options)}})
+    assert len(batch.questions[0].beyond) == len(batch.questions[0].options) == 2
 
 
 def test_what_changes_the_plan_comes_first_and_the_rest_are_details() -> None:

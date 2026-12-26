@@ -539,6 +539,7 @@ def test_a_line_from_words_without_their_not_is_written_again_or_marked() -> Non
         ("it should have nice pictures", "window"),
         ("scan with the webcam", "device"),
         ("text me when it's done", "message"),
+        ("It sends you a message when something is due", "message"),
         ("play against friends online", "internet"),
         ("log in with google", "account"),
         ("play a sound when i win", "extra"),

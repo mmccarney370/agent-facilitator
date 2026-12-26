@@ -376,22 +376,19 @@
    ]
   },
   "open": {
-   "questions": [
-    {
-     "name": "memory",
-     "question": "What should still be there when you close the program and open it again?",
-     "options": [
-      "All your trips, each one apart from the others.",
-      "Only the trip you are on. A new trip replaces the old one.",
-      "Nothing. You enter everything in one go at the end."
-     ],
-     "suggested": 1,
-     "reason": "You write costs down during the trip, so they have to be kept. With each trip apart, you can look up an old one while a new one is running.",
-     "matters": "useless",
-     "detail": false,
-     "about": []
-    }
-   ]
+   "memory": {
+    "question": "What should still be there when you close the program and open it again?",
+    "options": [
+     "All your trips, each one apart from the others.",
+     "Only the trip you are on. A new trip replaces the old one.",
+     "Nothing. You enter everything in one go at the end."
+    ],
+    "suggested": 1,
+    "reason": "You write costs down during the trip, so they have to be kept. With each trip apart, you can look up an old one while a new one is running.",
+    "matters": "useless",
+    "detail": false,
+    "about": []
+   }
   },
   "vague": {
    "questions": [

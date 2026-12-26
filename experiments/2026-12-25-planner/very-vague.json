@@ -50,81 +50,74 @@
    ]
   },
   "open": {
-   "questions": [
-    {
-     "name": "purpose",
-     "question": "What is the hardest part about your plants, the one it should help you with?",
-     "options": [
-      "Remembering when each one needs water.",
-      "Knowing what each one needs, such as light, soil and food.",
-      "Seeing how each one has done over time."
-     ],
-     "suggested": 1,
-     "reason": "This is only a guess, since you don't say. It is what goes wrong for most people: a plant dies because it was forgotten.",
-     "matters": "useless",
-     "detail": false,
-     "about": [
-      {
-       "words": "helps me with my plants"
-      }
-     ]
-    },
-    {
-     "name": "input",
-     "question": "How much are you willing to type in for each plant?",
-     "options": [
-      "A few facts once, and later only a short tick when something is done.",
-      "A note each time you look at it.",
-      "Only its name."
-     ],
-     "suggested": 1,
-     "reason": "What takes work every day is soon given up. A few facts at the start are enough for it to tell you something useful.",
-     "matters": "wrong",
-     "detail": false,
-     "about": []
-    },
-    {
-     "name": "output",
-     "question": "What do you want to see first when you open it?",
-     "options": [
-      "Only the plants that need something today.",
-      "All your plants, each with how it is doing.",
-      "One plant that you look up."
-     ],
-     "suggested": 1,
-     "reason": "On most days you want to know quickly whether there is anything to do. The full list can be one step further.",
-     "matters": "wrong",
-     "detail": false,
-     "about": []
-    },
-    {
-     "name": "memory",
-     "question": "What should it still know a year from now?",
-     "options": [
-      "Everything you ever entered, with the dates.",
-      "Only your plants and how things are now."
-     ],
-     "suggested": 1,
-     "reason": "It takes almost no space, and what was never kept can't be looked up later.",
-     "matters": "wrong",
-     "detail": false,
-     "about": []
-    },
-    {
-     "name": "place",
-     "question": "Where do you want to use it?",
-     "options": [
-      "On your computer. You open it yourself, and it can't remind you while it is closed.",
-      "On your phone, where it can remind you.",
-      "Nowhere in particular. It sends you a message when something is due."
-     ],
-     "suggested": 1,
-     "reason": "You see everything on a large screen, and nothing has to run all the time.",
-     "matters": "useless",
-     "detail": false,
-     "about": []
-    }
-   ]
+   "purpose": {
+    "question": "What is the hardest part about your plants, the one it should help you with?",
+    "options": [
+     "Remembering when each one needs water.",
+     "Knowing what each one needs, such as light, soil and food.",
+     "Seeing how each one has done over time."
+    ],
+    "suggested": 1,
+    "reason": "This is only a guess, since you don't say. It is what goes wrong for most people: a plant dies because it was forgotten.",
+    "matters": "useless",
+    "detail": false,
+    "about": [
+     {
+      "words": "helps me with my plants"
+     }
+    ]
+   },
+   "input": {
+    "question": "How much are you willing to type in for each plant?",
+    "options": [
+     "A few facts once, and later only a short tick when something is done.",
+     "A note each time you look at it.",
+     "Only its name."
+    ],
+    "suggested": 1,
+    "reason": "What takes work every day is soon given up. A few facts at the start are enough for it to tell you something useful.",
+    "matters": "wrong",
+    "detail": false,
+    "about": []
+   },
+   "output": {
+    "question": "What do you want to see first when you open it?",
+    "options": [
+     "Only the plants that need something today.",
+     "All your plants, each with how it is doing.",
+     "One plant that you look up."
+    ],
+    "suggested": 1,
+    "reason": "On most days you want to know quickly whether there is anything to do. The full list can be one step further.",
+    "matters": "wrong",
+    "detail": false,
+    "about": []
+   },
+   "memory": {
+    "question": "What should it still know a year from now?",
+    "options": [
+     "Everything you ever entered, with the dates.",
+     "Only your plants and how things are now."
+    ],
+    "suggested": 1,
+    "reason": "It takes almost no space, and what was never kept can't be looked up later.",
+    "matters": "wrong",
+    "detail": false,
+    "about": []
+   },
+   "place": {
+    "question": "Where do you want to use it?",
+    "options": [
+     "On your computer. You open it yourself, and it can't remind you while it is closed.",
+     "On your phone, where it can remind you.",
+     "Nowhere in particular. It sends you a message when something is due."
+    ],
+    "suggested": 1,
+    "reason": "You see everything on a large screen, and nothing has to run all the time.",
+    "matters": "useless",
+    "detail": false,
+    "about": []
+   }
   },
   "fit": {
    "clashes": [

@@ -98,22 +98,19 @@
    ]
   },
   "open": {
-   "questions": [
-    {
-     "name": "output",
-     "question": "How do you want to find an old entry again?",
-     "options": [
-      "By its day, and also by a word that is in it.",
-      "Only by its day.",
-      "You read from the newest entry backwards."
-     ],
-     "suggested": 1,
-     "reason": "After a year there are hundreds of entries, and you may remember what you wrote about, but not the day.",
-     "matters": "comfort",
-     "detail": false,
-     "about": []
-    }
-   ]
+   "output": {
+    "question": "How do you want to find an old entry again?",
+    "options": [
+     "By its day, and also by a word that is in it.",
+     "Only by its day.",
+     "You read from the newest entry backwards."
+    ],
+    "suggested": 1,
+    "reason": "After a year there are hundreds of entries, and you may remember what you wrote about, but not the day.",
+    "matters": "comfort",
+    "detail": false,
+    "about": []
+   }
   },
   "contradiction": {
    "questions": [

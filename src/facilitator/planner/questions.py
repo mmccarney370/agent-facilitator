@@ -257,14 +257,16 @@ class Looking:
 
     async def rows(self, template: str, form: dict[str, Any], **more: str) -> dict[str, list[Any]]:
         """Every list that was asked for, or NoAnswer."""
-        prompt = template.format(
+        reply = await self.ask(self.prompt(template, **more), form, self.seed)
+        return {key: rows_of(reply, key) for key in form["required"]}
+
+    def prompt(self, template: str, **more: str) -> str:
+        return template.format(
             said=numbered(self.said),
             open=opened(self.left_open),
             known=self.known() or "(none yet)",
             **more,
         )
-        reply = await self.ask(prompt, form, self.seed)
-        return {key: rows_of(reply, key) for key in form["required"]}
 
     def known(self, suggested: bool = False) -> str:
         return "\n".join(
@@ -290,24 +292,16 @@ class Looking:
         return [name for name in BASICS if name not in said]
 
     async def ask_open(self, names: list[str]) -> None:
+        """One question about each. The form has one place for each name, so that no other question
+        can come under it: these come first, and are not compared with what the owner said."""
         listed = "\n".join(f"- {name}: {BASICS[name]}" for name in names)
-        question = w.QUESTION | {
-            "properties": {"name": {"type": "string", "enum": names}, **w.QUESTION["properties"]},
-            "required": ["name", *w.QUESTION["required"]],
-        }
+        form = {"title": "open", **w.row({name: w.QUESTION for name in names})}
         try:
-            rows = (await self.rows(w.OPEN, w.rows("open", questions=question), basics=listed))[
-                "questions"
-            ]
+            reply = await self.ask(self.prompt(w.OPEN, basics=listed), form, self.seed)
         except NoAnswer:
-            rows = []
-        mine = [row for row in rows if isinstance(row, dict) and row.get("name") in names]
-        self.thrown_out += [
-            NotAsked(text=_text(row), why="it asks for none of the things that are still open")
-            for row in rows
-            if row not in mine
-        ]
-        await self.take(mine, "missing", [str(row["name"]) for row in mine])
+            reply = {}
+        given = [name for name in names if isinstance(reply.get(name), dict)]
+        await self.take([reply[name] for name in given], "missing", given)
         asked = {one.question.basic for one in self.found}
         self.still_open += [BASICS[name] for name in names if name not in asked]
 
@@ -655,6 +649,11 @@ class Looking:
                 one.question = one.question.model_copy(
                     update={"beyond": (*one.question.beyond, made)}
                 )
+        for one in self.found:
+            asked = one.question
+            # Nobody should have to guess what they can have. The suggestion stays the model's.
+            if asked.basic == "place" and len(asked.beyond) == len(asked.options) < 4:
+                one.question = asked.model_copy(update={"options": (*asked.options, able.HERE)})
         return tuple(
             Beyond(what=one.source, needs=found[place])
             for place, one in enumerate(own, len(answers))

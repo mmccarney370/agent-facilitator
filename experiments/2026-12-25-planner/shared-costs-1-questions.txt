@@ -132,7 +132,8 @@ stand in the charter as our suggestions, and you still sign them.
 
 WHAT WE DID NOT ASK
 
-  - We looked for sentences that contradict each other and found none.
+  - The model found no sentences that contradict each other. It can miss them, so please
+    look for yourself.
   - Should it also work on a phone? You already said: "I want to use it in the terminal on
     my laptop, and I don't want to install anything except Python."
   - Who gets the cent that is left over when an amount can't be divided evenly? It is the

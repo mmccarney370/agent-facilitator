@@ -2,8 +2,9 @@
 
 A model says what each answer would need. Words such as "phone" or "animations" count as a sign of
 it until the model says otherwise. Where it does, the page still names the word and what the model
-made of it (see `doubt`), because the model may be wrong. A word after "no" or "without" is no sign.
-What no list has and the model doesn't notice, nobody notices.
+made of it (see `doubt`), because the model may be wrong. Where only the model says so, the page
+says "perhaps". A word after "no" or "without" is no sign. What no list has and the model doesn't
+notice, nobody notices.
 
 The list below is what is true of the tool today, and changes with it.
 """
@@ -22,6 +23,9 @@ TODAY = (
     "Today it only builds Python programs that run in the terminal of one computer, without the "
     "internet."
 )
+ONLY_THE_MODEL = "No word here says so, and it can be wrong. Judge for yourself."
+# Offered where every answer to "where does it run" is one that can't be built.
+HERE = "In the terminal of one computer, without the internet."
 CANT = {
     "phone": "a phone or a tablet",
     "browser": "a web page",
@@ -43,7 +47,8 @@ _SIGNS = {
     "internet": r"internet|online|cloud|sync\w*|upload\w*|download\w*|live|multi-?player|wi-?fi"
     r"|networks?",
     "message": r"e-?mail\w*|sms|remind\w*|notif\w*|alerts?|text messages?"
-    rf"|(?:text|messag|ping|call)(?:e?s|ing|e)? {_WHOM}|let(?:s|ting)? me know",
+    rf"|(?:text|messag|ping|call)(?:e?s|ing|e)? {_WHOM}|let(?:s|ting)? me know"
+    rf"|(?:send|get)(?:s|ting|ing)?(?: {_WHOM})?(?: an?)? messages?",
     "account": r"google|facebook|instagram|twitter|spotify|paypal|venmo|amazon|netflix|steam"
     r"|discord|slack|whats ?app|telegram|messenger|bank account|credit cards?",
     "extra": r"excel|pdfs?|word documents?|music|sounds?|songs?|audio|voices?",

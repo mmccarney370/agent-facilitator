@@ -49,4 +49,5 @@ stand in the charter as our suggestions, and you still sign them.
 
 WHAT WE DID NOT ASK
 
-  - We looked for answers that don't fit together and found none.
+  - The model found no answers that don't fit together. It can miss them, so please look for
+    yourself.

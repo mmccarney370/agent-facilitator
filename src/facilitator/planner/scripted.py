@@ -45,6 +45,12 @@ class Scripted:
         reply = self.replies.get(title, {})
         if reply is None:
             raise NoAnswer("the script has no reply here")
+        if title == "open":  # One question for each name, and no list.
+            return {
+                key: _resolved(reply[key], prompt)
+                for key in schema["required"]
+                if key in reply and _given(reply[key], prompt)
+            }
         made = {
             key: [_resolved(row, prompt) for row in reply.get(key, ()) if _given(row, prompt)]
             for key in schema["required"]

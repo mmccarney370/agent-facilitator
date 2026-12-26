@@ -41,8 +41,8 @@ have answered, we ask about the details in a second batch.
    large screen is better for looking things up and comparing.
    ! THE TOOL CAN'T BUILD THIS YET: a needs a phone or a tablet; b needs something that
      sends messages or reminds you while it is closed. Today it only builds Python programs
-     that run in the terminal of one computer, without the internet. What it can build now
-     is c.
+     that run in the terminal of one computer, without the internet.
+     What it can build now is c.
    ! Promised by a, so we test it: The reminder also comes while the program is closed. The
      test: A plant is due at 9:00 and the program is closed. At 9:00 the phone shows a
      reminder with its name.
@@ -84,6 +84,7 @@ have answered, we ask about the details in a second batch.
 
 WHAT WE DID NOT ASK
 
-  - We looked for sentences that contradict each other and found none.
+  - The model found no sentences that contradict each other. It can miss them, so please
+    look for yourself.
   - For the second batch, once we know your answers: words that can mean two things, cases
     that nobody mentioned, places where the usual way may not be yours.

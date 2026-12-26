@@ -35,7 +35,8 @@ We went over all your answers together. This is what they bring up.
 
 WHAT WE DID NOT ASK
 
-  - We looked for answers that don't fit together and found none.
+  - The model found no answers that don't fit together. It can miss them, so please look for
+    yourself.
   - No room for: You type an exact amount for somebody who had not joined on that day. What
     should happen? We would take: It saves nothing and says that this person joined later.
     You will see it again in the charter, marked as our suggestion.

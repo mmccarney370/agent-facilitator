@@ -2,7 +2,8 @@
 
     python again.py
 
-No model is asked. Each finished page has to come out the same again."""
+No model is asked. With the code of the try, commit af6ead0, each finished page comes out the same
+again. Later code asks for other things, and what was never asked then has no saved reply."""
 
 import asyncio
 import hashlib

@@ -87,21 +87,38 @@ def _checks(asked: Question) -> list[str]:
 
 def _cant(asked: Question, best: Best | None) -> list[str]:
     """Said at the question, so that nobody signs what can't be built."""
-    if not asked.beyond:
-        return []
-    by = {int(one.what): able.CANT[one.needs] for one in asked.beyond}
-    needs = "; ".join(
-        f"{' and '.join(LETTERS[n - 1] for n in same)} need{'s' * (len(same) == 1)} {what}"
-        for what in dict.fromkeys(by[n] for n in sorted(by))
-        if (same := [n for n in sorted(by) if by[n] == what])
+    by = {int(one.what): one.needs for one in asked.beyond}
+    texts = dict(enumerate(asked.options, 1))
+    # A word in the option says so too, or only the model does.
+    sure = {n: needs for n, needs in by.items() if able.sign(texts[n])}
+    thought = {n: needs for n, needs in by.items() if n not in sure}
+    doubts = {n: able.sign(text) for n, text in texts.items() if n not in by and able.sign(text)}
+    rest = [n for n in texts if n not in by and n not in doubts]
+    lines: list[str] = []
+    if sure:
+        text = f"THE TOOL CAN'T BUILD THIS YET: {_needs(sure)}. {able.TODAY}"
+        if len(sure) == len(texts):
+            text += " So it can build none of these answers."
+        lines += lines_of(text, "   ! ")
+    if thought:
+        text = f"PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that {_needs(thought)}. "
+        lines += lines_of(text + able.ONLY_THE_MODEL, "   ! ")
+    if rest and best and best.option in by:
+        lines += lines_of(f"What it can build now is {letters(rest)}.", "     ")
+    if doubts:
+        text = f"The words sound as if {_needs(doubts)}. The model says that isn't so. If you do "
+        lines += lines_of(text + "want that, the tool can't build it yet.", "   ! ")
+    return lines
+
+
+def _needs(by: Mapping[int, str]) -> str:
+    """ "a and c need a web page; b needs ..." """
+    return "; ".join(
+        f"{' and '.join(LETTERS[n - 1] for n in same)} need{'s' * (len(same) == 1)} "
+        f"{able.CANT[needs]}"
+        for needs in dict.fromkeys(by[n] for n in sorted(by))
+        if (same := [n for n in sorted(by) if by[n] == needs])
     )
-    rest = [n for n in range(1, len(asked.options) + 1) if n not in by]
-    text = f"THE TOOL CAN'T BUILD THIS YET: {needs}. {able.TODAY}"
-    if not rest:
-        text += " So it can build none of these answers."
-    elif best and best.option in by:
-        text += f" What it can build now is {letters(rest)}."
-    return lines_of(text, "   ! ")
 
 
 def shown_question(
@@ -161,8 +178,15 @@ def page(batch: Batch) -> str:
         for one in idea:
             lines += lines_of(one.words, f"{one.source:>4}  ")
             if one.source in needs:
-                text = f"THE TOOL CAN'T BUILD THIS YET: it needs {able.CANT[needs[one.source]]}. "
-                lines += lines_of(text + able.TODAY, "      ! ")
+                what = able.CANT[needs[one.source]]
+                if able.sign(one.words):
+                    text = f"THE TOOL CAN'T BUILD THIS YET: it needs {what}. {able.TODAY}"
+                else:
+                    text = (
+                        f"PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs {what}. "
+                    )
+                    text += able.ONLY_THE_MODEL
+                lines += lines_of(text, "      ! ")
             elif doubt := able.doubt(one.words, ""):
                 lines += lines_of(doubt, "      ! ")
         lines.append("")
@@ -209,7 +233,8 @@ def _not_asked(batch: Batch) -> list[str]:
     kinds = {one.kind for one in batch.questions}
     looked = "clash" if batch.second else "contradiction"
     if LOOK[looked][0] not in batch.not_looked and looked not in kinds:
-        add(f"We looked for {LOOK[looked][0]} and found none.")
+        # No code can know that there are none. A real model missed two that stood side by side.
+        add(f"The model found no {LOOK[looked][0]}. It can miss them, so please look for yourself.")
     text = {one.id: one.text for one in (*batch.questions, *batch.later, *batch.waiting)}
     for clash in batch.unfit:
         which = " / ".join(text[id] for id in clash.questions)

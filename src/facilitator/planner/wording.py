@@ -107,8 +107,9 @@ OPEN = (
     + """They did not say these things:
 {basics}
 
-Write exactly one question about each, in that order, with its name. Word each one so that it \
-makes sense whatever they answer to the others."""
+Write exactly one question about each, under its name. It asks for that thing and for nothing \
+else: you are asked about everything else later. Word each one so that it makes sense whatever \
+they answer to the others."""
     + FORM
     + "\nWhere they said nothing that the question is about, leave `about` empty."
 )

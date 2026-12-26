@@ -78,12 +78,23 @@ Counted by us from the lists above, so a matter of judgement. "In part" does not
 1. **It is far too slow.** Gemma needed 8, 14, 25 and 42 minutes until the first question could be shown, and 105 seconds for a call on average. Qwen needed 16 and 48 minutes, and 176 seconds for a call. [All times](times.txt).
 2. **Much of the time is thinking that leads nowhere.** 21 of the 81 replies ran into the limit of 12,000 tokens. They took 62 of the 177 minutes. Because of them, one search never ended: words with two meanings, in the shared costs. The page says so.
 3. **Our page sounds surer than it may.** For the diary, Qwen's page says "We looked for sentences that contradict each other and found none." There are two. The code can't know that, but the page must not sound as if somebody had made sure.
-4. **Some questions are already answered in the idea.** 5 of Gemma's 25, such as whether one entry can be corrected. Two causes are in our code: questions about the basics are never compared with the idea, and a question that quotes the very sentence that answers it is always kept. A third: for the chores, Qwen was asked for one question about what goes in. It wrote nine about anything, and code kept them all.
+4. **Some questions are already answered in the idea.** 5 of Gemma's 25, such as whether one entry can be corrected. **The main cause was in our code.** Only one basic thing was missing in the shared costs: what stays saved. Asked for one question about it, Gemma wrote eight, one for each sentence of the idea. Code took them all as basic, so they came first and were never compared with the idea. Qwen did the same twice. Also, a question that quotes the very sentence that answers it is always kept.
 5. **They take the room of better ones.** In the shared costs, three such questions were asked, while the odd cent and the currency became suggestions at the bottom of the page.
 6. **The marks for what the tool can't build are unreliable.** Gemma suggested a photo of the plant without a mark. Both of its places to run the plants program can't be built, and the terminal was not offered. Qwen marked "I don't want a password" as something that needs a camera.
 7. **Suggestions still contradict each other.** In Qwen's diary, one suggestion keeps old entries as they are and the next one edits them. Its first look noticed that, and its second one said that all is well.
 8. **Many promised tests prove nothing.** "If I am at my plants, then the tool is available on my phone." Qwen's pages have up to five such lines for one question, which nobody wants to read.
 9. **One false alarm:** Gemma said that making up for a skipped turn and seeing who skipped the most can't both hold. They can.
+
+### What we changed the day after
+
+Found without asking a model again. Whether the questions get better needs a second try.
+
+- **One place for each basic thing.** The form of the reply now has room for exactly one question about each, so no other can come under it. Our first idea was to keep only the first of several. Replaying the replies showed that this was wrong: the one right question of the eight was the last.
+- **The page says what we know:** "The model found no sentences that contradict each other. It can miss them, so please look for yourself."
+- **A mark says who says so.** If only the model thinks that something can't be built, the page says "perhaps". If a word such as "photo" points to it and the model denies it, the page says that too, now also at the answers.
+- **There is always an answer that can be built** to the question where it runs. If the model offers none, code adds the terminal.
+
+**Still open:** the time, contradictions that a model misses, suggestions that don't fit together, and promised tests that prove nothing. Each needs a model to try it on.
 
 ### The predictions
 
@@ -93,7 +104,7 @@ Counted by us from the lists above, so a matter of judgement. "In part" does not
 | Both models notice both contradictions | **Half right.** Gemma both, Qwen none |
 | About half of the other points are noticed | **Right for Gemma:** 15 of 25. Qwen's 4 of 8 come from two ideas only |
 | Making up for a week away, and the cost written down late, are missed more often than what is saved | **Half right.** The late cost was missed, making up was not |
-| Code throws out at least one question in four because of its form | **Wrong.** None of 62. [Counted by replaying the replies](again.txt) |
+| Code throws out at least one question in four because of its form | **Wrong.** None of 62. [Counted by replaying the replies](again.txt), with the code of the try (`af6ead0`) |
 | At least one quote leaves out a "not" | **Wrong.** None of 57 |
 
 ### What this does not show
