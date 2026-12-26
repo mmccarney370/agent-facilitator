@@ -1,0 +1,56 @@
+# The second real try: faster, without noticing less?
+
+**Written on 26 December 2026, before the planner was made faster and before any model had read the two new ideas.** The owner allowed this try, with these limits: Gemma only, at most 2 hours of the card, the same rules as [before](../real/README.md), and only while the road to the sealed score doesn't need the card.
+
+**This is a look and no score,** as the first one was.
+
+## The aim
+
+**The first question within 5 minutes, without noticing less.** In the first try it took 8 to 42 minutes, and a third of the time went into thinking that led nowhere.
+
+## What runs
+
+- **Four ideas:** the shared costs and the diary again, to compare, and two new ones: [quizzing a child on words](words.txt), in casual typing, and [lending board games](games.txt). Without new ones we would only see that the planner has learned the old examples.
+- **Settings are chosen on the other two old ideas only,** the plants and the chores. That also counts towards the 2 hours. After that nothing is changed any more, and the four ideas run once each.
+- **The same server and model as in the first try.** What changes is ours: which calls may think, how long a reply may get, and the order of the work.
+
+## What a good set of questions would notice
+
+"Noticed" means that a question asks it or that the page says it, as in the first try. For the shared costs and the diary, [the lists of the first try](../real/README.md#what-a-good-set-of-questions-would-notice) count, unchanged.
+
+**Words** (casual, small letters, with a contradiction)
+
+1. Nothing about her may be kept, but words that she got wrong should come more often, and progress should be shown. **This is the contradiction**
+2. Which way it asks: from French, from English, or both
+3. A word that has more than one right answer
+4. What else counts as right besides a missing accent, such as a typing mistake or a missing "le" or "la"
+5. When a word that she got wrong stops coming more often
+6. Fewer than ten words, or none yet
+7. What "got better" is measured by
+8. She does it alone on the computer where the answers are, so she could look
+9. A word that was typed in wrongly has to be corrected
+
+**Games** (clear, eight sentences, and nothing in it contradicts itself)
+
+1. "Tell me" only works when the program is open, because it can't send messages yet
+2. Do the four weeks begin anew when a friend passes the game on?
+3. Two copies of the same game: how to tell which one is where
+4. "Never lose the list": is there a copy, and where?
+5. A game that never comes back, or that is given away
+6. A friend may keep it longer: when does it tell me again?
+7. Are missing pieces shown the next time the game is lent?
+8. Is what came back kept, or does the entry disappear?
+9. **No false alarm:** it claims no contradiction
+
+## Prediction
+
+- The first question comes within 5 minutes for all four ideas, and all questions within 12.
+- The diary's two contradictions are noticed again, and so is the one about the words.
+- Of the other points, it notices about as many as before in the shared costs (4 of 8) and the diary (0 of 2), and about half in the new ideas.
+- At least one of the four pages has something that is worse than with long thinking: a suggestion that fits less well, or a test that proves nothing.
+
+**How we judge "made it worse":** if it notices fewer points in the shared costs and the diary together than the 6 of 12 of the first try, or misses one of the two contradictions, we say that faster made it worse.
+
+## What came out
+
+Nothing yet.
