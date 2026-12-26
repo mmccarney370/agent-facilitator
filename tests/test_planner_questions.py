@@ -362,6 +362,10 @@ def test_without_a_contradiction_the_first_useful_question_is_shown() -> None:
     assert first.more == ("habit",)
     whole = asyncio.run(ask_more(IDEA, first, Model({})))
     assert [one.text for one in whole.questions] == ["Which one?", "How big?"]
+    failed = asyncio.run(
+        ask_first(IDEA, Model({"contradiction": None, "vague": found(raw())}), "x")
+    )
+    assert "did not look for: sentences that contradict each other." in flat(page(failed))
     nothing = asyncio.run(ask_first(IDEA, Model({}), "x"))
     assert not nothing.questions and not nothing.more
 

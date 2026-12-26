@@ -65,17 +65,27 @@ that, its result rests on the method and not on a comparison. [The output](fewes
 
 ## Where the questions to the model go
 
-Shared costs took 93 questions to the model, and 56 of them only looked at pairs of lines. Now it takes 70. We counted with [a script](calls.py) and [the scripted replies](calls.txt). No model ran.
+Shared costs took 93 questions to the model, and 56 of them only looked at pairs of lines. Now it takes 73. We counted with [a script](calls.py) and [the scripted replies](calls.txt). No model ran.
 
 | When | Before | Now | Of these, pairs |
 |---|---|---|---|
-| Before the owner sees the first question | 12 | 12 | 0 |
+| Before the owner sees the first question | 12 | 6 | 0 |
+| While the owner answers the first ones | 0 | 9 | 0 |
 | After the first answers, up to the second batch | 27 | 28 | 17 |
 | After the second answers, up to the charter | 53 | 29 | 13 |
 | After signing, for the steps | 1 | 1 | 0 |
-| **Together** | **93** | **70** | **30** |
+| **Together** | **93** | **73** | **30** |
 
-It was 67 until a charter line with a bad quote got a second chance. The script has one on purpose, so it costs three questions here. Without a bad quote it costs none.
+It was 67 until a charter line with a bad quote got a second chance. The script has one on purpose, so it costs three questions here. Without a bad quote it costs none. Showing the first questions early costs three more, because what was found
+later is checked together with what was there.
+
+**The first questions come before the rest is worked out. 26 December 2026.** In the [first real try](real/README.md) the first question took 8 to 42 minutes. Now the model first looks for contradictions, then at the basics and at what a line leaves
+open. If that gives a question that changes the plan, the owner sees it, and the model goes on while they read and answer. What code guarantees there:
+
+- Nothing is shown before contradictions have been looked for. If that look fails, the page says so.
+- A question that the owner has seen never changes, moves or goes away. If a later one is about the same thing, it is folded into the shown one. If a later one doesn't fit with it, the page says that.
+- Small details wait until all is looked at, and the page says that we are still looking, and for what.
+- Nothing can go to the next page before the whole batch is there. A stop in between loses no answer.
 
 **What was saved costs nothing.** When lines were added, every old line was asked about the new ones. Now the new line is asked about all the others at once. The same pairs are looked at, and every page came out the same.
 
@@ -105,7 +115,7 @@ The strict one even loses "correct a cost" with "type exact amounts", the case t
 
 ## What it costs and what is not known
 
-- **Many questions to the model.** Shared costs take [70](#where-the-questions-to-the-model-go). We don't know yet how long a local model needs for that.
+- **Many questions to the model.** Shared costs take [73](#where-the-questions-to-the-model-go). In the [first real try](real/README.md) the first 12 alone took 42 minutes. A [second try](real2/README.md) is to show what the changes are worth.
 - **27 lines to sign.** 4 of them need a decision, 14 are the owner's own words and choices, 3 were left to us, 5 are small, and 1 follows from the others.
 - Only pairs are looked at. A case that needs three lines at once can still be missed.
 - 5 lines for a step is a guess. In the one real build, the steps had 2 or 3.

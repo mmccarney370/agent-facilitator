@@ -248,10 +248,15 @@ def page(batch: Batch) -> str:
             f"You can answer these now. Meanwhile we look for: {_looked_for(batch.more)}. More "
             f"questions may follow, at most {FIRST} in all. The ones above stay as they are."
         )
+        for thing in batch.not_looked:  # Also a contradiction that nobody could look for.
+            lines += ["", *lines_of(NO_REPLY.format(thing))]
         return "\n".join(line.rstrip() for line in lines) + "\n"
     lines += ["WHAT WE DID NOT ASK", ""]
     lines += _not_asked(batch) or ["  - Nothing."]
     return "\n".join(line.rstrip() for line in lines) + "\n"
+
+
+NO_REPLY = "The model gave no usable reply, so we did not look for: {}."
 
 
 def _not_asked(batch: Batch) -> list[str]:
@@ -290,7 +295,7 @@ def _not_asked(batch: Batch) -> list[str]:
     if batch.too_early:
         add(f"For the second batch, once we know your answers: {', '.join(batch.too_early)}.")
     for thing in batch.not_looked:
-        add(f"The model gave no usable reply, so we did not look for: {thing}.")
+        add(NO_REPLY.format(thing))
     for thrown in batch.thrown_out:
         add(f"Thrown out: {thrown.text} The reason: {thrown.why}.")
     return lines
