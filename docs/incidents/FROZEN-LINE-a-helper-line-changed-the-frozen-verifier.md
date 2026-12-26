@@ -20,10 +20,11 @@ The function is in `core/coordinator.py` now, which the fingerprint does not cov
 
 ## Verification
 
-Two tests in `tests/test_fingerprint.py`, on every push:
+Three tests in `tests/test_fingerprint.py`, on every push:
 
 - `test_the_verifier_is_still_the_frozen_one` compares both halves of the fingerprint with the frozen values. With the line back in, it fails.
 - `test_each_file_of_the_sealed_run_is_still_the_frozen_one` compares each of the 18 files in the [frozen list](../../experiments/2026-12-22-sealed-set/setup.json) of the sealed run, and the list itself. The owner asked for it. `policy/proposal.py` is not one of the 18, and some of the 18 are not covered by the fingerprint, so it takes both tests.
+- `test_each_file_that_the_fingerprint_covers_is_unchanged` compares the 17 files of the fingerprint to the last character, with any Python. It came a push later. On GitHub, the first test had failed although no file had changed. The second half of the fingerprint rests on the way in which Python writes code back, and Python 3.12.16 there chooses other quotation marks than 3.12.3 here. So that half is now only compared with the Python of the freeze.
 
 ## Lesson
 

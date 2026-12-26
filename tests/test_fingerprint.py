@@ -7,6 +7,7 @@ import importlib
 import json
 import os
 import pkgutil
+import platform
 import shutil
 import subprocess
 import sys
@@ -40,13 +41,26 @@ def test_both_are_the_same_each_time_python_starts() -> None:
 # Do not write a new value here before the score is out.
 FROZEN = "d90855423a3c 1fa4b1409402"
 SETUP = SRC.parent / "experiments/2026-12-22-sealed-set/setup.json"
+COVERED = "58210d3479ea22edef3893a7557ca882cd0d467b831b507be718ec1bacc9d5b4"
 SETUP_PRINT = "e12f5ab5066b0ce16e8d7dac949fa6a2482f2ba8c874e60992a4dde59f975b78"
 
 
-@pytest.mark.skipif(sys.version_info[:2] != (3, 12), reason="another Python gives another value")
 def test_the_verifier_is_still_the_frozen_one() -> None:
     """It covers more than the folder `verify`: also each file that one of those uses."""
-    assert start(PRINT) == FROZEN
+    prompts, checking = start(PRINT).split()
+    assert prompts == FROZEN.split()[0]
+    # The second half rests on the way in which Python writes code back, and that differs even
+    # between 3.12.3 and 3.12.16. So it only counts with the Python of the freeze.
+    if platform.python_version() == json.loads(SETUP.read_text())["verifier"]["python"]:
+        assert checking == FROZEN.split()[1]
+
+
+def test_each_file_that_the_fingerprint_covers_is_unchanged() -> None:
+    """To the last character, and with any Python."""
+    files = fingerprint.judging()
+    assert len(files) == 17
+    prints = b"".join(hashlib.sha256(path.read_bytes()).digest() for path in files.values())
+    assert hashlib.sha256(prints).hexdigest() == COVERED
 
 
 def test_each_file_of_the_sealed_run_is_still_the_frozen_one() -> None:
