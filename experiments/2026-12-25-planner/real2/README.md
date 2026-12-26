@@ -56,6 +56,8 @@ To count what the pages notice, they first get random names. Which setting made 
 - **D:** contradictions think up to 36,000 letters. Everything else is asked without thinking, and the look for vague words, missing cases and habits is done twice. The second time, the model sees what is there already.
 - **C,** only if D stays below 11 of 15 on average: contradictions, vague words, missing cases and habits all think up to 36,000 letters, once. Everything else doesn't.
 - **Three runs each, on the chores alone.** All six runs noticed the same 4 points about the plants, and neither C nor D changes what is asked there. So 4 points are added.
+- **False contradictions count too, by the owner on 26 December 2026, before D had a result:** a setting that notices more but claims more contradictions that are none than the first try isn't simply better. Both numbers are shown.
+- **Up to one more hour of the card, 3 in all,** by the owner on the same day, so that the real try can cover all four ideas.
 - **A longer page is a cost too.** We also count how many lines the owner has to read and sign. If D reaches its points only by lines that say "no room for", we say so.
 
 ## What a good set of questions would notice

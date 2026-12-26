@@ -5,7 +5,7 @@
     python real2.py try                   # the four ideas, once each, with the settings of the code
     python real2.py times                 # the time of each call and each page
 
-Every second of the card counts towards the owner's 2 hours, also a trial. After that it stops."""
+Every second of the card counts towards the owner's 3 hours, also a trial. After that it stops."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from facilitator.planner.questions import ask_first, ask_more
 
 HERE = Path(__file__).resolve().parent
 URL, MODEL = "http://127.0.0.1:11435", "gemma4:12b"
-MOST = 2 * 3600
+MOST = 3 * 3600  # Two at first. The owner allowed a third hour on 26 December 2026.
 CLOCK = HERE / "seconds-of-the-card.txt"
 TRIAL = ("very-vague", "chores")
 IDEAS = ("shared-costs", "contradicts-itself", "words", "games")
@@ -45,7 +45,7 @@ async def counting(began: float, before: float) -> None:
         spent = before + time.monotonic() - began
         CLOCK.write_text(f"{spent:.0f}\n")
         if spent >= MOST:
-            print("two hours are used up, so it stops here", flush=True)
+            print("the time is used up, so it stops here", flush=True)
             for task in asyncio.all_tasks():
                 task.cancel()
         await asyncio.sleep(5)

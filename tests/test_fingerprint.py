@@ -2,6 +2,7 @@
 each time the tool starts, and has to change with whatever matters."""
 
 import ast
+import hashlib
 import importlib
 import json
 import os
@@ -38,12 +39,26 @@ def test_both_are_the_same_each_time_python_starts() -> None:
 # The verifier is frozen until its sealed score is published. If this fails, take the change back.
 # Do not write a new value here before the score is out.
 FROZEN = "d90855423a3c 1fa4b1409402"
+SETUP = SRC.parent / "experiments/2026-12-22-sealed-set/setup.json"
+SETUP_PRINT = "e12f5ab5066b0ce16e8d7dac949fa6a2482f2ba8c874e60992a4dde59f975b78"
 
 
 @pytest.mark.skipif(sys.version_info[:2] != (3, 12), reason="another Python gives another value")
 def test_the_verifier_is_still_the_frozen_one() -> None:
     """It covers more than the folder `verify`: also each file that one of those uses."""
     assert start(PRINT) == FROZEN
+
+
+def test_each_file_of_the_sealed_run_is_still_the_frozen_one() -> None:
+    """The list itself too. Some of its files are not covered by the fingerprint above."""
+
+    def print_of(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    assert print_of(SETUP) == SETUP_PRINT
+    frozen = json.loads(SETUP.read_text())["verifier"]["code"]
+    assert len(frozen) == 18
+    assert {name: print_of(SRC.parent / name) for name in frozen} == frozen
 
 
 def test_a_scorecard_of_one_process_counts_in_another(tmp_path: Path) -> None:
