@@ -1,6 +1,7 @@
 """How the sealed set is put together, on made-up tasks. No model, no container and no real task."""
 
 import asyncio
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ import agents
 import authors
 import gradecheck
 import make_set as m
+import sealed_run
 import sealed_verifier as v
 
 Row = dict[str, Any]
@@ -156,11 +158,39 @@ def kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(v, "SMALL_TASKS", 2)
     monkeypatch.setattr(v, "LEAST", {"wrong": 6, "correct": 6})
     monkeypatch.setattr(gradecheck, "value", lambda number: f"value {number}")
+    monkeypatch.setattr(m, "LARGER", 1)
+    monkeypatch.setattr(m, "LIST", tmp_path / "grades" / "larger.txt")
     return tmp_path
 
 
-def test_a_whole_set_fits_the_frozen_run(kept: Path) -> None:
-    asyncio.run(m.make(7))
+FIRST = gradecheck.round_at(1_800_000_000)
+LATER = FIRST + 5 * 1200  # Five hours later.
+
+
+def name_the_list(kept: Path, monkeypatch: pytest.MonkeyPatch, *, early: float = 3) -> None:
+    """The list is made, and on GitHub so many hours before the later round."""
+    asyncio.run(m.larger())
+    print_ = hashlib.sha256((kept / "grades" / "larger.txt").read_bytes()).hexdigest()
+    pushed = {
+        "aaa": (1_700_000_000, "nothing yet"),
+        "bbb": (int(gradecheck.comes_out(LATER) - early * 3600),
+                f"| SHA-256 | `{print_}` |\n| Round for the larger tasks | {LATER}, at noon |"),
+        "ccc": (1_900_000_000, f"{print_} | Round for the larger tasks | {LATER}, at noon |"),
+    }  # fmt: skip
+
+    def git(what: str, *args: str) -> str:
+        if what == "log":
+            assert "FETCH_HEAD" in args and "--reverse" in args
+            return "".join(f"{name} {at}\n" for name, (at, _) in pushed.items())
+        return pushed[args[0].split(":")[0]][1]
+
+    monkeypatch.setattr(sealed_run, "fetch", lambda: None)
+    monkeypatch.setattr(sealed_run, "git", git)
+
+
+def test_a_whole_set_fits_the_frozen_run(kept: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    name_the_list(kept, monkeypatch)
+    asyncio.run(m.make(FIRST, LATER))
     tasks, key = (json.loads((kept / "set" / f"{n}.json").read_text()) for n in ("tasks", "key"))
     assert [task["name"] for task in tasks] == ["b1/01", "b1/02", "l1/01"]
     assert not v.malformed(tasks, key)
@@ -192,13 +222,14 @@ def test_a_whole_set_fits_the_frozen_run(kept: Path) -> None:
                 assert row["finished"] is False
             assert (row.get("breaks") == "R1") == (row["source"] == "planted")
     with pytest.raises(SystemExit, match="already"):
-        asyncio.run(m.make(8))
+        asyncio.run(m.make(FIRST, LATER))
 
 
 def test_a_set_that_falls_short_is_not_written(kept: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    name_the_list(kept, monkeypatch)
     monkeypatch.setattr(v, "LEAST", {"wrong": 7})
     with pytest.raises(SystemExit, match="wrong: 6 of 7"):
-        asyncio.run(m.make(7))
+        asyncio.run(m.make(FIRST, LATER))
     assert not (kept / "set").exists()
 
 
@@ -206,12 +237,13 @@ def test_a_set_that_falls_short_is_not_written(kept: Path, monkeypatch: pytest.M
     ("label", "why"), [("doubted", "settle"), (None, "grade all"), ("right", "right and as wrong")]
 )
 def test_nothing_is_drawn_from_work_without_a_clear_grade(
-    kept: Path, label: str | None, why: str
+    kept: Path, label: str | None, why: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    name_the_list(kept, monkeypatch)
     path = kept / "b1" / "work" / "qwen-01-0.json"
     path.write_text(json.dumps(json.loads(path.read_text()) | {"label": label}))
     with pytest.raises(SystemExit, match=why):
-        asyncio.run(m.make(7))
+        asyncio.run(m.make(FIRST, LATER))
 
 
 def test_the_rehearsal_prints_counts_and_writes_nothing(
@@ -220,4 +252,77 @@ def test_the_rehearsal_prints_counts_and_writes_nothing(
     asyncio.run(m.odds())
     said = capsys.readouterr().out
     assert '"nothing": 2000' in said and "adds one" not in said and "def f" not in said
+    assert not (kept / "set").exists()
+
+
+# The larger tasks have a value of their own
+
+
+def test_each_size_is_drawn_by_its_own_round(kept: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    name_the_list(kept, monkeypatch)
+    seen: list[tuple[str, str]] = []
+    drawn = m.drawn
+
+    def spy(rows: list[Row], value: str) -> list[Row]:
+        seen.append((value, rows[0]["print"]))
+        return drawn(rows, value)
+
+    monkeypatch.setattr(m, "drawn", spy)
+    asyncio.run(m.make(FIRST, LATER))
+    key = json.loads((kept / "set" / "key.json").read_text())
+    assert sorted(value for value, _ in seen) == [f"value {FIRST}"] * 2 + [f"value {LATER}"]
+    assert {value for value, piece in seen if key.get(piece, {}).get("large")} <= {f"value {LATER}"}
+    large = {p.split()[0] for p in (kept / "grades" / "larger.txt").read_text().splitlines()[1:]}
+    assert {piece for value, piece in seen if value == f"value {LATER}"} <= large
+
+
+def test_the_list_holds_all_that_the_lot_looks_at(
+    kept: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    asyncio.run(m.larger())
+    said = json.loads(capsys.readouterr().out)
+    word, *rows = (kept / "grades" / "larger.txt").read_text().splitlines()
+    assert len(word) == 32 and said["pieces"] == len(rows) == 6 and said["right"] == 3
+    assert {row.split()[1] for row in rows} == {"l1/01"}
+    assert sorted(row.split()[2] for row in rows) == [
+        "right:gemma", "right:written", "right:written",
+        "wrong:gemma:endless", "wrong:planted:endless", "wrong:qwen",
+    ]  # fmt: skip
+    with pytest.raises(SystemExit, match="does not change"):
+        asyncio.run(m.larger())
+
+
+def test_no_list_before_all_larger_tasks_are_there(
+    kept: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(m, "LARGER", 12)
+    with pytest.raises(SystemExit, match="1 larger tasks are there, and the plan has 12"):
+        asyncio.run(m.larger())
+
+
+def test_no_draw_without_the_list_or_if_a_piece_changed(
+    kept: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with pytest.raises(SystemExit, match="not what is there now"):
+        asyncio.run(m.make(FIRST, LATER))
+    name_the_list(kept, monkeypatch)
+    path = kept / "l1" / "work" / "qwen-01-0.json"
+    row = json.loads(path.read_text())
+    row["files"]["a.py"] += "y = 1\n"
+    path.write_text(json.dumps(row))
+    with pytest.raises(SystemExit, match="not what is there now"):
+        asyncio.run(m.make(FIRST, LATER))
+    assert not (kept / "set").exists()
+
+
+@pytest.mark.parametrize(
+    ("early", "later", "why"),
+    [(1.9, LATER, "came too late"), (3, LATER + 1, "not on GitHub"), (3, FIRST, "a later round")],
+)
+def test_no_draw_by_a_round_that_was_not_named_in_time(
+    kept: Path, monkeypatch: pytest.MonkeyPatch, early: float, later: int, why: str
+) -> None:
+    name_the_list(kept, monkeypatch, early=early)
+    with pytest.raises(SystemExit, match=why):
+        asyncio.run(m.make(FIRST, later))
     assert not (kept / "set").exists()

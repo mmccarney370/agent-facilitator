@@ -434,6 +434,15 @@ the other 140 there are no examples yet. The owner has allowed the grading, and 
 | The same with the first ten tasks | **146 of 548.** The set needs 20 by agents and 40 in all |
 | Right pieces by agents that an approved example refuses | 0 of 268 |
 
+- **The first two larger tasks, counted at 16:28 on the same day, look worse:**
+
+| Drafts by Nemotron that a session had to correct | 150 small tasks | The first 2 larger ones |
+|---|---|---|
+| Right work would have failed | 162 | 9 |
+| The draft did not test its requirement | 54 | 2 |
+| There was no draft | 3 | 0 |
+| **All together** | **219 of 665, or 33%** | **11 of 14, or 79%** |
+
 - **More than one mistake in four gets past the examples.** In the last run it was about one in eight. So this set is harder for the verifier than the one before, and we leave the prediction of 60% as it is.
 - **Two sessions settled the 4 doubted pieces,** in batches 4 and 6. Both tasks stay with the same words. Both times the first author's tests were at fault, and all 4 pieces are wrong.
 - **What it used:** 16 sessions, and the figure of the owner's weekly limit stood at 40% before the first and after the last. It only shows whole points.
@@ -477,6 +486,7 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **"Never ends"** means that our time limit ended the tests on it, on a calm machine. A piece that is only far too slow cannot be told from that, whoever wrote it.
 - **"No approved example catches it"** is measured again for every piece that is drawn, in the same way for all.
 - **The lot** is the order of SHA-256 of `value:set:fingerprint`. The value is that of the first round for the check of the grades. So nobody can choose it, and it is known only after the list of the grades is out.
+- **The larger tasks have a later round of their own,** [see below](#the-larger-tasks-are-drawn-by-a-later-round).
 - **It is drawn once.** If a minimum is not reached, more tasks are written, as the plan says, and we ask the owner first. Nothing is drawn again.
 - **Every piece keeps its true grade** if an approved example refuses right work. That is the example's fault, the verifier has to live with it, and we report how often it happens.
 
@@ -503,6 +513,17 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **Where the lot gives both by itself, nothing changes:** the same three pieces come out as without the kept places.
 - **The finished code,** with 1,000 other made-up values: 994 lots reach every minimum, and 6 have too few mistakes by the agents.
 - **If a minimum is still missed,** more tasks are written, as the plan says. Nothing is drawn again.
+
+#### The larger tasks are drawn by a later round
+
+**Decided by the owner on 26 December 2026 at about 17:50, before the ten that are still missing were begun, and before the first round came out at 20:13.** The first round decides which pieces of the 150 small tasks go into the set, and until now the code would have used it for the 12 larger ones as well. But the pieces of those will only be finished when everybody knows that value. Then somebody could shape them so that the lot falls well. So:
+
+- **The 150 small tasks keep the first round,** 35176891.
+- **All 12 larger tasks get a later round,** also the two that were written before this rule.
+- **First the list, then the round.** When all of their work is graded, `make_set.py larger` lists every piece that the lot can choose from, with its fingerprint, its task, its grade, who made it, and whether it never ends. We publish the SHA-256 of that list and the number of the round here, **at least two hours before the round comes out.** If it comes out earlier, it is void, and a new one is named.
+- **`make_set.py make` refuses** if a piece is not the one on the list, if the list and the round don't stand on GitHub together, or if they were written down less than two hours before the round. It can't see when they were pushed, only when the commit was made. GitHub shows the rest.
+- **How it is drawn stays the same,** with the same two kept places. All other rules for the larger tasks stay too: who writes them, 3 tries of 5 minutes for each agent, and that they are no part of the claim.
+- **If the ten would hold up the sealed run by more than a day,** the owner is asked first.
 
 ### What is in it
 
@@ -677,8 +698,7 @@ This needs no change to the run: it already saves every reply and what was kept 
 ### What could be wrong while everything passes?
 
 - The author is a language model too, and so are both agents. Their mistakes may be more alike than those of people.
-- The approved examples are drafted by Nemotron and corrected by a session that stands in for the owner. A real owner may
-  approve a wrong one.
+- **The approved examples are better than what an owner would have.** Nemotron drafts them, and a session of a much stronger model corrected 33% of those for the small tasks, and 79% for the first two larger ones. In a real build, the owner would have to notice that alone, and may approve a wrong one. **So the score says little about a build in which the owner corrects the drafts.** This stands beside the score, by the owner's decision of 26 December 2026.
 - **The claim covers clear briefs only.** Tasks whose text does not decide something are reworded or dropped, and real briefs often leave
   things open. How many were reworded or dropped is published with the result.
 - The tasks are small. **Passing would mean that the verifier is reliable on small tasks.** The 12 larger ones only give a first look, and a run in

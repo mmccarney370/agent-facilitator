@@ -1,7 +1,9 @@
 """Puts the sealed set together from the graded work, by lot. Shows only counts.
 
     python make_set.py odds          # how often a lot would reach every minimum, on made-up values
-    python make_set.py make ROUND    # writes tasks.json and key.json, by that round's value
+    python make_set.py larger        # lists all pieces of the larger tasks, for a later round
+    python make_set.py make ROUND LATER   # writes tasks.json and key.json. The value of ROUND
+                                     # decides for the small tasks, and LATER for the larger ones
 
 The rules are in the README, under "How the set is put together". Nothing here is part of the frozen
 setup. `sealed_run.py seal` counts the set again and refuses it if it falls short of the plan.
@@ -13,6 +15,7 @@ import asyncio
 import hashlib
 import json
 import os
+import secrets
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -21,11 +24,15 @@ from typing import Any
 import agents
 import authors
 import gradecheck
+import sealed_run
 import sealed_verifier as v
 from sealed_run import SET, put
 
 SMALL = tuple(f"b{n}" for n in range(1, 16))
 LARGE = tuple(path.name for path in sorted(authors.KEPT.glob("l[0-9]*")))
+LARGER = 12  # So many larger tasks are in the plan.
+LIST = authors.KEPT.parent / "sealed-grades" / "larger.txt"
+AHEAD = 2 * 3600  # So long before its round the list has to be out, in seconds.
 Row = dict[str, Any]
 Files = dict[str, str]
 
@@ -147,7 +154,59 @@ def key_of(name: str, rows: Iterable[Row], *, large: bool) -> dict[str, Row]:
     }
 
 
-# The two commands
+# The larger tasks. Their pieces were not finished when the value for the small ones came out
+
+
+def lines(ready: dict[str, list[Row]]) -> list[tuple[str, str, str]]:
+    """Everything that the lot can choose from or looks at. The order says nothing."""
+    return [
+        (row["print"], name, ":".join([
+            "right" if row["correct"] else "wrong", row["source"], *["endless"] * row["endless"],
+        ]))
+        for name, rows in ready.items() for row in rows
+    ]  # fmt: skip
+
+
+async def larger() -> None:
+    if LIST.exists():
+        raise SystemExit("there is a list already, and it does not change")
+    many = sum(len(agents.names(batch)) for batch in LARGE)
+    if many != LARGER:
+        raise SystemExit(f"{many} larger tasks are there, and the plan has {LARGER}")
+    rows = lines(await candidates(LARGE))
+    text = gradecheck.sheet(secrets.token_hex(16), rows)
+    LIST.parent.mkdir(parents=True, exist_ok=True)
+    LIST.write_text(text)
+    print(json.dumps({
+        "pieces": len(rows), "right": sum(row[2].startswith("right") for row in rows),
+        "tasks": len({name for _, name, _ in rows}),
+        "sha256": hashlib.sha256(text.encode()).hexdigest(),
+    }, indent=1))  # fmt: skip
+
+
+def must_be_named(first: int, later: int, ready: dict[str, list[Row]]) -> None:
+    """The list has to be what we have now, and it was on GitHub long enough before its round."""
+    text = LIST.read_text() if LIST.exists() else "\n"
+    if gradecheck.sheet(text.splitlines()[0], lines(ready)) != text:
+        raise SystemExit("the list of the larger tasks is not what is there now")
+    if later <= first:
+        raise SystemExit("the larger tasks need a later round than the small ones")
+    sealed_run.fetch()
+    print_ = hashlib.sha256(text.encode()).hexdigest()
+    named = f"| Round for the larger tasks | {later}, "
+    # The first commit that holds both. Its time is when it was made, so it was pushed after that.
+    path = f"{v.HERE.relative_to(v.ROOT)}/README.md"
+    commits = sealed_run.git("log", "--reverse", "--format=%H %ct", "FETCH_HEAD", "--", path)
+    for commit, at in (line.split() for line in commits.splitlines()):
+        said = sealed_run.git("show", f"{commit}:{path}")
+        if print_ in said and named in said:
+            if int(at) + AHEAD > gradecheck.comes_out(later):
+                raise SystemExit("the list came too late for this round. Name a new one")
+            return
+    raise SystemExit("the list and its round are not on GitHub")
+
+
+# The commands
 
 
 async def odds() -> None:
@@ -196,13 +255,15 @@ async def examples(ready: dict[str, list[Row]]) -> None:
     await asyncio.gather(*(one(name, row) for name, rows in ready.items() for row in rows))
 
 
-async def make(number: int) -> None:
+async def make(number: int, later: int) -> None:
     if (SET / "tasks.json").exists() or (SET / "key.json").exists():
         raise SystemExit("there is a set already")
-    value = gradecheck.value(number)
+    apart = await candidates(LARGE)
+    must_be_named(number, later, apart)
+    small, big = gradecheck.value(number), gradecheck.value(later)
     tasks, key = [], dict[str, Row]()
-    for batches, large in ((SMALL, False), (LARGE, True)):
-        chosen = {n: drawn(rows, value) for n, rows in (await candidates(batches)).items()}
+    for ready, value, large in ((await candidates(SMALL), small, False), (apart, big, True)):
+        chosen = {name: drawn(rows, value) for name, rows in ready.items()}
         await examples(chosen)
         for name, rows in sorted(chosen.items(), key=lambda one: one[0]):
             batch, task = name.split("/")
@@ -228,7 +289,9 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["odds"]:
             asyncio.run(odds())
-        case ["make", number]:
-            asyncio.run(make(int(number)))
+        case ["larger"]:
+            asyncio.run(larger())
+        case ["make", number, later]:
+            asyncio.run(make(int(number), int(later)))
         case _:
             raise SystemExit(__doc__)
