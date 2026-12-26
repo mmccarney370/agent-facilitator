@@ -160,7 +160,7 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 | | What it does now | How we know |
 |---|---|---|
-| **You can answer there** | Judge a step, allow or refuse what a step asks for, let a paused build go on. The page calls the same functions as the commands, and shows the same words | Tests with real made-up builds |
+| **You can answer there** | Judge a step, allow or refuse what a step asks for, let a paused build go on. The page calls the same functions as the commands, and shows the same words. To see the code that a step changed, you still copy a command from the page into the terminal. Showing it comes with part 4 | Tests with real made-up builds |
 | **Signing isn't there yet** | It names what isn't signed, and the command to do it. That is part 3 | |
 | **Hidden verdicts** | The page says only that a verdict is waiting. It has no time either, because that would show how long the check took | We hid a marked word in a verdict and looked for it in every byte that the server sent. It came only after the judgement. For "done", "not done" and "unproven", what is sent is the same |
 | **The locks** | Each row of [the table above](#one-command-and-who-can-reach-the-page) | Each is attacked in a test: 16 ways to ask for something with one thing wrong, a second user of the key, a second page on this computer in a real Chrome, and the agent's container |

@@ -37,7 +37,7 @@ class Made(Waiting):
         found = [
             Item(
                 kind="judge", project=f"game {EVIL}", title=f"Is step S{n} right? {EVIL}",
-                texts=(Text(head="It has to hold", says=f"one() gives {n}. {EVIL}"),
+                texts=(Text(head="It has to hold", says=f"one() gives {n}.\nAnd: {EVIL}"),
                        Text(says=EVIL + "x" * 300, how="as it is")),
                 choices=tuple(Say(say=one, label=one) for one in ("right", "wrong", "unsure")),
                 before="You can't change yours afterwards.", button="Save my judgement",
@@ -156,6 +156,7 @@ async def test_the_owner_reads_and_judges(page: Page, tab: Tab, tmp_path: Path) 
     # What an agent wrote stays text.
     assert await tab.run("document.querySelectorAll('main img, main script').length") == 0
     assert await tab.run("window.hit === undefined")
+    assert "gives 1.\nAnd: <img" in await tab.run("document.body.innerText")  # On its own line.
     assert (await tab.run("document.querySelector('h2').textContent")).endswith(EVIL)
 
     # A click by a script inside the page does nothing, and neither does Enter.
