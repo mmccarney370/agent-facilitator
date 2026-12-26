@@ -1,0 +1,13 @@
+gemma4
+  {'idea': 'shared-costs', 'calls': 16, 'first questions': 1, 'seconds to them': 123, 'questions': 8, 'seconds in all': 626}
+    contradiction 112*; basics 3; open 3; fit 0, 1; promises 3, 15; able 2, 3; vague 123*; missing 137*!, 12; habit 132*; mend habit 76*; same 1; said 2
+    {'thinks': 5, 'quick': 11}
+  {'idea': 'contradicts-itself', 'calls': 19, 'first questions': 4, 'seconds to them': 122, 'questions': 8, 'seconds in all': 442}
+    contradiction 99*; proof 2; basics 2; open 3; same 0, 1; fit 2, 2; fit again 2, 2; promises 8, 6; able 3, 2; vague 134*!, 10; missing 102*; habit 60*; said 1
+    {'thinks': 4, 'quick': 15}
+  {'idea': 'words', 'calls': 22, 'first questions': 3, 'seconds to them': 157, 'questions': 8, 'seconds in all': 654}
+    contradiction 129*!, 10; proof 3; basics 3; open 2; same 1, 1; fit 2, 4; promises 6, 12; able 2, 4; vague 133*!, 14; missing 124*; mend missing 34*; habit 133*!, 12; mend habit 21*; said 1; fit again 3
+    {'thinks': 6, 'quick': 16}
+  {'idea': 'games', 'calls': 19, 'first questions': 1, 'seconds to them': 157, 'questions': 8, 'seconds in all': 657}
+    contradiction 138*!, 6; basics 3; open 3; fit 3, 5; promises 2, 14; able 2, 1; vague 125*!, 13; mend vague 84*; missing 101*; habit 130*!, 19; same 1; said 2; fit again 4
+    {'thinks': 5, 'quick': 14}

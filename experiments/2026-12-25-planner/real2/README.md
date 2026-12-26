@@ -180,4 +180,49 @@ The time of C's first run is left out, as written above: 134 and 633 seconds. Tw
 
 ## What came out
 
-Nothing yet.
+**It ran on 26 December 2026 from 18:08 to 18:48, each idea once. The first question now comes after two to three minutes instead of 8 to 42. But by the rule that we wrote down beforehand, faster made it worse: 4 of the 12 points in the two old ideas instead of 6.** The verifier's fingerprint was `d90855423a3c 1fa4b1409402` before and after. The pages are [as they came](gemma4/), with every reply beside them.
+
+| | Shared costs | Diary | Words (new) | Games (new) |
+|---|---|---|---|---|
+| First question after | 123 s | 122 s | 157 s | 157 s |
+| All questions after | 626 s | 442 s | 654 s | 657 s |
+| Calls, [each with its time](times.txt) | 16 | 19 | 22 | 19 |
+| **Points noticed** | **2 of 8** | **2 of 4** | **3 of 9** | **4 of 9** |
+| In the first try | 4 of 8 | 2 of 4 | | |
+| Real contradictions noticed | none is there | **both** | **the one, in both of its halves** | none is there |
+| False contradictions | 0 | 0 | 0 | 0 |
+| Lines "No room for" | 3 | 0 | 3 | 9 |
+
+### What it noticed and what it missed
+
+Counted by us, so a matter of judgement. "In part" does not count, as in the first try.
+
+- **Shared costs.** Asked: what is remembered, and in which currency the end is. In part: joining late, where it asks about the time of joining and not about a cost that is written down late, and rounding, without the cent that is left. Missed: unequal shares, paying back during the trip, going home early, what a correction changes. **If both parts counted, it would be 4 of 8, as before.**
+- **Diary.** Both contradictions, with both sentences. In part: finding an old entry. Missed again: a copy if the laptop breaks. Two of its eight places went to "two windows at the same time" and "how is a long entry shown".
+- **Words.** Asked: the contradiction between keeping nothing about her, showing progress and repeating what she got wrong, as two questions, and which way it asks. Only listed: no words are there yet. In part: what "got better" is measured by, what counts as right, an entry that was typed wrongly. Missed: more than one right answer, when a word stops coming more often, that she could look at the answers.
+- **Games.** On the page: it can't tell anybody anything while it is closed. Asked: two copies of one game, a copy of the list. No false contradiction. In part: missing pieces, and what stays of a game that came back. Missed: whether the four weeks begin anew when a game is passed on, a game that never comes back, a friend who may keep it longer.
+
+### What else is wrong with the pages
+
+1. **One suggestion would make the program useless.** For the shared costs, it suggests to "start fresh every time you open it". Then everything that was written down on a trip is gone in the evening. The first try had suggested to save it. An owner who takes all suggestions gets this one.
+2. **Two suggestions go against the idea.** In the games, friends are to enter things over a shared web link, though "it only has to work on my own computer". The page says that the suggestions don't fit together, but it doesn't say which one is wrong. In the words, it suggests to give up both the progress and the repeating.
+3. **It asks what was already said:** who shares a cost, and whether missing accents count.
+4. **It took questions off the page for reasons that make no sense.** That was [a fault of ours](#a-fault-that-the-real-try-showed). It cost a point here: "fewer than ten words" was gone because "she often forgets the accents".
+5. **Many promised tests still prove nothing:** "If I give my friend the login credentials".
+6. **Thinking is still cut off often,** at 36,000 letters: 8 of 20 thoughts. The answer then comes from the notes, in about 10 seconds.
+
+### The predictions
+
+| Prediction | What came out |
+|---|---|
+| The first question within 5 minutes for all four, and all within 12 | **Right.** 2 to 3 minutes, and 7 to 11 |
+| Both contradictions of the diary again, and the one about the words | **Right** |
+| About as many other points as before in the shared costs and the diary | **Wrong for the shared costs:** 2 instead of 4. The diary: none, as before |
+| About half in the new ideas | **Wrong.** 7 of 18, with the contradiction and the missing false alarm |
+| At least one page has something that is worse than with long thinking | **Right:** the suggestion to start fresh every time |
+
+### What it means
+
+- **Contradictions are what it does well.** All 4 claims in this try were real, and each had its case. No claim was turned into an ordinary question, so that rule had nothing to do here.
+- **Cases that nobody mentioned are what it does badly,** fast or slow. In the two new ideas, it found 5 of the 16 points besides the contradictions.
+- **Each idea ran once.** Another run may notice other things, and the count can be off by a point or two. So "worse" is what our rule says, and not a proof.
