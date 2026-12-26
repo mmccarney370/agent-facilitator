@@ -20,7 +20,8 @@ Row = dict[str, Any]
 
 
 def piece(print_: str, *, correct: bool, source: str, **more: Any) -> Row:
-    return {"print": print_, "correct": correct, "source": source, "files": {}} | more
+    row = {"print": print_, "correct": correct, "source": source, "files": {}, "endless": False}
+    return row | more
 
 
 WRONG = [piece(f"w{n}", correct=False, source="qwen" if n < 3 else "planted") for n in range(6)]
@@ -28,7 +29,7 @@ RIGHT = [piece(f"r{n}", correct=True, source="gemma") for n in range(3)]
 WRITTEN = [piece(f"a{n}", correct=True, source="written") for n in range(2)]
 
 
-def test_the_lot_takes_three_of_each_and_makes_no_difference_between_the_makers() -> None:
+def test_the_lot_takes_three_of_each() -> None:
     seen: dict[str, int] = {}
     for number in range(600):
         rows = m.drawn([*WRONG, *RIGHT, *WRITTEN], str(number))
@@ -39,9 +40,42 @@ def test_the_lot_takes_three_of_each_and_makes_no_difference_between_the_makers(
         assert [row["print"] for row in rows] == sorted(row["print"] for row in rows)
         for row in rows:
             seen[row["print"]] = seen.get(row["print"], 0) + 1
-    # Three of six wrong ones, so each about 300 times. One of three right ones, so about 200.
+    # Three of six wrong ones, so each about 300 times. The kept place changes only the 1 lot in 20
+    # that would have none of the three own mistakes.
     assert all(240 < seen[f"w{n}"] < 360 for n in range(6))
+    # One of three right ones, so about 200.
     assert all(150 < seen[f"r{n}"] < 250 for n in range(3))
+
+
+def test_two_places_are_kept_and_the_lot_says_which_piece_gets_them() -> None:
+    many = [piece(f"p{n}", correct=False, source="planted") for n in range(20)]
+    loops = [piece(f"e{n}", correct=False, source="planted", endless=True) for n in range(2)]
+    mine = [piece(f"o{n}", correct=False, source="qwen") for n in range(2)]
+    both = piece("b", correct=False, source="gemma", endless=True)
+    seen = set()
+    for number in range(100):
+        rows = m.drawn([*many, *loops, *mine], str(number))
+        assert len(rows) == 3
+        assert any(row["endless"] for row in rows) and any(m.own_mistake(row) for row in rows)
+        seen |= {row["print"] for row in rows if row["print"][0] in "eo"}
+        # An endless loop of an agent's own takes one place and not two.
+        rows = m.drawn([*many, both], str(number))
+        assert len(rows) == 3 and [row["print"][0] for row in rows].count("p") == 2
+        # A right piece that is endless by mistake never takes a place.
+        assert all(row["correct"] or row["print"][0] == "p" for row in m.drawn([*many, *RIGHT], ""))
+    assert seen == {"e0", "e1", "o0", "o1"}
+
+
+def test_nothing_changes_where_the_lot_gives_both_by_itself() -> None:
+    loop = piece("e", correct=False, source="planted", endless=True)
+    rows = [*WRONG, loop]
+    same = 0
+    for number in range(300):
+        plain = sorted(rows, key=m.lot(str(number)))[:3]
+        if loop in plain and any(m.own_mistake(row) for row in plain):
+            assert m.drawn(rows, str(number)) == sorted(plain, key=lambda row: str(row["print"]))
+            same += 1
+    assert same > 50
 
 
 def test_what_a_task_does_not_have_is_not_made_up() -> None:

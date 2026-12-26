@@ -105,10 +105,22 @@ def lot(value: str) -> Callable[[Row], str]:
     return lambda row: hashlib.sha256(f"{value}:set:{row['print']}".encode()).hexdigest()
 
 
+def own_mistake(row: Row) -> bool:
+    return not row["correct"] and row["source"] not in v.AUTHORS
+
+
 def drawn(rows: list[Row], value: str) -> list[Row]:
-    """At most three wrong ones, whoever made them, and three right ones, one of them an agent's."""
+    """At most three wrong ones, and three right ones, one of them an agent's.
+
+    Two places of the wrong ones are kept, if the task has them: the first for an endless loop, and
+    the next for an agent's own mistake, unless that loop is one.
+    """
     rows = sorted(rows, key=lot(value))
-    wrong = [row for row in rows if not row["correct"]][: v.MOST_WRONG]
+    bad = [row for row in rows if not row["correct"]]
+    places = [row for row in bad if row["endless"]][:1]
+    if not any(own_mistake(row) for row in places):
+        places += [row for row in bad if own_mistake(row)][:1]
+    wrong = [*places, *(row for row in bad if row not in places)][: v.MOST_WRONG]
     right = [row for row in rows if row["correct"]]
     by_agent = [row for row in right if row["source"] != "written"]
     written = [row for row in right if row["source"] == "written"]

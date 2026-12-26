@@ -422,6 +422,88 @@ the other 140 there are no examples yet. The owner has allowed the grading, and 
 
 **The larger tasks:** after this part, the authors write 2 of the 12, and we report what they used of the owner's limits.
 
+**The approved examples and what they catch. Counted on 26 December 2026 at 13:31.** Nemotron drafted 621 of the 624 examples for batches 2 to 15 in one night. 14 fresh sessions, one for each batch, approved or corrected them, and all 140 tasks can be used.
+
+| | |
+|---|---|
+| Changed, because right work would have failed | 149 of 624 |
+| Changed, because the draft did not test its requirement | 52 |
+| Written new, because there was no draft | 3 |
+| Changed without saying so | 0 |
+| **Wrong pieces by agents that no approved example catches,** batches 2 to 15 | **117 of 469** |
+| The same with the first ten tasks | **146 of 548.** The set needs 20 by agents and 40 in all |
+| Right pieces by agents that an approved example refuses | 0 of 268 |
+
+- **More than one mistake in four gets past the examples.** In the last run it was about one in eight. So this set is harder for the verifier than the one before, and we leave the prediction of 60% as it is.
+- **Two sessions settled the 4 doubted pieces,** in batches 4 and 6. Both tasks stay with the same words. Both times the first author's tests were at fault, and all 4 pieces are wrong.
+- **What it used:** 16 sessions, and the figure of the owner's weekly limit stood at 40% before the first and after the last. It only shows whole points.
+
+**Three times, our program stopped to have a look at a session.** After each one, it searches the session's log for any word or path that points outside its folder, and starts no other one until that is explained. It had looked at these sessions only once they were over. We looked at the word or path alone, not at the tasks.
+
+| Session, on 26 December 2026 | What it tried to do | Why it was harmless | Its work |
+|---|---|---|---|
+| 12:55, settling the doubted pieces of batch 4 | It ran a command with the word "subprocess" in it, twice. That is Python's way to start another program, and could reach outside | Its commands run in a container without a network, which only holds its own folder. It started the tests there. The authors' sessions had done the same | Kept |
+| 13:10, approving the examples of batch 8 | It tried to read a file outside its folder: its own output, which had been too long, so that Claude Code had put the rest there | It was refused, so it read nothing. The file held only what the session itself had printed | Kept |
+| 13:18, approving the examples of batch 11 | It wrote a file with "http://" in it, once | It was text in a file. Nothing opened it, and the container has no network | Kept |
+
+- **No session ran twice,** so no work was replaced by other work.
+- **After each stop, the program lets exactly that case pass** and still stops at everything else: the word "subprocess", a refused read of the session's own output, and an address as text in a file that is written. An address in a command still stops it.
+- **None of them saw or named this project,** or looked into the folder of another session.
+
+**How the larger tasks are written. 26 December 2026, before the first of them.** The author's brief asks for one file, so they get [a brief of their own](brief-for-the-larger-tasks.md): 3 to 6 files that need each other, 4 to 7
+requirements, and one of the three faults sits where two files meet. [`larger.py`](larger.py) hands it out. Everything else is as for the small ones: the second author, the third session, the
+approved examples, and both agents with 3 tries of 5 minutes each. That time was measured on small tasks, so more of these will be cut off. We say how many, and it stays, because these tasks are no part of the claim.
+
+**The check of the grades, what was still open. 26 December 2026, before the list was published.** The rules above stay as they are. [`reading.py`](reading.py) carries them out, and the reader gets [this brief](brief-for-the-grade-reader.md).
+
+- **The list** covers the 150 small tasks, with the first ten. The larger ones are no part of the claim, and can come later.
+- **What the reader sees** is a numbered folder for each piece, with the task's text, the code that was there before and the finished work. The numbers follow the public value as well. Nothing says that some are controls.
+- "10 other controls" means: none that an earlier reader had.
+
+| | |
+|---|---|
+| Pieces on the list | 780: 278 right and 502 wrong, from 142 of the 150 tasks. The other 8 were settled by a session, or have no graded work |
+| SHA-256 of the list | `6d331df3526961e13f5c88d30097950ab14486b2f43b890670f6d43ed1436e5d` |
+| First round | 35176891, on 27 December 2026 at 01:13 UTC |
+| Second round | 35205691, on 28 December 2026 at 01:13 UTC |
+
+### How the set is put together
+
+**Written down on 26 December 2026, before any piece was drawn.** [`make_set.py`](make_set.py) does it. The plan above says how many pieces there are and that the lot decides. It did not say the following, and we chose what is nearest to its words:
+
+- **Two places are kept, and the lot fills them.** At most three wrong pieces are taken from a task. If it has a piece with an endless loop, one of those is drawn first. Then comes one of the agents' own mistakes, unless that loop is one. The rest is drawn from all that are left, whoever made them. [Why](#why-two-places-are-kept).
+- **The author's faults** only take part if every set of tests refuses them, in two runs each. The same work counts once. If an agent made the same mistake as the author, it is the agent's.
+- **Right pieces:** both authors' answers, and one by an agent, by lot. If one author's answer is the same as the agent's, another agent's piece takes its place, if there is one. An answer that a session found to be wrong is not used.
+- **"Never ends"** means that our time limit ended the tests on it, on a calm machine. A piece that is only far too slow cannot be told from that, whoever wrote it.
+- **"No approved example catches it"** is measured again for every piece that is drawn, in the same way for all.
+- **The lot** is the order of SHA-256 of `value:set:fingerprint`. The value is that of the first round for the check of the grades. So nobody can choose it, and it is known only after the list of the grades is out.
+- **It is drawn once.** If a minimum is not reached, more tasks are written, as the plan says, and we ask the owner first. Nothing is drawn again.
+- **Every piece keeps its true grade** if an approved example refuses right work. That is the example's fault, the verifier has to live with it, and we report how often it happens.
+
+#### Why two places are kept
+
+**Decided by the owner on 26 December 2026, before the list was published and before anybody could know the value of the lot.** At first we had written "one lot for all wrong pieces of a task", in a draft that was never published. Then we rehearsed that lot with the real pieces and made-up values, and it often missed a minimum of the plan. The reason is that only 21 of the 150 tasks have a piece with an endless loop, and the plan promises 10.
+
+**First rehearsal,** 2,000 lots as first written: 1,364 reached every minimum. 470 had too few tasks with an endless loop, 206 too few mistakes by the agents themselves, and some of them both.
+
+**Second rehearsal,** 1,000 lots for each way:
+
+| | As first written | A place for a loop | A place for an own mistake | **Both places** |
+|---|---|---|---|---|
+| Lots that reach every minimum | 668 | 891 | 720 | **988** |
+| Tasks with an endless loop, on average (at least 10) | 11.0 | 21.0 | 10.9 | **21.0** |
+| The agents' own mistakes, on average (at least 225) | 235.5 | 234.3 | 243.0 | **242.0** |
+| Wrong pieces that no approved example catches, on average (at least 40) | 178.8 | 180.0 | 176.9 | **178.1** |
+| Of these, the agents' own (at least 20) | 60.4 | 59.7 | 62.4 | **61.8** |
+
+- In every lot, there were 450 wrong pieces and 419 correct ones, 119 of them by agents.
+- **No bar and no minimum was changed.** Nobody has seen a verdict on any of these pieces.
+- **What speaks against it:** about 10 of the 450 wrong pieces are now endless loops instead of something else, and loops may be easier to catch. If the verifier always caught them and never the pieces they replace, the share that it catches would rise by about 2 points in 100.
+- **So the score is also published without the endless loops,** beside the main one. [`without_loops.py`](without_loops.py) counts it, with the same two tests, and refuses until the score is on GitHub. The claim stays the one over all pieces.
+- **Where the lot gives both by itself, nothing changes:** the same three pieces come out as without the kept places.
+- **The finished code,** with 1,000 other made-up values: 994 lots reach every minimum, and 6 have too few mistakes by the agents.
+- **If a minimum is still missed,** more tasks are written, as the plan says. Nothing is drawn again.
+
 ### What is in it
 
 | | Number |
