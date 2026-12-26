@@ -303,7 +303,7 @@ def test_a_very_vague_idea_gets_basic_questions_first_and_details_in_the_second_
     basics = {name: raw(f"What about {name}?") for name in BASICS}
     model = Model({"basics": {"basics": []}, "open": basics, "vague": found(raw("A detail?"))})
     batch = asyncio.run(ask_about(IDEA, model, "scripted"))
-    assert model.asked[:3] == ["basics", "open", "contradiction"]
+    assert model.asked[:3] == ["contradiction", "basics", "open"]
     assert not {"vague", "missing", "habit"} & set(model.asked)
     assert batch.questions[0].basic == "purpose"
     assert {one.basic for one in batch.questions} == set(BASICS)
@@ -447,12 +447,22 @@ def test_what_the_owner_already_wrote_is_not_asked() -> None:
 
 def test_the_same_decision_is_asked_once_and_the_page_says_so() -> None:
     batch = ask({
-        "vague": found(raw("Which shelf?", matters="comfort")),
+        "vague": found(raw("Which shelf?", matters="comfort", detail=True)),
         "missing": found(raw("On which shelf?")),
         "same": {"groups": [[1, 2, 7], [1], "nonsense"]},
     })  # fmt: skip
     assert [one.text for one in batch.questions] == ["On which shelf?"]
     assert "Which shelf? It is the same decision as question 1." in flat(page(batch))
+
+
+def test_a_question_that_the_owner_sees_already_is_never_folded_away() -> None:
+    batch = ask({
+        "vague": found(raw("Which shelf?", matters="comfort")),
+        "missing": found(raw("On which shelf?")),
+        "same": {"groups": [[1, 2]]},
+    })  # fmt: skip
+    assert [one.text for one in batch.questions] == ["Which shelf?"]
+    assert "On which shelf? It is the same decision as question 1." in flat(page(batch))
 
 
 @pytest.mark.parametrize(

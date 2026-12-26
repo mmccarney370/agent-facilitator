@@ -165,6 +165,9 @@ class Batch(Part):
     still_open: tuple[str, ...] = ()  # Has to be known, and no usable question was found for it.
     not_looked: tuple[str, ...] = ()  # The model gave no usable reply when asked for this.
     beyond: tuple[Beyond, ...] = ()  # What the owner wrote that the tool can't build yet.
+    # What we still have to look for. The questions so far can be answered already: they stay as
+    # they are, and more can only come after them.
+    more: tuple[Kind, ...] = ()
 
 
 # --- What code makes of the replies. ---
@@ -228,6 +231,7 @@ class _Found:
     after: _Found | None = None
     when: tuple[int, ...] = ()
     into: _Found | None = None  # The one that it was folded into.
+    shown: bool = False  # The owner may be answering it now, so nothing in it changes any more.
     instead: list[tuple[_Found, tuple[int, ...], int, str, int | None]] = field(
         default_factory=list
     )
@@ -250,10 +254,36 @@ class Looking:
     thrown_out: list[NotAsked] = field(default_factory=list)
     still_open: list[str] = field(default_factory=list)
     not_looked: list[str] = field(default_factory=list)
+    beyond: tuple[Beyond, ...] | None = None  # Of the owner's own words. None: not looked at yet.
 
     def carry_over(self, waiting: Sequence[Question]) -> None:
         """Contradictions that the batch before had no room for."""
         self.found += [_Found(one) for one in waiting]
+
+    def go_on(self, first: Batch) -> None:
+        """Goes on where a batch stopped that the owner already sees."""
+        rest = (*first.later, *first.waiting)
+        # What nobody has seen yet is checked once more, together with what is still found.
+        new: dict[str, object] = {"only_if": None, "instead": (), "promises": (), "beyond": ()}
+        by = {one.id: _Found(one, shown=True) for one in first.questions}
+        by |= {one.id: _Found(one.model_copy(update=new)) for one in rest}
+        for one in rest:
+            if one.only_if:
+                by[one.id].after, by[one.id].when = by[one.only_if.question], one.only_if.options
+            by[one.id].instead = [
+                (by[row.question], row.options, row.suggested, row.reason, row.simpler)
+                for row in one.instead
+            ]
+        self.found = list(by.values())
+        self.unfit = [(tuple(by[id] for id in one.questions), one.why) for one in first.unfit]
+        gone = _Found(_NOBODYS)  # Folded into a question that was then taken as answered.
+        self.folded = [(one.text, by.get(one.why, gone)) for one in first.folded]
+        self.answered, self.thrown_out = list(first.answered), list(first.thrown_out)
+        self.still_open, self.not_looked = list(first.still_open), list(first.not_looked)
+        self.beyond = first.beyond
+
+    def new(self) -> list[_Found]:
+        return [one for one in self.found if not one.shown]
 
     async def rows(self, template: str, form: dict[str, Any], **more: str) -> dict[str, list[Any]]:
         """Every list that was asked for, or NoAnswer."""
@@ -494,16 +524,18 @@ class Looking:
             some = [self.found[n] for n in sorted(set(group)) if 0 <= n < len(self.found)]
             some = [one for one in some if one.into is None]
             # A contradiction is never folded away: each one needs both of its sides seen.
-            others = [one for one in some if one.question.kind not in SETTLES]
+            others = [one for one in some if one.question.kind not in SETTLES and not one.shown]
             if len(some) < 2 or not others:
                 continue
-            best = min(some, key=_weight)
+            best = min(some, key=lambda one: (not one.shown, _weight(one)))
+            if best.shown and best.after:
+                continue  # It may never be asked, and what the owner sees can't be changed.
             for one in others:
                 if one is not best:
                     one.into = best
                     if (one.after, one.when) != (best.after, best.when):
                         best.after, best.when = None, ()  # One of them is needed in any case.
-                    if not one.question.detail:
+                    if not one.question.detail and not best.shown:
                         best.question = best.question.model_copy(update={"detail": False})
                     self.folded.append((one.question.text, best))
         self.found = [one for one in self.found if one.into is None]
@@ -511,7 +543,7 @@ class Looking:
     async def drop_answered(self) -> None:
         """Do not ask what the owner already said. The words have to be real, and new."""
         asked = [
-            one for one in self.found if one.question.kind not in SETTLES and not one.question.basic
+            one for one in self.new() if one.question.kind not in SETTLES and not one.question.basic
         ]
         if not asked:
             return
@@ -538,8 +570,7 @@ class Looking:
 
     async def fit(self) -> None:
         """Look at the suggestions as one set, mend what doesn't fit, and look once more."""
-        asked = [one for one in self.found if one.question.suggested is not None]
-        if not asked:
+        if not any(one.question.suggested is not None for one in self.new()):
             return
         form = w.rows("fit", **w.FIT_FORM)
         try:
@@ -567,7 +598,12 @@ class Looking:
     def better(self, rows: list[Any]) -> None:
         for row in rows:
             one = _pick(row.get("question"), self.found) if isinstance(row, dict) else None
-            if one and one.question.suggested and (new := _suggestion(row, one.question)):
+            if (
+                one
+                and not one.shown
+                and one.question.suggested
+                and (new := _suggestion(row, one.question))
+            ):
                 pick, reason, simpler = new
                 one.question = one.question.model_copy(
                     update={"suggested": pick, "reason": reason, "simpler": simpler}
@@ -577,7 +613,7 @@ class Looking:
         for row in rows:
             one = _pick(row.get("question"), self.found) if isinstance(row, dict) else None
             before = _pick(row.get("after"), self.found) if one else None
-            if not one or not before or one is before or not one.question.suggested:
+            if not one or not before or one is before or not one.question.suggested or one.shown:
                 continue
             answers = [n + 1 for n in _numbers(row.get("answers"))]
             when = tuple(sorted({n for n in answers if 1 <= n <= len(before.question.options)}))
@@ -590,7 +626,7 @@ class Looking:
         listed: list[tuple[_Found, int, str]] = []
         # The promises so far, by their place in the list: as a line of its own, and the test.
         tests: dict[int, tuple[str, str]] = {}
-        for one in self.found:
+        for one in self.new():
             asked = one.question
             if asked.suggested is None:
                 continue  # The options are the owner's own words.
@@ -636,9 +672,9 @@ class Looking:
     async def able(self) -> tuple[Beyond, ...]:
         """Mark each answer that the tool can't build yet. Returns the owner's own words of it."""
         answers = [
-            (one, n, text) for one in self.found for n, text in enumerate(one.question.options, 1)
+            (one, n, text) for one in self.new() for n, text in enumerate(one.question.options, 1)
         ]
-        own = [one for one in self.said if one.whose == "words"]
+        own = [one for one in self.said if one.whose == "words" and self.beyond is None]
         texts = [*(text for _, _, text in answers), *(one.words for one in own)]
         found, replied = await able.beyond(texts, self.ask, self.seed)
         if not replied:
@@ -649,21 +685,26 @@ class Looking:
                 one.question = one.question.model_copy(
                     update={"beyond": (*one.question.beyond, made)}
                 )
-        for one in self.found:
+        for one in self.new():
             asked = one.question
             # Nobody should have to guess what they can have. The suggestion stays the model's.
             if asked.basic == "place" and len(asked.beyond) == len(asked.options) < 4:
                 one.question = asked.model_copy(update={"options": (*asked.options, able.HERE)})
-        return tuple(
-            Beyond(what=one.source, needs=found[place])
-            for place, one in enumerate(own, len(answers))
-            if place in found
-        )
+        if self.beyond is None:
+            self.beyond = tuple(
+                Beyond(what=one.source, needs=found[place])
+                for place, one in enumerate(own, len(answers))
+                if place in found
+            )
+        return self.beyond
 
     async def batch(
-        self, model: str, room: int, number: int = 1, letter: str = "S", **more: Any
-    ) -> Batch:
-        """What the owner is asked now: at most `room` questions, the first one called `number`."""
+        self, model: str, room: int, number: int = 1, letter: str = "S",
+        more: tuple[Kind, ...] = (), **rest_of_it: Any,
+    ) -> Batch:  # fmt: skip
+        """What the owner is asked now: at most `room` questions, the first one called `number`.
+
+        `more` is what we still look for. Until then the details wait: they come last."""
         await self.fold()
         await self.drop_answered()
         await self.fit()
@@ -671,7 +712,9 @@ class Looking:
         beyond = await self.able()
         ordered = _in_order(self.found)
         # What only makes it less pleasant is no reason to ask a second time.
-        asked = [one for one in ordered if not _small_gap(one)][:room]
+        asked = [
+            one for one in ordered if not _small_gap(one) and not (more and one.question.detail)
+        ][:room]
         rest = [one for one in ordered if one not in asked]
         waiting = [one for one in rest if one.question.suggested is None or _settles(one)]
         later = [one for one in rest if one not in waiting]
@@ -698,7 +741,8 @@ class Looking:
             still_open=tuple(self.still_open),
             not_looked=tuple(dict.fromkeys(self.not_looked)),
             beyond=beyond,
-            **more,
+            more=more,
+            **rest_of_it,
         )
 
 
@@ -800,10 +844,13 @@ def _in_order(found: Sequence[_Found]) -> list[_Found]:
             if parent.question.detail:
                 parent.question = parent.question.model_copy(update={"detail": False})
                 todo.append(parent)
-    ordered = list[_Found]()
+    # What the owner sees already keeps its place. All of these change the plan.
+    ordered = [one for one in found if one.shown]
     # All that change the plan, then the details. No weighty one waits for a detail any more.
     for detail in (False, True):
-        waiting = sorted((one for one in found if one.question.detail is detail), key=_weight)
+        waiting = sorted(
+            (one for one in found if one.question.detail is detail and not one.shown), key=_weight
+        )
         while waiting:
             free = [one for one in waiting if one.after is None or one.after in ordered]
             # Suggestions may depend on each other in a circle. A real condition never does.
@@ -816,6 +863,8 @@ def _in_order(found: Sequence[_Found]) -> list[_Found]:
 
 
 def _named(one: _Found, ids: Mapping[int, str], ordered: list[_Found]) -> Question:
+    if one.shown:
+        return one.question
     place = ordered.index(one)
     return one.question.model_copy(
         update={
@@ -840,17 +889,45 @@ def _last(one: _Found, ids: Mapping[int, str]) -> str:
     return ids.get(id(one), "")  # Empty if that one was taken as answered.
 
 
-async def ask_about(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
-    """The first batch about an idea, and an account of all that was not asked."""
+# What is looked for once the first questions are there.
+DETAILS: tuple[Kind, ...] = ("vague", "missing", "habit")
+# Stands for a question that is no longer there.
+_NOBODYS = Question(
+    kind="missing", text="-", options=("-", "."), suggested=None, reason="-", matters="comfort"
+)
+
+
+async def ask_first(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
+    """The first questions about an idea, so that the owner need not wait for all of them.
+
+    Nothing is asked before the sentences were compared with each other: an answer to anything else
+    could be worth nothing if two of them can't both hold. `more` names what is still to be done.
+    """
     looking = Looking(ask, sentences(text), seed)
+    await looking.look("contradiction")
     if names := await looking.basics():
         await looking.ask_open(names)
     # Details of something whose purpose nobody knows yet would be our guess, not the owner's idea.
     vague = "purpose" in names or len(names) >= TOO_OPEN
-    await looking.look("contradiction")
-    details: tuple[Kind, ...] = ("vague", "missing", "habit")
-    if not vague:
-        for kind in details:
-            await looking.look(kind)
-    early = tuple(w.LOOK[kind][0] for kind in details) if vague else ()
-    return await looking.batch(model, FIRST, too_early=early)
+    if vague:
+        early = tuple(w.LOOK[kind][0] for kind in DETAILS)
+        return await looking.batch(model, FIRST, too_early=early)
+    left = list(DETAILS)
+    while left and all(one.question.detail for one in looking.found):
+        await looking.look(left.pop(0))
+    return await looking.batch(model, FIRST, more=tuple(left))
+
+
+async def ask_more(text: str, first: Batch, ask: Ask, seed: int = 0) -> Batch:
+    """The whole batch. It begins with the questions of `first`, exactly as they are."""
+    looking = Looking(ask, sentences(text), seed)
+    looking.go_on(first)
+    for kind in first.more:
+        await looking.look(kind)
+    return await looking.batch(first.model, FIRST)
+
+
+async def ask_about(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
+    """The first batch about an idea, and an account of all that was not asked."""
+    first = await ask_first(text, ask, model, seed)
+    return await ask_more(text, first, ask, seed) if first.more else first

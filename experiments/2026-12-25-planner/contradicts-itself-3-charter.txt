@@ -8,16 +8,16 @@ could see that it is met. If a line is not what you mean, change it before you s
 
 THE TOOL CAN'T BUILD ALL OF THIS YET
 
-  - It is about lines 2, 5, 6, 7, 8, 9. Today it only builds Python programs that run in the
+  - It is about lines 2, 5, 6, 7, 8. Today it only builds Python programs that run in the
     terminal of one computer, without the internet. You can sign, but nothing is built from
     this charter as long as they are in it.
 
-WHERE YOU ARE NEEDED. It has 9 lines, and all are below.
+WHERE YOU ARE NEEDED. It has 8 lines, and all are below.
 
   - Your words and choices: lines 1, 3, 4. Do they say what you meant?
-  - Can't be built yet: lines 2, 5 to 9. See above.
+  - Can't be built yet: lines 2, 5 to 8. See above.
 
-We looked at 36 of 36 pairs of lines together, for cases that nobody has decided.
+We looked at 28 of 28 pairs of lines together, for cases that nobody has decided.
 
 YOUR WORDS AND YOUR CHOICES
 
@@ -46,24 +46,22 @@ YOUR WORDS AND YOUR CHOICES
      You see it like this: On 3 March you wrote: I meet Bne. On 5 March you correct it. Then
        both stand there, the correction with 5 March.
 
-  4. You find an old entry by its day, or by a word that is in it.
-     From your answer to question 5: "By its day, and also by a word that is in it."
-     You see it like this: You search for lighthouse. It shows every entry with that word,
-       each with its day.
+  4. You find an old entry by its day.
+     From your answer to question 3: "Only by its day."
+     You see it like this: You choose 3 March. It shows the entry of 3 March.
 
   5. It keeps a locked copy in a place you choose, such as a USB stick.
-     From your answer to question 4: "No. It keeps a locked copy in a place you choose, such
+     From your answer to question 5: "No. It keeps a locked copy in a place you choose, such
        as a USB stick."
      THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: You choose a USB stick and write an entry. Then the stick has a
        copy with that entry in it.
 
-  6. On a new laptop, the copy opens with a key that you print once.
-     From your answer to question 6: "With a key that you print once and keep at home, away
-       from the stick."
+  6. On a new laptop, the copy opens with a password that is only for the copy.
+     From your answer to question 6: "With a password that is only for the copy."
      THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
-     You see it like this: You put the stick into another laptop and type the printed key.
-       All entries are there.
+     You see it like this: You put the stick into another laptop and type that password. All
+       entries are there.
 
 WHAT THESE ANSWERS PROMISE
 
@@ -75,18 +73,11 @@ WHAT THESE ANSWERS PROMISE
        files from another computer, without your login. The word is nowhere to be found.
 
   8. Whoever finds the copy can't read it.
-     From your answer to question 4: "No. It keeps a locked copy in a place you choose, such
+     From your answer to question 5: "No. It keeps a locked copy in a place you choose, such
        as a USB stick."
      THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
      You see it like this: Open the copy on another computer without the key or the
        password. No word of any entry can be read.
-
-  9. Without the printed key, nobody can open the copy, not even you.
-     From your answer to question 6: "With a key that you print once and keep at home, away
-       from the stick."
-     THE TOOL CAN'T BUILD THIS YET: it needs something to install besides Python.
-     You see it like this: Put the stick into another laptop and type a wrong key. The copy
-       shows nothing and offers no other way in.
 
 LEFT OPEN BY YOU
 

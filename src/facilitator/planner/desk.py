@@ -19,11 +19,11 @@ from __future__ import annotations
 
 import fcntl
 import os
-from collections.abc import Iterator
+from collections.abc import Coroutine, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import ValidationError
 
@@ -32,7 +32,7 @@ from facilitator.planner.charter import Charter, Ours, Own
 from facilitator.planner.gaps import Seen
 from facilitator.planner.idea import Part, plain, shown
 from facilitator.planner.lines import Line
-from facilitator.planner.questions import Batch, Question, ask_about
+from facilitator.planner.questions import Batch, Question, ask_first, ask_more
 from facilitator.planner.second import go_over
 from facilitator.planner.steps import Steps
 from facilitator.planner.talk import Said, Talk, understood
@@ -40,8 +40,9 @@ from facilitator.verify.reviewer import Ask
 
 Stage = Literal["questions", "charter", "steps", "can't be built", "done"]
 Work = Literal[
-    "", "reading your idea", "going over your answers", "writing the charter", "making the steps"
-]
+    "", "reading your idea", "looking for more questions", "going over your answers",
+    "writing the charter", "making the steps",
+]  # fmt: skip
 
 
 class Refused(Exception):
@@ -160,6 +161,8 @@ class Desk:
             return "reading your idea"
         if self.question:
             return ""
+        if now.batches[0].more:
+            return "looking for more questions"
         if len(now.batches) == 1:
             return "going over your answers"
         if now.now is None or (now.choices and not self.undecided()):
@@ -214,8 +217,10 @@ class Desk:
             seen.once |= {pair} if one.once else set()
         match self.work:
             case "reading your idea":
-                first = await ask_about(now.idea, self.ask, now.model)
+                first = await ask_first(now.idea, self.ask, now.model)
                 self._keep(batches=(first,))
+            case "looking for more questions":
+                return self.take(await ask_more(now.idea, now.batches[0], self.ask))
             case "going over your answers":
                 second = await go_over(self.talk, self.ask, seen=seen)
                 self._keep(batches=(*now.batches, second), pairs=_pairs(seen))
@@ -226,6 +231,21 @@ class Desk:
                 self._keep(steps=made.model_copy(update={"signed": now.earlier}))
             case "":
                 return []
+        return self._settle()
+
+    def more(self) -> Coroutine[Any, Any, Batch] | None:
+        """The rest of the first questions, if we still look for some. It can be worked out while
+        the owner answers: it changes nothing here. Hand what comes of it to `take`."""
+        first = self.draft.batches[0] if self.draft.batches else None
+        return ask_more(self.draft.idea, first, self.ask) if first and first.more else None
+
+    def take(self, whole: Batch) -> list[str]:
+        """The first questions with the ones that were added. No answer is lost by it."""
+        first, *others = self.draft.batches
+        seen = len(first.questions)
+        if not first.more or whole.more or whole.questions[:seen] != first.questions:
+            raise ValueError("these questions don't go on from the ones that the owner has seen")
+        self._keep(batches=(whole, *others))
         return self._settle()
 
     async def _write(self, seen: Seen) -> None:

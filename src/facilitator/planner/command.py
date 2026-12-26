@@ -11,16 +11,22 @@ import asyncio
 import hashlib
 import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Coroutine, Sequence
+from concurrent.futures import Future
+from contextlib import suppress
 from pathlib import Path
+from threading import Thread
+from typing import Any
 
 from facilitator.planner import answers, charter, desk, steps
 from facilitator.planner.desk import Desk, Draft, Refused
 from facilitator.planner.idea import plain, shown
-from facilitator.planner.questions import SCRIPTED, Question
+from facilitator.planner.questions import SCRIPTED, Batch, Question
 from facilitator.planner.scripted import Scripted
 from facilitator.verify.reviewer import Ask
 
+# If the rest of the questions is there within this many seconds, it is shown at once.
+SOON = 0.5
 SIGN = "sign"
 PROMPT = "Type one of these. Enter does nothing: "
 CHARTER = f"""What now?
@@ -56,7 +62,7 @@ def run(script: Path, folder: Path, ask_owner: Callable[[str], str], again: bool
             new = Draft(idea=idea, model=SCRIPTED, source=source)
             at = Desk.opened(path, ask, new, again=again)
             try:
-                asyncio.run(Terminal(at, ask_owner).all())
+                Terminal(at, ask_owner).all()
             except (KeyboardInterrupt, EOFError):
                 print()
     except Refused as error:
@@ -74,13 +80,31 @@ def run(script: Path, folder: Path, ask_owner: Callable[[str], str], again: bool
     return 0
 
 
+class Aside:
+    """What the model works out while the owner types. It runs in a thread of its own, touches
+    nothing of the draft, and ends with the program."""
+
+    def __init__(self, work: Coroutine[Any, Any, Batch]) -> None:
+        self.found: Future[Batch] = Future()
+        Thread(target=self._run, args=(work,), daemon=True).start()
+        with suppress(TimeoutError):
+            self.found.exception(SOON)
+
+    def _run(self, work: Coroutine[Any, Any, Batch]) -> None:
+        try:
+            self.found.set_result(asyncio.run(work))
+        except BaseException as error:  # Whatever it is: else the owner would wait for ever.
+            self.found.set_exception(error)
+
+
 class Terminal:
     """Shows an idea in a terminal, and hands on what the owner types."""
 
     def __init__(self, at: Desk, ask_owner: Callable[[str], str]) -> None:
         self.at, self.ask_owner = at, ask_owner
+        self.aside: Aside | None = None
 
-    async def all(self) -> None:
+    def all(self) -> None:
         at = self.at
         if at.resumed:
             print(
@@ -90,8 +114,14 @@ class Terminal:
             if at.question:
                 self.batch()
         while at.stage != "done":
-            if what := at.work:
-                tell = await at.go_on()
+            if self.aside is None and (more := at.more()):
+                self.aside = Aside(more)
+            waits = at.work == "looking for more questions"
+            if self.aside and (waits or self.aside.found.done()):
+                self.the_rest(self.aside)
+                self.aside = None
+            elif what := at.work:
+                tell = asyncio.run(at.go_on())
                 if what in ("reading your idea", "going over your answers"):
                     self.batch()
                 self.tell(tell)
@@ -106,6 +136,15 @@ class Terminal:
             else:
                 print("\nYou signed it. The tool can't build all of it yet, so there are no steps.")
                 return
+
+    def the_rest(self, aside: Aside) -> None:
+        """The questions that were found while the owner answered the first ones."""
+        if not aside.found.done():
+            print("That was the last one so far. We are still looking for more. One moment.\n")
+        whole, seen = aside.found.result(), len(self.at.draft.batches[0].questions)
+        tell = self.at.take(whole)
+        print("=" * answers.WIDTH + "\n" + answers.rest(whole, seen) + "=" * answers.WIDTH + "\n")
+        self.tell(tell)
 
     def tell(self, lines: Sequence[str]) -> None:
         for line in lines:

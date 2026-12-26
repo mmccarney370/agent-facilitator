@@ -59,6 +59,17 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
 
 3. Not said yet
 
+   How do you want to find an old entry again?
+
+     a) Only by its day.
+     b) By its day, and also by a word that is in it.
+     c) You read from the newest entry backwards.
+
+   We suggest b. After a year there are hundreds of entries, and you may remember what you
+   wrote about, but not the day.
+
+4. Not said yet
+
    You wrote (3): "I don't want a password, because I always forget them."
 
    (Only if you answer b to question 1.)
@@ -73,7 +84,7 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
      besides Python. No word here says so, and it can be wrong. Judge for yourself.
      What it can build now is a.
 
-4. Not said yet
+5. Not said yet
 
    You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
                   the laptop."
@@ -93,17 +104,6 @@ leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
    ! Promised by a, so we test it: Whoever finds the copy can't read it. The test: Open the
      copy on another computer without the key or the password. No word of any entry can be
      read.
-
-5. Not said yet
-
-   How do you want to find an old entry again?
-
-     a) Only by its day.
-     b) By its day, and also by a word that is in it.
-     c) You read from the newest entry backwards.
-
-   We suggest b. After a year there are hundreds of entries, and you may remember what you
-   wrote about, but not the day.
 
 WHAT WE DID NOT ASK
 

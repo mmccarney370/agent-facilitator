@@ -9,7 +9,7 @@ We went over all your answers together. This is what they bring up.
 
    You answered (question 1): "Some of both. It opens while you are logged in to the laptop,
                               and stays locked for a thief who can't log in."
-   You answered (question 4): "No. It keeps a locked copy in a place you choose, such as a
+   You answered (question 5): "No. It keeps a locked copy in a place you choose, such as a
                               USB stick."
 
    After a theft you have a new laptop, and the old login is gone. How should the copy open

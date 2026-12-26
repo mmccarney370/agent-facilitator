@@ -25,7 +25,7 @@ TYPED = {
         "any", "a", "later", LEAVE, "a", "b",
     ],
     "very-vague": ["b", "any", "any", "any", "any", "any", LEAVE],
-    "contradicts-itself": ["a", "c", "a", "b", "a"],
+    "contradicts-itself": ["a", "c", "a", "a", "b"],
 }  # fmt: skip
 
 

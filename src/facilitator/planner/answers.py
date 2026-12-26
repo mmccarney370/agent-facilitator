@@ -13,7 +13,7 @@ from typing import NamedTuple
 
 from facilitator.planner import able
 from facilitator.planner.idea import Statement, left_out, sides
-from facilitator.planner.questions import HEADING, SCRIPTED, Batch, Question
+from facilitator.planner.questions import FIRST, HEADING, SCRIPTED, Batch, Question
 from facilitator.planner.talk import (
     LEAVE,
     LETTERS,
@@ -161,12 +161,44 @@ def shown_question(
     return [*lines, ""]
 
 
+def _looked_for(kinds: Sequence[str]) -> str:
+    return "; ".join(LOOK[kind][0] for kind in kinds)
+
+
+def rest(batch: Batch, seen: int) -> str:
+    """What was added to a batch whose first questions the owner has seen already."""
+    new = batch.questions[seen:]
+    many = f"{len(new)} MORE QUESTION{'S' * (len(new) != 1)}" if new else "NO MORE QUESTIONS"
+    lines = [f"WE HAVE LOOKED AT THE REST: {many}", ""]
+    lines += _by_weight(new, batch)
+    lines += ["WHAT WE DID NOT ASK", "", *(_not_asked(batch) or ["  - Nothing."])]
+    return "\n".join(line.rstrip() for line in lines) + "\n"
+
+
+def _by_weight(some: Sequence[Question], batch: Batch) -> list[str]:
+    lines: list[str] = []
+    weighty = [one for one in some if not one.detail]
+    details = [one for one in some if one.detail]
+    if details:
+        lines += [f"--- {len(weighty)} that change{'s' * (len(weighty) == 1)} the plan ---", ""]
+    for question in weighty:
+        lines += shown_question(question, batch.said)
+    if details:
+        lines += [f"--- {len(details)} detail{'s' * (len(details) != 1)} ---", ""]
+        lines += lines_of(
+            f'Each changes one small part. You can type "{LEAVE}". They then stand in the charter '
+            "as our suggestions, and you still sign them."
+        )
+        lines.append("")
+    for question in details:
+        lines += shown_question(question, batch.said)
+    return lines
+
+
 def page(batch: Batch) -> str:
     """The whole batch as the owner reads it, before answering anything."""
     lines = banner(batch.model, "the page")
     idea = [one for one in batch.said if not one.asked]
-    weighty = [one for one in batch.questions if not one.detail]
-    details = [one for one in batch.questions if one.detail]
     many = len(batch.questions)
     if batch.second:
         lines += [f"A SECOND AND LAST BATCH: {many} QUESTION{'S' * (many != 1)}", ""]
@@ -191,12 +223,15 @@ def page(batch: Batch) -> str:
                 lines += lines_of(doubt, "      ! ")
         lines.append("")
         if many:
-            lines += [f"{many} QUESTION{'S' * (many != 1)}", ""]
+            so_far = " SO FAR" if batch.more else ""
+            lines += [f"{many} QUESTION{'S' * (many != 1)}{so_far}", ""]
             lines += lines_of(
                 'For each one, type a letter or your own words. Type "any" if you don\'t mind, or '
                 '"later" to leave it open. Pressing Enter is no answer, and nothing is taken as a '
                 "yes."
             )
+        elif batch.more:
+            lines += lines_of("No question so far.")
         else:
             lines += lines_of("We have no question. That does not prove that nothing is open.")
         lines.append("")
@@ -206,19 +241,14 @@ def page(batch: Batch) -> str:
             "Once you have answered, we ask about the details in a second batch."
         )
         lines.append("")
-    if details:
-        lines += [f"--- {len(weighty)} that change{'s' * (len(weighty) == 1)} the plan ---", ""]
-    for question in weighty:
-        lines += shown_question(question, batch.said)
-    if details:
-        lines += [f"--- {len(details)} detail{'s' * (len(details) != 1)} ---", ""]
+    lines += _by_weight(batch.questions, batch)
+    if batch.more:
+        lines += ["WE ARE STILL LOOKING", ""]
         lines += lines_of(
-            f'Each changes one small part. You can type "{LEAVE}". They then stand in the charter '
-            "as our suggestions, and you still sign them."
+            f"You can answer these now. Meanwhile we look for: {_looked_for(batch.more)}. More "
+            f"questions may follow, at most {FIRST} in all. The ones above stay as they are."
         )
-        lines.append("")
-    for question in details:
-        lines += shown_question(question, batch.said)
+        return "\n".join(line.rstrip() for line in lines) + "\n"
     lines += ["WHAT WE DID NOT ASK", ""]
     lines += _not_asked(batch) or ["  - Nothing."]
     return "\n".join(line.rstrip() for line in lines) + "\n"

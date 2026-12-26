@@ -1,7 +1,8 @@
-shared-costs: 70 questions to the model, 93 before
+shared-costs: 73 questions to the model, 93 before
    30 each: pairs
-    4 each: able
-    3 each: charter, charter again, fit, promises, rounding, said
+    5 each: able
+    4 each: fit, promises
+    3 each: charter, charter again, rounding, said
     2 each: cases, clash, same
     1 each: added, always, basics, contradiction, habit, limits, mend missing, missing, open, opened, steps, vague
 
@@ -17,8 +18,9 @@ very-vague: 36 questions to the model, 39 before
     3 each: able
     2 each: charter, clash, fit, fit again, promises, rounding, same
     1 each: added, always, basics, contradiction, habit, limits, missing, open, opened, said, vague
-contradicts-itself: 34 questions to the model, 35 before
-    8 each: pairs
-    3 each: able
-    2 each: charter, clash, fit, promises, rounding
-    1 each: added, always, basics, contradiction, habit, limits, mend clash, missing, open, opened, said, same, vague
+contradicts-itself: 37 questions to the model, 35 before
+    7 each: pairs
+    4 each: able
+    3 each: fit, promises
+    2 each: charter, clash, rounding, same
+    1 each: added, always, basics, contradiction, habit, limits, mend clash, missing, open, opened, said, vague
