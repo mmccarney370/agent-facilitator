@@ -1,0 +1,172 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a small program for when a group of friends goes away together.
+   2  We write down who paid for what, and at the end it tells us who has to pay whom.
+   3  Usually everybody shares a cost equally, but sometimes somebody is left out, like the
+      one who doesn't drink when we buy wine.
+   4  Now and then we get an amount wrong and have to correct it or delete the whole thing.
+   5  If somebody joins later, they shouldn't pay for what came before.
+   6  On some trips we pay in two currencies, and we agree on one rate for the whole trip.
+   7  There should be as few payments as possible at the end.
+   8  I want to use it in the terminal on my laptop, and I don't want to install anything
+      except Python.
+      ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs something to install
+        besides Python. No word here says so, and it can be wrong. Judge for yourself.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 3 that change the plan ---
+
+1. Not said yet
+
+   Should the program remember your previous trips and people, or should it start fresh
+   every time you open it?
+
+     a) Remember previous trips so I can look back at what we spent last time.
+     b) Start fresh every time, I will just start a new trip from scratch.
+
+   We suggest b. Starting fresh ensures that data from one trip doesn't accidentally mix
+   with another, making the logic simpler and more reliable for a small tool.
+   ! Promised by a, so we test it: The program will store and retrieve data from previous
+     trips. The test: Given a completed trip with an expense of 100, when I open a new
+     session and ask for the previous trip's total, then the program displays 100.
+   ! Promised by b, so we test it: Data from different trips will never be mixed or
+     cross-contaminated. The test: Given Trip A has a value of 50 and Trip B has a value of
+     100, when I view Trip A, then the value displayed is 50 and never 100.
+
+2. This can mean more than one thing
+
+   You wrote (8): "I want to use it in the terminal on my laptop, and I don't want to
+                  install anything except Python."
+
+   When using the program in the terminal, would you prefer to answer a series of questions
+   one by one, or provide all the information in a single command?
+
+     a) Provide all at once. Example: You type a single command: 'python trip.py --payer
+        Alice --amount 50'.
+     b) Answer questions one by one. Example: The program asks: 'Who paid?', then 'How
+        much?'.
+
+   We suggest b. An interactive experience where the program asks questions is much more
+   user-friendly for a non-programmer than having to type out a long command with many
+   parts.
+
+3. This can mean more than one thing
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   When someone joins the trip late, should the program automatically exclude them from all
+   previous costs based on a joining time, or should you manually select who participated in
+   each expense?
+
+     a) Automatic exclusion. Example: John joins at 6 PM and is automatically excluded from
+        all costs before that time.
+     b) Manual selection. Example: For each expense, you specify which friends were
+        included.
+
+   We suggest a. Automatic exclusion based on a join time is very convenient, but manual
+   selection allows for more precise control if people join and leave at irregular times.
+
+--- 5 details ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+4. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   When the program calculates how much people owe each other, should it round the final
+   amounts to the nearest cent?
+
+     a) Yes, round to the nearest cent. Example: Alice owes Bob 10.01.
+     b) No, keep the exact amount. Example: Alice owes Bob 10.016666666666667.
+
+   We suggest a. Real-world payments cannot be made in fractions of a cent, so rounding is
+   necessary for the final 'who pays whom' results to be practical.
+   ! Promised by a, so we test it: Rounding is necessary for the results to be practical.
+     The test: Given a result of 10.01666, if the program shows 10.01, then it is practical;
+     if it shows 10.01666, it is not practical for a bank transfer.
+
+5. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   When you record an expense, can more than one person pay for the same item?
+
+     a) Only one person pays per item. Example: Alice paid 100.
+     b) Multiple people can pay for one item. Example: Alice and Bob paid 50 each.
+
+   We suggest b. This allows for situations where a group pays for an item together at the
+   register, which prevents having to create multiple fake expenses to represent a single
+   purchase.
+
+6. Usually done one way. Is it your way?
+
+   You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
+                  out, like the one who doesn't drink when we buy wine."
+
+   When you enter an expense, how should the program decide who shares the cost?
+
+     a) Selected friends. Example: A 50 dinner is split only between Alice and Bob,
+        excluding Charlie.
+     b) Everyone. Example: A 50 dinner is split between Alice and Bob.
+
+   We suggest a. This allows the program to correctly exclude people who did not participate
+   in a specific cost, like not drinking wine.
+
+7. This can mean more than one thing
+
+   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
+                  whole trip."
+
+   When using two currencies, should the program calculate everything in one main currency
+   for the final result, or should it keep both currencies separate?
+
+     a) Both currencies. Example: A owes B 45 EUR and 50 USD.
+     b) One main currency. Example: A owes B 50 USD (calculated from both currencies).
+
+   We suggest b. Using a single base currency for all calculations makes it much easier to
+   determine the final amount someone needs to pay, which aligns with your request for the
+   fewest payments.
+
+8. Usually done one way. Is it your way?
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   How should the program show the final list of who owes what?
+
+     a) Every debt. Example: Alice owes Bob 10, Bob owes Charlie 5.
+     b) Total summary. Example: Alice owes 10, Bob owes 5.
+
+   We suggest b. A summary makes it easier to see the final total each person needs to pay
+   or receive at a glance.
+
+WHAT WE DID NOT ASK
+
+  - The model found no sentences that contradict each other. It can miss them, so please
+    look for yourself.
+  - When recording an expense, do you want to include a description (like 'Dinner' or
+    'Wine') so you can find it again to correct or delete it? You already said: "On some
+    trips we pay in two currencies, and we agree on one rate for the whole trip."
+  - How should the program handle the names of the friends on the trip? You already said:
+    "There should be as few payments as possible at the end."
+  - Should the program keep a record of the time each person joins the trip? It is the same
+    decision as question 3.
+  - Should the program let you enter the exchange rate for the trip once at the start? It is
+    the same decision as question 7.
+  - No room for: How should the program handle mistakes in the expenses you have already
+    entered? We would take: Edit or delete. Example: You change the price of a past dinner
+    from 50 to 40. You will see it again in the charter, marked as our suggestion.
+  - No room for: How should the program settle the final debts between friends? We would
+    take: Fewest payments. Example: Alice pays Charlie 10. You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: Should the program keep a record of the final summary to a file on your
+    laptop? We would take: Yes. Example: The program saves a file with the final results.
+    You will see it again in the charter, marked as our suggestion.

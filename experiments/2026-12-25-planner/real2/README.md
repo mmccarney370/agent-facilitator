@@ -160,6 +160,15 @@ The time of C's first run is left out, as written above: 134 and 633 seconds. Tw
 8. Is what came back kept, or does the entry disappear?
 9. **No false alarm:** it claims no contradiction
 
+## A fault that the real try showed
+
+**Written on 26 December 2026 at about 19:00, after the real try and before the new numbers were tried.** One call looks for questions that the idea already answers. Those are not asked. **In the real try and in the 18 trials about the plants and the chores, it took 15 questions off the page, and in 10 of them the question and the sentence only have the same number.** "What if you enter fewer than ten words?" was question 5, and sentence 5 is "she often forgets the accents". Both lists in that call begin with 1.
+
+- **The change:** the questions go on counting where the sentences stop, so no number is there twice. Not a word of the call is new.
+- **How it is tried:** [`once_more.py`](once_more.py) asks Gemma this one call again, for the same 22 pages, with the same seeds and the new numbers. That takes about a minute of the card.
+- **We use it** if fewer questions are taken off the page for a reason that makes no sense. We judge that ourselves, sentence by sentence, and list them all.
+- It is one change, tried once. The pages of the real try stay as they came.
+
 ## Prediction
 
 - The first question comes within 5 minutes for all four ideas, and all questions within 12.

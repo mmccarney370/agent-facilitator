@@ -1,0 +1,306 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want a diary that runs on my laptop.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "Nobody else should ever be able to read it, not even somebody who steals the laptop.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "I don't want a password, because I always forget them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "What I have written must never be changed afterwards.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "I make a lot of typing mistakes, so I want to be able to fix old entries.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "How can we make sure nobody else can read your diary if you do not want a password?",
+   "options": [
+    "Let someone who steals the laptop read the diary. (Example: Anyone who takes your laptop can read it.)",
+    "Use the laptop's own way to read the diary. (Example: Use your laptop's password to open the diary.)"
+   ],
+   "suggested": 2,
+   "reason": "Using the laptop's own way to let you in keeps the diary secret from others without requiring you to remember a new password for the diary itself.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "Nobody else should ever be able to read it, not even somebody who steals the laptop.",
+     "without": ""
+    },
+    {
+     "source": "3",
+     "words": "I don't want a password, because I always forget them.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "Should you be able to fix your entries after you have written them?",
+   "options": [
+    "No, what you have written must never be changed. (Example: Even if you make a mistake, you cannot change it.)",
+    "Yes, you should be able to fix entries. (Example: You can fix a typing mistake in an old entry.)",
+    "Yes, but the program should keep a record of the original. (Example: If you fix a typo, the original version is still saved in a history.)"
+   ],
+   "suggested": 3,
+   "reason": "This allows you to correct errors while preserving the original text to satisfy the requirement that entries are never actually changed.",
+   "simpler": 1,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "What I have written must never be changed afterwards.",
+     "without": ""
+    },
+    {
+     "source": "5",
+     "words": "I make a lot of typing mistakes, so I want to be able to fix old entries.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Who is going to be using this diary?",
+   "options": [
+    "I and my family will use it.",
+    "Only I will use it."
+   ],
+   "suggested": 2,
+   "reason": "This confirms that the software only needs to support a single user profile and personal access.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [],
+   "basic": "people",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "What do you want to see when you open the diary?",
+   "options": [
+    "Only the entry I am currently looking at.",
+    "A calendar view of my entries.",
+    "A list of all my entries."
+   ],
+   "suggested": 3,
+   "reason": "This determines how the information is displayed to you when you launch the program.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "output",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "vague",
+   "text": "When you say diary, do you want to be able to add photos?",
+   "options": [
+    "Yes, text and photos. (Example: Your words and pictures.)",
+    "No, only text. (Example: Only the words you write.)"
+   ],
+   "suggested": 2,
+   "reason": "A diary could be a simple text log or a multimedia journal. Clarifying this ensures the correct features are built for the user's needs.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "Should the diary automatically save your text while you are typing?",
+   "options": [
+    "Yes, it should save every few seconds.",
+    "No, I will click a save button when I am finished."
+   ],
+   "suggested": 1,
+   "reason": "This prevents you from losing your writing if the laptop battery dies or the program closes unexpectedly.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "This prevents you from losing your writing if the laptop battery dies or the program closes unexpectedly.",
+     "line": "The program will prevent the loss of writing if the battery dies or the program closes.",
+     "test": "If the laptop battery dies or the program closes unexpectedly, then the last written words are still visible in the diary upon reopening."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "missing",
+   "text": "Do you need to be able to have two diary windows open at the same time?",
+   "options": [
+    "No, only one window at a time.",
+    "Yes, I want to see two different entries side-by-side."
+   ],
+   "suggested": 2,
+   "reason": "This allows you to compare your notes or see different days at the same time.",
+   "simpler": 1,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "window"
+    },
+    {
+     "what": "2",
+     "needs": "window"
+    }
+   ]
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "If you write a very long entry, how should it be displayed?",
+   "options": [
+    "Multiple pages that you click through.",
+    "One long page that you can scroll through."
+   ],
+   "suggested": 2,
+   "reason": "Scrolling is often more convenient than clicking through pages when reading long entries.",
+   "simpler": 1,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "later": [],
+ "waiting": [],
+ "unfit": [
+  {
+   "questions": [
+    "Q2",
+    "Q4",
+    "Q5"
+   ],
+   "why": "Keeping a record of every version of every entry makes a list of all entries impossible to display clearly as a simple list."
+  }
+ ],
+ "answered": [
+  {
+   "text": "Is there a maximum amount of text you want to be able to write in one entry?",
+   "why": "\"What I have written must never be changed afterwards.\""
+  }
+ ],
+ "folded": [
+  {
+   "text": "When you say old entries, do you mean entries from a different day or entries you have already written?",
+   "why": "Q2"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

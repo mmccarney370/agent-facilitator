@@ -1,0 +1,74 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a diary that runs on my laptop.
+   2  Nobody else should ever be able to read it, not even somebody who steals the laptop.
+   3  I don't want a password, because I always forget them.
+   4  What I have written must never be changed afterwards.
+   5  I make a lot of typing mistakes, so I want to be able to fix old entries.
+
+4 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   How can we make sure nobody else can read your diary if you do not want a password?
+
+     a) Let someone who steals the laptop read the diary. (Example: Anyone who takes your
+        laptop can read it.)
+     b) Use the laptop's own way to read the diary. (Example: Use your laptop's password to
+        open the diary.)
+
+   We suggest b. Using the laptop's own way to let you in keeps the diary secret from others
+   without requiring you to remember a new password for the diary itself.
+
+2. You wrote two things that can't both hold
+
+   You wrote (4): "What I have written must never be changed afterwards."
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+                  entries."
+
+   Should you be able to fix your entries after you have written them?
+
+     a) No, what you have written must never be changed. (Example: Even if you make a
+        mistake, you cannot change it.)
+     b) Yes, you should be able to fix entries. (Example: You can fix a typing mistake in an
+        old entry.)
+     c) Yes, but the program should keep a record of the original. (Example: If you fix a
+        typo, the original version is still saved in a history.)
+
+   We suggest c. This allows you to correct errors while preserving the original text to
+   satisfy the requirement that entries are never actually changed. This is much more work
+   to build. The simpler way is a.
+
+3. Not said yet
+
+   Who is going to be using this diary?
+
+     a) I and my family will use it.
+     b) Only I will use it.
+
+   We suggest b. This confirms that the software only needs to support a single user profile
+   and personal access.
+
+4. Not said yet
+
+   What do you want to see when you open the diary?
+
+     a) Only the entry I am currently looking at.
+     b) A calendar view of my entries.
+     c) A list of all my entries.
+
+   We suggest c. This determines how the information is displayed to you when you launch the
+   program.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

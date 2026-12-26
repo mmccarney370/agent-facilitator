@@ -1,0 +1,441 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "my daughter learns french at school and i want to quiz her on the words",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "i type in the words from her book, french and english",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "every evening it asks her ten of them",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "words she got wrong should come more often",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "she often forgets the accents, thats fine with me",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "she should be able to do it alone",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "please dont keep anything about her on the computer",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "at the end of the month i want to see if she got better",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "How can the program show her progress at the end of the month if nothing is kept on the computer?",
+   "options": [
+    "Do not keep any record; you will have to watch her and judge her progress yourself.",
+    "Keep a record on the computer of her results (e.g. a list of scores each day)."
+   ],
+   "suggested": 1,
+   "reason": "To respect the strict privacy requirement of keeping no data on the computer, you must manually track her progress by observing her performance during the sessions.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    },
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "To respect the strict privacy requirement of keeping no data on the computer, you must manually track her progress by observing her performance during the sessions.",
+     "line": "No data regarding her progress will be stored on the computer's disk.",
+     "test": "Given access to the computer's file system, when the session ends, then no new files or database entries containing her scores are created."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "How can the program show words she got wrong more often if nothing is kept on the computer?",
+   "options": [
+    "Keep a record on the computer of words she got wrong (e.g. a list of words).",
+    "The words will appear in a different order each time instead of being repeated more often based on mistakes."
+   ],
+   "suggested": 2,
+   "reason": "To comply with the privacy requirement, the program can randomize word order instead of tracking specific mistakes on the disk.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "words she got wrong should come more often",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "To comply with the privacy requirement, the program can randomize word order instead of tracking specific mistakes on the disk.",
+     "line": "The program does not save specific mistakes to the local disk.",
+     "test": "Given access to the computer's file system, when the program runs, then no files containing a list of missed words are created."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Where would you like to use the program?",
+   "options": [
+    "In a window on your computer (e.g. a simple app or window)",
+    "In a web browser (e.g. Chrome or Safari)",
+    "In the terminal of one computer, without the internet."
+   ],
+   "suggested": 2,
+   "reason": "Running in a browser is very accessible for a child to use independently and makes it easy to display progress and input words.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Running in a browser is very accessible for a child to use independently and makes it easy to display progress and input words.",
+     "line": "The program will be accessible for a child to use independently.",
+     "test": "Given a child of the specified age, when they are given the device, then they can complete a session without asking an adult for help."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "window"
+    },
+    {
+     "what": "2",
+     "needs": "browser"
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "kind": "vague",
+   "text": "How should you enter the words into the program?",
+   "options": [
+    "By putting in a group of words all at once. (e.g. Put in \"Chat, Cat; Chien, Dog\")",
+    "By typing each word one by one. (e.g. Type \"Chat\", then \"Cat\")"
+   ],
+   "suggested": 1,
+   "reason": "Putting in a group of words is faster for you to set up, while typing one by one is easier to use if you prefer to add words as she learns them.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "vague",
+   "text": "How should the program start the quiz every evening?",
+   "options": [
+    "The program waits for her to open it and start the quiz. (e.g. She opens it when she is ready)",
+    "The program opens and starts the quiz on its own. (e.g. It opens itself every evening)"
+   ],
+   "suggested": 1,
+   "reason": "Waiting for her to open it is better as computers can sometimes stop programs from starting on their own.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Waiting for her to open it is better as computers can sometimes stop programs from starting on their own.",
+     "line": "Waiting for the user to open the program avoids issues where computers stop programs from starting on their own.",
+     "test": "If a computer blocks the auto-start, the program still runs when manually opened."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "window"
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "kind": "vague",
+   "text": "How should the quiz work for the words?",
+   "options": [
+    "Both directions. (e.g. \"Chat\" -> \"Cat\" and \"Cat\" -> \"Chat\")",
+    "Only from French to English. (e.g. \"Chat\" -> \"Cat\")",
+    "Only from English to French. (e.g. \"Cat\" -> \"Chat\")"
+   ],
+   "suggested": 1,
+   "reason": "Testing both directions ensures she learns to recognize the word and produce it in both languages.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "missing",
+   "text": "What should happen if you type a French word but forget to type the English translation for it?",
+   "options": [
+    "The program should show an error message asking you to complete the entry.",
+    "The program should skip that word and move to the next one (e.g. \"Chat, \" is ignored)."
+   ],
+   "suggested": 1,
+   "reason": "This ensures every word pair is complete so she can actually be quizzed on both terms.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "habit",
+   "text": "How should the program handle accents on the French words?",
+   "options": [
+    "Treat words with and without accents as the same (e.g., \"café\" and \"cafe\" are the same)",
+    "Treat words with and without accents as different (e.g., \"café\" and \"cafe\" are different)"
+   ],
+   "suggested": 1,
+   "reason": "The user stated that the daughter often forgets accents and that this is acceptable for the quiz.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "5",
+     "words": "she often forgets the accents, thats fine with me",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "What should happen if she opens the program before you have typed any French and English words into it?",
+   "options": [
+    "Show a blank screen.",
+    "Show a message saying no words are entered yet (e.g. \"Please add words first\")."
+   ],
+   "suggested": 2,
+   "reason": "Providing a message helps the user understand why the quiz isn't starting, rather than showing an empty screen.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "she should be able to do it alone",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "habit",
+   "text": "What should happen if you type in more than ten words for her evening quiz?",
+   "options": [
+    "The quiz will show all of the words you type in (e.g. if you type in 15 words, she sees 15)",
+    "The quiz will only show ten words (e.g. if you type in 20 words, she sees 10)"
+   ],
+   "suggested": 2,
+   "reason": "This ensures the program follows the request to only ask ten words each evening, even if the total group of words provided for her to learn is larger.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "habit",
+   "text": "Should the program include a \"Show Answer\" button to help her if she gets stuck?",
+   "options": [
+    "Yes, include a button to show the correct answer.",
+    "No, do not include any hints or \"Show Answer\" buttons."
+   ],
+   "suggested": 1,
+   "reason": "Because the daughter must be able to do it alone, a way to see the correct answer when she is stuck is necessary.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "she should be able to do it alone",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [
+  {
+   "questions": [
+    "Q1",
+    "Q2",
+    "S1",
+    "S2"
+   ],
+   "why": "The user wants to see progress at the end of the month, but the suggested answers for 1 and 2 prohibit keeping any data on the computer."
+  }
+ ],
+ "answered": [
+  {
+   "text": "How should she answer the questions?",
+   "why": "\"she should be able to do it alone\""
+  },
+  {
+   "text": "What should happen if you enter fewer than ten words for her to learn?",
+   "why": "\"she often forgets the accents, thats fine with me\""
+  }
+ ],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

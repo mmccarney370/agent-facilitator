@@ -1,0 +1,45 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I lend my board games to friends and then forget who has them.
+   2  I want to write down who took which game and when.
+   3  After four weeks it should tell me, so that I can ask for it back.
+      ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs something that sends
+        messages or reminds you while it is closed. No word here says so, and it can be
+        wrong. Judge for yourself.
+   4  Some games I own twice.
+   5  Sometimes a friend passes a game on to another friend, and then I want to know who has
+      it now.
+   6  When a game comes back with pieces missing, I want to note that.
+   7  I never want to lose the list.
+   8  It only has to work on my own computer.
+
+1 QUESTION SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. Not said yet
+
+   Will you be the only person who enters information into the program, or will your friends
+   also be able to update the list?
+
+     a) My friends and I will both be able to enter information.
+     b) Only I will enter the information.
+
+   We suggest a. Allowing friends to update the list via a shared web link ensures you
+   always know the current holder without needing to manually track every hand-off.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that a needs the internet while
+     it runs. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is b.
+   ! Promised by a, so we test it: Both the user and their friends will have the ability to
+     input data into the system. The test: If I give my friend the login credentials, then
+     they are able to successfully submit a new entry to the list.
+   ! Promised by b, so we test it: Only the primary user will have the ability to input data
+     into the system. The test: If I give my friend the login credentials, then they are
+     blocked from submitting a new entry to the list.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

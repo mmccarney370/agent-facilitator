@@ -1,0 +1,418 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want a small program for when a group of friends goes away together.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "We write down who paid for what, and at the end it tells us who has to pay whom.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Usually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Now and then we get an amount wrong and have to correct it or delete the whole thing.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "If somebody joins later, they shouldn't pay for what came before.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "On some trips we pay in two currencies, and we agree on one rate for the whole trip.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "There should be as few payments as possible at the end.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "I want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing",
+   "text": "Should the program remember your previous trips and people, or should it start fresh every time you open it?",
+   "options": [
+    "Remember previous trips so I can look back at what we spent last time.",
+    "Start fresh every time, I will just start a new trip from scratch."
+   ],
+   "suggested": 2,
+   "reason": "Starting fresh ensures that data from one trip doesn't accidentally mix with another, making the logic simpler and more reliable for a small tool.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "memory",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Remember previous trips so I can look back at what we spent last time.",
+     "line": "The program will store and retrieve data from previous trips.",
+     "test": "Given a completed trip with an expense of 100, when I open a new session and ask for the previous trip's total, then the program displays 100."
+    },
+    {
+     "option": 2,
+     "words": "Starting fresh ensures that data from one trip doesn't accidentally mix with another, making the logic simpler and more reliable for a small tool.",
+     "line": "Data from different trips will never be mixed or cross-contaminated.",
+     "test": "Given Trip A has a value of 50 and Trip B has a value of 100, when I view Trip A, then the value displayed is 50 and never 100."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "vague",
+   "text": "When using the program in the terminal, would you prefer to answer a series of questions one by one, or provide all the information in a single command?",
+   "options": [
+    "Provide all at once. Example: You type a single command: 'python trip.py --payer Alice --amount 50'.",
+    "Answer questions one by one. Example: The program asks: 'Who paid?', then 'How much?'."
+   ],
+   "suggested": 2,
+   "reason": "An interactive experience where the program asks questions is much more user-friendly for a non-programmer than having to type out a long command with many parts.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "use it in the terminal on my laptop",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "vague",
+   "text": "When someone joins the trip late, should the program automatically exclude them from all previous costs based on a joining time, or should you manually select who participated in each expense?",
+   "options": [
+    "Automatic exclusion. Example: John joins at 6 PM and is automatically excluded from all costs before that time.",
+    "Manual selection. Example: For each expense, you specify which friends were included."
+   ],
+   "suggested": 1,
+   "reason": "Automatic exclusion based on a join time is very convenient, but manual selection allows for more precise control if people join and leave at irregular times.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "If somebody joins later, they shouldn't pay for what came before.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "When the program calculates how much people owe each other, should it round the final amounts to the nearest cent?",
+   "options": [
+    "Yes, round to the nearest cent. Example: Alice owes Bob 10.01.",
+    "No, keep the exact amount. Example: Alice owes Bob 10.016666666666667."
+   ],
+   "suggested": 1,
+   "reason": "Real-world payments cannot be made in fractions of a cent, so rounding is necessary for the final 'who pays whom' results to be practical.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "tells us who has to pay whom",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Real-world payments cannot be made in fractions of a cent, so rounding is necessary for the final 'who pays whom' results to be practical.",
+     "line": "Rounding is necessary for the results to be practical.",
+     "test": "Given a result of 10.01666, if the program shows 10.01, then it is practical; if it shows 10.01666, it is not practical for a bank transfer."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "When you record an expense, can more than one person pay for the same item?",
+   "options": [
+    "Only one person pays per item. Example: Alice paid 100.",
+    "Multiple people can pay for one item. Example: Alice and Bob paid 50 each."
+   ],
+   "suggested": 2,
+   "reason": "This allows for situations where a group pays for an item together at the register, which prevents having to create multiple fake expenses to represent a single purchase.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "We write down who paid for what",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "habit",
+   "text": "When you enter an expense, how should the program decide who shares the cost?",
+   "options": [
+    "Selected friends. Example: A 50 dinner is split only between Alice and Bob, excluding Charlie.",
+    "Everyone. Example: A 50 dinner is split between Alice and Bob."
+   ],
+   "suggested": 1,
+   "reason": "This allows the program to correctly exclude people who did not participate in a specific cost, like not drinking wine.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "Usually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "vague",
+   "text": "When using two currencies, should the program calculate everything in one main currency for the final result, or should it keep both currencies separate?",
+   "options": [
+    "Both currencies. Example: A owes B 45 EUR and 50 USD.",
+    "One main currency. Example: A owes B 50 USD (calculated from both currencies)."
+   ],
+   "suggested": 2,
+   "reason": "Using a single base currency for all calculations makes it much easier to determine the final amount someone needs to pay, which aligns with your request for the fewest payments.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "On some trips we pay in two currencies",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "habit",
+   "text": "How should the program show the final list of who owes what?",
+   "options": [
+    "Every debt. Example: Alice owes Bob 10, Bob owes Charlie 5.",
+    "Total summary. Example: Alice owes 10, Bob owes 5."
+   ],
+   "suggested": 2,
+   "reason": "A summary makes it easier to see the final total each person needs to pay or receive at a glance.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "We write down who paid for what, and at the end it tells us who has to pay whom.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "habit",
+   "text": "How should the program handle mistakes in the expenses you have already entered?",
+   "options": [
+    "Edit or delete. Example: You change the price of a past dinner from 50 to 40.",
+    "New entry. Example: You enter a new expense to correct an old one."
+   ],
+   "suggested": 1,
+   "reason": "Editing or deleting directly corrects the mistake without cluttering the list with multiple entries for the same item.",
+   "simpler": 2,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "Now and then we get an amount wrong and have to correct it or delete the whole thing.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "habit",
+   "text": "How should the program settle the final debts between friends?",
+   "options": [
+    "All debts. Example: Alice owes Bob 10, Bob owes Charlie 10.",
+    "Fewest payments. Example: Alice pays Charlie 10."
+   ],
+   "suggested": 2,
+   "reason": "This ensures there are as few payments as possible, which is your specific goal for the end of the trip.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "7",
+     "words": "There should be as few payments as possible at the end.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "habit",
+   "text": "Should the program keep a record of the final summary to a file on your laptop?",
+   "options": [
+    "Yes. Example: The program saves a file with the final results.",
+    "No. Example: The results are only shown in the terminal."
+   ],
+   "suggested": 1,
+   "reason": "This allows you to keep a record of the final results after you close the terminal.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "8",
+     "words": "I want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "This allows you to keep a record of the final results after you close the terminal.",
+     "line": "Saving to a file allows you to keep a record after closing the terminal.",
+     "test": "Given the program creates a file, if a user closes the terminal and opens the file and sees the results, then it is kept."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [
+  {
+   "text": "When recording an expense, do you want to include a description (like 'Dinner' or 'Wine') so you can find it again to correct or delete it?",
+   "why": "\"On some trips we pay in two currencies, and we agree on one rate for the whole trip.\""
+  },
+  {
+   "text": "How should the program handle the names of the friends on the trip?",
+   "why": "\"There should be as few payments as possible at the end.\""
+  }
+ ],
+ "folded": [
+  {
+   "text": "Should the program keep a record of the time each person joins the trip?",
+   "why": "Q3"
+  },
+  {
+   "text": "Should the program let you enter the exchange rate for the trip once at the start?",
+   "why": "Q7"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [
+  {
+   "what": "8",
+   "needs": "extra"
+  }
+ ],
+ "more": []
+}

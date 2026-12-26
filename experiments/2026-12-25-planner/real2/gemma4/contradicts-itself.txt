@@ -1,0 +1,147 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a diary that runs on my laptop.
+   2  Nobody else should ever be able to read it, not even somebody who steals the laptop.
+   3  I don't want a password, because I always forget them.
+   4  What I have written must never be changed afterwards.
+   5  I make a lot of typing mistakes, so I want to be able to fix old entries.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 5 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   How can we make sure nobody else can read your diary if you do not want a password?
+
+     a) Let someone who steals the laptop read the diary. (Example: Anyone who takes your
+        laptop can read it.)
+     b) Use the laptop's own way to read the diary. (Example: Use your laptop's password to
+        open the diary.)
+
+   We suggest b. Using the laptop's own way to let you in keeps the diary secret from others
+   without requiring you to remember a new password for the diary itself.
+
+2. You wrote two things that can't both hold
+
+   You wrote (4): "What I have written must never be changed afterwards."
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+                  entries."
+
+   Should you be able to fix your entries after you have written them?
+
+     a) No, what you have written must never be changed. (Example: Even if you make a
+        mistake, you cannot change it.)
+     b) Yes, you should be able to fix entries. (Example: You can fix a typing mistake in an
+        old entry.)
+     c) Yes, but the program should keep a record of the original. (Example: If you fix a
+        typo, the original version is still saved in a history.)
+
+   We suggest c. This allows you to correct errors while preserving the original text to
+   satisfy the requirement that entries are never actually changed. This is much more work
+   to build. The simpler way is a.
+
+3. Not said yet
+
+   Who is going to be using this diary?
+
+     a) I and my family will use it.
+     b) Only I will use it.
+
+   We suggest b. This confirms that the software only needs to support a single user profile
+   and personal access.
+
+4. Not said yet
+
+   What do you want to see when you open the diary?
+
+     a) Only the entry I am currently looking at.
+     b) A calendar view of my entries.
+     c) A list of all my entries.
+
+   We suggest c. This determines how the information is displayed to you when you launch the
+   program.
+
+5. This can mean more than one thing
+
+   You wrote (1): "I want a diary that runs on my laptop."
+
+   When you say diary, do you want to be able to add photos?
+
+     a) Yes, text and photos. (Example: Your words and pictures.)
+     b) No, only text. (Example: Only the words you write.)
+
+   We suggest b. A diary could be a simple text log or a multimedia journal. Clarifying this
+   ensures the correct features are built for the user's needs.
+   ! The words sound as if a needs a window of its own on the screen. The model says that
+     isn't so. If you do want that, the tool can't build it yet.
+
+--- 3 details ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+6. Not said yet
+
+   You wrote (1): "I want a diary that runs on my laptop."
+
+   Should the diary automatically save your text while you are typing?
+
+     a) Yes, it should save every few seconds.
+     b) No, I will click a save button when I am finished.
+
+   We suggest a. This prevents you from losing your writing if the laptop battery dies or
+   the program closes unexpectedly.
+   ! The words sound as if b needs a window of its own on the screen. The model says that
+     isn't so. If you do want that, the tool can't build it yet.
+   ! Promised by a, so we test it: The program will prevent the loss of writing if the
+     battery dies or the program closes. The test: If the laptop battery dies or the program
+     closes unexpectedly, then the last written words are still visible in the diary upon
+     reopening.
+
+7. Not said yet
+
+   You wrote (1): "I want a diary that runs on my laptop."
+
+   Do you need to be able to have two diary windows open at the same time?
+
+     a) No, only one window at a time.
+     b) Yes, I want to see two different entries side-by-side.
+
+   We suggest b. This allows you to compare your notes or see different days at the same
+   time. This is much more work to build. The simpler way is a.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that a and b need a window of its
+     own on the screen. No word here says so, and it can be wrong. Judge for yourself.
+
+8. Not said yet
+
+   You wrote (1): "I want a diary that runs on my laptop."
+
+   If you write a very long entry, how should it be displayed?
+
+     a) Multiple pages that you click through.
+     b) One long page that you can scroll through.
+
+   We suggest b. Scrolling is often more convenient than clicking through pages when reading
+   long entries. This is much more work to build. The simpler way is a.
+   ! The words sound as if a needs a window of its own on the screen. The model says that
+     isn't so. If you do want that, the tool can't build it yet.
+
+WHAT WE DID NOT ASK
+
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: Should you be able to fix your entries after
+    you have written them? / What do you want to see when you open the diary? / When you say
+    diary, do you want to be able to add photos? The reason: Keeping a record of every
+    version of every entry makes a list of all entries impossible to display clearly as a
+    simple list.
+  - Is there a maximum amount of text you want to be able to write in one entry? You already
+    said: "What I have written must never be changed afterwards."
+  - When you say old entries, do you mean entries from a different day or entries you have
+    already written? It is the same decision as question 2.

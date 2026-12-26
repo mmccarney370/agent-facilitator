@@ -1,0 +1,42 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a small program for when a group of friends goes away together.
+   2  We write down who paid for what, and at the end it tells us who has to pay whom.
+   3  Usually everybody shares a cost equally, but sometimes somebody is left out, like the
+      one who doesn't drink when we buy wine.
+   4  Now and then we get an amount wrong and have to correct it or delete the whole thing.
+   5  If somebody joins later, they shouldn't pay for what came before.
+   6  On some trips we pay in two currencies, and we agree on one rate for the whole trip.
+   7  There should be as few payments as possible at the end.
+   8  I want to use it in the terminal on my laptop, and I don't want to install anything
+      except Python.
+      ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs something to install
+        besides Python. No word here says so, and it can be wrong. Judge for yourself.
+
+1 QUESTION SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. Not said yet
+
+   Should the program remember your previous trips and people, or should it start fresh
+   every time you open it?
+
+     a) Remember previous trips so I can look back at what we spent last time.
+     b) Start fresh every time, I will just start a new trip from scratch.
+
+   We suggest b. Starting fresh ensures that data from one trip doesn't accidentally mix
+   with another, making the logic simpler and more reliable for a small tool.
+   ! Promised by a, so we test it: The program will store and retrieve data from previous
+     trips. The test: Given a completed trip with an expense of 100, when I open a new
+     session and ask for the previous trip's total, then the program displays 100.
+   ! Promised by b, so we test it: Data from different trips will never be mixed or
+     cross-contaminated. The test: Given Trip A has a value of 50 and Trip B has a value of
+     100, when I view Trip A, then the value displayed is 50 and never 100.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

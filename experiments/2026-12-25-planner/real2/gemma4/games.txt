@@ -1,0 +1,187 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I lend my board games to friends and then forget who has them.
+   2  I want to write down who took which game and when.
+   3  After four weeks it should tell me, so that I can ask for it back.
+      ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs something that sends
+        messages or reminds you while it is closed. No word here says so, and it can be
+        wrong. Judge for yourself.
+   4  Some games I own twice.
+   5  Sometimes a friend passes a game on to another friend, and then I want to know who has
+      it now.
+   6  When a game comes back with pieces missing, I want to note that.
+   7  I never want to lose the list.
+   8  It only has to work on my own computer.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. Not said yet
+
+   Will you be the only person who enters information into the program, or will your friends
+   also be able to update the list?
+
+     a) My friends and I will both be able to enter information.
+     b) Only I will enter the information.
+
+   We suggest a. Allowing friends to update the list via a shared web link ensures you
+   always know the current holder without needing to manually track every hand-off.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that a needs the internet while
+     it runs. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is b.
+   ! Promised by a, so we test it: Both the user and their friends will have the ability to
+     input data into the system. The test: If I give my friend the login credentials, then
+     they are able to successfully submit a new entry to the list.
+   ! Promised by b, so we test it: Only the primary user will have the ability to input data
+     into the system. The test: If I give my friend the login credentials, then they are
+     blocked from submitting a new entry to the list.
+
+2. This can mean more than one thing
+
+   You wrote (7): "I never want to lose the list."
+
+   To ensure you never lose the list, where should the program save the information?
+
+     a) Save the information on a service online. (Example: Using a service like Google
+        Drive)
+     b) Save the information as a file on your computer. (Example: A file in your folders)
+
+   We suggest b. Since the program must work offline, saving the file locally on your
+   computer is the only way to ensure it works without an internet connection.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs the internet while it runs. Today it only builds
+     Python programs that run in the terminal of one computer, without the internet.
+   ! Promised by b, so we test it: The program will function without an internet connection.
+     The test: Turn off all internet connections and try to open and use the program.
+
+3. Not said yet
+
+   You wrote (5): "Sometimes a friend passes a game on to another friend, and then I want to
+                  know who has it now."
+
+   Can a game be lent to more than one person at the same time?
+
+     a) Yes, the program should allow a group of people to have the game. (Example: "A
+        couple borrows Catan")
+     b) No, a game can only be with one person at a time. (Example: "Only one person can
+        have it")
+
+   We suggest a. If a game is shared, the program must store a list of names for a single
+   game instead of just one name.
+
+4. This can mean more than one thing
+
+   You wrote (5): "Sometimes a friend passes a game on to another friend, and then I want to
+                  know who has it now."
+
+   When a friend passes a game to another friend, do you want to see the history of who had
+   it?
+
+     a) Show only the person who currently has the game. (Example: "Sarah has it")
+     b) Show a list of every person who has had the game. (Example: "John -> Sarah -> Mike")
+
+   We suggest b. Keeping a list of everyone who had the game helps you see who had it before
+   the current person.
+
+5. This can mean more than one thing
+
+   You wrote (4): "Some games I own twice."
+
+   When you own two of the same game, should each copy be treated as its own separate item?
+
+     a) Yes, each copy has its own history and status. (Example: "Catan #1" and "Catan #2")
+     b) No, they are grouped together. (Example: "Catan" is out with two people)
+
+   We suggest a. Treating each copy as a separate item helps you know exactly which one is
+   with which friend.
+
+6. Not said yet
+
+   You wrote (5): "Sometimes a friend passes a game on to another friend, and then I want to
+                  know who has it now."
+
+   If a friend moves away and you no longer need them in your list, what should happen?
+
+     a) Delete the friend's information completely from the program.
+     b) Keep the information but mark the friend as 'inactive' so they do not appear in
+        active searches.
+
+   We suggest b. Keeping the friend as 'inactive' preserves the history of who had the game
+   in the past while removing them from the current view.
+
+7. Usually done one way. Is it your way?
+
+   You wrote (5): "Sometimes a friend passes a game on to another friend, and then I want to
+                  know who has it now."
+
+   When a friend passes a game to another friend, do you want the program to automatically
+   update the current holder or do you want to manually log each transfer?
+
+     a) Manually log each transfer
+     b) Automatically update the current holder
+
+   We suggest a. Manually logging each transfer allows you to keep a complete history of
+   every person who has had the game.
+
+8. Usually done one way. Is it your way?
+
+   You wrote (7): "I never want to lose the list."
+
+   Do you want the program to automatically create a backup of your list every time you make
+   a change?
+
+     a) No, just save the file
+     b) Yes, create a backup
+
+   We suggest b. Automatic backups ensure you don't lose your information if a file becomes
+   corrupted or is accidentally deleted.
+   ! Promised by b, so we test it: Backups will prevent data loss from corruption or
+     accidental deletion. The test: Delete the main data file and check if the backup allows
+     the system to restore the information perfectly.
+
+WHAT WE DID NOT ASK
+
+  - The model found no sentences that contradict each other. It can miss them, so please
+    look for yourself.
+  - OUR SUGGESTIONS DON'T FIT TOGETHER HERE: Will you be the only person who enters
+    information into the program, or will your friends also be able to update the list? / To
+    ensure you never lose the list, where should the program save the information? / Does
+    the program need to be able to work even when you are not connected to the internet? The
+    reason: The suggestion for friends to update via a web link contradicts the requirement
+    for the program to work offline and save locally.
+  - When you have two copies of the same game, do you want them to appear as two separate
+    entries in your list or as one entry with a quantity of 2? It is the same decision as
+    question 5.
+  - No room for: Does the program need to be able to work even when you are not connected to
+    the internet? We would take: Yes, it must work offline You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: When a game has been borrowed for four weeks, how should the program tell
+    you? We would take: Show an automatic message on the screen. (Example: A popup alert)
+    You will see it again in the charter, marked as our suggestion.
+  - No room for: How do you want to add your games to the program for the first time? We
+    would take: Type each game and friend into the program one by one. (Example: Entering
+    "Monopoly" then "Catan" manually) You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: If you make a mistake when typing a friend's name, how should the program
+    handle it? We would take: Show an error message and ask you to type the name correctly.
+    (Example: "Name not found, please try again") You will see it again in the charter,
+    marked as our suggestion.
+  - No room for: When a game is returned with missing pieces, where should that note be
+    saved? We would take: In a log of that specific return date. (Example: "Returned Oct 5 -
+    missing 2 dice") You will see it again in the charter, marked as our suggestion.
+  - No room for: When you look at the list, do you want to see all of your games or only the
+    games that are currently lent out? We would take: See only lent games You will see it
+    again in the charter, marked as our suggestion.
+  - No room for: When you record when a game was taken, do you want to record only the date
+    it was borrowed or also the time of day it was borrowed? We would take: Only the date
+    You will see it again in the charter, marked as our suggestion.
+  - No room for: How often should the program check for games that have been out for four
+    weeks and tell you? We would take: Every time you open the program You will see it again
+    in the charter, marked as our suggestion.
+  - No room for: When you note missing pieces, do you want to just write a text note or do
+    you want to select from a list of common missing items (like 'dice' or 'cards')? We
+    would take: Write a text note You will see it again in the charter, marked as our
+    suggestion.
+  - Thrown out: What way would you like to use the program on your computer? The reason: it
+    does not say which words it is about.

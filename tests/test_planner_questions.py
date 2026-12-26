@@ -251,7 +251,7 @@ def test_the_owner_sees_the_whole_sentence_and_what_was_left_out() -> None:
     assert 'You wrote (2): "I don\'t want a password."' in text
     assert 'the model left out your "don\'t"' in text
     # Read the wrong way round, a sentence answers nothing.
-    said = {"answers": [{"question": 1, "number": 2, "words": "want a password"}]}
+    said = {"answers": [{"question": 3, "number": 2, "words": "want a password"}]}
     replies = {"missing": found(raw("A password?", (1, "a list"))), "said": said}
     assert len(asyncio.run(ask_about(idea, Model(replies), "scripted")).questions) == 1
 
@@ -277,7 +277,7 @@ def test_a_contradiction_can_be_neither_folded_nor_taken_as_answered() -> None:
         "contradiction": found(raw("Change it or not?", *BOTH)),
         "vague": found(raw("How often does it change?", (3, "every day"))),
         "same": {"groups": [[1, 2]]},
-        "said": {"answers": [{"question": 1, "number": 3, "words": "I want to change it"}]},
+        "said": {"answers": [{"question": 4, "number": 3, "words": "I want to change it"}]},
     })  # fmt: skip
     assert [one.text for one in batch.questions] == ["Change it or not?"]
     assert [one.text for one in batch.folded] == ["How often does it change?"]
@@ -347,7 +347,7 @@ def test_a_contradiction_without_a_case_is_asked_like_any_other_question() -> No
 
 
 def test_it_is_dropped_if_the_idea_already_answers_it() -> None:
-    said = {"answers": [{"question": 1, "number": 2, "words": "It must never change"}]}
+    said = {"answers": [{"question": 4, "number": 2, "words": "It must never change"}]}
     claimed = found(raw("Which day?", *OTHER))
     batch = ask({"contradiction": claimed, "proof": NONE, "said": said})
     assert not batch.questions and [one.text for one in batch.answered] == ["Which day?"]
@@ -728,7 +728,8 @@ def test_what_the_owner_already_wrote_is_not_asked() -> None:
     rows = found(raw("Which books?"), raw("How often?"))
 
     def said(*claims: tuple[int, int, str]) -> Batch:
-        listed = [{"question": q, "number": n, "words": w} for q, n, w in claims]
+        # The questions go on where the three sentences of the idea stop.
+        listed = [{"question": q + 3, "number": n, "words": w} for q, n, w in claims]
         return ask({"missing": rows, "said": {"answers": listed}})
 
     batch = said((2, 3, "every day"))
@@ -737,6 +738,17 @@ def test_what_the_owner_already_wrote_is_not_asked() -> None:
     # Invented words, the words that raised the question, and numbers that do not exist.
     empty = said((1, 1, "all of them"), (2, 1, "my books"), (9, 3, "day"), (0, 3, "day"))
     assert len(empty.questions) == 2
+
+
+def test_no_number_stands_for_a_sentence_and_for_a_question() -> None:
+    """Otherwise the model takes question 6 as answered by sentence 6, whatever they say."""
+    model = Model({"missing": found(raw("Which books?"), raw("How often?"))})
+    asyncio.run(ask_about(IDEA, model, "scripted"))
+    asked = re.findall(r"^(\d+)\. ", model.prompts["said"], re.MULTILINE)
+    assert asked == ["1", "2", "3", "4", "5"]
+    claim = {"question": 2, "number": 3, "words": "every day"}  # As it was numbered before.
+    batch = ask({"missing": found(raw("One?"), raw("Two?")), "said": {"answers": [claim]}})
+    assert len(batch.questions) == 2
 
 
 def test_the_same_decision_is_asked_once_and_the_page_says_so() -> None:
@@ -1023,7 +1035,7 @@ def test_nothing_that_a_model_proposes_is_lost_in_silence(seed: int) -> None:
         "contradiction": rows(), "vague": rows(), "missing": rows(), "habit": rows(),
         "same": {"groups": [numbers(3) for _ in range(4)]}, "fit": fit(), "fit again": fit(),
         "said": {"answers": [
-            {"question": n, "number": 3, "words": "every day"} for n in numbers(4)
+            {"question": n + 3, "number": 3, "words": "every day"} for n in numbers(4)
         ]},
     }  # fmt: skip
     batch, first = ask(replies), asyncio.run(ask_first(IDEA, Model(replies), "scripted"))

@@ -603,7 +603,10 @@ class Looking:
         ]
         if not asked:
             return
-        listed = "\n".join(f"{n}. {one.question.text}" for n, one in enumerate(asked, 1))
+        # No number stands for a sentence and for a question. When both began with 1, the model
+        # often took a question and a sentence for a pair only because they had the same number.
+        before = len(self.said)
+        listed = "\n".join(f"{n}. {one.question.text}" for n, one in enumerate(asked, before + 1))
         form = w.rows(
             "said", answers=w.row({"question": w.NUMBER, "number": w.NUMBER, "words": w.TEXT})
         )
@@ -614,7 +617,8 @@ class Looking:
             return
         for row in rows:
             quote = quoted(row, self.said)
-            one = _pick(row.get("question"), asked) if quote else None
+            number = row.get("question")
+            one = _pick(number - before, asked) if quote and isinstance(number, int) else None
             if quote is None or one is None or one not in self.found:
                 continue
             if quote.without:

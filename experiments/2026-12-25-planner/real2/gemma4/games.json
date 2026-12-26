@@ -1,0 +1,605 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "I lend my board games to friends and then forget who has them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "I want to write down who took which game and when.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "After four weeks it should tell me, so that I can ask for it back.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Some games I own twice.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "When a game comes back with pieces missing, I want to note that.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "I never want to lose the list.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "It only has to work on my own computer.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing",
+   "text": "Will you be the only person who enters information into the program, or will your friends also be able to update the list?",
+   "options": [
+    "My friends and I will both be able to enter information.",
+    "Only I will enter the information."
+   ],
+   "suggested": 1,
+   "reason": "Allowing friends to update the list via a shared web link ensures you always know the current holder without needing to manually track every hand-off.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "people",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "My friends and I will both be able to enter information.",
+     "line": "Both the user and their friends will have the ability to input data into the system.",
+     "test": "If I give my friend the login credentials, then they are able to successfully submit a new entry to the list."
+    },
+    {
+     "option": 2,
+     "words": "Only I will enter the information.",
+     "line": "Only the primary user will have the ability to input data into the system.",
+     "test": "If I give my friend the login credentials, then they are blocked from submitting a new entry to the list."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "vague",
+   "text": "To ensure you never lose the list, where should the program save the information?",
+   "options": [
+    "Save the information on a service online. (Example: Using a service like Google Drive)",
+    "Save the information as a file on your computer. (Example: A file in your folders)"
+   ],
+   "suggested": 2,
+   "reason": "Since the program must work offline, saving the file locally on your computer is the only way to ensure it works without an internet connection.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "I never want to lose the list.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Since the program must work offline, saving the file locally on your computer is the only way to ensure it works without an internet connection.",
+     "line": "The program will function without an internet connection.",
+     "test": "Turn off all internet connections and try to open and use the program."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "internet"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Can a game be lent to more than one person at the same time?",
+   "options": [
+    "Yes, the program should allow a group of people to have the game. (Example: \"A couple borrows Catan\")",
+    "No, a game can only be with one person at a time. (Example: \"Only one person can have it\")"
+   ],
+   "suggested": 1,
+   "reason": "If a game is shared, the program must store a list of names for a single game instead of just one name.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "vague",
+   "text": "When a friend passes a game to another friend, do you want to see the history of who had it?",
+   "options": [
+    "Show only the person who currently has the game. (Example: \"Sarah has it\")",
+    "Show a list of every person who has had the game. (Example: \"John -> Sarah -> Mike\")"
+   ],
+   "suggested": 2,
+   "reason": "Keeping a list of everyone who had the game helps you see who had it before the current person.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "vague",
+   "text": "When you own two of the same game, should each copy be treated as its own separate item?",
+   "options": [
+    "Yes, each copy has its own history and status. (Example: \"Catan #1\" and \"Catan #2\")",
+    "No, they are grouped together. (Example: \"Catan\" is out with two people)"
+   ],
+   "suggested": 1,
+   "reason": "Treating each copy as a separate item helps you know exactly which one is with which friend.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "Some games I own twice.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "If a friend moves away and you no longer need them in your list, what should happen?",
+   "options": [
+    "Delete the friend's information completely from the program.",
+    "Keep the information but mark the friend as 'inactive' so they do not appear in active searches."
+   ],
+   "suggested": 2,
+   "reason": "Keeping the friend as 'inactive' preserves the history of who had the game in the past while removing them from the current view.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "habit",
+   "text": "When a friend passes a game to another friend, do you want the program to automatically update the current holder or do you want to manually log each transfer?",
+   "options": [
+    "Manually log each transfer",
+    "Automatically update the current holder"
+   ],
+   "suggested": 1,
+   "reason": "Manually logging each transfer allows you to keep a complete history of every person who has had the game.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "habit",
+   "text": "Do you want the program to automatically create a backup of your list every time you make a change?",
+   "options": [
+    "No, just save the file",
+    "Yes, create a backup"
+   ],
+   "suggested": 2,
+   "reason": "Automatic backups ensure you don't lose your information if a file becomes corrupted or is accidentally deleted.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "I never want to lose the list.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Automatic backups ensure you don't lose your information if a file becomes corrupted or is accidentally deleted.",
+     "line": "Backups will prevent data loss from corruption or accidental deletion.",
+     "test": "Delete the main data file and check if the backup allows the system to restore the information perfectly."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "habit",
+   "text": "Does the program need to be able to work even when you are not connected to the internet?",
+   "options": [
+    "Yes, it must work offline",
+    "No, it can use the internet"
+   ],
+   "suggested": 1,
+   "reason": "This ensures you can access your list even when you are not connected to a network.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "It only has to work on my own computer.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Yes, it must work offline",
+     "line": "The program will work without an internet connection.",
+     "test": "Disconnect from the internet and verify that the program still opens and saves data."
+    },
+    {
+     "option": 1,
+     "words": "This ensures you can access your list even when you are not connected to a network.",
+     "line": "The list will be accessible without a network connection.",
+     "test": "Disconnect from the internet and attempt to open and view the list of games."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "vague",
+   "text": "When a game has been borrowed for four weeks, how should the program tell you?",
+   "options": [
+    "Show a list of games that are overdue. (Example: A \"Late\" report)",
+    "Show an automatic message on the screen. (Example: A popup alert)"
+   ],
+   "suggested": 2,
+   "reason": "An automatic message alerts you the moment the time is up, while a list requires you to remember to check it regularly.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "After four weeks it should tell me, so that I can ask for it back.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "missing",
+   "text": "How do you want to add your games to the program for the first time?",
+   "options": [
+    "Import a list from a file you have already written. (Example: Uploading a text file containing your game titles)",
+    "Type each game and friend into the program one by one. (Example: Entering \"Monopoly\" then \"Catan\" manually)"
+   ],
+   "suggested": 2,
+   "reason": "Manual entry is more straightforward for a non-programmer to set up initially without needing to format a specific file.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "I want to write down who took which game and when.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S4",
+   "kind": "missing",
+   "text": "If you make a mistake when typing a friend's name, how should the program handle it?",
+   "options": [
+    "Create a new entry for the misspelled name. (Example: \"Jon\" and \"John\" become two different people)",
+    "Show an error message and ask you to type the name correctly. (Example: \"Name not found, please try again\")"
+   ],
+   "suggested": 2,
+   "reason": "Creating new entries for typos makes the list messy. An error message ensures the data remains clean and organized.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "I want to write down who took which game and when.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S5",
+   "kind": "missing",
+   "text": "When a game is returned with missing pieces, where should that note be saved?",
+   "options": [
+    "In a log of that specific return date. (Example: \"Returned Oct 5 - missing 2 dice\")",
+    "As a permanent status update on the game's profile. (Example: \"Catan: Missing 2 dice\")"
+   ],
+   "suggested": 1,
+   "reason": "A log preserves the history of every return. A permanent status update only shows the most recent state of the game.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "When a game comes back with pieces missing, I want to note that.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S6",
+   "kind": "habit",
+   "text": "When you look at the list, do you want to see all of your games or only the games that are currently lent out?",
+   "options": [
+    "See only lent games",
+    "See all games"
+   ],
+   "suggested": 1,
+   "reason": "This helps you focus on the games that are currently with friends so you can remember to ask for them back.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I lend my board games to friends and then forget who has them.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S7",
+   "kind": "habit",
+   "text": "When you record when a game was taken, do you want to record only the date it was borrowed or also the time of day it was borrowed?",
+   "options": [
+    "The date and the time",
+    "Only the date"
+   ],
+   "suggested": 2,
+   "reason": "Recording the date is usually sufficient for knowing when a game was borrowed.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "I want to write down who took which game and when.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S8",
+   "kind": "habit",
+   "text": "How often should the program check for games that have been out for four weeks and tell you?",
+   "options": [
+    "Once a week",
+    "Once a day",
+    "Every time you open the program"
+   ],
+   "suggested": 3,
+   "reason": "This ensures you are notified every time you open the program to check your list.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "After four weeks it should tell me, so that I can ask for it back.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "S9",
+   "kind": "habit",
+   "text": "When you note missing pieces, do you want to just write a text note or do you want to select from a list of common missing items (like 'dice' or 'cards')?",
+   "options": [
+    "Select from a list of common items",
+    "Write a text note"
+   ],
+   "suggested": 2,
+   "reason": "A text note allows you to describe any specific part that is missing without being limited to a pre-set list.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "When a game comes back with pieces missing, I want to note that.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [
+  {
+   "questions": [
+    "Q1",
+    "Q2",
+    "S1"
+   ],
+   "why": "The suggestion for friends to update via a web link contradicts the requirement for the program to work offline and save locally."
+  }
+ ],
+ "answered": [],
+ "folded": [
+  {
+   "text": "When you have two copies of the same game, do you want them to appear as two separate entries in your list or as one entry with a quantity of 2?",
+   "why": "Q5"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [
+  {
+   "text": "What way would you like to use the program on your computer?",
+   "why": "it does not say which words it is about"
+  }
+ ],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [
+  {
+   "what": "3",
+   "needs": "message"
+  }
+ ],
+ "more": []
+}

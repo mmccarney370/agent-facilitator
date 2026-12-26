@@ -1,0 +1,75 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  my daughter learns french at school and i want to quiz her on the words
+   2  i type in the words from her book, french and english
+   3  every evening it asks her ten of them
+   4  words she got wrong should come more often
+   5  she often forgets the accents, thats fine with me
+   6  she should be able to do it alone
+   7  please dont keep anything about her on the computer
+   8  at the end of the month i want to see if she got better
+
+3 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (7): "please dont keep anything about her on the computer"
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+   How can the program show her progress at the end of the month if nothing is kept on the
+   computer?
+
+     a) Do not keep any record; you will have to watch her and judge her progress yourself.
+     b) Keep a record on the computer of her results (e.g. a list of scores each day).
+
+   We suggest a. To respect the strict privacy requirement of keeping no data on the
+   computer, you must manually track her progress by observing her performance during the
+   sessions.
+   ! Promised by a, so we test it: No data regarding her progress will be stored on the
+     computer's disk. The test: Given access to the computer's file system, when the session
+     ends, then no new files or database entries containing her scores are created.
+
+2. You wrote two things that can't both hold
+
+   You wrote (4): "words she got wrong should come more often"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+   How can the program show words she got wrong more often if nothing is kept on the
+   computer?
+
+     a) Keep a record on the computer of words she got wrong (e.g. a list of words).
+     b) The words will appear in a different order each time instead of being repeated more
+        often based on mistakes.
+
+   We suggest b. To comply with the privacy requirement, the program can randomize word
+   order instead of tracking specific mistakes on the disk.
+   ! Promised by b, so we test it: The program does not save specific mistakes to the local
+     disk. The test: Given access to the computer's file system, when the program runs, then
+     no files containing a list of missed words are created.
+
+3. Not said yet
+
+   Where would you like to use the program?
+
+     a) In a window on your computer (e.g. a simple app or window)
+     b) In a web browser (e.g. Chrome or Safari)
+     c) In the terminal of one computer, without the internet.
+
+   We suggest b. Running in a browser is very accessible for a child to use independently
+   and makes it easy to display progress and input words.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a window of its own on the screen; b needs a web
+     page. Today it only builds Python programs that run in the terminal of one computer,
+     without the internet.
+     What it can build now is c.
+   ! Promised by b, so we test it: The program will be accessible for a child to use
+     independently. The test: Given a child of the specified age, when they are given the
+     device, then they can complete a session without asking an adult for help.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.
