@@ -72,6 +72,17 @@ def test_sorting_does_not_think_and_nothing_is_asked_twice(tmp_path: Path) -> No
     assert kept.stat().st_mode & 0o777 == 0o600
 
 
+def test_a_call_that_mends_or_repeats_thinks_only_if_the_first_one_does(tmp_path: Path) -> None:
+    titles = ["open", "mend open", "same again", "fit", "fit again", "mend contradiction"]
+
+    async def use(ask: Local) -> None:
+        for title in titles:
+            await ask("Which?", {"title": title}, 3)
+
+    _, got = with_server(lambda _: [says('{"a": 1}'), END], tmp_path / "kept", use)
+    assert [one["think"] for one in got] == [False, False, False, True, True, True]
+
+
 def test_long_thoughts_are_stopped_and_not_lost(tmp_path: Path) -> None:
     def replies(body: dict[str, Any]) -> list[dict[str, Any]]:
         if body["think"]:

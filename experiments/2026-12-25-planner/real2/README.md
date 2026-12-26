@@ -20,7 +20,7 @@
 of the chores instead of 7. For the plants we know why. A quick call took "where does it run" and "what does it remember" for the same question, and code believed it. Now code knows that these are two things. It also shows that thoughts of 14,000 letters are mostly cut off: 7 of 9.
 
 - **A:** no thinking for the basics, for sorting and for checking. Up to 14,000 letters of thinking for contradictions, for words with two meanings, for what is missing, for habits, and for whether suggestions fit together.
-- **B:** only contradictions may think.
+- **B:** only contradictions may think. A call that mends or repeats another one thinks only if that one may.
 - **Three runs each,** with the seeds 1, 2 and 3, on the plants and the chores. The first run of A is done again with the mended code.
 - **The choice:** B, unless it notices fewer of the 15 points than A does, added up over the three runs. False contradictions count one point against it. We count the points ourselves and know which run is which, so this is a judgement.
 

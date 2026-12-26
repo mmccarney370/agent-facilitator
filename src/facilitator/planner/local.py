@@ -26,7 +26,8 @@ import aiohttp
 
 from facilitator.verify.reviewer import NoAnswer
 
-# What is asked for, by the title of its form. All the rest thinks.
+# What is asked for, by the title of its form. All the rest thinks. A call that mends or repeats one
+# of these, such as "mend open", is like the one that it belongs to.
 QUICK = frozenset({"basics", "open", "same", "said", "able", "promises"})
 # In letters, because the server only counts tokens at the end. About 4,000 tokens.
 THOUGHT = 14_000
@@ -56,7 +57,8 @@ class Local:
         self.known: dict[str, Row] = {(one := json.loads(row))["key"]: one for row in rows}
 
     async def __call__(self, prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
-        thinks = schema["title"] not in self.quick
+        title: str = schema["title"]
+        thinks = title.removeprefix("mend ").removesuffix(" again") not in self.quick
         for attempt in range(ATTEMPTS):
             again = seed + 1000 * attempt
             # Whoever thought once and gave nothing usable answers without thinking the next time.
