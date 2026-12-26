@@ -79,6 +79,13 @@ def test_it_refuses_results_that_it_cannot_repeat() -> None:
         asyncio.run(w.compare(r.tasks(), rows))
 
 
+def test_it_refuses_if_a_question_has_no_note() -> None:
+    rows = asyncio.run(r.rehearse(s, bad=(5,)))["rows"]
+    rows[0]["questions"].pop()
+    with pytest.raises(SystemExit, match="do not match"):
+        asyncio.run(w.compare(r.tasks(), rows))
+
+
 @pytest.mark.parametrize("main", [w.main, n.main])
 def test_both_refuse_before_the_score(
     main: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -128,6 +135,7 @@ def test_each_sign_is_noticed(made: Row, sign: str) -> None:
         body(thought=THOUGHT + "again " * 19),
         body(thought=THOUGHT + "- - - - - - - - - - - - - - - - - - - - - - - - - - - - -"),
         body(json.dumps({"code": "}\n" * 30})),
+        body(thought=THOUGHT + "-=- " * 30),
         body(json.dumps({"code": "name = 'Zo\u00eb', '\u6771'"})),
         body(reply='{"code": ', done_reason="length"),
     ],
@@ -154,4 +162,6 @@ def test_the_counts_and_the_longest_row() -> None:
 
 def test_the_run_keeps_every_reply_as_it_came() -> None:
     found = asyncio.run(r.rehearse(s, bad=(5,)))
-    assert found["raw"] == found["asked"] == 91
+    assert len(found["raw"]) == found["asked"] == 91
+    # Each under the number of its task. Otherwise a sign would be reported for the wrong one.
+    assert {name.split("-")[0] for name in found["raw"]} == {f"{n:03}" for n in range(1, 7)}

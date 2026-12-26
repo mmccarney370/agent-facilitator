@@ -173,7 +173,7 @@ async def rehearse(schedule: Any, **faults: Any) -> Row:
         return {
             "marks": [one["states"][v.RULES[0]] for row in rows for one in row["work"].values()],
             "lost": sum("lost" in row for row in rows), "stopped": stopped,
-            "rows": rows, "raw": len(list((place / "raw").glob("*.json"))),
+            "rows": rows, "raw": sorted(path.name for path in (place / "raw").glob("*.json")),
             "asked": server.asked, "errors": server.errors, "loads": server.loads,
             "others": [json.loads(one)["task"] for one in lines if "others" in one],
         }  # fmt: skip
