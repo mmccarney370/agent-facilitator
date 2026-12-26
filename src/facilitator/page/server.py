@@ -52,6 +52,7 @@ HEADERS = {
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
     "Cache-Control": "no-store",
+    "Server": "facilitator",  # And not which version of what.
 }
 Handler = Callable[[web.Request], Awaitable[web.StreamResponse]]
 
@@ -105,7 +106,7 @@ class Page:
                 web.post("/here", self._here),
             ]
         )
-        self._runner = web.AppRunner(app, access_log=None, server_header="", shutdown_timeout=1)
+        self._runner = web.AppRunner(app, access_log=None, shutdown_timeout=1)
         await self._runner.setup()
         site = web.TCPSite(self._runner, HOST, 0)
         await site.start()
@@ -183,7 +184,6 @@ class Page:
         if self.clock() >= self._until or not same(given, self._ticket):
             raise web.HTTPForbidden
         self._used.add(self._ticket)
-        self._ticket = ""
         self.entered.set()
         secret = secrets.token_urlsafe(32)
         self._secrets.add(secret)

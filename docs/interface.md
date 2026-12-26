@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built) is built. There is no page yet.**
+**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built) and [part 2](#part-2-is-built) are built:** the page opens and shows what waits for you. "My idea" and "The build" are not on it yet.
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -153,6 +153,33 @@ Tried with scripted replies, in the terminal only.
 | **One wait, not four** | What you choose is worked in once all these lines are decided. Until now the whole charter was written again after each choice | With our script this is 1 new charter instead of 4 |
 
 We broke 35 of its rules on purpose, one at a time, and a test noticed each. **To begin an idea again,** add `--again`. Your old answers are put aside and not deleted.
+
+### Part 2 is built
+
+`facilitator open` shows "Waiting for me" in your browser: steps to judge, changes that a step asks for, a paused build, and plans and charters that aren't signed.
+
+| | What it does now | How we know |
+|---|---|---|
+| **You can answer there** | Judge a step, allow or refuse what a step asks for, let a paused build go on. The page calls the same functions as the commands, and shows the same words | Tests with real made-up builds |
+| **Signing isn't there yet** | It names what isn't signed, and the command to do it. That is part 3 | |
+| **Hidden verdicts** | The page says only that a verdict is waiting. It has no time either, because that would show how long the check took | We hid a marked word in a verdict and looked for it in every byte that the server sent. It came only after the judgement. For "done", "not done" and "unproven", what is sent is the same |
+| **The locks** | Each row of [the table above](#one-command-and-who-can-reach-the-page) | Each is attacked in a test: 16 ways to ask for something with one thing wrong, a second user of the key, a second page on this computer in a real Chrome, and the agent's container |
+| **Text from an agent stays text** | Also if it is written to become a part of the page | In a real Chrome |
+| **Only your own click counts** | Not a click by a script inside the page, and never Enter. The space bar works | In a real Chrome |
+| **Light** | 69 MiB of memory, 0.02% of one processor core while a page is open, and 8 KB for the page | Measured with three made-up projects |
+| **A narrow window** | 360 pixels, no scrolling sideways, buttons at least 44 pixels high, text at least 16 | In a real Chrome |
+
+**Three things that you may notice:**
+
+- **A file appears in your home folder for a moment** each time the page opens, named `facilitator-open-` and some letters. It holds the key for your browser. It works once, only your account can read it, and it is gone after use or after a minute. It isn't in a hidden folder, because some browsers may not read those.
+- **If two use the same key, the page closes for both,** and the terminal says so. We can't tell which one was your browser.
+- **The terminal says when a browser has opened the page.** If that wasn't you, press Ctrl+C.
+
+**A fault that only the real browser showed:** our own lock kept your browser out, because the jump from that file to the page counts as coming from elsewhere. All other tests had passed.
+
+**We broke 46 rules of the page once each, to see whether a test notices.** 8 went unnoticed. 7 of them have a better test now. The eighth was a line that did nothing, because another rule already covers it, so it is gone.
+
+**What we did not try:** which browser your computer really opens, and that the page is pleasant to use. We haven't opened a window on your screen. The first time that you type `facilitator open` is that test.
 
 ## What could be wrong while every check passes?
 

@@ -133,7 +133,7 @@ async def test_the_secret_never_goes_into_a_cookie_and_no_other_page_may_read(pa
         assert "default-src 'none'" in rules and "frame-ancestors 'none'" in rules
         assert "unsafe" not in rules and "http" not in rules
         assert headers["Cross-Origin-Resource-Policy"] == "same-origin"
-        assert headers["Cache-Control"] == "no-store" and "Server" not in {*headers} - {"Server"}
+        assert headers["Cache-Control"] == "no-store" and headers["Server"] == "facilitator"
         assert secret["X-Facilitator"] not in text
     # Coming from elsewhere, only the empty page opens, and only in a tab of its own.
     tab = {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate"}
@@ -172,6 +172,9 @@ async def test_odd_requests_end_in_no(page: Page) -> None:
         assert (await send(page, "/answer", data=data, headers=secret))[0] == status
     _, text, _ = await send(page, "/answer", {"key": "x", "say": "right"}, headers=secret)
     assert not json.loads(text)["done"]
+    secret |= {"Content-Type": "application/json"}
+    for method in ("GET", "PUT", "OPTIONS"):  # The last one asks whether another page may.
+        assert (await send(page, "/waiting", method=method, headers=secret))[0] == 403
 
 
 # --- Another account on this computer ---
@@ -193,6 +196,28 @@ async def test_a_ticket_works_once_and_for_a_minute(tmp_path: Path) -> None:
         now[0] += server.TICKET_SECONDS - 1
         assert (await send(page, "/enter", {"ticket": ticket}))[0] == 200
         assert "opened in a browser" in told[0]
+    finally:
+        await page.stop()
+
+
+async def test_the_half_hour_begins_when_the_last_page_closes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "BEAT", 0.05)  # It notices with the next one.
+    now = [100.0]
+    page = Page(Waiting(tmp_path), Told(), clock=lambda: now[0])
+    await page.start()
+    try:
+        headers = await inside(page) | {"Origin": page.address}
+        async with aiohttp.ClientSession(headers=headers) as http:
+            async with http.post(f"{page.address}/here", json={}) as here:
+                assert await here.content.read(1) == b"." and page.open == 1
+                now[0] = 9000.0
+        for _ in range(100):
+            await asyncio.sleep(0.05)
+            if not page.open:
+                break
+        assert not page.open and page.last_open == 9000.0
     finally:
         await page.stop()
 
@@ -239,7 +264,8 @@ async def test_the_ticket_stands_in_a_private_file_and_in_no_command_line(tmp_pa
                 assert got.status == wanted
 
     user = asyncio.create_task(use())
-    ended = await command.serve(tmp_path / "home", browser, told, folder=tmp_path)
+    serving = command.serve(tmp_path / "home", browser, told, folder=tmp_path)
+    ended = await asyncio.wait_for(serving, 20)
     await user
     assert ended == 1 and codes == [200, 403] and "STOP: something else" in told[-1]
     assert not left_over(tmp_path)  # The file is gone.
@@ -259,8 +285,11 @@ async def test_the_file_is_gone_after_a_minute_and_said_if_no_browser_opens(
 # --- How it begins and ends ---
 
 
-async def test_it_ends_when_no_page_is_open_for_long_and_not_before(tmp_path: Path) -> None:
-    told, asked = Told(), list[str]()
+async def test_it_ends_when_no_page_is_open_for_long_and_not_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "BEAT", 0.05)  # It notices with the next one.
+    told, asked = Told(), list[int]()
 
     async def browser(where: str, ticket: str) -> None:
         async with aiohttp.ClientSession(headers={"Origin": where}) as http:
@@ -269,7 +298,8 @@ async def test_it_ends_when_no_page_is_open_for_long_and_not_before(tmp_path: Pa
             async with http.post(f"{where}/here", json={}, headers=secret) as here:
                 assert await here.content.read(1) == b"."
                 await asyncio.sleep(2.5)  # Longer than `idle`. A hidden page does no more.
-                asked.append("closed")
+                async with http.post(f"{where}/waiting", json={}, headers=secret) as still:
+                    asked.append(still.status)
 
     tasks = []
     loop = asyncio.get_running_loop()
@@ -284,7 +314,7 @@ async def test_it_ends_when_no_page_is_open_for_long_and_not_before(tmp_path: Pa
         command.serve(tmp_path / "home", opener, told, idle=1.2, folder=tmp_path)
     )
     assert await asyncio.wait_for(serving, 20) == 0
-    assert asked == ["closed"] and "No page was open for a while" in told[-1]
+    assert asked == [200] and "No page was open for a while" in told[-1]
     assert not again.exists()
 
 
@@ -455,12 +485,48 @@ async def test_a_question_is_shown_in_full_and_answered_once(
     waiting = Waiting(s.home())
     first, second = of(waiting, "allow")
     assert shown(build, asked[0]).strip() == first.texts[0].says
+    with pytest.raises(Gone):  # It must not count as a no.
+        waiting.answer(first.key, "perhaps")
+    assert not answered
     assert waiting.answer(first.key, "refuse") == ["Recorded: not allowed. 1 more to answer here."]
     with pytest.raises(Gone):
         waiting.answer(first.key, "allow")
     [told] = waiting.answer(second.key, "allow")
     assert told == f"Recorded: allowed. To let the build go on: facilitator start {project}"
     assert answered == [("x", False), ("y", True)]
+
+
+async def test_a_click_counts_only_for_what_the_owner_read(
+    project: Path,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Also if the page can't show the difference, and if the files on the disk look untouched."""
+    add_config(project)
+    build = planned(project)
+    asked = [Proposal(about="dependency", step="S1", name="x", new="a.py")]
+    monkeypatch.setattr(type(build), "questions", lambda self: list(asked))
+    monkeypatch.setattr(type(build), "answer", lambda *_, **__: pytest.fail("it counted"))
+    monkeypatch.setattr("facilitator.page.waiting.shown", lambda *_: "It looks the same.")
+    monkeypatch.setattr(Waiting, "_stamp", lambda *_: "the same")
+    waiting = Waiting(s.home())
+    [item] = of(waiting, "allow")
+    asked[:] = [Proposal(about="dependency", step="S1", name="x", new="b.py")]
+    with pytest.raises(Gone):
+        waiting.answer(item.key, "allow")
+    [other] = of(waiting, "allow")
+    assert other.texts == item.texts and other.key != item.key
+
+
+async def test_the_oldest_comes_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("a", "b", "c"):
+        (tmp_path / "projects" / name).mkdir(parents=True)
+    since = {"a": 2.0, "b": 3.0, "c": 1.0}
+
+    def read(folder: Path) -> Any:
+        yield since[folder.name], Item(kind="look", project=folder.name, title="x"), None
+
+    monkeypatch.setattr("facilitator.page.waiting._project", read)
+    assert [one.project for one in Waiting(tmp_path).items()] == ["c", "a", "b"]
 
 
 async def test_a_paused_build_goes_on_only_after_a_click(project: Path) -> None:  # noqa: F811
