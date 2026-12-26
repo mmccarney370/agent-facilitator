@@ -528,14 +528,14 @@ class Looking:
             if len(some) < 2 or not others:
                 continue
             best = min(some, key=lambda one: (not one.shown, _weight(one)))
-            if best.shown and best.after:
+            if best.shown and best.question.only_if:
                 continue  # It may never be asked, and what the owner sees can't be changed.
             for one in others:
                 if one is not best:
                     one.into = best
                     if (one.after, one.when) != (best.after, best.when):
                         best.after, best.when = None, ()  # One of them is needed in any case.
-                    if not one.question.detail and not best.shown:
+                    if not one.question.detail:
                         best.question = best.question.model_copy(update={"detail": False})
                     self.folded.append((one.question.text, best))
         self.found = [one for one in self.found if one.into is None]

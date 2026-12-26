@@ -6,6 +6,8 @@ import asyncio
 import json
 import subprocess
 import sys
+import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -55,6 +57,98 @@ def saved(folder: Path) -> dict[str, str]:
         for path in (folder / "ideas").iterdir()
         if path.suffix in (".json", ".txt")
     }
+
+
+# --- The first questions, while the rest are worked out. ---
+
+
+def slow(monkeypatch: pytest.MonkeyPatch, title: str) -> threading.Event:
+    """The scripted model only goes on at `title` once the event is set."""
+    go = threading.Event()
+
+    class Slow(Scripted):
+        async def __call__(self, prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
+            if schema["title"] == title:
+                assert go.wait(20)
+            return await super().__call__(prompt, schema, seed)
+
+    monkeypatch.setattr(command, "Scripted", Slow)
+    monkeypatch.setattr(command, "SOON", 0.01)
+    return go
+
+
+def test_the_owner_answers_while_the_model_still_looks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run("shared-costs", tmp_path / "whole", *WAY)
+    capsys.readouterr()
+    go, typed, seen = slow(monkeypatch, "habit"), list(WAY), list[str]()
+
+    def owner(prompt: str) -> str:
+        seen.append(prompt)
+        if len(seen) == 1:
+            assert "SO FAR" in capsys.readouterr().out and not go.is_set()
+            go.set()  # The rest only comes after the first answer has begun.
+        return typed.pop(0)
+
+    assert command.run(EXAMPLES / "shared-costs.json", tmp_path / "parts", owner) == 0
+    assert seen[0].startswith("Your answer to question 1")
+    assert not typed
+    assert saved(tmp_path / "parts") == saved(tmp_path / "whole")
+
+
+def test_the_rest_is_shown_as_soon_as_it_is_there(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    script, seen = EXAMPLES / "contradicts-itself.json", list[str]()
+
+    def owner(prompt: str) -> str:
+        seen.append(capsys.readouterr().out)
+        if len(seen) == 3:
+            raise EOFError
+        go.set()
+        time.sleep(0.5)
+        return "a"
+
+    go = slow(monkeypatch, "habit")
+    assert command.run(script, tmp_path / "slow", owner) == 0
+    # Three questions are there from the start. It doesn't wait until all three are answered.
+    assert ["WE HAVE LOOKED AT THE REST" in one for one in seen] == [False, True, False]
+    assert "3 QUESTIONS SO FAR" in seen[0] and "We are still looking" not in "".join(seen)
+    monkeypatch.setattr(command, "SOON", 20)
+    seen.clear()
+    assert command.run(script, tmp_path / "quick", owner) == 0
+    assert "WE HAVE LOOKED AT THE REST" in seen[0]  # Whoever is quick interrupts nobody.
+
+
+def test_who_answers_faster_than_the_model_is_told_to_wait(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    go = slow(monkeypatch, "habit")
+    threading.Timer(0.3, go.set).start()
+    run("shared-costs", tmp_path, *WAY)
+    assert "We are still looking for more. One moment." in capsys.readouterr().out
+
+
+def test_other_questions_are_never_put_in_place_of_the_shown_ones(tmp_path: Path) -> None:
+    script = json.loads((EXAMPLES / "shared-costs.json").read_text())
+    new = Draft(idea=script["idea"], model="scripted")
+    at = Desk.opened(tmp_path / "x.json", Scripted(script["replies"]), new)
+    asyncio.run(at.go_on())
+    before, more = at.draft, at.more()
+    assert more is not None
+    whole = asyncio.run(more)
+    assert at.draft == before  # Working it out changes nothing.
+    swapped = whole.model_copy(update={"questions": whole.questions[::-1]})
+    for wrong in (swapped, before.batches[0]):
+        with pytest.raises(ValueError, match="don't go on"):
+            at.take(wrong)
+    assert at.question
+    at.answer(at.question.id, "a")
+    at.take(whole)
+    assert [one.question for one in at.draft.answers] == ["Q1"] and at.more() is None
+    with pytest.raises(ValueError, match="don't go on"):
+        at.take(whole)
 
 
 # --- What is kept. ---

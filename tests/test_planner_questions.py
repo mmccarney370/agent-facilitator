@@ -11,9 +11,23 @@ import pytest
 
 from facilitator.planner import able, questions
 from facilitator.planner.able import CANT
-from facilitator.planner.answers import answer, page
-from facilitator.planner.idea import LONGEST, plain, quoted, sentences
-from facilitator.planner.questions import BASICS, FIRST, MOST, Batch, Question, ask_about
+from facilitator.planner.answers import answer, page, rest
+from facilitator.planner.idea import LONGEST, Quote, plain, quoted, sentences
+from facilitator.planner.questions import (
+    BASICS,
+    FIRST,
+    MOST,
+    Batch,
+    Beyond,
+    Condition,
+    NotAsked,
+    Promise,
+    Question,
+    Unfit,
+    ask_about,
+    ask_first,
+    ask_more,
+)  # fmt: skip
 from facilitator.planner.second import go_over
 from facilitator.planner.talk import LEAVE, Said, Talk, applies, suggestion, understood
 from facilitator.verify.reviewer import NoAnswer
@@ -311,6 +325,118 @@ def test_a_very_vague_idea_gets_basic_questions_first_and_details_in_the_second_
     talk = Talk(batches=(batch,), answers=chosen(batch, *["a"] * 6))
     second = asyncio.run(go_over(talk, model))
     assert [(one.id, one.text) for one in second.questions] == [("Q7", "A detail?")]
+
+
+def test_the_first_questions_do_not_wait_for_the_others_but_for_contradictions() -> None:
+    replies = {
+        "contradiction": found(raw("Both?", *BOTH)), "vague": found(raw("Which list?")),
+        "missing": found(raw("And then?"), raw("How big?", detail=True)),
+        "fit": {"clashes": [{"questions": [1, 2], "why": "No."}]},
+        "fit again": {"clashes": [{"questions": [1, 2], "why": "No."}]},
+    }  # fmt: skip
+    model = Model(replies)
+    first = asyncio.run(ask_first(IDEA, model, "scripted"))
+    assert [one.text for one in first.questions] == ["Both?"]
+    assert first.more == ("vague", "missing", "habit")
+    assert model.asked[0] == "contradiction" and not set(first.more) & set(model.asked)
+    text = flat(page(first))
+    assert "1 QUESTION SO FAR" in text and "WHAT WE DID NOT ASK" not in text
+    assert "Meanwhile we look for: words that can mean two things; cases that" in text
+    whole = asyncio.run(ask_more(IDEA, first, Model(replies)))
+    assert [one.text for one in whole.questions] == [
+        "Both?",
+        "Which list?",
+        "And then?",
+        "How big?",
+    ]
+    assert whole.questions[0] == first.questions[0] and not whole.more
+    text = flat(rest(whole, 1))
+    assert "3 MORE QUESTIONS" in text and "Both? / Which list?" in text  # They don't fit.
+    assert "1. You wrote two things" not in text and "WHAT WE DID NOT ASK" in text
+
+
+def test_without_a_contradiction_the_first_useful_question_is_shown() -> None:
+    small = found(raw("How big?", detail=True))
+    first = asyncio.run(ask_first(IDEA, Model({"vague": small, "missing": found(raw())}), "x"))
+    assert [one.text for one in first.questions] == ["Which one?"]
+    assert first.more == ("habit",)
+    whole = asyncio.run(ask_more(IDEA, first, Model({})))
+    assert [one.text for one in whole.questions] == ["Which one?", "How big?"]
+    nothing = asyncio.run(ask_first(IDEA, Model({}), "x"))
+    assert not nothing.questions and not nothing.more
+
+
+def test_a_condition_on_a_shown_question_still_holds() -> None:
+    after = {"question": 1, "options": [1]}
+    replies = {"vague": found(raw()), "missing": found(raw("Then how?", only_if=after))}
+    shown, then = ask(replies).questions
+    assert then.only_if and (then.only_if.question, shown.id) == ("Q1", "Q1")
+
+
+def _first(*questions: Question, **more: Any) -> Batch:
+    """A first part that the owner sees, with only `habit` still to be looked for."""
+    said = sentences(IDEA)
+    return Batch(model="x", said=said, questions=questions, more=("habit",), **more)
+
+
+def _shown(id: str, text: str, **more: Any) -> Question:
+    return Question.model_validate(
+        {"id": id, "kind": "vague", "text": text, "options": ("Yes.", "No."), "suggested": 1,
+         "reason": "So.", "matters": "wrong", "about": (Quote(source="1", words="books"),)} | more
+    )  # fmt: skip
+
+
+def _whole(first: Batch, **replies: Any) -> Batch:
+    model = Model(replies)
+    whole = asyncio.run(ask_more(IDEA, first, model))
+    # What the owner wrote was looked at for the first part, and takes no time twice.
+    assert "It must never change" not in model.prompts.get("able", "")
+    return whole
+
+
+def test_nothing_in_a_shown_question_changes_any_more() -> None:
+    first = _first(_shown("Q1", "One?"), _shown("Q2", "Two?"))
+    better = [{"question": n, "suggested": 2, "reason": "Better."} for n in (1, 2)]
+    other = [{"question": 2, "after": 1, "answers": [1], "suggested": 2, "reason": "Then."}]
+    whole = _whole(
+        first, habit=found(raw("Three?")), same={"groups": [[1, 2, 3]]},
+        fit={"better": better, "instead": other, "clashes": []},
+        able={"things": [{"number": 1, "needs": "phone"}]},
+    )  # fmt: skip
+    assert whole.questions == first.questions  # The third was folded into the first.
+    assert [(one.text, one.why) for one in whole.folded] == [("Three?", "Q1")]
+
+
+def test_a_question_that_may_never_come_up_takes_no_other_one_in() -> None:
+    only = Condition(question="Q1", options=(1,))
+    first = _first(_shown("Q1", "One?"), _shown("Q2", "Two?", only_if=only))
+    whole = _whole(first, habit=found(raw("Two again?")), same={"groups": [[2, 3]]})
+    # A shown one keeps its condition, so a decision that is needed anyway has to stay by itself.
+    assert [one.text for one in whole.questions] == ["One?", "Two?", "Two again?"]
+
+
+def test_the_account_of_the_first_part_is_not_lost() -> None:
+    held = _shown(
+        "S1", "Held back?", detail=True, only_if=Condition(question="Q1", options=(2,)),
+        promises=(Promise(option=1, words="So.", line="Old.", test=""),),
+        beyond=(Beyond(what="1", needs="phone"),),
+    )  # fmt: skip
+    first = _first(
+        _shown("Q1", "One?"), _shown("Q2", "Two?"), later=(held,),
+        unfit=(Unfit(questions=("Q1", "Q2"), why="No."),),
+        beyond=(Beyond(what="2", needs="extra"),),
+        folded=(NotAsked(text="A", why="Q2"), NotAsked(text="B", why="")),
+        answered=(NotAsked(text="C", why="said"),), thrown_out=(NotAsked(text="D", why="bad"),),
+        still_open=("E",), not_looked=("F",),
+    )  # fmt: skip
+    things = [{"number": 3, "needs": "internet"}]  # The first of the owner's sentences, if asked.
+    whole = _whole(first, fit=None, able={"things": things})
+    then = whole.questions[2]
+    assert (then.text, then.promises, then.beyond) == ("Held back?", (), ())  # Looked at anew.
+    assert then.only_if == Condition(question="Q1", options=(2,))
+    for name in ("unfit", "beyond", "folded", "answered", "thrown_out", "still_open"):
+        assert getattr(whole, name) == getattr(first, name), name
+    assert whole.not_looked == ("F", "suggestions that don't fit together")
 
 
 def test_a_basic_thing_counts_as_said_only_with_real_words() -> None:
@@ -725,14 +851,19 @@ def test_nothing_that_a_model_proposes_is_lost_in_silence(seed: int) -> None:
             ],
         }
 
-    batch = ask({
+    replies = {
         "contradiction": rows(), "vague": rows(), "missing": rows(), "habit": rows(),
         "same": {"groups": [numbers(3) for _ in range(4)]}, "fit": fit(), "fit again": fit(),
         "said": {"answers": [
             {"question": n, "number": 3, "words": "every day"} for n in numbers(4)
         ]},
-    })  # fmt: skip
+    }  # fmt: skip
+    batch, first = ask(replies), asyncio.run(ask_first(IDEA, Model(replies), "scripted"))
     assert len(batch.questions) <= FIRST
+    # What the owner sees first stays exactly as it is, and stays first.
+    assert batch.questions[: len(first.questions)] == first.questions
+    assert not (first.more and any(one.detail for one in first.questions))
+    page(first)
     shown = [
         one.text
         for some in (

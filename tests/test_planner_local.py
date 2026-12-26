@@ -103,14 +103,19 @@ def test_an_unusable_reply_gets_other_chances_without_thinking(tmp_path: Path, b
     _, got = with_server(lambda _: [*parts, END], tmp_path / "kept", use)
     assert [one["think"] for one in got] == [True] + [False] * (ATTEMPTS - 1)
     assert [one["options"]["seed"] for one in got] == [5, 1005, 2005]
+    rows = [json.loads(row) for row in (tmp_path / "kept").read_text().splitlines()]
+    assert all(("ran on" in row["ended"]) is (len(broken) > REPLY) for row in rows)
 
 
-@pytest.mark.parametrize("replies", [[{"error": "out of memory"}], [says('{"a": 1}')]])
+@pytest.mark.parametrize(
+    ("replies", "why"),
+    [([{"error": "out of memory"}], "out of memory"), ([says('{"a": 1}')], "in the middle")],
+)
 def test_a_fault_of_the_server_is_no_answer_of_the_model(
-    tmp_path: Path, replies: list[dict[str, Any]]
+    tmp_path: Path, replies: list[dict[str, Any]], why: str
 ) -> None:
     async def use(ask: Local) -> None:
-        with pytest.raises(OSError, match="server"):
+        with pytest.raises(OSError, match=why):
             await ask("Which?", FORM, 0)
         assert not ask.kept.exists()
 
