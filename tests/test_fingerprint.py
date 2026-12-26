@@ -35,6 +35,17 @@ def test_both_are_the_same_each_time_python_starts() -> None:
     assert len({start(PRINT, seed=seed) for seed in (0, 1, 2)}) == 1
 
 
+# The verifier is frozen until its sealed score is published. If this fails, take the change back.
+# Do not write a new value here before the score is out.
+FROZEN = "d90855423a3c 1fa4b1409402"
+
+
+@pytest.mark.skipif(sys.version_info[:2] != (3, 12), reason="another Python gives another value")
+def test_the_verifier_is_still_the_frozen_one() -> None:
+    """It covers more than the folder `verify`: also each file that one of those uses."""
+    assert start(PRINT) == FROZEN
+
+
 def test_a_scorecard_of_one_process_counts_in_another(tmp_path: Path) -> None:
     home = tmp_path / "home"
     common = """
@@ -115,6 +126,14 @@ def modules() -> list[str]:
 
 def test_nothing_that_judges_or_builds_uses_the_planner() -> None:
     """Only then may its prompts be left out here."""
+    # Both of these only show things to the owner. So nothing else may use the page either.
+    assert users_of(APART) == {"facilitator.cli", "facilitator.page.waiting"}
+    assert users_of("facilitator.page") == {
+        "facilitator.cli", "facilitator.page.command", "facilitator.page.server",
+    }  # fmt: skip
+
+
+def users_of(package: str) -> set[str]:
     using = set()
     for name in modules():
         path = Path(importlib.import_module(name).__file__ or "")
@@ -122,9 +141,9 @@ def test_nothing_that_judges_or_builds_uses_the_planner() -> None:
             names = [one.name for one in node.names] if isinstance(node, ast.Import) else []
             if isinstance(node, ast.ImportFrom):
                 names = [f"{node.module}.{one.name}" for one in node.names]
-            if any(f"{one}.".startswith(f"{APART}.") for one in names):
+            if any(f"{one}.".startswith(f"{package}.") for one in names):
                 using.add(name)
-    assert using == {"facilitator.cli"}
+    return using
 
 
 def test_every_function_that_asks_a_model_is_in_it() -> None:
@@ -150,11 +169,11 @@ def test_every_function_that_asks_a_model_is_in_it() -> None:
     assert asking - PASS_ON == fingerprint.sent()[1]
 
 
-# Code for the container. No model gets it.
+# Code for the container, and the file that opens the page in the browser. No model gets them.
 NO_PROMPT = {
     f"facilitator.verify.{name}"
     for name in ("evidence._RUNNER", "evidence._WATCHER", "trials._HELPERS", "trials._TRIAL_RUNNER")
-}
+} | {"facilitator.page.command.JUMP"}
 
 
 def test_every_prompt_is_in_it() -> None:

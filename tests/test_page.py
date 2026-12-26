@@ -20,6 +20,7 @@ from facilitator import cli
 from facilitator.core import build as b
 from facilitator.core import setup as s
 from facilitator.core.control import Halted
+from facilitator.core.coordinator import needs
 from facilitator.core.waiting import shown
 from facilitator.page import command, server
 from facilitator.page.server import Page
@@ -554,11 +555,11 @@ async def test_a_build_that_stopped_for_the_owner_is_listed(
     asked = Proposal(about="dependency", step="S1", name="rich", new="a.py")
     answer = Answered(proposal=asked, says="refuse")
     monkeypatch.setattr(b.Build, "_asked", lambda self: ([asked], [answer]))
-    build.ended_by(f"it needs you:\nWhich of the two?\n{asked.asks()}")
+    build.ended_by(f"it needs you:\nWhich of the two?\n{needs(asked)}")
     [item] = Waiting(s.home()).items()  # What has an answer is not asked for once more.
     assert item.title == "A build has stopped because it needs you"
     assert item.texts[0].says == "it needs you:\nWhich of the two?"
-    build.ended_by(f"it needs you:\n{asked.asks()}")
+    build.ended_by(f"it needs you:\n{needs(asked)}")
     [item] = Waiting(s.home()).items()
     assert item.title == "A build can go on" and "facilitator start" in item.texts[1].says
     build.ended_by(Halted("owner", "you stopped it").why)

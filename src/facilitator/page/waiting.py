@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from facilitator.core import setup as s
 from facilitator.core.build import JUDGEMENTS, Build, Judgement, told
-from facilitator.core.coordinator import Ended
+from facilitator.core.coordinator import Ended, needs
 from facilitator.core.history import Choice as Chosen
 from facilitator.core.waiting import let_go_on, shown
 from facilitator.planner import desk
@@ -186,8 +186,8 @@ def _project(folder: Path) -> Iterator[Found]:
             before="Nothing is lost while it waits.", button="Save my answer",
         ).marked(), go  # fmt: skip
     last = (folder / "ended.txt").read_text() if ended else ""
-    needs, answered = told(Ended("needs_owner")), {one.asks() for one in build.answered()}
-    if not questions and last.startswith(needs) and not build.running():
+    needed, answered = told(Ended("needs_owner")), {needs(one) for one in build.answered()}
+    if not questions and last.startswith(needed) and not build.running():
         left = [line for line in last.splitlines()[1:] if line not in answered]
         if answered and not left:
             title, text = "A build can go on", Text(says="You have answered all that it asked.")

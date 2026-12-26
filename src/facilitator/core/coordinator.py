@@ -45,6 +45,7 @@ from facilitator.core.session import (
 )
 from facilitator.core.store import RunChecks, Store, Suite
 from facilitator.policy.charter import Charter
+from facilitator.policy.proposal import Proposal
 from facilitator.verify.step import Step
 from facilitator.verify.stop import Again, held_back
 from facilitator.verify.verdict import settle
@@ -287,10 +288,14 @@ async def run_project(
             follow.keep()
 
 
+def needs(one: Proposal) -> str:
+    return f"{one.step} needs your answer about this {one.about}: {one.name}"
+
+
 def _why(report: Report, verdict: bool = True) -> str:
     if report.outcome == "steps_done":
         return ""
     last = report.stops[-1]
-    asks = [one.asks() for one in last.asks]
+    asks = [needs(one) for one in last.asks]
     found = [*filter(None, [last.question]), *last.rules.blocked, *last.rules.owner, *asks]
     return "\n".join([*found, *last.problems] if verdict else found)
