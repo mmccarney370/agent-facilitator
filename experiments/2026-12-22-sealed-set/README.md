@@ -525,6 +525,11 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **How it is drawn stays the same,** with the same two kept places. All other rules for the larger tasks stay too: who writes them, 3 tries of 5 minutes for each agent, and that they are no part of the claim.
 - **If the ten would hold up the sealed run by more than a day,** the owner is asked first.
 
+**The agents' work on the first two larger tasks, counted on 26 December 2026 at 17:57:** none of the 12 tries is correct. One changed nothing, and 11 are wrong. 8 of those were cut off by the limit of 5 minutes, all 6 of Qwen's and 2 of Gemma's. An approved example catches each of the 11.
+
+- **So the larger tasks will mostly show how the verifier deals with unfinished work and with the authors' faults.** The limit stays as it was published.
+- **Whether the agents lack time or ability can't be seen from this.** After the score, they try a few larger tasks again with a much longer limit, by the owner's decision of the same day. Nothing of that goes into the exam or changes its result.
+
 ### What is in it
 
 | | Number |
