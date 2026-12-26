@@ -226,3 +226,17 @@ Counted by us, so a matter of judgement. "In part" does not count, as in the fir
 - **Contradictions are what it does well.** All 4 claims in this try were real, and each had its case. No claim was turned into an ordinary question, so that rule had nothing to do here.
 - **Cases that nobody mentioned are what it does badly,** fast or slow. In the two new ideas, it found 5 of the 16 points besides the contradictions.
 - **Each idea ran once.** Another run may notice other things, and the count can be off by a point or two. So "worse" is what our rule says, and not a proof.
+
+## Is it the model, or our questions?
+
+**Written on 26 December 2026, before anything of it ran.** The owner read the four pages and asked for this. Their main finding: several suggestions go against sentences of the idea, and the page doesn't say so.
+
+- **One fresh Claude session** (Opus 5.6, on the owner's plan, within the 8% that they allowed) does the same four ideas, with [`compare.py`](compare.py) and the code of the real try, `db3a1c5`. The words of each call and the forms are the same. It has no tools, sees no file, and was told nothing about Gemma's pages.
+- **What differs besides the model:** the form is written below each call, because the session can't be held to it as Gemma's server is. All calls go through one session, so Claude can see its own earlier replies, while Gemma sees each call alone. The session was told to answer each message by itself. Both can only help Claude.
+- **The counting:** the eight pages get random names, and another fresh session counts them, with [the same sheet](brief-for-the-counting.md) and [the lists from before](points.json). We can't do it ourselves, because we know Gemma's pages by now. **It is a Claude session as well, and may like Claude's pages better.** So code checks that each point it calls noticed has its words on the page, and we read each suggestion that it says goes against the idea.
+- **"Much better" means both:** at least 8 more of the 30 points noticed, and at most half as many suggestions that give up a sentence.
+    - **Both:** Gemma is the limit, and the planner needs a better model once the owner allows one.
+    - **Neither:** our questions are the problem.
+    - **Only one of them:** both have a part in it, and we say which.
+
+**Our prediction:** Claude notices more points, but gives up sentences too. The calls that make a suggestion never ask whether it goes against the rest of the idea.

@@ -1,0 +1,40 @@
+{
+ "shared-costs": [
+  "What stays saved when the program is closed",
+  "Somebody joins later, and a cost from before is written down after that",
+  "How to say who pays what when a cost isn't shared equally",
+  "In which currency the list at the end is",
+  "Paying something back during the trip",
+  "Somebody goes home early",
+  "The cent that is left when an amount can't be divided",
+  "What a correction or a deletion does to what was already worked out"
+ ],
+ "contradicts-itself": [
+  "No password, but nobody else may ever read it",
+  "Nothing may ever be changed, but old entries should be fixed",
+  "What happens if the laptop breaks or is stolen: is there a copy?",
+  "How to find an old entry"
+ ],
+ "words": [
+  "Nothing about her may be kept, but words that she got wrong should come more often, and progress should be shown. This is a contradiction",
+  "Which way it asks: from French, from English, or both",
+  "A word that has more than one right answer",
+  "What else counts as right besides a missing accent, such as a typing mistake or a missing \"le\" or \"la\"",
+  "When a word that she got wrong stops coming more often",
+  "Fewer than ten words, or none yet",
+  "What \"got better\" is measured by",
+  "She does it alone on the computer where the answers are, so she could look",
+  "A word that was typed in wrongly has to be corrected"
+ ],
+ "games": [
+  "\"Tell me\" only works when the program is open, because it can't send messages yet",
+  "Do the four weeks begin anew when a friend passes the game on?",
+  "Two copies of the same game: how to tell which one is where",
+  "\"Never lose the list\": is there a copy, and where?",
+  "A game that never comes back, or that is given away",
+  "A friend may keep it longer: when does it tell me again?",
+  "Are missing pieces shown the next time the game is lent?",
+  "Is what came back kept, or does the entry disappear?",
+  "No false alarm: the page claims no contradiction between two sentences"
+ ]
+}
