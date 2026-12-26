@@ -44,6 +44,11 @@ Now give the answer itself, from these notes."""
 Row = dict[str, Any]
 
 
+class Failed(OSError):
+    """The server gave up on one call. Another seed may well work: it also does this when the model
+    writes something that the form of the reply doesn't allow."""
+
+
 class Local:
     """An `Ask`. `told` hears about each call, with its time."""
 
@@ -59,16 +64,23 @@ class Local:
     async def __call__(self, prompt: str, schema: dict[str, Any], seed: int) -> dict[str, Any]:
         title: str = schema["title"]
         thinks = title.removeprefix("mend ").removesuffix(" again") not in self.quick
+        faults: list[Failed] = []
         for attempt in range(ATTEMPTS):
             again = seed + 1000 * attempt
-            # Whoever thought once and gave nothing usable answers without thinking the next time.
-            row = await self._once(prompt, schema, again, thinks and not attempt)
-            if row["cut"]:
-                told = prompt + NOTES.format(notes=row["thought"])
-                row = await self._once(told, schema, again, False)
+            try:
+                # Whoever thought once and gave nothing usable then answers without thinking.
+                row = await self._once(prompt, schema, again, thinks and not attempt)
+                if row["cut"]:
+                    told = prompt + NOTES.format(notes=row["thought"])
+                    row = await self._once(told, schema, again, False)
+            except Failed as fault:
+                faults.append(fault)
+                continue
             if row["reply"] is not None:
                 reply: dict[str, Any] = row["reply"]
                 return reply
+        if len(faults) == ATTEMPTS:
+            raise faults[-1]  # That is the server, and not what the model knows.
         raise NoAnswer(f"no usable reply in {ATTEMPTS} attempts")
 
     async def _once(self, prompt: str, schema: dict[str, Any], seed: int, think: bool) -> Row:
@@ -110,11 +122,13 @@ class Local:
             aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None)) as http,
             http.post(f"{self.url}/api/chat", json=body) as reply,
         ):
+            if reply.status >= 500:
+                raise Failed(f"the model server says: {(await reply.text())[:500]}")
             reply.raise_for_status()
             async for line in reply.content:
                 part = json.loads(line)
                 if "error" in part:
-                    raise OSError(f"the model server says: {part['error']}")
+                    raise Failed(f"the model server says: {part['error']}")
                 message = part.get("message") or {}
                 said += message.get("content") or ""
                 thought += message.get("thinking") or ""
@@ -125,4 +139,4 @@ class Local:
                     return "", thought, True, {}
                 if len(said) >= REPLY:
                     return said, thought, False, {"done_reason": "it ran on without an end"}
-        raise OSError("the model server stopped in the middle of a reply")
+        raise Failed("the model server stopped in the middle of a reply")

@@ -33,9 +33,11 @@ def with_server(
     async def chat(request: web.Request) -> web.StreamResponse:
         body = await request.json()
         got.append(body)
+        if (parts := replies(body)) and "status" in parts[0]:
+            return web.json_response(parts[0], status=parts[0]["status"])
         reply = web.StreamResponse()
         await reply.prepare(request)
-        for part in replies(body):
+        for part in parts:
             await reply.write(json.dumps(part).encode() + b"\n")
         return reply
 
@@ -120,7 +122,11 @@ def test_an_unusable_reply_gets_other_chances_without_thinking(tmp_path: Path, b
 
 @pytest.mark.parametrize(
     ("replies", "why"),
-    [([{"error": "out of memory"}], "out of memory"), ([says('{"a": 1}')], "in the middle")],
+    [
+        ([{"error": "out of memory"}], "out of memory"),
+        ([says('{"a": 1}')], "in the middle"),
+        ([{"status": 500, "error": "grammar"}], "grammar"),
+    ],
 )
 def test_a_fault_of_the_server_is_no_answer_of_the_model(
     tmp_path: Path, replies: list[dict[str, Any]], why: str
@@ -130,4 +136,16 @@ def test_a_fault_of_the_server_is_no_answer_of_the_model(
             await ask("Which?", FORM, 0)
         assert not ask.kept.exists()
 
-    with_server(lambda _: replies, tmp_path / "kept", use)
+    _, got = with_server(lambda _: replies, tmp_path / "kept", use)
+    assert [one["options"]["seed"] for one in got] == [0, 1000, 2000]
+
+
+@pytest.mark.parametrize("fault", [{"error": "grammar"}, {"status": 500, "error": "grammar"}])
+def test_one_fault_of_the_server_is_not_the_end(tmp_path: Path, fault: dict[str, Any]) -> None:
+    """In a trial, one odd word of the model ended a call on the server, and all the work."""
+
+    def replies(body: dict[str, Any]) -> list[dict[str, Any]]:
+        return [fault] if body["options"]["seed"] == 7 else [says('{"a": 1}'), END]
+
+    reply, got = with_server(replies, tmp_path / "kept", lambda ask: ask("Which?", FORM, 7))
+    assert reply == {"a": 1} and [one["think"] for one in got] == [True, False]
