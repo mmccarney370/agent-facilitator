@@ -41,9 +41,14 @@ def with_server(
             await reply.write(json.dumps(part).encode() + b"\n")
         return reply
 
+    async def unload(request: web.Request) -> web.Response:
+        got.append(await request.json())
+        return web.json_response({"done": True})
+
     async def all() -> Any:
         app = web.Application()
         app.router.add_post("/api/chat", chat)
+        app.router.add_post("/api/generate", unload)
         runner = web.AppRunner(app)
         await runner.setup()
         site = web.TCPSite(runner, "127.0.0.1", 0)
@@ -137,15 +142,19 @@ def test_a_fault_of_the_server_is_no_answer_of_the_model(
         assert not ask.kept.exists()
 
     _, got = with_server(lambda _: replies, tmp_path / "kept", use)
-    assert [one["options"]["seed"] for one in got] == [0, 1000, 2000]
+    assert [one["options"]["seed"] for one in got[::2]] == [0, 1000, 2000]
 
 
 @pytest.mark.parametrize("fault", [{"error": "grammar"}, {"status": 500, "error": "grammar"}])
 def test_one_fault_of_the_server_is_not_the_end(tmp_path: Path, fault: dict[str, Any]) -> None:
-    """In a trial, one odd word of the model ended a call on the server, and all the work."""
+    """In a trial, every call failed until the model was loaded afresh, whatever the seed."""
+    seen = []
 
     def replies(body: dict[str, Any]) -> list[dict[str, Any]]:
-        return [fault] if body["options"]["seed"] == 7 else [says('{"a": 1}'), END]
+        seen.append(body)
+        return [fault] if len(seen) == 1 else [says('{"a": 1}'), END]
 
     reply, got = with_server(replies, tmp_path / "kept", lambda ask: ask("Which?", FORM, 7))
-    assert reply == {"a": 1} and [one["think"] for one in got] == [True, False]
+    first, loads, second = got
+    assert reply == {"a": 1} and loads == {"model": "a model", "keep_alive": 0}
+    assert first["think"] and second["think"]  # It has not thought in vain yet.

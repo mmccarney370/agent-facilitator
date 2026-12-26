@@ -29,7 +29,9 @@ of the chores instead of 7. For the plants we know why. A quick call took "where
 - **Noticing more comes before being faster,** as long as the first question comes within 5 minutes. So the setting that notices more is taken, and the faster one only if both notice the same.
 - **"As good as before" means 11 of the 15 points,** as in the first try, on average over the three runs. If neither A nor B reaches that, we try settings with more thinking where the points were lost, on the same two ideas and within the same 2 hours.
 
-**One run was interrupted by a fault of ours, on 26 December 2026 at 14:12.** In the third run of B, during the chores, the model wrote a word that the form of the reply doesn't allow. The server ended that call with an error, and our code gave up the whole run. Now it tries again with the next seed, up to three times, as it does after any reply that it can't use. The run goes on from there, and the replies that it had stay. The third run of A comes after it. Nothing else about A or B is changed.
+**Two runs were interrupted by a fault of the model server, on 26 December 2026.** At 14:12, in the third run of B, the server ended a call with an error, and our code gave up the whole run. We thought that the model had written a word that the form of the reply doesn't allow, and made the code try again with another seed. **That was the wrong cause.** At 14:59, in the first run of D, three seeds in a row failed. Then we compared: after the model had been loaded again, the very call that had failed at 14:12 worked at once, with the same seed. So the server's memory of earlier calls goes bad, and then nothing works until the model is loaded afresh. Our code does that now after each such error, with at most three attempts for one call. Why the memory goes bad, we don't know. In the server's log, which goes back to 21 December, the error stands four times, all on that day.
+
+The runs go on from where they stopped, and the replies that they had stay. Nothing else about a setting is changed.
 
 To count what the pages notice, they first get random names. Which setting made which page is looked up after the counting.
 

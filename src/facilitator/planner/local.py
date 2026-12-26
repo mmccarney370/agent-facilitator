@@ -14,6 +14,7 @@ It only talks to the server that it is given, and sends nothing anywhere else.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -45,8 +46,8 @@ Row = dict[str, Any]
 
 
 class Failed(OSError):
-    """The server gave up on one call. Another seed may well work: it also does this when the model
-    writes something that the form of the reply doesn't allow."""
+    """The server gave up on one call. Its memory of earlier calls can go bad, and then every
+    further call fails, whatever the seed. Loaded afresh, the model can answer the same call."""
 
 
 class Local:
@@ -69,12 +70,13 @@ class Local:
             again = seed + 1000 * attempt
             try:
                 # Whoever thought once and gave nothing usable then answers without thinking.
-                row = await self._once(prompt, schema, again, thinks and not attempt)
+                row = await self._once(prompt, schema, again, thinks and len(faults) == attempt)
                 if row["cut"]:
                     told = prompt + NOTES.format(notes=row["thought"])
                     row = await self._once(told, schema, again, False)
             except Failed as fault:
                 faults.append(fault)
+                await self._afresh()
                 continue
             if row["reply"] is not None:
                 reply: dict[str, Any] = row["reply"]
@@ -107,6 +109,14 @@ class Local:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
         self.told(row)
         return row
+
+    async def _afresh(self) -> None:
+        """Takes the model out of the memory. The next call loads it again."""
+        body = {"model": self.model, "keep_alive": 0}
+        async with aiohttp.ClientSession() as http:
+            with contextlib.suppress(aiohttp.ClientError):
+                async with http.post(f"{self.url}/api/generate", json=body):
+                    pass
 
     async def _stream(
         self, prompt: str, schema: dict[str, Any], seed: int, think: bool
