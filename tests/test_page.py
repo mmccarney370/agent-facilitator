@@ -17,13 +17,14 @@ from test_build import Says, go, planned, project  # noqa: F401
 from test_planner_desk import at_the_charter
 
 from facilitator import cli
+from facilitator.core import build as b
 from facilitator.core import setup as s
 from facilitator.core.control import Halted
 from facilitator.core.waiting import shown
 from facilitator.page import command, server
 from facilitator.page.server import Page
 from facilitator.page.waiting import Gone, Item, Waiting
-from facilitator.policy.proposal import Proposal
+from facilitator.policy.proposal import Answered, Proposal
 from facilitator.verify.stop import Evidence, Judged, OlderTests
 
 Call = Callable[..., Any]
@@ -542,11 +543,24 @@ async def test_a_paused_build_goes_on_only_after_a_click(project: Path) -> None:
         assert (build.folder / "go-on").exists()
 
 
-async def test_a_build_that_stopped_for_the_owner_is_listed(project: Path) -> None:  # noqa: F811
+async def test_a_build_that_stopped_for_the_owner_is_listed(
+    project: Path,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     build = planned(project)
     build.ended_by("it needs you:\nWhich of the two?")
     [item] = Waiting(s.home()).items()
     assert item.kind == "look" and "Which of the two?" in item.texts[0].says
+    asked = Proposal(about="dependency", step="S1", name="rich", new="a.py")
+    answer = Answered(proposal=asked, says="refuse")
+    monkeypatch.setattr(b.Build, "_asked", lambda self: ([asked], [answer]))
+    build.ended_by(f"it needs you:\nWhich of the two?\n{asked.asks()}")
+    [item] = Waiting(s.home()).items()  # What has an answer is not asked for once more.
+    assert item.title == "A build has stopped because it needs you"
+    assert item.texts[0].says == "it needs you:\nWhich of the two?"
+    build.ended_by(f"it needs you:\n{asked.asks()}")
+    [item] = Waiting(s.home()).items()
+    assert item.title == "A build can go on" and "facilitator start" in item.texts[1].says
     build.ended_by(Halted("owner", "you stopped it").why)
     assert not Waiting(s.home()).items()
 

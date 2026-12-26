@@ -245,6 +245,11 @@ class Build:
         said = {one.proposal.digest() for one in answers}
         return [one for one in asked if one.digest() not in said]
 
+    def answered(self) -> list[Proposal]:
+        """What the last stop needed the owner for, and has an answer now."""
+        waits = self.questions()
+        return [one for one in self._asked()[0] if one not in waits]
+
     def answer(self, proposal: Proposal, *, allow: bool) -> None:
         """Only for the owner's own command, after the owner has read this very proposal."""
         if proposal not in self.questions():

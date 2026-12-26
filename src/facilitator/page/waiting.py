@@ -186,10 +186,16 @@ def _project(folder: Path) -> Iterator[Found]:
             before="Nothing is lost while it waits.", button="Save my answer",
         ).marked(), go  # fmt: skip
     last = (folder / "ended.txt").read_text() if ended else ""
-    if not questions and last.startswith(told(Ended("needs_owner"))) and not build.running():
+    needs, answered = told(Ended("needs_owner")), {one.asks() for one in build.answered()}
+    if not questions and last.startswith(needs) and not build.running():
+        left = [line for line in last.splitlines()[1:] if line not in answered]
+        if answered and not left:
+            title, text = "A build can go on", Text(says="You have answered all that it asked.")
+        else:
+            title = "A build has stopped because it needs you"
+            text = Text(says="\n".join([last.splitlines()[0], *left]), how="as it is")
         yield ended, Item(
-            kind="look", project=name, title="A build has stopped because it needs you",
-            texts=(Text(says=last, how="as it is"), start),
+            kind="look", project=name, title=title, texts=(text, start)
         ).marked(), None  # fmt: skip
 
 

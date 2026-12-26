@@ -291,6 +291,6 @@ def _why(report: Report, verdict: bool = True) -> str:
     if report.outcome == "steps_done":
         return ""
     last = report.stops[-1]
-    asks = [f"{one.step} needs your answer about this {one.about}: {one.name}" for one in last.asks]
+    asks = [one.asks() for one in last.asks]
     found = [*filter(None, [last.question]), *last.rules.blocked, *last.rules.owner, *asks]
     return "\n".join([*found, *last.problems] if verdict else found)

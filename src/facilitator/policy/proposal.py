@@ -27,6 +27,9 @@ class Proposal(_Part):
     def digest(self) -> str:
         return hashlib.sha256(self.model_dump_json().encode()).hexdigest()[:16]
 
+    def asks(self) -> str:
+        return f"{self.step} needs your answer about this {self.about}: {self.name}"
+
 
 class Answered(_Part):
     """What the owner said about one proposal."""

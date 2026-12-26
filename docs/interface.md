@@ -179,6 +179,8 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 **We broke 46 rules of the page once each, to see whether a test notices.** 8 went unnoticed. 7 of them have a better test now. The eighth was a line that did nothing, because another rule already covers it, so it is gone.
 
+**To try it without breaking anything:** `python tests/practice.py` opens the page with a made-up project. It names three things to try. It has a folder of its own, which is deleted when you end it. It found a fault at once: after your last answer, the page still said that the build needs that very answer. Now it says that the build can go on.
+
 **What we did not try:** which browser your computer really opens, and that the page is pleasant to use. We haven't opened a window on your screen. The first time that you type `facilitator open` is that test.
 
 ## What could be wrong while every check passes?

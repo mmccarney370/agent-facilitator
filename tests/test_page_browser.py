@@ -13,9 +13,11 @@ from pathlib import Path
 from typing import Any
 
 import aiohttp
+import practice
 import pytest
 from aiohttp import web
 
+from facilitator.core import build
 from facilitator.page import command
 from facilitator.page.server import Page
 from facilitator.page.waiting import Gone, Item, Say, Text, Waiting
@@ -136,13 +138,13 @@ async def page() -> AsyncIterator[Page]:
     await made.stop()
 
 
-async def open_it(page: Page, tab: Tab, folder: Path) -> None:
+async def open_it(page: Page, tab: Tab, folder: Path, items: int = 2) -> None:
     """By the same file that the owner's browser gets."""
     text = command.JUMP.format(address=page.address, ticket=page.ticket())
     with command.ticket_file(text, folder) as path:
         await tab.do("Page.enable")
         await tab.do("Page.navigate", url=path.as_uri())
-        await tab.until("document.querySelectorAll('section').length === 2")
+        await tab.until(f"document.querySelectorAll('section').length === {items}")
 
 
 async def test_the_owner_reads_and_judges(page: Page, tab: Tab, tmp_path: Path) -> None:
@@ -279,3 +281,38 @@ async def test_another_page_on_this_computer_gets_nowhere(
         assert isinstance(page.waiting, Made) and page.waiting.said == []
     finally:
         await runner.cleanup()
+
+
+async def test_the_practice_project_does_what_its_text_says(
+    tab: Tab, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The three things to try, as `practice.py` tells the owner to do them."""
+    monkeypatch.setenv("FACILITATOR_HOME", str(tmp_path))  # Both are put back afterwards.
+    monkeypatch.setitem(vars(build), "run_requirement_checks", None)
+    home = await asyncio.to_thread(practice.made_up, tmp_path)
+    page = Page(Waiting(home), lambda _: None)
+    await page.start()
+    try:
+        await open_it(page, tab, tmp_path, 3)
+        text, told = "document.body.innerText", "document.getElementById('told').innerText"
+        assert "The verifier says" not in await tab.run(text)
+        await tab.click("Right")
+        await tab.click("Save my judgement")
+        await tab.until("document.querySelectorAll('section').length === 2")
+        assert "The verifier says: done" in await tab.run(told)
+
+        await tab.click("Wrong")
+        await tab.press("Enter", 13, "\r")
+        await asyncio.sleep(0.3)
+        assert await tab.run("document.querySelectorAll('section').length") == 2
+        await tab.click("Save my judgement")
+        await tab.until("document.querySelectorAll('section').length === 1")
+        assert "The verifier says: not done" in await tab.run(told)
+
+        await tab.click("Don't allow it")
+        await tab.click("Save my answer")
+        await tab.until(f"{text}.includes('A build can go on')")
+        assert "Recorded: not allowed." in await tab.run(told)
+        assert "needs you" not in await tab.run(text)
+    finally:
+        await page.stop()
