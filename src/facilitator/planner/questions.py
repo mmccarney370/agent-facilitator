@@ -5,9 +5,12 @@ contradicts itself, which words can mean two things, which cases nobody mentione
 usual way may not be the owner's. Plain code does the rest:
 
 - **Words that the owner did not write are not theirs.** A question that quotes them is thrown out.
-- **A contradiction between two real sentences always reaches the owner,** before anything else,
-  with both sentences. It is never folded into another question or taken as answered. If the model's
-  question about it can't be used, code asks in its own words and suggests nothing.
+- **A contradiction between two real sentences comes before anything else,** with both sentences.
+  It is never folded into another question or taken as answered. If the model's question about it
+  can't be used, code asks in its own words and suggests nothing.
+- **Each claimed contradiction needs a case:** the model has to name one in which following one
+  sentence breaks the other. If it says that there is none, the page lists the two sentences under
+  "what we did not ask". Without a clear reply, the contradiction is asked.
 - **What the idea already answers is not asked,** if the model can show the words that answer it.
 - **A very vague idea gets only the basic questions.** Details would rest on our guess of what it is
   for. They come in the second batch, when the answers are known.
@@ -162,6 +165,7 @@ class Batch(Part):
     folded: tuple[NotAsked, ...] = ()  # The same decision as another question, which is named.
     too_early: tuple[str, ...] = ()  # Not looked for yet, because the idea is still too open.
     thrown_out: tuple[NotAsked, ...] = ()
+    no_case: tuple[tuple[Quote, ...], ...] = ()  # Claimed to contradict each other, without a case.
     still_open: tuple[str, ...] = ()  # Has to be known, and no usable question was found for it.
     not_looked: tuple[str, ...] = ()  # The model gave no usable reply when asked for this.
     beyond: tuple[Beyond, ...] = ()  # What the owner wrote that the tool can't build yet.
@@ -252,6 +256,7 @@ class Looking:
     answered: list[NotAsked] = field(default_factory=list)
     folded: list[tuple[str, _Found]] = field(default_factory=list)
     thrown_out: list[NotAsked] = field(default_factory=list)
+    no_case: list[tuple[Quote, ...]] = field(default_factory=list)
     still_open: list[str] = field(default_factory=list)
     not_looked: list[str] = field(default_factory=list)
     beyond: tuple[Beyond, ...] | None = None  # Of the owner's own words. None: not looked at yet.
@@ -280,7 +285,7 @@ class Looking:
         self.folded = [(one.text, by.get(one.why, gone)) for one in first.folded]
         self.answered, self.thrown_out = list(first.answered), list(first.thrown_out)
         self.still_open, self.not_looked = list(first.still_open), list(first.not_looked)
-        self.beyond = first.beyond
+        self.beyond, self.no_case = first.beyond, list(first.no_case)
 
     def new(self) -> list[_Found]:
         return [one for one in self.found if not one.shown]
@@ -371,6 +376,31 @@ class Looking:
             self.not_looked.append(what)
             return
         await self.take(rows, kind, [""] * len(rows))
+
+    async def prove(self) -> None:
+        """Every contradiction that was claimed needs a case.
+
+        It is only taken back if the model says that there is no case, or names none. If the reply
+        is missing or broken in any other way, it is asked: losing a real one would be worse.
+        """
+        claimed = [one for one in self.found if one.question.kind == "contradiction"]
+        if not claimed:
+            return
+        listed = "\n".join(
+            f"Pair {n}: " + " / ".join(f'"{quote.words}"' for quote in one.question.about)
+            for n, one in enumerate(claimed, 1)
+        )
+        try:
+            rows = (await self.rows(w.PROOF, w.rows("proof", pairs=w.PROOFS), pairs=listed))[
+                "pairs"
+            ]
+        except NoAnswer:
+            return
+        for n, one in enumerate(claimed, 1):
+            mine = [row for row in rows if isinstance(row, dict) and row.get("pair") == n]
+            if mine and all(_no_case(row) for row in mine):
+                self.no_case.append(one.question.about)
+                self.found.remove(one)
 
     async def take(self, rows: list[Any], kind: Kind, basics: list[str]) -> None:
         """Keep what can be asked. What can't is asked for once more, with the fault named."""
@@ -740,12 +770,17 @@ class Looking:
             answered=tuple(self.answered),
             folded=tuple(NotAsked(text=t, why=_last(into, ids)) for t, into in self.folded),
             thrown_out=tuple(self.thrown_out),
+            no_case=tuple(self.no_case),
             still_open=tuple(self.still_open),
             not_looked=tuple(dict.fromkeys(self.not_looked)),
             beyond=beyond,
             more=more,
             **rest_of_it,
         )
+
+
+def _no_case(row: Mapping[str, Any]) -> bool:
+    return row.get("found") is False or ("case" in row and not plain(str(row["case"])))
 
 
 def numbered(said: Sequence[Statement]) -> str:
@@ -907,6 +942,7 @@ async def ask_first(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
     """
     looking = Looking(ask, sentences(text), seed)
     await looking.look("contradiction")
+    await looking.prove()
     if names := await looking.basics():
         await looking.ask_open(names)
     # Details of something whose purpose nobody knows yet would be our guess, not the owner's idea.

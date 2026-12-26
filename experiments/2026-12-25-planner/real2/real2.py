@@ -2,6 +2,7 @@
 
     python real2.py trial NAME SEED QUICK...  # the plants and the chores. QUICK: calls not to think
     python real2.py chores NAME SEED THOUGHT ROUNDS QUICK...  # the chores only, with more settings
+    python real2.py proof                 # does a claimed contradiction have a case? Three seeds
     python real2.py try                   # the four ideas, once each, with the settings of the code
     python real2.py times                 # the time of each call and each page
 
@@ -21,14 +22,33 @@ from typing import Any
 import aiohttp
 
 from facilitator.planner import answers
+from facilitator.planner.idea import sentences
 from facilitator.planner.local import QUICK, THOUGHT, Local
-from facilitator.planner.questions import ask_first, ask_more
+from facilitator.planner.questions import Looking, ask_first, ask_more
 
 HERE = Path(__file__).resolve().parent
 URL, MODEL = "http://127.0.0.1:11435", "gemma4:12b"
 MOST = 3 * 3600  # Two at first. The owner allowed a third hour on 26 December 2026.
 CLOCK = HERE / "seconds-of-the-card.txt"
 TRIAL = ("very-vague", "chores")
+# What Gemma claimed to contradict each other: the diary's two in the first try, which are real, and
+# what it claimed about the chores, in the first try and in the trials of A to D. None of these is.
+CLAIMED = {
+    "contradicts-itself": [[
+        ("I don't want a password", "somebody who steals the laptop"),
+        ("I want to be able to fix old entries", "must never be changed afterwards"),
+    ]],
+    "chores": [
+        [("says whose turn it is", "have to make up for it later"),
+         ("account or a password", "who skipped the most"), ("dishes, trash", "it should be fair")],
+        [("account or a password", "maybe text us"), ("have to make up", "it should be fair"),
+         ("have to make up for it later", "who skipped the most")],
+        [("have to make up for it later", "who skipped the most"),
+         ("have to make up for it later", "it should be fair")],
+        [("have to make up for it later", "who skipped the most"),
+         ("says whose turn it is", "have to make up for it later")],
+    ],
+}  # fmt: skip
 IDEAS = ("shared-costs", "contradicts-itself", "words", "games")
 
 
@@ -81,6 +101,27 @@ async def one(
     print(json.dumps(row), flush=True)
 
 
+async def proof(ask: Local, folder: Path, seed: int) -> None:
+    """Only the extra check, on sentences that a model claimed to contradict each other."""
+    for name, claims in CLAIMED.items():
+        said = sentences(idea(name))
+        for claim in claims:
+            looking = Looking(ask, said, seed)
+            for pair in claim:
+                (one,), (two,) = ([s for s in said if words in s.words] for words in pair)
+                raw = {"question": "Which?", "options": ["One.", "Two."], "suggested": 1,
+                       "reason": "It came first.", "matters": "wrong", "detail": False,
+                       "about": [{"number": said.index(s) + 1, "words": s.words} for s in (one, two)]}  # noqa: E501  # fmt: skip
+                await looking.take([raw], "contradiction", [""])
+            assert len(looking.found) == len(claim)
+            await looking.prove()
+            left = [[quote.words for quote in one.question.about] for one in looking.found]
+            row = {"idea": name, "seed": seed, "claimed": len(claim), "with a case": left}
+            with (folder / "proof.jsonl").open("a") as file:
+                file.write(json.dumps(row, ensure_ascii=False) + "\n")
+            print(f"{name}, seed {seed}: {len(left)} of {len(claim)} have a case", flush=True)
+
+
 async def run(
     names: tuple[str, ...], folder: Path, quick: frozenset[str], seed: int = 1,
     thought: int = THOUGHT, rounds: int = 1,
@@ -92,6 +133,11 @@ async def run(
         try:
             async with http.post(f"{URL}/api/generate", json=load) as reply:
                 reply.raise_for_status()
+            if not names:
+                folder.mkdir(exist_ok=True)
+                ask = Local(URL, MODEL, folder / "proof-calls.jsonl")
+                for number in (1, 2, 3):
+                    await proof(ask, folder, number)
             for name in names:
                 await one(name, folder, quick, seed, thought, rounds)
         finally:
@@ -123,6 +169,8 @@ if __name__ == "__main__":
         case ["chores", name, seed, thought, rounds, *quick]:
             asyncio.run(run(("chores",), HERE / f"trial-{name}", frozenset(quick), int(seed),
                             int(thought), int(rounds)))  # fmt: skip
+        case ["proof"]:
+            asyncio.run(run((), HERE / "proof", QUICK))
         case ["try"]:
             asyncio.run(run(IDEAS, HERE / "gemma4", QUICK))
         case ["times"]:

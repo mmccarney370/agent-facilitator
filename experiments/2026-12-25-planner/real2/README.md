@@ -76,6 +76,19 @@ To count what the pages notice, they first get random names. Which setting made 
 - **Longer thinking about contradictions did not help here.** All three thoughts of D ended by themselves, after 28,000 to 35,000 letters. They still claimed the same number of contradictions that are none.
 - One point of D's best page, whether being away counts as skipping, stands only in a line that says "No room for", and so does one of its third page, a roommate who moves out.
 
+**What the owner decided on 26 December 2026 at 15:27, before C had a result:**
+
+- **C is the last setting that is tried.** The 11 points of the first try come from a single run, so 10 against 11 may be chance.
+- **The choice is between A, C and D,** by points noticed, false contradictions and time together, and we say why.
+- **One cheap extra check against false contradictions:** for each claimed contradiction, the model has to name a concrete case in which following one sentence breaks the other. Without one, the page doesn't ask about it and lists it under "what we did not ask".
+- Then comes the real try, with the two new ideas.
+
+**The extra check, and how it is tested, written down before it ran:** one quick call, without thinking, gets all claimed pairs at once. A contradiction is only taken back if the model says that there is no case, or names none. If the reply is missing or broken, it is asked. The test is `python real2.py proof`, with three seeds:
+
+- **The diary's two real contradictions** have to come through each time. If one of them is lost even once, the check isn't used.
+- **The claims about the chores** that came up in the first try and in the trials: 7 different pairs, none of them a contradiction, in the four groups in which they were claimed. The more of them it takes back, the better.
+- It is one wording, tried once. We don't look for a better one with these examples.
+
 ## What a good set of questions would notice
 
 "Noticed" means that a question asks it or that the page says it, as in the first try. For the shared costs and the diary, [the lists of the first try](../real/README.md#what-a-good-set-of-questions-would-notice) count, unchanged.

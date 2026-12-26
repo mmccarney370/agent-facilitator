@@ -276,6 +276,12 @@ def _not_asked(batch: Batch) -> list[str]:
         add(f"OUR SUGGESTIONS DON'T FIT TOGETHER HERE: {which} The reason: {clash.why}")
     for said in batch.answered:
         add(f"{said.text} You already said: {said.why}")
+    for pair in batch.no_case:
+        both = " / ".join(f'"{quote.words}"' for quote in pair)
+        add(
+            f"Perhaps these don't fit together: {both} The model thought so first, and then found "
+            "no case in which following one breaks the other. Judge for yourself."
+        )
     for folded in batch.folded:
         same = number(folded.why) if folded.why else "one that is answered"
         add(f"{folded.text} It is the same decision as {same}.")

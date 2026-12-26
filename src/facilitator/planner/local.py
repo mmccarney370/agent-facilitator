@@ -29,7 +29,7 @@ from facilitator.verify.reviewer import NoAnswer
 
 # What is asked for, by the title of its form. All the rest thinks. A call that mends or repeats one
 # of these, such as "mend open", is like the one that it belongs to.
-QUICK = frozenset({"basics", "open", "same", "said", "able", "promises"})
+QUICK = frozenset({"basics", "open", "same", "said", "able", "promises", "proof"})
 # In letters, because the server only counts tokens at the end. About 4,000 tokens.
 THOUGHT = 14_000
 REPLY = 12_000  # Letters too. The longest useful reply of the first try had about 4,300.

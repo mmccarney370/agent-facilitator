@@ -184,6 +184,28 @@ Write each of them again without the fault that is named, in the same order. Kee
     + FORM
 )
 
+PROOF = (
+    START
+    + """We think that these pairs of their sentences can't both hold:
+
+{pairs}
+
+Test each pair once more. Imagine a program that does exactly what one sentence of the pair says. \
+Then look for one concrete case, with who does what and what happens, in which the other sentence \
+is plainly untrue as it is written.
+
+- If the two only leave open how something is done, what counts or who decides, that is an open \
+question, and there is no such case.
+- If one program can do what both of them say, there is no such case.
+
+For each pair give:
+- pair: its number.
+- case: the concrete case, in one or two sentences. Empty if there is none.
+- untrue: the words of theirs that are then untrue, copied exactly, and the number of the sentence.
+- found: true only if this case really makes these words untrue. Otherwise false."""
+)
+PROOFS = row({"pair": NUMBER, "case": TEXT, "untrue": QUOTE, "found": YES})
+
 SAME = """These questions to one person came from different readings of one text, so some may ask \
 for the same decision:
 
