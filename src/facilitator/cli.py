@@ -13,7 +13,6 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Seque
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
-from textwrap import dedent, indent
 from typing import Any, Literal, cast
 
 import aiohttp
@@ -28,13 +27,13 @@ from facilitator.core.build import JUDGEMENTS, Build, told
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
 from facilitator.core.session import SessionAdapter
+from facilitator.core.waiting import let_go_on, shown, waits_for_the_owner
+from facilitator.page import command as page
 from facilitator.planner import command as planner
 from facilitator.policy.permissions import EditsWithinRoot
-from facilitator.policy.proposal import Proposal
 from facilitator.verify.judge import Judge
 from facilitator.verify.probes import prover
 from facilitator.verify.reviewer import ollama
-from facilitator.verify.step import Step
 from facilitator.verify.suite import Suite
 from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, OPENAI
 from facilitator.workspace.sandbox import WORKSPACE, Sandbox
@@ -344,39 +343,6 @@ def approve(build: Build, ask: Ask) -> bool:
             return False
         build.sign(name, text)
     return True
-
-
-def _rules(step: Step) -> str:
-    return "\n".join(f"  {step.id} {one.id}. {one.text}" for one in step.requirements)
-
-
-def shown(build: Build, one: Proposal) -> str:
-    """A proposal, laid out so that the owner can decide on it alone."""
-    if one.about == "dependency":
-        return (
-            f"\n--- {one.step} wants to use something from outside: {one.name} ---\n"
-            f"First named in {one.new}. If you allow it, that holds for the whole project.\n"
-            "The tool cannot install it. It has to be in the container already, or be added there."
-        )
-    if one.about == "test settings":
-        old, new = (indent(text.strip("\n"), "    ") for text in (one.old, one.new))
-        return (
-            f"\n--- {one.step} changes how the tests are run: {one.name} ---\n"
-            f"As it was:\n{old or '    (there was none)'}\n\n"
-            f"As it would be:\n{new or '    (it would be removed)'}\n\n"
-            "Such a file can leave out tests or put something in their place. A yes covers this "
-            "file only, exactly as shown. The old version stays in the project's history."
-        )
-    plan, origin = build.plan().named(), build.origin(one)
-    before = _rules(origin) if origin else "  (the test was there before the build)"
-    old, new = (indent(dedent(text).strip("\n"), "    ") for text in (one.old, one.new))
-    return (
-        f"\n--- {one.step} changes an older test: {one.name} ---\n"
-        f"The old rule, one of these:\n{before}\nThe test as it was:\n{old}\n\n"
-        f"The new rule, one of these:\n{_rules(plan[one.step])}\n"
-        f"The test as it would be:\n{new or '    (it would be removed)'}\n\n"
-        "A yes covers this test only. The old version stays in the project's history."
-    )
 
 
 def answer(build: Build, ask: Ask) -> bool:
@@ -799,20 +765,11 @@ async def patiently[T](
 
 def resume(args: argparse.Namespace) -> int:
     """The owner lets a build go on that quiet mode keeps paused."""
-    folder = _build(args.project).folder
-    if not (folder / "waits").exists():
+    if let_go_on(_build(args.project)):
+        print("It goes on after the next calm stretch.")
+    else:
         print("No build of this project waits for you to let it go on.")
-        return 0
-    (folder / "go-on").touch()
-    print("It goes on after the next calm stretch.")
     return 0
-
-
-def waits_for_the_owner(build: Build) -> bool:
-    """Is there something that only the owner can move on?"""
-    if build.questions() or (build.running() and (build.folder / "waits").exists()):
-        return True
-    return not build.running() and build.status().last == told(Ended("needs_owner"))
 
 
 def remind(args: argparse.Namespace) -> int:
@@ -977,9 +934,17 @@ def idea(args: argparse.Namespace) -> int:
     return planner.run(Path(args.scripted), s.home(), typed, args.again)
 
 
+def open_page(args: argparse.Namespace) -> int:
+    """The page in the browser, for as long as this command runs."""
+    return page.run(s.home())
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="facilitator")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser(
+        "open", help="show in your browser what waits for you, for as long as this command runs"
+    )
     plain = commands.add_parser(
         "idea", help="turn an idea in plain words into a charter that you sign (scripted for now)"
     )
@@ -1073,6 +1038,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "remind": remind,
             "resume": resume,
             "idea": idea,
+            "open": open_page,
         }[args.command](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)

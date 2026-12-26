@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  --paper: #f3f4f1; --sheet: #ffffff; --ink: #1d2421; --soft: #56605b; --line: #cfd5d0;
+  --mark: #14594a; --mark-soft: #e2eeea; --need: #8a4b08; --need-soft: #fbeedd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151917; --sheet: #1e2421; --ink: #e8ece9; --soft: #a7b1ab; --line: #3a433e;
+    --mark: #7fcbb6; --mark-soft: #21362f; --need: #f0b775; --need-soft: #3a2c1a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; padding: 16px 16px 64px; background: var(--paper); color: var(--ink);
+  font: 16px/1.5 system-ui, "Segoe UI", Ubuntu, sans-serif;
+}
+main { max-width: 860px; margin: 0 auto; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0; padding: 8px 0 12px; }
+h1 b { background: var(--need-soft); color: var(--need); border-radius: 12px; padding: 0 10px; font-size: 18px; }
+h2 { font-size: 19px; line-height: 1.35; margin: 0 0 8px; overflow-wrap: anywhere; }
+h3 { font-size: 16px; margin: 16px 0 4px; }
+p { margin: 0 0 8px; max-width: 68ch; overflow-wrap: anywhere; }
+.project { color: var(--soft); margin: 0; }
+section, #told:not(:empty) {
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px; margin: 0 0 16px;
+}
+#told:not(:empty) { background: var(--mark-soft); border-color: var(--mark); }
+pre {
+  font: 16px/1.45 ui-monospace, "Ubuntu Mono", monospace; background: var(--paper);
+  border-radius: 6px; padding: 10px 12px; margin: 0 0 8px;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+fieldset { border: 0; margin: 16px 0 0; padding: 0; min-width: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+button {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; cursor: pointer;
+  border: 1px solid var(--mark); border-radius: 8px; background: transparent; color: var(--mark);
+}
+button[aria-pressed="true"], button.save { background: var(--mark); color: var(--sheet); }
+button:disabled { background: transparent; border-color: var(--line); color: var(--soft); cursor: default; }
+button:focus-visible { outline: 3px solid var(--need); outline-offset: 2px; }
+.soft { color: var(--soft); }

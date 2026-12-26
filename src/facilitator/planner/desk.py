@@ -468,6 +468,24 @@ class Desk:
         part.replace(path)
 
 
+class _Look(Desk):
+    """Where an idea stands. It writes nothing, so it needs no lock and no model."""
+
+    def __init__(self, path: Path, draft: Draft) -> None:
+        async def nobody(*_: object) -> dict[str, Any]:
+            raise RuntimeError("no model is asked while somebody only looks")
+
+        super().__init__(path, nobody, draft)
+
+    def _keep(self, **change: object) -> None:
+        self.draft = self.draft.model_copy(update=change)
+
+
+def look(draft: Path) -> Desk:
+    """What is kept of an idea, only to be read."""
+    return _Look(draft, Draft.model_validate_json(draft.read_text()))
+
+
 def _pairs(seen: Seen) -> tuple[Pair, ...]:
     both = [*seen.found, *(pair for pair in seen.once if pair not in seen.found)]
     return tuple(

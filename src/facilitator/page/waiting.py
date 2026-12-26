@@ -1,0 +1,286 @@
+"""Everything that waits for the owner, from all projects and ideas, and what they said to it.
+
+No item says anything about a verdict that the owner has not judged. It isn't left out of the
+text here: it is never read into an item, and neither is a time, because that would say how long
+the check took. `tests/test_page.py` looks for a marked verdict in every byte that is sent.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import shlex
+import subprocess
+from collections.abc import Callable, Iterator
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Literal, cast
+
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from facilitator.core import setup as s
+from facilitator.core.build import JUDGEMENTS, Build, Judgement, told
+from facilitator.core.coordinator import Ended
+from facilitator.core.history import Choice as Chosen
+from facilitator.core.waiting import let_go_on, shown
+from facilitator.planner import desk
+
+UNREADABLE = (ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError)
+
+
+class _Part(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Text(_Part):
+    """One piece of what the owner reads. All of it is shown as plain text."""
+
+    says: str
+    head: str = ""
+    how: Literal["words", "as it is", "command"] = "words"
+
+
+class Say(_Part):
+    """One thing that the owner can choose. None is ever chosen beforehand."""
+
+    say: str
+    label: str
+
+
+class Item(_Part):
+    kind: Literal["judge", "allow", "go on", "sign", "look"]
+    project: str
+    title: str
+    texts: tuple[Text, ...] = ()
+    choices: tuple[Say, ...] = ()
+    before: str = ""  # What the owner has to know before they press the button.
+    button: str = ""
+    key: str = ""  # The fingerprint of all of this. An answer has to name it.
+
+    def marked(self, *more: str) -> Item:
+        """`more` is what the answer is about as well, and what the owner doesn't have to read."""
+        text = "\0".join((self.model_dump_json(exclude={"key"}), *more))
+        return self.model_copy(update={"key": hashlib.sha256(text.encode()).hexdigest()})
+
+
+class Gone(Exception):
+    """The owner answered something that is another one by now. Nothing was done."""
+
+
+# What waits, with the time since when, and with what happens when the owner answers.
+Act = Callable[[str], list[str]]
+Found = tuple[float, Item, Act | None]
+
+
+def command(*words: str) -> Text:
+    return Text(head="In the terminal", says=shlex.join(["facilitator", *words]), how="command")
+
+
+def _seconds(path: Path) -> float:
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+# --- A project ---
+
+
+def _judged(build: Build, step: str) -> Act:
+    def act(said: str) -> list[str]:
+        verdict = build.judge(step, cast(Judgement, said))
+        older = [f"Older tests: {verdict.older}"] if verdict.older else []
+        return [f"Recorded: you said {said}. The verifier says: {verdict.state}.", *older]
+
+    return act
+
+
+def _steps(build: Build, name: str) -> Iterator[Found]:
+    """Built steps that the owner has not judged. The page says only that a verdict exists."""
+    waiting = build.to_judge()
+    if not waiting:
+        return
+    plan = build.plan().named()
+    since = {id: when for when, id in _times(build)}
+    for id in waiting:
+        change = build.change(id)
+        item = Item(
+            kind="judge", project=name, title=f"Is step {id} right? {plan[id].goal}",
+            texts=(
+                *(Text(head="" if n else "It has to hold", says=one.text)
+                  for n, one in enumerate(plan[id].requirements)),
+                Text(head="The files", says=str(build.work), how="command"),
+                Text(head="What the step changed. To see it, in the terminal", says=change,
+                     how="command"),
+            ),
+            choices=tuple(Say(say=one, label=one.capitalize()) for one in JUDGEMENTS),
+            before="The verifier has a verdict on this step. You see it after you have saved your "
+            "own judgement. You can't change yours afterwards.",
+            button="Save my judgement",
+        )  # fmt: skip
+        yield since.get(id, 0.0), item.marked(), _judged(build, id)
+
+
+def _times(build: Build) -> Iterator[tuple[float, str]]:
+    """When the last verdict on each step came. Only to put them in order. It is never sent."""
+    briefs = {one.brief(): id for id, one in build.plan().named().items()}
+    for entry in build.store.history.read():
+        if isinstance(entry.body, Chosen) and "verdict" in entry.body.state:
+            if id := briefs.get(entry.body.state["brief"]):
+                yield datetime.fromisoformat(entry.time).timestamp(), id
+
+
+def _allowed(build: Build, digest: str, again: Text) -> Act:
+    def act(said: str) -> list[str]:
+        one = next((one for one in build.questions() if one.digest() == digest), None)
+        if one is None:
+            raise Gone
+        build.answer(one, allow=said == "allow")
+        left = len(build.questions())
+        then = f"{left} more to answer here." if left else f"To let the build go on: {again.says}"
+        return [f"Recorded: {'allowed' if said == 'allow' else 'not allowed'}. {then}"]
+
+    return act
+
+
+def _project(folder: Path) -> Iterator[Found]:
+    config = s.load(folder / "config.toml")
+    where = config.get("project")
+    where = where if isinstance(where, str) else ""
+    name, build = Path(where).name if where else folder.name, Build(folder)
+    if not (folder / "plan.json").exists():
+        return
+    start = command("start", *([where] if where else []))
+    yield from _steps(build, name)
+    ended = _seconds(folder / "ended.txt")
+    questions = build.questions()
+    for one in questions:
+        about = {"dependency": "wants to use something from outside",
+                 "test settings": "wants to change how the tests are run",
+                 "older test": "wants to change an older test"}[one.about]  # fmt: skip
+        item = Item(
+            kind="allow", project=name, title=f"Step {one.step} {about}: {one.name}",
+            texts=(Text(says=shown(build, one).strip("\n"), how="as it is"),),
+            choices=(Say(say="allow", label="Allow it"), Say(say="refuse", label="Don't allow it")),
+            before="The build has stopped until you decide.", button="Save my answer",
+        )  # fmt: skip
+        yield ended, item.marked(one.digest()), _allowed(build, one.digest(), start)
+    if unsigned := [id for id, _ in build.unsigned()]:
+        yield _seconds(folder / "plan.json"), Item(
+            kind="sign", project=name, title="A plan isn't signed",
+            texts=(Text(says=f"Not signed yet: {', '.join(unsigned)}. You read and sign it there."),
+                   start),
+        ).marked(), None  # fmt: skip
+    if (folder / "waits").exists() and build.running():
+        paused = folder / "paused"
+        why = paused.read_text() if paused.exists() else "other work on this computer"
+
+        def go(_: str) -> list[str]:
+            if not let_go_on(build):
+                raise Gone
+            return ["It goes on after the next calm stretch."]
+
+        yield _seconds(folder / "waits"), Item(
+            kind="go on", project=name, title="A build is paused, and waits for you",
+            texts=(Text(head="Paused because of", says=why),),
+            choices=(Say(say="go on", label="Let it go on"),),
+            before="Nothing is lost while it waits.", button="Save my answer",
+        ).marked(), go  # fmt: skip
+    last = (folder / "ended.txt").read_text() if ended else ""
+    if not questions and last.startswith(told(Ended("needs_owner"))) and not build.running():
+        yield ended, Item(
+            kind="look", project=name, title="A build has stopped because it needs you",
+            texts=(Text(says=last, how="as it is"), start),
+        ).marked(), None  # fmt: skip
+
+
+# --- An idea ---
+
+
+def _idea(path: Path) -> Iterator[Found]:
+    at, name = desk.look(path), path.name.removesuffix("-draft.json")
+    now = at.draft
+    match at.stage:
+        case "questions":
+            title = "An idea has questions for you" if at.question else "An idea isn't finished"
+            many = sum(len(one.questions) for one in now.batches) - len(at.said())
+            says = f"{many} still to answer." if at.question else "The model has not read it yet."
+        case "charter":
+            title = "A charter isn't signed"
+            says = f"It has {len(now.now.lines)} lines." if now.now else "It isn't written yet."
+            if left := len(at.undecided()):
+                says += f" {left} of them still need your decision."
+        case "steps":
+            title = "The steps of a plan aren't signed"
+            steps = now.steps
+            says = f"There are {len(steps.steps)}." if steps else "They aren't made yet."
+        case _:
+            return
+    yield _seconds(path), Item(
+        kind="sign", project=name, title=title,
+        texts=(Text(says=f"{says} Go on in the terminal, with the command that you began with."),),
+    ).marked(), None  # fmt: skip
+
+
+# --- All of them ---
+
+
+class Waiting:
+    """`home` is the tool's own folder. What has not changed on the disk is not worked out again."""
+
+    def __init__(self, home: Path) -> None:
+        self.home = home
+        self._known: dict[Path, tuple[object, list[Found]]] = {}
+
+    def _stamp(self, path: Path) -> object:
+        files = [path] if path.is_file() else [
+            path / name for name in (
+                "config.toml", "plan.json", "ended.txt", "waits", "paused", "store/history.jsonl",
+                "record/record.git/packed-refs",
+            )
+        ] + sorted((path / "record/record.git/refs/heads").glob("**/*"))  # fmt: skip
+        found: list[object] = []
+        for one in files:
+            try:
+                about = one.stat()
+                found.append((about.st_mtime_ns, about.st_size, about.st_ino))
+            except OSError:
+                found.append(None)
+        # A build that waits, or that needs the owner, may start or end without touching a file.
+        return None if path.is_dir() and found[3] else tuple(found)
+
+    def _of(self, path: Path, read: Callable[[Path], Iterator[Found]]) -> list[Found]:
+        stamp = self._stamp(path)
+        if stamp is not None and (known := self._known.get(path)) and known[0] == stamp:
+            return known[1]
+        try:
+            found = list(read(path))
+        except (*UNREADABLE, ValidationError):
+            name = path.name.removesuffix("-draft.json")
+            text = Text(says=f"Something in {path} can't be read, so we don't know what waits.")
+            unread = Item(kind="look", project=name, title="This can't be read", texts=(text,))
+            found = [(_seconds(path), unread.marked(), None)]
+        self._known[path] = (stamp, found)
+        return found
+
+    def _all(self) -> list[Found]:
+        projects = [one for one in sorted((self.home / "projects").glob("*")) if one.is_dir()]
+        ideas = sorted((self.home / "ideas").glob("*-draft.json"))
+        found = [one for path in projects for one in self._of(path, _project)]
+        found += [one for path in ideas for one in self._of(path, _idea)]
+        return sorted(found, key=lambda one: one[0])
+
+    def items(self) -> list[Item]:
+        """The oldest first."""
+        return [item for _, item, _ in self._all()]
+
+    def answer(self, key: str, said: str) -> list[str]:
+        """Only for a click of the owner's. `key` is the fingerprint of the item that they read."""
+        self._known.clear()  # Look again, whatever we think that we know.
+        for _, item, act in self._all():
+            if item.key == key and act and said in {one.say for one in item.choices}:
+                return act(said)
+        raise Gone
+
+
+def as_json(items: list[Item]) -> list[dict[str, Any]]:
+    return [one.model_dump(exclude_defaults=False) for one in items]

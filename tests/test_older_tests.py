@@ -18,6 +18,7 @@ from facilitator.core.history import Choice
 from facilitator.core.message import Lines, write
 from facilitator.core.record import derive
 from facilitator.core.store import changed_tests
+from facilitator.core.waiting import shown
 from facilitator.policy.proposal import Answered, Proposal
 from facilitator.testing.needs import image_exists
 from facilitator.verify.judge import Judge, Said
@@ -274,7 +275,7 @@ async def test_the_whole_way_from_the_question_to_the_commit(
     assert "older tests fail" not in ended.question  # What the verifier found is not told.
     assert "S1" in build._built() and "S2" not in build._built()
     (asked,) = build.questions()
-    text = cli.shown(build, asked)
+    text = shown(build, asked)
     assert text.index("S1 R1. free from 50") < text.index("price(FREE), 0")
     assert text.index("price(FREE), 0") < text.index("S2 R1. free from 60")
     assert text.index("S2 R1. free from 60") < text.index("price(60), 0")
@@ -323,7 +324,7 @@ async def test_a_new_dependency_waits_for_the_owner(project: Path) -> None:
     ended, _ = await go(build, project, extra=extra)
     assert ended.outcome == "needs_owner"
     assert [one.about for one in build.questions()] == ["dependency", "older test"]
-    assert "pygame" in cli.shown(build, build.questions()[0])
+    assert "pygame" in shown(build, build.questions()[0])
     said = iter(["no", "yes"])
     assert cli.answer(build, lambda _: next(said))
     ended, worker = await go(build, project, extra=extra)

@@ -20,6 +20,7 @@ from facilitator.core import notices, setup
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
 from facilitator.core.history import Outcome
+from facilitator.core.waiting import waits_for_the_owner
 
 SENT = NOTICES / "sent.txt"
 
@@ -304,7 +305,7 @@ def test_the_quiet_hours_are_kept_with_the_project_and_reminders_know_what_waits
     assert (build.folder / "no-reminders").read_text() == "22-7"
     assert cli.main(["start", str(project), "--no-reminders-between", "25-7"]) == 1
     assert (build.folder / "no-reminders").read_text() == "22-7"
-    assert not cli.waits_for_the_owner(build)
+    assert not waits_for_the_owner(build)
     build.ended_by(b.told(Ended("needs_owner")))
-    assert cli.waits_for_the_owner(build)
+    assert waits_for_the_owner(build)
     assert not notices.remind_later(project, build.folder)  # Tests leave no program behind.
