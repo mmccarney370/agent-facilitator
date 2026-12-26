@@ -411,6 +411,16 @@ def test_nothing_in_a_shown_question_changes_any_more() -> None:
     assert [(one.text, one.why) for one in whole.folded] == [("Three?", "Q1")]
 
 
+def test_a_second_round_sees_what_the_first_one_found() -> None:
+    kinds = ("vague", "missing", "habit")
+    first = asyncio.run(ask_first(IDEA, Model({}), "a model")).model_copy(update={"more": kinds})
+    for rounds in (1, 2):
+        model = Model({"habit": {"questions": [raw("A habit?")]}})
+        asyncio.run(ask_more(IDEA, first, model, rounds=rounds))
+        assert [name for name in model.asked if name in kinds] == [*kinds * rounds]
+        assert ("A habit?" in model.prompts["missing"]) is (rounds == 2)
+
+
 def test_two_different_basic_things_are_never_one_question() -> None:
     """In a trial with a real model, "where does it run" was folded into "what does it keep"."""
     asked = [_shown(f"Q{n}", f"{name}?", kind="missing", basic=name, about=())

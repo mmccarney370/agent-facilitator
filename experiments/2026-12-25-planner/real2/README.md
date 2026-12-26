@@ -33,6 +33,29 @@ of the chores instead of 7. For the plants we know why. A quick call took "where
 
 To count what the pages notice, they first get random names. Which setting made which page is looked up after the counting.
 
+**What came of A and B, counted on 26 December 2026 at 14:39:**
+
+| | A | B | The first try |
+|---|---|---|---|
+| Plants, of 6 | 4, 4, 4 | 4, 4, 4 | 4 |
+| Chores, of 9 | 5, 5, 8 | 6, 5, 5 | 7 |
+| **Together, on average** | **10.0** | **9.3** | **11** |
+| Contradictions claimed in the chores that are none | 3, 3, 2 | 3, 3, 2 | 1 |
+| First question, in the chores | 202, 137, 126 s | 80, 86, 80 s | 25 min |
+| All questions, in the chores | 566, 452, 460 s | 120, 137, 108 s | 25 min |
+
+- **Neither is as good as before,** so more is tried, as the owner decided.
+- **A's thinking was mostly for nothing:** 26 of its 29 calls that thought were cut off. In the first try, useful thinking about the chores took 24,000 to 35,000 letters, and we had set the limit at 14,000.
+- **Looking for contradictions suffered most.** Both settings claim more of them that are none.
+- **What is missing are mostly cases that nobody asked about.** Asking without thinking takes 5 to 10 seconds, so it can be done twice.
+
+**What is tried next, written down at 14:45, before it ran:**
+
+- **D:** contradictions think up to 36,000 letters. Everything else is asked without thinking, and the look for vague words, missing cases and habits is done twice. The second time, the model sees what is there already.
+- **C,** only if D stays below 11 of 15 on average: contradictions, vague words, missing cases and habits all think up to 36,000 letters, once. Everything else doesn't.
+- **Three runs each, on the chores alone.** All six runs noticed the same 4 points about the plants, and neither C nor D changes what is asked there. So 4 points are added.
+- **A longer page is a cost too.** We also count how many lines the owner has to read and sign. If D reaches its points only by lines that say "no room for", we say so.
+
 ## What a good set of questions would notice
 
 "Noticed" means that a question asks it or that the page says it, as in the first try. For the shared costs and the diary, [the lists of the first try](../real/README.md#what-a-good-set-of-questions-would-notice) count, unchanged.

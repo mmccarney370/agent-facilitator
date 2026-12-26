@@ -920,11 +920,14 @@ async def ask_first(text: str, ask: Ask, model: str, seed: int = 0) -> Batch:
     return await looking.batch(model, FIRST, more=tuple(left))
 
 
-async def ask_more(text: str, first: Batch, ask: Ask, seed: int = 0) -> Batch:
-    """The whole batch. It begins with the questions of `first`, exactly as they are."""
+async def ask_more(text: str, first: Batch, ask: Ask, seed: int = 0, rounds: int = 1) -> Batch:
+    """The whole batch. It begins with the questions of `first`, exactly as they are.
+
+    In each further round, the model sees what is found already and is asked for what is still
+    missing."""
     looking = Looking(ask, sentences(text), seed)
     looking.go_on(first)
-    for kind in first.more:
+    for kind in (*first.more, *DETAILS * (rounds - 1)):
         await looking.look(kind)
     return await looking.batch(first.model, FIRST)
 
