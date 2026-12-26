@@ -411,6 +411,17 @@ def test_nothing_in_a_shown_question_changes_any_more() -> None:
     assert [(one.text, one.why) for one in whole.folded] == [("Three?", "Q1")]
 
 
+def test_two_different_basic_things_are_never_one_question() -> None:
+    """In a trial with a real model, "where does it run" was folded into "what does it keep"."""
+    asked = [_shown(f"Q{n}", f"{name}?", kind="missing", basic=name, about=())
+             for n, name in enumerate(("remembers", "place"), 1)]  # fmt: skip
+    looking = questions.Looking(Model({"same": {"groups": [[1, 2, 3]]}}), sentences(IDEA))
+    looking.found = [questions._Found(one) for one in (*asked, _shown("Q3", "Where, then?"))]
+    asyncio.run(looking.fold())
+    assert [one.question.text for one in looking.found] == ["remembers?", "place?"]
+    assert [text for text, _ in looking.folded] == ["Where, then?"]
+
+
 def test_a_question_that_may_never_come_up_takes_no_other_one_in() -> None:
     only = Condition(question="Q1", options=(1,))
     first = _first(_shown("Q1", "One?"), _shown("Q2", "Two?", only_if=only))

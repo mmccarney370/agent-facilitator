@@ -1,6 +1,6 @@
 """The second real try. See README.md. Asks our own model server, and nothing else.
 
-    python real2.py trial NAME QUICK...   # the plants and the chores, with these calls not thinking
+    python real2.py trial NAME SEED QUICK...  # the plants and the chores. QUICK: calls not to think
     python real2.py try                   # the four ideas, once each, with the settings of the code
     python real2.py times                 # the time of each call and each page
 
@@ -50,7 +50,7 @@ async def counting(began: float, before: float) -> None:
         await asyncio.sleep(5)
 
 
-async def one(name: str, folder: Path, quick: frozenset[str]) -> None:
+async def one(name: str, folder: Path, quick: frozenset[str], seed: int) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / f"{name}.txt").exists():
         return
@@ -61,10 +61,10 @@ async def one(name: str, folder: Path, quick: frozenset[str]) -> None:
 
     ask = Local(URL, MODEL, folder / f"{name}-calls.jsonl", told, quick=quick)
     print(name, flush=True)
-    first = await ask_first(idea(name), ask, MODEL)
+    first = await ask_first(idea(name), ask, MODEL, seed)
     many = len(ask.known)
     (folder / f"{name}-first.txt").write_text(answers.page(first))
-    whole = await ask_more(idea(name), first, ask) if first.more else first
+    whole = await ask_more(idea(name), first, ask, seed) if first.more else first
     (folder / f"{name}.json").write_text(whole.model_dump_json(indent=1) + "\n")
     (folder / f"{name}.txt").write_text(answers.page(whole))
     calls = [json.loads(row)["seconds"] for row in ask.kept.read_text().splitlines()]
@@ -78,7 +78,7 @@ async def one(name: str, folder: Path, quick: frozenset[str]) -> None:
     print(json.dumps(row), flush=True)
 
 
-async def run(names: tuple[str, ...], folder: Path, quick: frozenset[str]) -> None:
+async def run(names: tuple[str, ...], folder: Path, quick: frozenset[str], seed: int = 1) -> None:
     before = float(CLOCK.read_text()) if CLOCK.exists() else 0.0
     counter = asyncio.create_task(counting(time.monotonic(), before))
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None)) as http:
@@ -87,7 +87,7 @@ async def run(names: tuple[str, ...], folder: Path, quick: frozenset[str]) -> No
             async with http.post(f"{URL}/api/generate", json=load) as reply:
                 reply.raise_for_status()
             for name in names:
-                await one(name, folder, quick)
+                await one(name, folder, quick, seed)
         finally:
             counter.cancel()
             with contextlib.suppress(aiohttp.ClientError):  # The card is free again.
@@ -112,8 +112,8 @@ def times() -> None:
 
 if __name__ == "__main__":
     match sys.argv[1:]:
-        case ["trial", name, *quick]:
-            asyncio.run(run(TRIAL, HERE / f"trial-{name}", frozenset(quick)))
+        case ["trial", name, seed, *quick]:
+            asyncio.run(run(TRIAL, HERE / f"trial-{name}", frozenset(quick), int(seed)))
         case ["try"]:
             asyncio.run(run(IDEAS, HERE / "gemma4", QUICK))
         case ["times"]:

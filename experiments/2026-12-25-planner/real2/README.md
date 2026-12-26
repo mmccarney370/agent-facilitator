@@ -14,6 +14,16 @@
 - **Settings are chosen on the other two old ideas only,** the plants and the chores. That also counts towards the 2 hours. After that nothing is changed any more, and the four ideas run once each.
 - **The same server and model as in the first try.** What changes is ours: which calls may think, how long a reply may get, and the order of the work.
 
+### How the settings are chosen
+
+**Written on 26 December 2026 at 13:30, after one run of A and before all others.** That run was fast: 74 seconds to the first questions for the plants and 184 for the chores. But it noticed less than the first try did: 2 of the 6 basics of the plants instead of 4, and 6 of the 9 points
+of the chores instead of 7. For the plants we know why. A quick call took "where does it run" and "what does it remember" for the same question, and code believed it. Now code knows that these are two things. It also shows that thoughts of 14,000 letters are mostly cut off: 7 of 9.
+
+- **A:** no thinking for the basics, for sorting and for checking. Up to 14,000 letters of thinking for contradictions, for words with two meanings, for what is missing, for habits, and for whether suggestions fit together.
+- **B:** only contradictions may think.
+- **Three runs each,** with the seeds 1, 2 and 3, on the plants and the chores. The first run of A is done again with the mended code.
+- **The choice:** B, unless it notices fewer of the 15 points than A does, added up over the three runs. False contradictions count one point against it. We count the points ourselves and know which run is which, so this is a judgement.
+
 ## What a good set of questions would notice
 
 "Noticed" means that a question asks it or that the page says it, as in the first try. For the shared costs and the diary, [the lists of the first try](../real/README.md#what-a-good-set-of-questions-would-notice) count, unchanged.

@@ -531,6 +531,8 @@ class Looking:
             if best.shown and best.question.only_if:
                 continue  # It may never be asked, and what the owner sees can't be changed.
             for one in others:
+                if one.question.basic and best.question.basic:
+                    continue  # Two different things that every idea has to say, whoever denies it.
                 if one is not best:
                     one.into = best
                     if (one.after, one.when) != (best.after, best.when):
