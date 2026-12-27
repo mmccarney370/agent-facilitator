@@ -39,6 +39,22 @@ def lines_of(text: str, first: str = "", then: str | None = None) -> list[str]:
     ) or [first.rstrip()]
 
 
+class Row(NamedTuple):
+    """One piece of text, with how its first and its other lines begin in the terminal."""
+
+    text: str
+    first: str = "  "
+    then: str | None = None
+
+    @property
+    def empty(self) -> bool:
+        return not self.text and not self.first.strip()
+
+    @property
+    def lines(self) -> list[str]:
+        return [""] if self.empty else lines_of(self.text, self.first, self.then)
+
+
 def banner(model: str, what: str) -> list[str]:
     if not model.startswith(SCRIPTED):
         return []

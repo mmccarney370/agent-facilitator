@@ -393,7 +393,7 @@ def which(some: Sequence[Line]) -> str:
     return f"line{'s' * (len(some) > 1)} {', '.join(said)}"
 
 
-def _overview(charter: Charter) -> list[str]:
+def overview(charter: Charter) -> list[str]:
     """Where the owner is needed most. It leaves no line out."""
     by = {
         group: [one for one in charter.lines if one.group == group and not one.beyond]
@@ -419,24 +419,103 @@ def _overview(charter: Charter) -> list[str]:
         (by["always"], "Added by us", "It follows from your lines."),
         ([one for one in charter.lines if one.beyond], "Can't be built yet", "See above."),
     ]
+    out = [f"{name}: {which(some)}. {why}" for some, name, why in rows if some]
+    if unseen:
+        out.append(f"Not checked: {which(unseen)}. Nothing would show that it is met.")
+    return out
+
+
+def looked_at(charter: Charter) -> str:
+    if not charter.all_pairs:
+        return ""
+    return (
+        f"We looked at {charter.pairs} of {charter.all_pairs} pairs of lines together, for "
+        "cases that nobody has decided."
+    )
+
+
+def _overview(charter: Charter) -> list[str]:
     out = lines_of(f"WHERE YOU ARE NEEDED. It has {len(charter.lines)} lines, and all are below.")
     out.append("")
-    for some, name, why in rows:
-        if some:
-            out += lines_of(f"{name}: {which(some)}. {why}", "  - ")
-    if unseen:
-        out += lines_of(f"Not checked: {which(unseen)}. Nothing would show that it is met.", "  - ")
-    if charter.all_pairs:
-        out.append("")
-        out += lines_of(
-            f"We looked at {charter.pairs} of {charter.all_pairs} pairs of lines together, for "
-            "cases that nobody has decided."
-        )
+    for row in overview(charter):
+        out += lines_of(row, "  - ")
+    if pairs := looked_at(charter):
+        out += ["", *lines_of(pairs)]
     return [*out, ""]
 
 
-def page(charter: Charter) -> str:
+def about(one: Line, charter: Charter) -> list[str]:
+    """All that the owner has to read about a line, below its text. In the terminal and on the
+    page it is the same."""
+    by = {two.source: two for two in charter.said}
+    never = {two.question.id: two for two in charter.ours}
+    lines = list[str]()
+    for place in dict.fromkeys(quote.source for quote in one.sources):
+        lines.append(_from(place, by))
+        if mine := never.get(place):
+            if not mine.small:
+                lines.append(f"Why we took it: {mine.reason}")
+            lines.append(f"You could choose instead: {' Or: '.join(mine.others)}")
+    if one.follows:
+        on = [str(two.number) for two in charter.lines if two.text in one.follows]
+        lines.append(f"It follows from line{'s' * (len(on) > 1)} {', '.join(on)}.")
+    elif not one.sources:
+        lines.append("In your own words, written into the charter.")
+    if one.turned:
+        lines.append(
+            f'TAKE CARE: your sentence says "{one.turned}", and the model left that out '
+            "when it quoted you. Does this line still say what you mean?"
+        )
+    if one.added:
+        words = ", ".join(f'"{word}"' for word in one.added)
+        lines.append(f"ADDED BY US, you never said it: {words}")
+    if one.beyond:
+        lines.append(f"THE TOOL CAN'T BUILD THIS YET: it needs {able.CANT[one.beyond]}.")
+    elif doubt := able.doubt(one.text, one.beyond):
+        lines.append(doubt)
+    if one.limit:
+        lines.append(
+            f"WE ADD HOW FAR THIS HOLDS: {one.limit.within} Beyond that: "
+            f"{one.limit.beyond} We test it like this: {one.limit.test}"
+        )
+    if one.endless:
+        lines.append(
+            "NOT CHECKED: it promises the most or the least, and we can't say up to what "
+            "size that surely holds."
+        )
+    if one.example:
+        lines.append(f"You see it like this: {one.example}")
+    else:
+        lines.append("NOT CHECKED: we have no example that would show it.")
+    if one.wrong:
+        lines.append(amounts.told(one.wrong))
+    return lines
+
+
+def not_in_it(charter: Charter) -> tuple[list[str], list[str]]:
+    """What the owner left open, and what of theirs or of the model's gave no line."""
     by = {one.source: one for one in charter.said}
+    left = [
+        f"Question {id[1:]}: {text} We ask you again before anything that needs the answer is "
+        "built."
+        for id, text in charter.left_open
+    ]
+    none = [f'Your sentence {source}: "{by[source].words}"' for source in charter.unused]
+    none += [f"Thrown out: {one.text} The reason: {one.why}." for one in charter.thrown_out]
+    return left or ["Nothing."], none or ["Nothing."]
+
+
+def cant_build(charter: Charter) -> str:
+    cant = [str(one.number) for one in charter.lines if one.beyond]
+    if not cant:
+        return ""
+    return (
+        f"It is about line{'s' * (len(cant) > 1)} {', '.join(cant)}. {able.TODAY} You can sign, "
+        "but nothing is built from this charter as long as they are in it."
+    )
+
+
+def page(charter: Charter) -> str:
     lines = [*banner(charter.model, "the charter"), "CHARTER: WHAT YOU ASK FOR", ""]
     lines += lines_of(
         "The program is built from these lines alone. Each one says where it comes from, and how "
@@ -448,15 +527,8 @@ def page(charter: Charter) -> str:
         for reason in reasons:
             lines += lines_of(reason, "  - ")
         lines.append("")
-    if cant := [one for one in charter.lines if one.beyond]:
-        which = ", ".join(str(one.number) for one in cant)
-        lines += ["THE TOOL CAN'T BUILD ALL OF THIS YET", ""]
-        lines += lines_of(
-            f"It is about line{'s' * (len(cant) > 1)} {which}. {able.TODAY} You can sign, but "
-            "nothing is built from this charter as long as they are in it.",
-            "  - ",
-        )
-        lines.append("")
+    if cant := cant_build(charter):
+        lines += ["THE TOOL CAN'T BUILD ALL OF THIS YET", "", *lines_of(cant, "  - "), ""]
     if charter.open_cases:
         lines += ["NOTHING SAYS WHAT HAPPENS HERE", ""]
         for case in charter.open_cases:
@@ -468,7 +540,6 @@ def page(charter: Charter) -> str:
         )
         lines.append("")
     lines += _overview(charter) if charter.lines else []
-    never = {one.question.id: one for one in charter.ours}
     for group, title in TITLES.items():
         some = [one for one in charter.lines if one.group == group]
         if not some:
@@ -488,66 +559,14 @@ def page(charter: Charter) -> str:
                 lines.append(
                     f"     {'NOT DECIDED YET.' if one in left else 'You decided: keep it.'}"
                 )
-            for place in dict.fromkeys(quote.source for quote in one.sources):
-                lines += lines_of(_from(place, by), "     ", "       ")
-                if mine := never.get(place):
-                    if not mine.small:
-                        lines += lines_of(f"Why we took it: {mine.reason}", "     ", "       ")
-                    others = " Or: ".join(mine.others)
-                    lines += lines_of(f"You could choose instead: {others}", "     ", "       ")
-            if one.follows:
-                on = [str(two.number) for two in charter.lines if two.text in one.follows]
-                rests = f"It follows from line{'s' * (len(on) > 1)} {', '.join(on)}."
-                lines += lines_of(rests, "     ", "       ")
-            elif not one.sources:
-                lines.append("     In your own words, written into the charter.")
-            if one.turned:
-                text = (
-                    f'TAKE CARE: your sentence says "{one.turned}", and the model left that out '
-                    "when it quoted you. Does this line still say what you mean?"
-                )
+            for text in about(one, charter):
                 lines += lines_of(text, "     ", "       ")
-            if one.added:
-                words = ", ".join(f'"{word}"' for word in one.added)
-                lines += lines_of(f"ADDED BY US, you never said it: {words}", "     ", "       ")
-            if one.beyond:
-                text = f"THE TOOL CAN'T BUILD THIS YET: it needs {able.CANT[one.beyond]}."
-                lines += lines_of(text, "     ", "       ")
-            elif doubt := able.doubt(one.text, one.beyond):
-                lines += lines_of(doubt, "     ", "       ")
-            if one.limit:
-                lines += lines_of(
-                    f"WE ADD HOW FAR THIS HOLDS: {one.limit.within} Beyond that: "
-                    f"{one.limit.beyond} We test it like this: {one.limit.test}",
-                    "     ",
-                    "       ",
-                )
-            if one.endless:
-                text = (
-                    "NOT CHECKED: it promises the most or the least, and we can't say up to what "
-                    "size that surely holds."
-                )
-                lines += lines_of(text, "     ", "       ")
-            if one.example:
-                lines += lines_of(f"You see it like this: {one.example}", "     ", "       ")
-            else:
-                lines.append("     NOT CHECKED: we have no example that would show it.")
-            if one.wrong:
-                lines += lines_of(amounts.told(one.wrong), "     ", "       ")
             lines.append("")
-    lines += ["LEFT OPEN BY YOU", ""]
-    for id, text in charter.left_open:
-        lines += lines_of(
-            f"Question {id[1:]}: {text} We ask you again before anything that needs the answer is "
-            "built.",
-            "  - ",
-        )
-    lines += [] if charter.left_open else ["  - Nothing."]
-    lines += ["", "WHAT GAVE NO LINE", ""]
-    for source in charter.unused:
-        lines += lines_of(f'Your sentence {source}: "{by[source].words}"', "  - ")
-    for thrown in charter.thrown_out:
-        lines += lines_of(f"Thrown out: {thrown.text} The reason: {thrown.why}.", "  - ")
-    lines += [] if charter.unused or charter.thrown_out else ["  - Nothing."]
+    left_open, none = not_in_it(charter)
+    for title, texts in (("LEFT OPEN BY YOU", left_open), ("WHAT GAVE NO LINE", none)):
+        lines += [title, ""]
+        for text in texts:
+            lines += lines_of(text, "  - ")
+        lines.append("")
     signed = f"Signed. {charter.signature[:16]}" if charter.signature else "Not signed."
-    return "\n".join(line.rstrip() for line in [*lines, "", signed]) + "\n"
+    return "\n".join(line.rstrip() for line in [*lines, signed]) + "\n"

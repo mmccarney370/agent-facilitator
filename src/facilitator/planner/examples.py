@@ -31,7 +31,7 @@ from typing import Any
 from facilitator.planner import steps as st
 from facilitator.planner import tryout, uses
 from facilitator.planner import wording as w
-from facilitator.planner.answers import NO_REPLY, banner, lines_of
+from facilitator.planner.answers import NO_REPLY, Row, banner, lines_of
 from facilitator.planner.charter import Charter, NotSigned
 from facilitator.planner.idea import Part, shown
 from facilitator.planner.steps import Steps
@@ -419,86 +419,99 @@ def _them(numbers: Sequence[int]) -> str:
     return "each of them" if len(numbers) > 1 else "it"
 
 
-def _in_words(made: Examples) -> list[str]:
+def in_words(made: Examples) -> list[Row]:
     """What the names in the tests mean."""
     used = {act.call for one in made.examples for act in one.acts}
     some = [one for one in made.functions if one.name in used]
-    out = ["", "WHAT THE WORDS IN THE TESTS MEAN", ""]
-    for one in some:
-        out += lines_of(f"{one.name.replace('_', ' ')}: {one.does}", "  - ")
+    out = [Row(f"{one.name.replace('_', ' ')}: {one.does}", "  - ") for one in some]
     if unsaid := list(dict.fromkeys(two.unsaid for one in some for two in one.takes if two.unsaid)):
         text = " and ".join(f'"{one}"' for one in unsaid)
-        out += lines_of(f"{text} stand where your words don't say which one.", "  - ")
+        out.append(Row(f"{text} stand where your words don't say which one.", "  - "))
     return out
 
 
-def _shown(one: Example, made: Examples) -> list[str]:
-    out = lines_of(f"Your words: {one.says}", f"  {one.line:>3}. ")
+def about(one: Example, made: Examples) -> list[Row]:
+    """All that the owner has to read about a test. In the terminal and on the page it is the
+    same."""
+    rows = [Row(f"Your words: {one.says}", f"  {one.line:>3}. ")]
+    if not one.code:
+        return [*rows, Row(f"Why not: {one.why}", "       ")]
     for n, text in enumerate(uses.told(one.acts, made.functions), 1):
-        out += lines_of(text, f"       {n}) ", "          ")
-    return out
+        rows.append(Row(text, f"       {n}) ", "          "))
+    rows += [Row(doubt, "       ? ", "         ") for doubt in one.doubts]
+    if said := how_decided(one, made):
+        rows.append(Row(said, "       "))
+    return rows
+
+
+def how_decided(one: Example, made: Examples) -> str:
+    said = dict(made.decided).get(mark(one, made.functions))
+    if not one.doubts:
+        return "Left out." if said is False else ""
+    return {None: "NOT DECIDED YET.", True: "You said it is right.", False: "Left out."}[said]
+
+
+def needed(made: Examples) -> list[Row]:
+    """Where the owner is needed, and what became of all the others."""
+    unsure, left = doubtful(made), undecided(made)
+    fine, none = _fine(made), [one for one in made.examples if not one.code]
+    if left:
+        first = f"Please decide: {_which(left)}. Something about {_them(left)} is doubtful."
+    elif unsure:
+        first = "You decided about every doubtful one."
+    else:
+        first = "No test is doubtful."
+    out = [first]
+    if fine:
+        out.append(
+            f"They did what they should: {_which([one.line for one in fine])}. Each of these uses "
+            "the names and amounts of your words, passes on a small program that we made only to "
+            "try them, and fails if its line is broken or something else comes out."
+        )
+    if none:
+        out.append(
+            f"No such test: {_which([one.line for one in none])}. The reasons are below. "
+            "What the tool can check there, it checks in its usual way."
+        )
+    out += [NO_REPLY.format(thing) for thing in made.not_looked]
+    return [Row(text, "  - ") for text in out]
+
+
+def _fine(made: Examples) -> list[Example]:
+    return [one for one in made.examples if one.code and not one.doubts]
+
+
+WHAT = (
+    "Under each line of your charter stands how you see that it works. Written as a test, the "
+    "tool can check just that once the step is built. Here you read what each test does. It "
+    "has to be what your words say: if a test is wrong, good work is sent back."
+)
 
 
 def page(made: Examples, cut: Steps) -> str:
-    decided = dict(made.decided)
-    unsure, left = doubtful(made), undecided(made)
-    fine = [one for one in made.examples if one.code and not one.doubts]
+    unsure, fine = doubtful(made), _fine(made)
     none = [one for one in made.examples if not one.code]
     many = len(unsure) + len(fine)
     out = [*banner(made.model, "this page"), f"YOUR EXAMPLES AS TESTS: {many}", ""]
-    out += lines_of(
-        "Under each line of your charter stands how you see that it works. Written as a test, the "
-        "tool can check just that once the step is built. Here you read what each test does. It "
-        "has to be what your words say: if a test is wrong, good work is sent back."
-    )
-    out += ["", "WHERE YOU ARE NEEDED", ""]
-    if left:
-        text = f"Please decide: {_which(left)}. Something about {_them(left)} is doubtful."
-        out += lines_of(text, "  - ")
-    elif unsure:
-        out += lines_of("You decided about every doubtful one.", "  - ")
-    else:
-        out += lines_of("No test is doubtful.", "  - ")
-    if fine:
-        out += lines_of(
-            f"They did what they should: {_which([one.line for one in fine])}. Each of these uses "
-            "the names and amounts of your words, passes on a small program that we made only to "
-            "try them, and fails if its line is broken or something else comes out.",
-            "  - ",
-        )
-    if none:
-        out += lines_of(
-            f"No such test: {_which([one.line for one in none])}. The reasons are below. "
-            "What the tool can check there, it checks in its usual way.",
-            "  - ",
-        )
-    for thing in made.not_looked:
-        out += lines_of(NO_REPLY.format(thing), "  - ")
+    out += [*lines_of(WHAT), "", "WHERE YOU ARE NEEDED", ""]
+    out += [line for row in needed(made) for line in row.lines]
     if unsure:
         out += ["", "DOUBTFUL", ""]
         out += lines_of(
             'Type "right 5" if the test of line 5 means what you meant, or "leave 5" to do without '
             "it."
         )
-    for one in unsure:
-        out += ["", *_shown(one, made)]
-        for doubt in one.doubts:
-            out += lines_of(doubt, "       ? ", "         ")
-        said = decided.get(mark(one, made.functions))
-        text = {None: "NOT DECIDED YET.", True: "You said it is right.", False: "Left out."}[said]
-        out += lines_of(text, "       ")
-    if fine:
-        out += ["", "THESE DID WHAT THEY SHOULD"]
-    for one in fine:
-        out += ["", *_shown(one, made)]
-        if decided.get(mark(one, made.functions)) is False:
-            out.append("       Left out.")
-    if none:
-        out += ["", "NO TEST IN CODE"]
-    for one in none:
-        out += ["", *lines_of(f"Your words: {one.says}", f"  {one.line:>3}. ")]
-        out += lines_of(f"Why not: {one.why}", "       ")
-    out += _in_words(made) if unsure or fine else []
+    for title, some in (
+        ("", unsure),
+        ("THESE DID WHAT THEY SHOULD", fine),
+        ("NO TEST IN CODE", none),
+    ):
+        out += ["", title] if title and some else []
+        for one in some:
+            out += ["", *(line for row in about(one, made) for line in row.lines)]
+    if unsure or fine:
+        out += ["", "WHAT THE WORDS IN THE TESTS MEAN", ""]
+        out += [line for row in in_words(made) for line in row.lines]
     out += ["", "Signed." if made.signature else "Not signed."]
     return "\n".join(line.rstrip() for line in out) + "\n"
 

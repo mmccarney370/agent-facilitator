@@ -28,7 +28,7 @@ from typing import Any
 
 from facilitator.planner import able, amounts
 from facilitator.planner import wording as w
-from facilitator.planner.answers import NO_REPLY, banner, lines_of
+from facilitator.planner.answers import NO_REPLY, Row, banner, lines_of
 from facilitator.planner.charter import Charter, NotSigned
 from facilitator.planner.idea import Part, plain, shown
 from facilitator.planner.lines import Line
@@ -249,13 +249,41 @@ def load_signed(path: Path, charter: Charter) -> Steps:
     return steps
 
 
+def is_signed(step: Step, steps: Steps, charter: Charter) -> bool:
+    return digest(step, charter) in steps.signed
+
+
+def about(step: Step, steps: Steps, charter: Charter) -> list[Row]:
+    """All that the owner has to read about a step, below its title. In the terminal and on the
+    page it is the same. An empty text is an empty line."""
+    by = {one.number: one for one in charter.lines}
+    left, tests = dict(charter.left_open), dict(step.tests)
+    rows = [Row(step.does), Row(""), Row("When it is done, this holds:")]
+    for n in step.lines:
+        if n in by:
+            rows.append(Row(by[n].text, f"  {n:>3}. "))
+            if not by[n].example:
+                rows.append(Row(f"The test: {tests.get(n, 'none')}", "       ", "         "))
+    if step.number > 1:
+        rows.append(Row("Everything from the steps before still holds too.", "       "))
+    before = [n for one in steps.steps if one.number < step.number for n in one.lines]
+    if always := [str(n) for n in before if n in by and by[n].follows]:
+        rows.append(Row(f"Tried again after this step: line {' and '.join(always)}.", "       "))
+    rows += [Row(""), Row(step.do, "  You try it: ", "    "), Row(step.see, "  You see: ", "    ")]
+    rows += [Row(amounts.told(step.wrong), "  ! ")] if step.wrong else []
+    rows.append(Row(""))
+    for id in step.needs:
+        text = f"FIRST WE NEED YOUR ANSWER to question {id[1:]}: {left.get(id, '')}"
+        rows.append(Row(text, "  ! "))
+    return rows
+
+
 def page(steps: Steps, charter: Charter) -> str:
-    by, left = {one.number: one for one in charter.lines}, dict(charter.left_open)
     many = len(steps.steps)
     out = [*banner(steps.model, "the plan"), f"THE PLAN: {many} STEP{'S' * (many != 1)}", ""]
     out += lines_of(
         "They are built one after the other. You try each one before the next begins. All "
-        f"{len(by)} lines of your charter are in here, each in exactly one step."
+        f"{len(charter.lines)} lines of your charter are in here, each in exactly one step."
         if not steps.faults
         else "THESE STEPS CAN'T BE SIGNED, because something is wrong with them:"
     )
@@ -269,29 +297,9 @@ def page(steps: Steps, charter: Charter) -> str:
     for thing in steps.not_looked:
         out += lines_of(NO_REPLY.format(thing), "  - ")
     out.append("")
-    always = list[str]()
     for step in steps.steps:
-        tests = dict(step.tests)
         out += [f"STEP {step.number} OF {many}: {step.title}", ""]
-        out += [*lines_of(step.does, "  "), "", "  When it is done, this holds:"]
-        for n in step.lines:
-            if n in by:
-                out += lines_of(by[n].text, f"  {n:>3}. ")
-                if not by[n].example:
-                    out += lines_of(f"The test: {tests.get(n, 'none')}", "       ", "         ")
-        if step.number > 1:
-            out += lines_of("Everything from the steps before still holds too.", "       ")
-        if always:
-            text = f"Tried again after this step: line {' and '.join(always)}."
-            out += lines_of(text, "       ")
-        always += [str(n) for n in step.lines if n in by and by[n].follows]
-        out += ["", *lines_of(step.do, "  You try it: ", "    ")]
-        out += lines_of(step.see, "  You see: ", "    ")
-        out += lines_of(amounts.told(step.wrong), "  ! ") if step.wrong else []
-        out.append("")
-        for id in step.needs:
-            text = f"FIRST WE NEED YOUR ANSWER to question {id[1:]}: {left.get(id, '')}"
-            out += [*lines_of(text, "  ! ")]
-        done = digest(step, charter) in steps.signed
-        out += [f"  {'Signed.' if done else 'Not signed.'}", ""]
+        for row in about(step, steps, charter):
+            out += row.lines
+        out += [f"  {'Signed.' if is_signed(step, steps, charter) else 'Not signed.'}", ""]
     return "\n".join(line.rstrip() for line in out).rstrip() + "\n"
