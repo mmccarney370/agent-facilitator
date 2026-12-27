@@ -6,6 +6,9 @@ made of it (see `doubt`), because the model may be wrong. Where only the model s
 says "perhaps". A word after "no" or "without" is no sign. What no list has and the model doesn't
 notice, nobody notices.
 
+What the model says only counts with words of the text that need it, and not if the text rules out
+just that: "I don't want to install anything" needs nothing to be installed.
+
 The list below is what is true of the tool today, and changes with it.
 """
 
@@ -15,7 +18,7 @@ import re
 from collections.abc import Sequence
 
 from facilitator.planner import wording as w
-from facilitator.planner.idea import turned_by
+from facilitator.planner.idea import holds, turned_by
 from facilitator.planner.wording import rows_of
 from facilitator.verify.reviewer import Ask, NoAnswer
 
@@ -55,6 +58,9 @@ _SIGNS = {
     "device": r"scan(?:s|ned|ning|ners?)?|web ?cams?|cameras?|microphones?|speakers?|printers?"
     r"|sensors?|bluetooth|bar ?codes?|qr[ -]?codes?|gps",
 }
+# These alone need nothing, but somebody can rule them out: "without installing anything".
+_INSTALL = re.compile(r"\b(?:install\w*|librar(?:y|ies)|packages?|add-?ons?)\b", re.IGNORECASE)
+_FILES = re.compile(r"\b(?:usb|sticks?|folders?|hard (?:drive|disk)s?|files?)\b", re.IGNORECASE)
 _SIGN = {key: re.compile(rf"\b(?:{words})\b", re.IGNORECASE) for key, words in _SIGNS.items()}
 
 
@@ -79,7 +85,7 @@ async def beyond(texts: Sequence[str], ask: Ask, seed: int = 0) -> tuple[dict[in
         f"{n}. {'* ' if n - 1 in found else ''}{text}" for n, text in enumerate(texts, 1)
     )
     names = {"type": "string", "enum": [*CANT, NOTHING]}
-    form = w.rows("able", things=w.row({"number": w.NUMBER, "needs": names}))
+    form = w.rows("able", things=w.row({"number": w.NUMBER, "words": w.TEXT, "needs": names}))
     what = "\n".join(f"- {key}: {words}" for key, words in CANT.items())
     try:
         rows = rows_of(await ask(w.ABLE.format(listed=listed, what=what), form, seed), "things")
@@ -91,9 +97,18 @@ async def beyond(texts: Sequence[str], ask: Ask, seed: int = 0) -> tuple[dict[in
             continue
         if needs == NOTHING:
             found.pop(number - 1, None)
-        elif needs in CANT:
+        elif needs in CANT and _needs_it(needs, str(row.get("words", "")), texts[number - 1]):
             found[number - 1] = str(needs)
     return found, True
+
+
+def _needs_it(key: str, words: str, text: str) -> bool:
+    """Are these real words of the text, and does it not rule out just that?"""
+    if key == "device" and _FILES.search(words) and not _SIGN[key].search(words):
+        return False
+    named = [*_SIGN[key].finditer(text), *(_INSTALL.finditer(text) if key == "extra" else ())]
+    ruled_out = bool(named) and all(turned_by(text, *one.span()) for one in named)
+    return holds(words, text) and not ruled_out
 
 
 def doubt(text: str, needs: str) -> str:

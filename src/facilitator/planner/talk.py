@@ -12,7 +12,7 @@ from typing import Literal, NamedTuple
 from facilitator.planner.idea import Part, Statement, plain, shown
 from facilitator.planner.questions import SETTLES, Batch, Question
 
-LETTERS = "abcd"
+LETTERS = "abcde"
 LEAVE = "use your suggestions for the details"
 _LEAVE = {plain(LEAVE), plain("use your suggestions for details")}
 

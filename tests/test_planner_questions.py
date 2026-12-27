@@ -53,10 +53,31 @@ class Model:
         if reply is None:
             raise NoAnswer("nothing usable")
         assert isinstance(reply, dict)
+        if title == "order":  # What each question decides, by its text.
+            listed = re.findall(
+                r"^(\d+)\. (.*)$", prompt.partition("to be asked:")[2], re.MULTILINE
+            )
+            rows = [{"number": int(n), "decides": reply.get(one, "part")} for n, one in listed]
+            return {"wants": "To know.", "questions": rows}
+        if title == "against":
+            return against(reply, prompt, schema)
         if title == "pairs" and title not in self.replies:  # Every pair needs a word.
             numbers = map(int, re.findall(r"^(\d+)\. ", prompt, re.MULTILINE))
             return {"pairs": [{"number": n, "open": False} for n in numbers]}
         return {key: [] for key in schema["required"]} | reply
+
+
+def against(reply: Mapping[str, Any], prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+    """`reply` has the rows of `lost` for an answer, by its text. The others give up nothing."""
+    answers = re.findall(r"^(\d+)\. (.*)$", prompt.partition("These are answers to it:")[2], re.M)
+    made: dict[str, Any] = {}
+    for number, text in answers:
+        numbers = schema["properties"][number]["properties"]["each"]["required"]
+        lost = reply.get(text, [])
+        states = {str(one["number"]): one.get("state", "given up") for one in lost}
+        rows = [{key: one[key] for key in ("number", "words", "what")} for one in lost]
+        made[number] = {"each": dict.fromkeys(numbers, "kept") | states, "lost": rows}
+    return made
 
 
 def raw(text: str = "Which one?", *about: tuple[int, str], **more: Any) -> dict[str, Any]:
@@ -494,7 +515,9 @@ def test_the_first_questions_do_not_wait_for_the_others_but_for_contradictions()
     ]
     assert whole.questions[0] == first.questions[0] and not whole.more
     text = flat(rest(whole, 1))
-    assert "3 MORE QUESTIONS" in text and "Both? / Which list?" in text  # They don't fit.
+    assert "3 MORE QUESTIONS" in text
+    assert whole.questions[1].suggested is None and not whole.unfit  # It didn't fit with the first.
+    assert 'fit with our suggestion for "Both?" No.' in text
     assert "1. You wrote two things" not in text and "WHAT WE DID NOT ASK" in text
 
 
@@ -649,7 +672,7 @@ def test_the_page_never_says_that_nothing_contradicts() -> None:
 def test_a_mark_at_an_option_says_who_says_so(option: str, needs: str, start: str) -> None:
     rows = found(raw("Which?", options=[option, "A list."]))
     first = ask({"vague": rows}).questions[0].options.index(option) + 1
-    things = {"things": [{"number": first, "needs": needs}]}
+    things = {"things": [{"number": first, "words": option, "needs": needs}]}
     batch = ask({"vague": rows, "able": things})
     text = flat(page(batch))
     marks = re.findall(r"! (THE TOOL CAN'T|PERHAPS THE TOOL|The words sound)", text)
@@ -669,7 +692,7 @@ def test_a_mark_at_an_option_says_who_says_so(option: str, needs: str, start: st
     ],
 )
 def test_a_mark_at_a_sentence_says_who_says_so(needs: str, start: str) -> None:
-    things = [{"number": 2, "needs": needs}] if needs else []
+    things = [{"number": 2, "words": "must never change", "needs": needs}] if needs else []
     text = flat(page(ask({"able": {"things": things}})))
     assert (start in text) if start else ("CAN'T BUILD" not in text)
     assert "! THE TOOL CAN'T" not in text
@@ -812,10 +835,14 @@ def test_suggestions_that_clash_are_mended() -> None:
     assert "DON'T FIT" not in page(batch)
 
 
-def test_suggestions_that_still_clash_are_not_hidden() -> None:
+def test_suggestions_that_still_clash_are_never_shown() -> None:
+    """One of them is taken back, the one that matters less, and the page says why."""
     batch = _two(fit={"clashes": [CLASH]}, **{"fit again": {"clashes": [CLASH]}})
-    assert "OUR SUGGESTIONS DON'T FIT TOGETHER HERE: First? / Second?" in flat(page(batch))
-    assert "The reason: A phone has no paper." in flat(page(batch))
+    first, second = batch.questions
+    assert (first.suggested is None, second.suggested is None) == (False, True)
+    told = 'fit with our suggestion for "First?" A phone has no paper.'
+    assert told in flat(page(batch))
+    assert not batch.unfit
 
 
 def test_a_suggestion_follows_an_earlier_answer() -> None:
@@ -837,7 +864,9 @@ def test_a_suggestion_follows_an_earlier_answer() -> None:
 
 def test_a_reason_must_not_be_that_it_is_easy_to_build() -> None:
     batch = ask({"vague": found(raw(reason="It is the smallest thing to build."))})
-    assert "how easy it is to build" in batch.thrown_out[0].why
+    (one,) = batch.questions  # The question is still a good one.
+    assert one.suggested is None
+    assert "was that it is simpler, and that is none." in flat(page(batch))
     better = _pick(2, "Screen only.", SECOND, reason="It is the quickest one to program.")
     unchanged = _two(fit={"better": [better]}).questions[1]
     assert unchanged.suggested is not None

@@ -34,7 +34,7 @@ def cut(made: Charter, *rows: Any, **more: Any) -> tuple[steps.Steps, Model]:
 def test_good_steps_have_every_line_once_and_are_signed_one_by_one() -> None:
     made = signed(*TEXTS)
     plan, model = cut(made, step(1, 2, 3), step(4, 5), step(6, 7))
-    assert not plan.faults and model.asked == ["steps"]
+    assert not plan.faults and model.asked == ["steps", "amounts"]
     assert "7. It does seven. Test: Try it." in model.prompts["steps"]
     assert steps.unsigned(plan, made) == [1, 2, 3]
     plan = steps.sign(plan, 2, made)

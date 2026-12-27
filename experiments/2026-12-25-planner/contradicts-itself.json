@@ -4,71 +4,71 @@
   "able": {
    "things": [
     {
-     "sentence": "Some of both. It opens while you are logged in to the laptop, and stays locked for a thief who can't log in.",
+     "sentence": "Some of both. It opens while you are logged in to the laptop, and stays locked for a thief who can't log in.", "words": "logged in",
      "needs": "extra"
     },
     {
-     "sentence": "That nobody can read it. You type a password each time.",
+     "sentence": "That nobody can read it. You type a password each time.", "words": "password",
      "needs": "extra"
     },
     {
-     "sentence": "A second key opens it. You print it once and keep it at home.",
+     "sentence": "A second key opens it. You print it once and keep it at home.", "words": "key",
      "needs": "extra"
     },
     {
-     "sentence": "No. It keeps a locked copy in a place you choose, such as a USB stick.",
+     "sentence": "No. It keeps a locked copy in a place you choose, such as a USB stick.", "words": "locked",
      "needs": "extra"
     },
     {
-     "sentence": "With a key that you print once and keep at home, away from the stick.",
+     "sentence": "With a key that you print once and keep at home, away from the stick.", "words": "key",
      "needs": "extra"
     },
     {
-     "sentence": "With a password that is only for the copy.",
+     "sentence": "With a password that is only for the copy.", "words": "password",
      "needs": "extra"
     },
     {
-     "sentence": "The copy is locked with a key that you print once.",
+     "sentence": "The copy is locked with a key that you print once.", "words": "locked",
      "needs": "extra"
     },
     {
-     "sentence": "It opens without a password while you are logged in",
+     "sentence": "It opens without a password while you are logged in", "words": "logged in",
      "needs": "extra"
     },
     {
-     "sentence": "It asks for a password each time",
+     "sentence": "It asks for a password each time", "words": "password",
      "needs": "extra"
     },
     {
-     "sentence": "If you forget the password, a second key",
+     "sentence": "If you forget the password, a second key", "words": "password",
      "needs": "extra"
     },
     {
-     "sentence": "It keeps a locked copy",
+     "sentence": "It keeps a locked copy", "words": "locked",
      "needs": "extra"
     },
     {
-     "sentence": "On a new laptop, the copy opens with a key",
+     "sentence": "On a new laptop, the copy opens with a key", "words": "key",
      "needs": "extra"
     },
     {
-     "sentence": "On a new laptop, the copy opens with a password",
+     "sentence": "On a new laptop, the copy opens with a password", "words": "password",
      "needs": "extra"
     },
     {
-     "sentence": "Whoever can't log in to the laptop can't read the diary",
+     "sentence": "Whoever can't log in to the laptop can't read the diary", "words": "read",
      "needs": "extra"
     },
     {
-     "sentence": "Without the password, nobody can read the diary",
+     "sentence": "Without the password, nobody can read the diary", "words": "password",
      "needs": "extra"
     },
     {
-     "sentence": "Whoever finds the copy can't read it.",
+     "sentence": "Whoever finds the copy can't read it.", "words": "read",
      "needs": "extra"
     },
     {
-     "sentence": "Without the printed key, nobody can open the copy",
+     "sentence": "Without the printed key, nobody can open the copy", "words": "key",
      "needs": "extra"
     }
    ]
@@ -207,13 +207,13 @@
      "test": "Write the word lighthouse into an entry. Then read the diary's files from another computer, without your login. The word is nowhere to be found."
     },
     {
-     "sentence": "That nobody can read it. You type a password each time.",
+     "sentence": "That nobody can read it. You type a password each time.", "words": "password",
      "promise": true,
      "line": "Without the password, nobody can read the diary.",
      "test": "Write the word lighthouse into an entry and close the diary. Without the password, neither the program nor the files show the word."
     },
     {
-     "sentence": "No. It keeps a locked copy in a place you choose, such as a USB stick.",
+     "sentence": "No. It keeps a locked copy in a place you choose, such as a USB stick.", "words": "locked",
      "promise": true,
      "line": "Whoever finds the copy can't read it.",
      "test": "Open the copy on another computer without the key or the password. No word of any entry can be read."

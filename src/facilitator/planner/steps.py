@@ -26,9 +26,9 @@ from collections.abc import Collection, Sequence
 from pathlib import Path
 from typing import Any
 
-from facilitator.planner import able
+from facilitator.planner import able, amounts
 from facilitator.planner import wording as w
-from facilitator.planner.answers import banner, lines_of
+from facilitator.planner.answers import NO_REPLY, banner, lines_of
 from facilitator.planner.charter import Charter, NotSigned
 from facilitator.planner.idea import Part, plain, shown
 from facilitator.planner.lines import Line
@@ -38,6 +38,7 @@ from facilitator.verify.reviewer import Ask, NoAnswer
 # The steps of our one real build had two or three requirements each. That more would go well is a
 # guess.
 LARGEST = 5
+SEE = "Then they see:"  # Between what the owner does and what they see, for whoever checks it.
 TRIES = 3
 
 
@@ -50,6 +51,7 @@ class Step(Part):
     do: str = ""
     see: str = ""
     needs: tuple[str, ...] = ()  # Questions that have to be answered first.
+    wrong: tuple[str, ...] = ()  # Numbers in its tests that don't come out.
 
 
 class Steps(Part):
@@ -57,6 +59,7 @@ class Steps(Part):
     charter: str  # The signature of the charter that they were made from.
     steps: tuple[Step, ...]
     faults: tuple[str, ...] = ()  # With one of these, nothing can be signed.
+    not_looked: tuple[str, ...] = ()  # The model gave no usable reply when asked for this.
     signed: tuple[str, ...] = ()  # What the owner signed, by its content.
 
 
@@ -178,9 +181,31 @@ async def cut(charter: Charter, ask: Ask, seed: int = 0, remarks: Sequence[str] 
     if steps and (forgotten := tuple(id for id, _ in charter.left_open if id not in asked)):
         last = steps[-1]
         steps[-1] = last.model_copy(update={"needs": (*last.needs, *forgotten)})
+    # With a fault nobody can sign them, so their numbers don't matter yet.
+    replied = bool(wrong) or await _amounts(steps, charter, ask, seed)
     return Steps(
-        model=charter.model, charter=charter.signature, steps=tuple(steps), faults=tuple(wrong)
-    )
+        model=charter.model, charter=charter.signature, steps=tuple(steps), faults=tuple(wrong),
+        not_looked=() if replied else ("amounts that don't come out",),
+    )  # fmt: skip
+
+
+async def _amounts(steps: list[Step], charter: Charter, ask: Ask, seed: int) -> bool:
+    """Works out the numbers in the tests, and in what the owner does and sees."""
+    by = {one.number: f"{one.text} {one.example}" for one in charter.lines}
+    groups = [
+        amounts.Group(
+            [f"{one.do} {SEE} {one.see}", *(test for _, test in one.tests)],
+            context=" ".join(by.get(n, "") for n in one.lines),
+        )
+        for one in steps
+    ]
+    replied = await amounts.check(groups, ask, seed)
+    for n, (one, group) in enumerate(zip(steps, groups, strict=True)):
+        (do, _, see), tests = group.texts[0].partition(f" {SEE} "), group.texts[1:]
+        numbers = [line for line, _ in one.tests]
+        new = {"do": do, "see": see, "tests": tuple(zip(numbers, tests, strict=True))}
+        steps[n] = one.model_copy(update=new | {"wrong": tuple(group.wrong)})
+    return replied
 
 
 def why_not(steps: Steps, number: int) -> str:
@@ -241,6 +266,8 @@ def page(steps: Steps, charter: Charter) -> str:
             'Type "back" to change the charter. With "fix 5" you can say yourself how you would '
             "see that line 5 is met.",
         )
+    for thing in steps.not_looked:
+        out += lines_of(NO_REPLY.format(thing), "  - ")
     out.append("")
     always = list[str]()
     for step in steps.steps:
@@ -259,7 +286,9 @@ def page(steps: Steps, charter: Charter) -> str:
             out += lines_of(text, "       ")
         always += [str(n) for n in step.lines if n in by and by[n].follows]
         out += ["", *lines_of(step.do, "  You try it: ", "    ")]
-        out += [*lines_of(step.see, "  You see: ", "    "), ""]
+        out += lines_of(step.see, "  You see: ", "    ")
+        out += lines_of(amounts.told(step.wrong), "  ! ") if step.wrong else []
+        out.append("")
         for id in step.needs:
             text = f"FIRST WE NEED YOUR ANSWER to question {id[1:]}: {left.get(id, '')}"
             out += [*lines_of(text, "  ! ")]

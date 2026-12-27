@@ -11,7 +11,7 @@ from collections.abc import Callable, Mapping, Sequence
 from textwrap import wrap
 from typing import NamedTuple
 
-from facilitator.planner import able
+from facilitator.planner import able, amounts
 from facilitator.planner.idea import Statement, left_out, sides
 from facilitator.planner.questions import FIRST, HEADING, SCRIPTED, Batch, Question
 from facilitator.planner.talk import (
@@ -81,6 +81,22 @@ def _checks(asked: Question) -> list[str]:
             text = f"Promised by {letter}, so we test it: {one.line} The test: {one.test}"
         else:
             text = f"Promised by {letter}, but NOT CHECKED, as we have no test for it: {one.line}"
+        lines += lines_of(text, "   ! ")
+    return lines
+
+
+def _losses(asked: Question, best: Best | None) -> list[str]:
+    """What each answer gives up of what the owner wrote. First the one that we suggest."""
+    lines: list[str] = []
+    mine = best.option if best else 0
+    for one in sorted(asked.losses, key=lambda one: (one.option != mine, one.option)):
+        place = one.quote.source
+        where = f"in sentence {place}" if place.isdigit() else f"as your answer to {number(place)}"
+        lost = f"{'a part of ' * one.part}what you wrote {where}"
+        text = f'With {LETTERS[one.option - 1]} you lose {lost}: "{one.quote.words}".'
+        text += f" {one.what}" if one.what else ""
+        if one.option == mine:
+            text = f"TAKE CARE, this goes against your own words. {text} We found no better way."
         lines += lines_of(text, "   ! ")
     return lines
 
@@ -156,8 +172,11 @@ def shown_question(
         start = f"If you answer {letters(other.options)} to {number(other.question)}, we suggest"
         changed = Best(other.suggested, other.reason, other.simpler, "")
         lines += lines_of(_suggested(changed, start), "   ")
+    lines += _losses(one, best)
     lines += _cant(one, best)
     lines += _checks(one)
+    if one.wrong:
+        lines += lines_of(amounts.told(one.wrong), "   ! ")
     return [*lines, ""]
 
 
@@ -186,8 +205,8 @@ def _by_weight(some: Sequence[Question], batch: Batch) -> list[str]:
     if details:
         lines += [f"--- {len(details)} detail{'s' * (len(details) != 1)} ---", ""]
         lines += lines_of(
-            f'Each changes one small part. You can type "{LEAVE}". They then stand in the charter '
-            "as our suggestions, and you still sign them."
+            f'Each changes one small part, or hardly ever comes up. You can type "{LEAVE}". They '
+            "then stand in the charter as our suggestions, and you still sign them."
         )
         lines.append("")
     for question in details:
@@ -345,7 +364,7 @@ def settled(batch: Batch, before: Sequence[Said], left_to_us: bool = False) -> S
                 )
         elif old and old.how != "does not apply":
             said[one.id] = taken(one, old.how, said) if old.how in OURS else old
-        elif one.detail and left_to_us:
+        elif one.detail and left_to_us and suggestion(one, said):
             said[one.id], text = _ours(one, "details", said)
             tell.append(text)
         else:
@@ -365,6 +384,9 @@ def reply(one: Question, typed: str, said: Mapping[str, Said]) -> Reply:
     if leaves_details(typed):
         if not one.detail:
             text = "Noted for the details. This one changes the plan, so please answer it."
+            return Reply(None, [text], details=True)
+        if suggestion(one, said) is None:
+            text = "Noted for the details. We have nothing to suggest here, so please answer it."
             return Reply(None, [text], details=True)
         made, text = _ours(one, "details", said)
         return Reply(made, [text, ""], details=True)

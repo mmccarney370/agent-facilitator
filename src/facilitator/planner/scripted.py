@@ -12,8 +12,9 @@ Numbers in the prompt depend on the answers too. So a reply may name a question 
 option by its text and a place by its words, and the number is looked up here.
 
 Some prompts want a word about every line. What the script says nothing about gets the plainest
-reply: no case, nothing to round, nothing that the tool can't build. A line that no step names goes
-into the smallest one. So a real model has to work for what is given here for free.
+reply: no case, nothing to round, nothing that the tool can't build, nothing given up. A line that
+no step names goes into the smallest one. So a real model has to work for what is given here for
+free.
 """
 
 from __future__ import annotations
@@ -45,6 +46,12 @@ class Scripted:
         reply = self.replies.get(title, {})
         if reply is None:
             raise NoAnswer("the script has no reply here")
+        if title == "against":
+            return _against(reply, prompt, schema)
+        if title == "another":  # The script names the question, and the answer that is better.
+            said = plain(prompt)
+            rows = [row for row in reply.get("questions", ()) if plain(row["question"]) in said]
+            return {"suggested": 0, **rows[0]} if rows else {}
         if title == "open":  # One question for each name, and no list.
             return {
                 key: _resolved(reply[key], prompt)
@@ -63,6 +70,22 @@ class Scripted:
         elif title == "steps":
             _share_out(made[key], prompt)
         return made
+
+
+def _against(reply: Mapping[str, Any], prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+    """The script names an answer, and the words of the owner's that are lost with it."""
+    said, _, listed = prompt.partition("These are answers to it:")
+    texts, made = dict(_NUMBERED.findall(listed)), dict[str, Any]()
+    for key, form in schema["properties"].items():
+        numbers = form["properties"]["each"]["required"]
+        each, lost = dict.fromkeys(numbers, "not about it"), list[dict[str, Any]]()
+        for row in reply.get("answers", ()):
+            number = str(_place(row["words"], said)[0])
+            if plain(row["answer"]) in plain(texts[key]) and number in each:
+                each[number] = "in part" if row.get("part") else "given up"
+                lost.append({"number": int(number), "words": row["words"], "what": row["what"]})
+        made[key] = {"each": each, "lost": lost}
+    return made
 
 
 def _share_out(steps: list[Any], prompt: str) -> None:

@@ -31,7 +31,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
-from facilitator.planner import able, gaps
+from facilitator.planner import able, amounts, gaps
 from facilitator.planner import wording as w
 from facilitator.planner.answers import banner, lines_of
 from facilitator.planner.idea import Part, Quote, Statement, holds, shown, sides
@@ -194,6 +194,7 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
         cases = list(dict.fromkeys([*cases, *more]))
         lines += rules
     not_looked += lost
+    not_looked += [] if await _amounts(lines, ask, seed) else ["amounts that don't come out"]
     needs, replied = await able.beyond([one.text for one in lines], ask, seed)
     not_looked += [] if replied else ["what the tool can't build yet"]
     lines = [one.model_copy(update={"beyond": needs.get(n, "")}) for n, one in enumerate(lines)]
@@ -227,6 +228,21 @@ async def draft(talk: Talk, ask: Ask, seed: int = 0, seen: gaps.Seen | None = No
         ),
         seen,
     )
+
+
+async def _amounts(lines: list[Line], ask: Ask, seed: int) -> bool:
+    """Works out the numbers in the examples and tests. The lines themselves are not changed."""
+    groups = [
+        amounts.Group([one.example, one.limit.test if one.limit else ""], context=one.text)
+        for one in lines
+    ]
+    replied = await amounts.check(groups, ask, seed)
+    for n, (one, group) in enumerate(zip(lines, groups, strict=True)):
+        example, test = group.texts
+        limit = one.limit and one.limit.model_copy(update={"test": test})
+        new = {"example": example, "limit": limit, "wrong": tuple(group.wrong)}
+        lines[n] = one.model_copy(update=new)
+    return replied
 
 
 def _mark(lines: list[Line], row: object) -> None:
@@ -516,6 +532,8 @@ def page(charter: Charter) -> str:
                 lines += lines_of(f"You see it like this: {one.example}", "     ", "       ")
             else:
                 lines.append("     NOT CHECKED: we have no example that would show it.")
+            if one.wrong:
+                lines += lines_of(amounts.told(one.wrong), "     ", "       ")
             lines.append("")
     lines += ["LEFT OPEN BY YOU", ""]
     for id, text in charter.left_open:

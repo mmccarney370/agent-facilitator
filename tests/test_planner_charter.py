@@ -17,7 +17,7 @@ from facilitator.planner import able, charter, command, gaps
 from facilitator.planner.answers import WIDTH, answer, page
 from facilitator.planner.charter import Charter, NotSigned, draft, load_signed, sign, why_not
 from facilitator.planner.lines import Line
-from facilitator.planner.questions import MOST, ask_about
+from facilitator.planner.questions import MOST, Unfit, ask_about
 from facilitator.planner.scripted import Scripted
 from facilitator.planner.second import go_over
 from facilitator.planner.talk import LEAVE, Said, Talk
@@ -495,7 +495,10 @@ def test_what_cannot_be_built_is_said_at_the_question() -> None:
     assert f"What it can build now is {b}." in shown
     assert "I read on my tablet. ! THE TOOL CAN'T BUILD THIS YET" in shown
     # The words are only a sign. The model may know better, and it may see more than they do.
-    things = [{"number": 1, "needs": "nothing"}, {"number": 2, "needs": "extra"}]
+    things = [
+        {"number": 1, "needs": "nothing"},
+        {"number": 2, "words": batch.questions[0].options[1], "needs": "extra"},
+    ]
     batch = asyncio.run(
         ask_about(IDEA, Model({"missing": found(row), "able": {"things": things}}), "scripted")
     )
@@ -609,10 +612,14 @@ def test_a_contradiction_that_is_left_open_blocks_the_signature() -> None:
 
 
 def test_our_own_suggestions_that_do_not_fit_block_it_until_one_is_chosen() -> None:
-    unfit = {"clashes": [{"questions": [1, 2], "why": "They don't."}]}
-    replies = TWO | {"fit": unfit, "fit again": unfit}
-    assert "Our own suggestions don't fit" in why_not(drafted(replies, "any", "any"))[0]
-    assert not why_not(drafted(replies, "any", THAT))
+    """Only what the owner had seen already can still not fit. All else was changed before."""
+    talk, model = talk_of(TWO, THIS, THAT)
+    unfit = (Unfit(questions=("Q1", "Q2"), why="They don't."),)
+    first = talk.batches[0].model_copy(update={"unfit": unfit})
+    for typed, blocked in ((("any", "any"), True), (("any", "b"), False)):
+        talk = Talk(batches=(first,), answers=chosen(first, *typed))
+        reasons = why_not(asyncio.run(draft(talk, model)))
+        assert ("Our own suggestions don't fit" in " ".join(reasons)) is blocked
 
 
 def test_a_change_after_signing_is_noticed(tmp_path: Path) -> None:

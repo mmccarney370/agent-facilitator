@@ -27,8 +27,10 @@ class Counted(questions.Looking):
 
     verdicts: ClassVar[Counter[str]] = Counter()
 
-    def made(self, raw: Any, kind: questions.Kind, basic: str = "") -> questions.Question | str:
-        got = super().made(raw, kind, basic)
+    def made(
+        self, raw: Any, kind: questions.Kind, basic: str = "", reasoned: bool = True
+    ) -> questions.Question | str:
+        got = super().made(raw, kind, basic, reasoned)
         self.verdicts["thrown out" if isinstance(got, str) else "could be asked"] += 1
         return got
 

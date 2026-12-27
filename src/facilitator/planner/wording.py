@@ -71,12 +71,13 @@ end. Use no technical word that they did not use.
 Each has to make sense by itself, in any order. Give an example with values where that makes it \
 clearer. Leave out "other".
 - suggested: the number of the option that serves this person and this idea best, counted from 1. \
-Never take one because it is easier to build.
+Never take one because it is easier to build, and never one that goes against another sentence \
+of theirs.
 - simpler: only if your suggestion is much more work to build than another option that would still \
 be of use. Then give the number of that simpler one. They will see both.
 - reason: what your suggestion does for them, in at most 40 words. How easy it is to build is no \
-reason, and neither is "it is common". Do not name an option by its number or place, because the \
-order will change. Promise nothing that the program can't keep.
+reason. Neither is that the program stays simple, or that "it is common". Do not name an option by \
+its number or place, because the order will change. Promise nothing that the program can't keep.
 - matters: "useless" if the program would be of no use to them with the wrong answer, "wrong" if \
 some of its results would be wrong, "comfort" if it would only be less pleasant to use, or if the \
 results only differ by the smallest amount there is, such as a cent.
@@ -205,6 +206,140 @@ For each pair give:
 - found: true only if this case really makes these words untrue. Otherwise false."""
 )
 PROOFS = row({"pair": NUMBER, "case": TEXT, "untrue": QUOTE, "found": YES})
+
+BETWEEN = (
+    START
+    + """These pairs of their sentences can't both hold as they are written:
+
+{pairs}
+
+Whoever writes both wants something from each. For each pair, think of what they want to reach \
+with the one and with the other. Then find a way that keeps as much as possible of both. Often one \
+of these is enough: it does the thing only in part, for a shorter time or only when they ask; it \
+leaves out just what the other sentence is against; it keeps what was there before next to what is \
+new; or something else than what they rule out does the same for them.
+
+For each pair give:
+- pair: its number.
+- way: this way as an answer to a question about it, in at most 25 words, with an example. It has \
+to make sense by itself.
+- reason: what they get of each of the two, in at most 40 words, and what they still lose.
+- found: false if every way gives up one of the two completely."""
+)
+BETWEEN_FORM = {"pairs": row({"pair": NUMBER, "way": TEXT, "reason": TEXT, "found": YES})}
+
+AGAINST = (
+    START
+    + """This question goes to them:
+
+{question}
+
+These are answers to it:
+{listed}
+
+Take each answer by itself, under its number. Imagine the finished program, built with this \
+answer. What the answer does not speak of is built as they wrote it. Now go through their \
+sentences one after the other, and say in `each`, under the number of the sentence, what becomes \
+of it:
+- "kept": the program still does everything that this sentence says.
+- "in part": a part of what it says is no longer so.
+- "given up": it is no longer so.
+- "not about it": the answer has nothing to do with this sentence.
+
+Look closest at what gets lost without a word: a result that leaves out something they asked for, \
+something that they need later and that is gone by then, or a thing, a place or a person that they \
+ruled out.
+
+Then list in `lost` each sentence that is given up or kept only in part: its number, the words \
+that are no longer so, copied exactly, and what they would no longer get, in one plain sentence of \
+at most 20 words. If nothing is lost, the list is empty."""
+)
+
+ANOTHER = (
+    START
+    + """This question goes to them:
+
+{question}
+
+These are its answers so far:
+{listed}
+
+We wanted to suggest answer {pick}. That can't stay:
+{faults}
+
+Find a better suggestion. It has to keep every sentence of theirs, or as much as possible of each. \
+If one of the answers does, take it. If none does, write a new one. Often there is a way in \
+between: it does the thing only in part, for a shorter time or only when they ask, or it leaves \
+out just what one of their sentences is against.
+{others}
+- suggested: the number of the answer, or 0 for a new one.
+- new: the new answer, in at most 25 words, with an example. It has to make sense by itself. Leave \
+it empty if you take one that is there.
+- reason: what it does for them, in at most 40 words. How easy it is to build is no reason. Do not \
+name an answer by its number."""
+)
+ANOTHER_FORM = {
+    "title": "another",
+    **row({"suggested": NUMBER, "new": TEXT, "reason": TEXT}),
+}
+
+ORDER = (
+    START
+    + """These questions are about to be asked:
+
+{listed}
+
+First say in one sentence what they want the program for: what they get from it that they don't \
+have today. Then say for each question what its answer decides:
+- "purpose": whether or how they get just that. With the wrong answer, the program does not do \
+what they want it for.
+- "part": how something else works that they wrote about.
+- "side": something that they did not write about, that hardly ever happens, or that only makes \
+the program more pleasant.
+
+Leave out no question. Judge them side by side: they can't all be about the purpose."""
+)
+RANKS = ("purpose", "part", "side")
+ORDER_FORM = {
+    "title": "order",
+    **row(
+        {
+            "wants": TEXT,
+            "questions": {
+                "type": "array",
+                "items": row(
+                    {"number": NUMBER, "decides": {"type": "string", "enum": list(RANKS)}}
+                ),
+            },
+        }
+    ),
+}
+
+AMOUNTS = """These are examples and tests for a small program:
+
+{listed}
+
+Some of the numbers in them are the result of others. Write down every such calculation, so that \
+it can be checked. Go through all of the texts.
+
+For each calculation give:
+- number: the number of the text.
+- calculation: only numbers and the signs + - * / ( ). Write "80 / 4" for 80 that four people \
+share. If something is converted, use the rate that the text gives.
+- gives: the number in this text that has to be the result, copied exactly.
+
+Leave out dates, times and numbers that follow from nothing."""
+AMOUNTS_FORM = {"calculations": row({"number": NUMBER, "calculation": TEXT, "gives": TEXT})}
+
+AMOUNTS_AGAIN = """We worked out the numbers in these texts, and something doesn't come out:
+
+{listed}
+
+Write each text again with the right numbers. Change nothing but numbers. If a text is right, and \
+we took it the wrong way, give it back as it is.
+
+For each one give its number and the text."""
+AMOUNTS_AGAIN_FORM = {"texts": row({"number": NUMBER, "text": TEXT})}
 
 SAME = """These questions to one person came from different readings of one text, so some may ask \
 for the same decision:
@@ -412,9 +547,11 @@ ABLE = """These are things that a small program could do, or that somebody wants
 Which of them can only work with one of these?
 {what}
 
-Give the number and the name for each one that does. Judge what is meant, and not the word alone: \
-a program that is not used on a phone needs none. For each one with a star that needs nothing \
-of the kind, give its number and "nothing"."""
+For each one that does, give its number, the words in it that need it, copied exactly, and the \
+name. Judge what is meant, and not the word alone: a program that is not used on a phone needs \
+none. Whoever does not want something, or doesn't want to install it, needs nothing for that. A \
+folder and a USB stick only hold files, so they need nothing either. For each one with a star that \
+needs nothing of the kind, give its number, no words, and "nothing"."""
 
 STEPS = """Somebody has signed these lines. Together they are everything that a small program has \
 to do. Where there is a test, it stands behind the line:

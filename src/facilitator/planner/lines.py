@@ -42,6 +42,7 @@ class Line(Part):
     limit: Limit | None = None
     endless: bool = False  # It promises the most or the least, and nobody says how far.
     beyond: str = ""  # What it needs that the tool can't build yet.
+    wrong: tuple[str, ...] = ()  # Numbers in its example or its tests that don't come out.
 
     @property
     def places(self) -> set[str]:

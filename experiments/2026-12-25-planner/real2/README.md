@@ -268,3 +268,17 @@ Counted by us, so a matter of judgement. "In part" does not count, as in the fir
 - **It doesn't show that our questions are good.** It shows that they are good enough for Claude. Gemma may do better if each call asks for less at a time and code checks more. That is what the next changes are for.
 - **It is one run each, and four ideas.** For a gap of 15 points that is enough. For anything finer it isn't.
 - These four ideas are used up. From now on they only serve to find faults, and never to count.
+
+## What was changed because of it
+
+**Written on 26 December 2026. All of it is tested with scripted replies, and none of it has been tried with a real model yet.** The owner gave the list and its order.
+
+1. **Every answer is looked at with every sentence** ([`keeps.py`](../../../src/facilitator/planner/keeps.py)). The form has a place for each pair, so none can be left out. If the suggested answer gives something up, the model looks for a better one, also one that no question had. Code only takes it if it was looked at too and gives up less. If there is none, the page says "TAKE CARE, this goes against your own words", with the sentence and what is lost. For each contradiction, one call only looks for a way that keeps as much as possible of both sides.
+2. **Suggestions that don't fit together are no longer shown.** The one that matters less is changed. If that doesn't help, it is taken back, and the question says why nothing is suggested. The note at the bottom only remains for questions that the owner sees already.
+3. **What the program is for comes first, and side issues last.** The model says that with all questions side by side. Alone, Gemma had called "how should the final debts be settled" less important than "two diary windows at the same time". Side issues are listed with the details, so they can be left to us.
+4. **Code works out the amounts** in answers, tests, examples and steps ([`amounts.py`](../../../src/facilitator/planner/amounts.py)). A wrongly rounded number is put right without a model. For the rest, the model names the calculation and code does it. What still doesn't come out is marked.
+5. **Fewer false warnings.** The model has to quote the words that need something, and a sentence that rules out just that needs nothing. A USB stick is no "camera, printer or another device".
+
+"It keeps the logic simpler" is no longer accepted as a reason. Of the 193 reasons on all our saved pages, the new rule refuses that one and no other.
+
+**What it costs:** about one more call for each question, and up to two more where a suggestion gives something up. In the scripted shared costs, 99 calls instead of 73. How long that takes on the card is not known yet. The first question still has to come within 5 minutes.
