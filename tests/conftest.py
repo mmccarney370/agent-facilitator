@@ -26,6 +26,13 @@ os.environ["FACILITATOR_NO_REMINDERS"] = "1"
 
 
 @pytest.fixture(autouse=True)
+def _no_window_for_a_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The system would open one on the owner's desktop. A program that a test starts isn't covered
+    by this, so none may be started with that option on."""
+    monkeypatch.setattr("facilitator.core.password.PKCHECK", NOTICES / "no-pkcheck")
+
+
+@pytest.fixture(autouse=True)
 def _a_person_types(monkeypatch: pytest.MonkeyPatch) -> None:
     """Tests answer in place of a person. The check that refuses a pipe has tests of its own."""
     monkeypatch.setattr("facilitator.cli.at_a_terminal", lambda: True)

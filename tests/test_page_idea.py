@@ -8,7 +8,7 @@ import json
 import random
 import re
 import stat
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,13 @@ WHOLE = (
     *SHARED, "keep 1", "keep 2", "keep 3", "keep 4", "sign", "answer 6", "a", "sign", *SEVEN,
     "right 9", "right 16", "leave 21", "sign",
 )  # fmt: skip
+
+
+async def until(done: Callable[[], object]) -> None:
+    """A test that waits for something that never comes has to fail, and not to hang."""
+    async with asyncio.timeout(10):
+        while not done():
+            await asyncio.sleep(0.01)
 
 
 class Owner:
@@ -56,8 +63,7 @@ class Owner:
 
     async def click(self, act: dict[str, Any], **said: str) -> bool:
         done = await self.ideas.do(act["key"], said)
-        while self.view["working"]:
-            await asyncio.sleep(0.01)
+        await until(lambda: not self.view["working"])
         return done
 
     async def begin(self, name: str = "shared costs", label: str = "Open it") -> None:
@@ -309,9 +315,12 @@ async def test_an_old_page_does_nothing(tmp_path: Path) -> None:
 async def test_only_the_word_signs(tmp_path: Path) -> None:
     owner = await on_the_page(tmp_path, "shared-costs", *SHARED)
     assert not [one for one in owner.acts() if one["word"]]  # Four lines are not decided yet.
-    assert "Your decision is missing for lines 1 to 4." in all_text(owner.view)
+    top = json.dumps(owner.view["cards"][1])
+    assert "You can't sign this yet" in top and "missing for lines 1 to 4." in top
     for n in range(1, 5):
+        assert all_text(owner.view).count("Not decided yet.") == 5 - n
         await owner.types([f"keep {n}"])
+    assert all_text(owner.view).count("You decided to keep it.") == 4
     path = tmp_path / "ideas" / "scripted-shared-costs.json"
     for word in ("", "Sign", "yes", "sign ", "sign 1"):
         assert not await owner.click(owner.act("Sign the charter"), word=word)
@@ -366,8 +375,7 @@ async def test_the_owner_answers_while_the_model_looks_for_more(
     assert "Your answers so far" not in all_text(first)
     act = owner.act("Save and go on")
     slow.go.set()
-    while "so far" in owner.view["cards"][2]["over"]:
-        await asyncio.sleep(0.01)
+    await until(lambda: "so far" not in owner.view["cards"][2]["over"])
     assert "We have looked at the rest: " in owner.view["told"][0]
     assert owner.view["place"] == first["place"]
     # What the owner was reading is still the same, so their click counts.
@@ -381,8 +389,9 @@ async def test_whoever_is_faster_waits_and_loses_nothing(
     monkeypatch.setattr(slow, "at", "habit")
     owner = Owner(Ideas(tmp_path))
     await owner.begin()
-    while not owner.view["working"]:
-        await owner.ideas.do(owner.act("Save and go on")["key"], {"say": "a"})
+    for _ in SHARED:
+        if not owner.view["working"]:
+            await owner.ideas.do(owner.act("Save and go on")["key"], {"say": "a"})
     assert "still looks for more" in owner.view["working"]
     assert [one["label"] for one in owner.acts()] == ["Close this idea"]
     answered = desk.look(tmp_path / "ideas" / "scripted-shared-costs-draft.json").draft.answers
@@ -390,8 +399,7 @@ async def test_whoever_is_faster_waits_and_loses_nothing(
     slow.go.set()
     again = Owner(Ideas(tmp_path))
     await again.begin(label="Go on with it")
-    while again.view["working"]:
-        await asyncio.sleep(0.01)
+    await until(lambda: not again.view["working"])
     assert again.ideas.at and again.ideas.at.draft.answers[: len(answered)] == answered
 
 
@@ -432,12 +440,37 @@ async def test_each_signature_is_listed_and_the_owner_is_told(
     assert [one.rpartition(", ")[2] for one in listed] == ["on the page."] * 9 + [
         "in the terminal."
     ]
-    while len(told) < 10:
-        await asyncio.sleep(0.01)
+    await until(lambda: len(told) == 10)
     assert told == ["signed"] * 10
     assert "shared" not in notices.TEXT["signed"]
     await owner.begin(label="Go on with it")
     assert flat(listed[-1]) in flat(all_text(owner.view))
+
+
+async def test_a_damaged_list_closes_no_idea(tmp_path: Path) -> None:
+    """The power may go while a line of it is written."""
+    owner = await on_the_page(tmp_path, "shared-costs", *WHOLE[: WHOLE.index("sign") + 1])
+    path = command.place(SHARED_COSTS, tmp_path)
+    assert desk.signed_when(path).count(" 1 on the page.") == 1
+    with desk.signed_path(path).open("ab") as file:
+        file.write(b'{"at": "2026-12-\xff')
+    owner.ideas.close()
+    await owner.begin(label="Go on with it")
+    assert "A line of this list can't be read." in all_text(owner.view)
+    assert desk.signed_when(path).count(" 1 on the page.") == 1
+    desk.signed_path(path).write_text("")
+    assert not desk.signed_when(path) and not desk.signed_so_far(path)
+
+
+async def test_a_warning_stands_next_to_its_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    few = "can't be built yet, as it needs the internet"
+    monkeypatch.setattr(screen, "_marks", lambda _, n, __: (few,) if n == 2 else ())
+    owner = Owner(Ideas(tmp_path))
+    await owner.begin()
+    choices = owner.act("Save and go on")["choices"]
+    assert [one["marks"] for one in choices[:3]] == [(), (few,), ()]
 
 
 # --- One at a time, and the owner's own idea. ---

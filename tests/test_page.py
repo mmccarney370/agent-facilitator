@@ -59,6 +59,15 @@ async def send(page: Page, path: str, body: Any = None, **more: Any) -> tuple[in
         return answer.status, await answer.text(), answer.headers
 
 
+# Each address that our page sends to, and what it would send.
+EVERY = ("/waiting", "/answer", "/here", "/idea", "/idea/do", "/idea/own")
+BODIES: dict[str, dict[str, Any]] = {
+    "/answer": {"key": "x", "say": "right"},
+    "/idea/do": {"say": "", "words": "", "test": "", "word": ""},
+    "/idea/own": {"text": "a list"},
+}
+
+
 async def inside(page: Page) -> dict[str, str]:
     """The header that our page sends once it is in."""
     status, text, _ = await send(page, "/enter", {"ticket": page.ticket()})
@@ -106,14 +115,28 @@ async def test_it_listens_on_this_computer_only(page: Page) -> None:
 async def test_who_lacks_one_thing_gets_nothing(page: Page, wrong: dict[str, str | None]) -> None:
     secret = await inside(page)
     bad = {k: v.replace("{port}", str(page.port)) if v else v for k, v in wrong.items()}
-    for path in ("/waiting", "/answer", "/here"):
-        body = {"key": "x", "say": "right"}
+    example = next(card["acts"][0] for card in page.ideas.view()["cards"][2:] if card["acts"])
+    for path in EVERY:
+        # Each of these would do something if it came from our own page.
+        body = BODIES.get(path, {}) | ({"key": example["key"]} if path == "/idea/do" else {})
         assert (await send(page, path, body, headers=secret | bad))[:2] == (403, "No.\n")
+    assert not page.ideas.own() and page.ideas.at is None
     if "X-Facilitator" not in wrong:
         ticket = {"ticket": page.ticket()}
         assert (await send(page, "/enter", ticket, headers=bad))[0] == 403
         assert (await send(page, "/enter", ticket))[0] == 200  # It was good, and is not used up.
     assert (await send(page, "/waiting", headers=secret))[0] == 200
+    # And from our own page, the same two do what they say.
+    assert (await send(page, "/idea/own", BODIES["/idea/own"], headers=secret))[0] == 200
+    said = BODIES["/idea/do"] | {"key": example["key"]}
+    assert json.loads((await send(page, "/idea/do", said, headers=secret))[1])["done"]
+    assert page.ideas.own() == "a list" and page.ideas.at
+    page.ideas.close()
+
+
+def test_no_address_of_the_page_is_left_out_here(page: Page) -> None:
+    routes = [one for one in page._app().router.routes() if one.method == "POST"]
+    assert {one.resource.canonical for one in routes if one.resource} == {*EVERY, "/enter"}
 
 
 async def test_the_secret_never_goes_into_a_cookie_and_no_other_page_may_read(page: Page) -> None:
@@ -167,6 +190,19 @@ async def test_the_page_brings_nothing_from_elsewhere_and_shows_text_as_text() -
 
 async def test_odd_requests_end_in_no(page: Page) -> None:
     secret = await inside(page)
+    whole = BODIES["/idea/do"]
+    for path, odd in (
+        ("/idea/do", {}), ("/idea/do", {"key": "x"}), ("/idea/do", whole | {"key": 1}),
+        ("/idea/do", whole | {"key": "x", "word": ["sign"]}), ("/idea/own", {}),
+        ("/idea/own", {"text": 5}), ("/idea/own", {"text": None}),
+    ):  # fmt: skip
+        assert (await send(page, path, odd, headers=secret))[0] == 400, (path, odd)
+    guess = whole | {"key": "0" * 64, "word": "sign"}
+    answer = json.loads((await send(page, "/idea/do", guess, headers=secret))[1])
+    assert not answer["done"] and "nothing was done" in answer["told"][0]
+    long = {"text": "x" * server.MOST_BYTES}
+    assert (await send(page, "/idea/own", long, headers=secret))[0] == 413
+    assert not page.ideas.own() and page.ideas.at is None
     for data, status in (
         ("{", 400), ("[]", 400), ('{"key": 1, "say": "right"}', 400), ('{"key": "x"}', 400),
         (json.dumps({"key": "x" * server.MOST_BYTES, "say": ""}), 413),

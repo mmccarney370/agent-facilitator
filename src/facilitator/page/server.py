@@ -100,6 +100,13 @@ class Page:
         return self._ticket
 
     async def start(self) -> None:
+        self._runner = web.AppRunner(self._app(), access_log=None, shutdown_timeout=1)
+        await self._runner.setup()
+        site = web.TCPSite(self._runner, HOST, 0)
+        await site.start()
+        self.port = self._runner.addresses[0][1]
+
+    def _app(self) -> web.Application:
         app = web.Application(middlewares=[self._guard], client_max_size=MOST_BYTES)
         app.add_routes([web.get(path, self._file) for path in FILES])
         app.add_routes(
@@ -113,11 +120,7 @@ class Page:
                 web.post("/here", self._here),
             ]
         )
-        self._runner = web.AppRunner(app, access_log=None, shutdown_timeout=1)
-        await self._runner.setup()
-        site = web.TCPSite(self._runner, HOST, 0)
-        await site.start()
-        self.port = self._runner.addresses[0][1]
+        return app
 
     async def stop(self) -> None:
         self._secrets.clear()

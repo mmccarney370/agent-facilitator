@@ -119,14 +119,40 @@ class Signed(Part):
     where: str
 
 
+def _signed(path: Path) -> list[Signed | None]:
+    """None for a line that can't be read, for example because the power went while it was written.
+    An idea must not stay closed because of that."""
+    some = list[Signed | None]()
+    file = signed_path(path)
+    for row in file.read_text(errors="replace").splitlines() if file.exists() else []:
+        try:
+            some.append(Signed.model_validate_json(row))
+        except ValidationError:
+            some.append(None)
+    return some
+
+
 def signed_so_far(path: Path) -> list[str]:
     """For the owner, so that they notice a signature that isn't theirs."""
-    try:
-        rows = signed_path(path).read_text().splitlines()
-    except FileNotFoundError:
-        return []
-    some = [Signed.model_validate_json(row) for row in rows]
-    return [f"{one.what}: {one.at:%d %B %Y at %H:%M}, {one.where}." for one in some]
+    return [
+        f"{one.what}: {one.at:%d %B %Y at %H:%M}, {one.where}." if one
+        else "A line of this list can't be read."
+        for one in _signed(path)
+    ]  # fmt: skip
+
+
+def signed_when(path: Path) -> str:
+    """The same in one line, for the moment before it is built. Empty if there is no list."""
+    some = [one for one in _signed(path) if one]
+    if not some:
+        return ""
+    places = [f"{sum(one.where == where for one in some)} {where}"
+              for where in dict.fromkeys(one.where for one in some)]  # fmt: skip
+    first, last = (f"{one.at:%d %B %Y at %H:%M}" for one in (some[0], some[-1]))
+    return (
+        f"The list of what was signed there goes from {first} to {last}: {' and '.join(places)}. "
+        "If that wasn't you, stop here."
+    )
 
 
 @contextmanager

@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built), [part 2](#part-2-is-built) and [most of part 3](#part-3-is-built-without-the-password) are built:** the page opens, shows what waits for you, and takes an example from the first question to the last signature. The option with your computer's password and "The build" are not on it yet.
+**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built), [part 2](#part-2-is-built) and [part 3](#part-3-is-built) are built:** the page opens, shows what waits for you, and takes an example from the first question to the last signature. "The build" is not on it yet.
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -77,14 +77,17 @@ The terminal has the same limit today: it refuses pipes and scripts, but not a p
 
 ### An option: your computer's password
 
-**When:** once for the whole plan, after you have signed its last step, and each time you allow money. A plan that changes needs it again. The single steps don't. With the option off, the plan counts once its last step is signed, as today.
+**When:** once for the whole plan, right before the first build of it, and with it for money. That is when you type `facilitator start`. A plan that changes needs it again. The charter and the single steps don't.
+
+**Changed on 27 December 2026:** we had planned to ask at the end of an idea. But an idea doesn't say what the agent may do, how long it may take or what it may cost. You sign all of that together when the build starts, so the password belongs there. Asking at both places would have meant typing it twice.
 
 **How:** the page and the commands ask the system, which is [polkit](https://polkit.pages.freedesktop.org/polkit/polkit.8.html) on your computer. The system then shows a window of its own, as it does when you install software. You type the password there.
 
 - **The page never sees or stores the password,** and neither does any other part of our tool. We only hear yes, no, or "closed without an answer".
 - **It asks each time.** The system could remember a yes for a few minutes, and we don't use that.
 - **If the system can't ask,** nothing is signed. It never goes on without the password.
-- **It needs one small file in a system folder,** so that the window says what is being asked. For that you run one command with `sudo`, once. We give you the file to read first.
+- **It needs one small file in a system folder,** so that the window says what is being asked. `facilitator password` shows you [the file](../src/facilitator/core/io.github.mmccarney370.agent-facilitator.policy) to read first, and then the one command with `sudo` that puts it there.
+- **A system that says yes without asking you counts as a no.** We ask it once without a window. Only if it answers that it would have to ask you, the window comes.
 
 | What it stops | What it doesn't stop |
 |---|---|
@@ -183,7 +186,7 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 **What we did not try:** which browser your computer really opens, and that the page is pleasant to use. We haven't opened a window on your screen. The first time that you type `facilitator open` is that test.
 
-### Part 3 is built, without the password
+### Part 3 is built
 
 **"My idea" is on the page:** the box for your idea, the questions, the charter, the steps and the tests in code, each with its signature. No real model reads an idea there yet. So it plays our three examples, and says so at the top.
 
@@ -199,7 +202,15 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 **A fault that a test found:** the page showed "Your answers so far" before there was one.
 
-**Still missing in part 3:** [your computer's password](#an-option-your-computers-password) for the whole plan and for money.
+**The option with [your computer's password](#an-option-your-computers-password)** is built too, and it is off until you turn it on with `facilitator password on`:
+
+- **The lock is in the one function that signs a whole plan.** Nothing is built and no paid model is used without that signature, whoever calls it.
+- **Tested with a made-up system that knows a made-up password:** wrong password, closed window, no window, a wrong file, a yes without asking, and a plan that changes while the window is open. All of them sign nothing. The password was in none of our files, in none of our output and in nothing that we told the system.
+- **Not tested: the real window.** It needs the file in the system folder, and only you can put it there.
+
+**Rules broken on purpose:** 32 copies of the tool, each without one of its rules. At first the tests missed three of them: a warning next to an answer, "Not decided yet", and a damaged list of signatures. Four more ended at a time limit, which proves nothing. All 32 are noticed now.
+
+**What comes with part 4:** the list with time and place for what you sign when a build starts. Today you get one notice for it, and it stands in the project's history.
 
 **To try it without breaking anything:** `python tests/practice.py`, and then "My idea".
 

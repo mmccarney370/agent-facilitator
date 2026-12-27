@@ -19,18 +19,18 @@ from pydantic import SecretStr, ValidationError
 
 from facilitator import pause
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
-from facilitator.core import modes, notices, providers, quiet
+from facilitator.core import modes, notices, password, providers, quiet
 from facilitator.core import paid as p
 from facilitator.core import setup as s
 from facilitator.core.build import JUDGEMENTS, Build, told
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
-from facilitator.core.plan import NEW, WhichStep, title
+from facilitator.core.plan import NEW, WHOLE, WhichStep, title
 from facilitator.core.session import SessionAdapter
 from facilitator.core.waiting import changed_before, let_go_on, shown, waits_for_the_owner
 from facilitator.page import command as page
 from facilitator.planner import command as planner
-from facilitator.planner import handover
+from facilitator.planner import desk, handover
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.verify.judge import Judge
 from facilitator.verify.probes import prover
@@ -337,13 +337,21 @@ def _some(names: Sequence[str], what: str) -> str:
 def approve(build: Build, ask: Ask) -> bool:
     """Ask the owner about each part that they have not signed in this version. Of a part that they
     signed before, they only see what is different."""
-    for name, text in build.unsigned():
-        heading, lines = build.to_sign(name, text)
-        print("\n".join([f"\n--- {heading} ---", *lines]))
-        if ask(f"Do you approve {title(name)}? Type yes: ").strip().lower() != "yes":
-            print(f"{title(name)} is not approved, so nothing was started.")
-            return False
-        build.sign(name, text)
+    signed = False
+    try:
+        for name, text in build.unsigned():
+            heading, lines = build.to_sign(name, text)
+            print("\n".join([f"\n--- {heading} ---", *lines]))
+            if ask(f"Do you approve {title(name)}? Type yes: ").strip().lower() != "yes":
+                print(f"{title(name)} is not approved, so nothing was started.")
+                return False
+            if name == WHOLE and password.on():
+                print("Now your system asks for your password, in a window of its own.")
+            build.sign(name, text)
+            signed = True
+    finally:
+        if signed:
+            notices.send("signed")  # Once for all of them. A program could have typed the yes.
     return True
 
 
@@ -904,6 +912,11 @@ def key(args: argparse.Namespace) -> int:
     return 0
 
 
+def ask_for_password(args: argparse.Namespace) -> int:
+    print(password.turn(to=args.to == "on") if args.to else password.told())
+    return 0
+
+
 def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
     if args.plan and args.idea:
@@ -937,6 +950,8 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
             f"You signed {_some(names, 'step')} with your idea, in exactly these words. That "
             "counts here too. What an idea doesn't say comes now."
         )
+        if when := desk.signed_when(s.home() / "ideas" / f"{args.idea}.json"):
+            print(when)
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
     return asyncio.run(
@@ -1088,6 +1103,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     one.add_argument("project", nargs="?", default=".", help="the project folder")
     one = commands.add_parser("key", help="keep the API key for a paid model on this machine")
     one.add_argument("--remove", action="store_true", help="delete it from this machine")
+    one = commands.add_parser(
+        "password", help="let your system ask for your password before a plan counts, or money"
+    )
+    one.add_argument("to", nargs="?", choices=("on", "off"), help="without it: how it stands")
     args = parser.parse_args(argv)
     if args.command == "setup":
         try:
@@ -1106,6 +1125,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "resume": resume,
             "idea": idea,
             "open": open_page,
+            "password": ask_for_password,
         }[args.command](args)
     except (KeyboardInterrupt, EOFError):
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)

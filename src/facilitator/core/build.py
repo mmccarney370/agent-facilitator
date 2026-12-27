@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, Literal, get_args
 
 from facilitator.agents.turn import Decide
+from facilitator.core import password
 from facilitator.core.control import Button, Clock, Halted, controlled
 from facilitator.core.coordinator import Ended, run_project
 from facilitator.core.history import Choice, ModeSet, Outcome, OwnerSaid
@@ -295,13 +296,20 @@ class Build:
 
     def sign(self, name: str, text: str) -> None:
         """Only for the owner's own command, after the owner has read this text."""
+        self._as_read(name, text)
+        if name == WHOLE:
+            # Nothing is built or spent without this one, so the lock is here, whoever calls.
+            password.confirm("money" if paid(self.folder) else "plan")
+            self._as_read(name, text)  # The window may have been open for a while.
+        self.store.keep_signed(text)
+        said = Decision(about=name, digest=digest(text), says="approve")
+        self.store.history.add(OwnerSaid(decision=said))
+
+    def _as_read(self, name: str, text: str) -> None:
         if (name, text) not in self.unsigned():
             raise ValueError(f"{title(name)} has changed since you read it, so nothing is signed")
         if name.startswith("?"):
             raise ValueError("nobody has said yet which step this is")
-        self.store.keep_signed(text)
-        said = Decision(about=name, digest=digest(text), says="approve")
-        self.store.history.add(OwnerSaid(decision=said))
 
     def _asked(self) -> tuple[list[Proposal], list[Answered]]:
         """What the last stop needed the owner for, and what they said since then.

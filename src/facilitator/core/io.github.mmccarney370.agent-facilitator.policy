@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  This file gives nobody a right to anything. It only names three questions, so that your system
+  can ask for your password in a window of its own when Agent Facilitator wants a yes from you.
+
+  "no" for allow_any and allow_inactive: only at this computer, and only while you are logged in.
+  "auth_self" for allow_active: your own password, each time. The system doesn't remember a yes.
+
+  To take it away again, delete this file.
+-->
+<policyconfig>
+  <vendor>Agent Facilitator</vendor>
+  <vendor_url>https://github.com/mmccarney370/agent-facilitator</vendor_url>
+
+  <action id="io.github.mmccarney370.agent-facilitator.sign-plan">
+    <description>Sign the whole plan of a program</description>
+    <message>Agent Facilitator: you sign the whole plan that you have just read, and it is built without a paid model</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.mmccarney370.agent-facilitator.allow-money">
+    <description>Sign a whole plan that may cost money</description>
+    <message>Agent Facilitator: you sign the whole plan that you have just read, and A PAID MODEL MAY COST YOU MONEY, up to the limit in it</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.mmccarney370.agent-facilitator.change-option">
+    <description>Turn the question for your password on or off</description>
+    <message>Agent Facilitator: from now on, a plan or money needs your password, or no longer needs it</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

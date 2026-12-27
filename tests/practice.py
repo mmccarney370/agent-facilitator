@@ -1,4 +1,4 @@
-"""Opens the page "Waiting for me" with a made-up project, to try it without breaking anything.
+"""Opens the page with a made-up project, to try it without breaking anything.
 
     python tests/practice.py    # until Ctrl+C
 
@@ -61,13 +61,15 @@ STEPS = [
     ]),
 ]  # fmt: skip
 TRY = """
-A practice project is open in your browser. Everything in it is made up. Three things to try:
+A practice project is open in your browser. Everything in it is made up. Four things to try:
 
   1. Step S1 is right. Choose "Right" and save it. Only then the verifier's verdict appears.
   2. Step S2 is wrong: it says "3 of 3" for two right answers of three. Choose "Wrong", but press
      Enter instead of the button. Nothing may be saved. Then save it with a click.
   3. Step S3 wants a package from outside. Choose "Don't allow it" and save. The page then says
      what you decided, and that the build can go on. Don't start it: this one has no real agent.
+  4. Go to "My idea" at the top and open an example. Answer, decide and sign. For each signature
+     you get a notice on your desktop, and it is added to "Signed so far".
 """
 
 
