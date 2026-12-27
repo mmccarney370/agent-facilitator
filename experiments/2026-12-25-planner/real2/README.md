@@ -256,6 +256,8 @@ Counted by us, so a matter of judgement. "In part" does not count, as in the fir
 | First question after, Claude | 22 s | 73 s | 78 s | 44 s | |
 
 - **The count can be trusted that far:** every point that it calls noticed has its words on the page. For Gemma it comes to the same 11 points as our own count in the afternoon, page by page. We read all 8 suggestions that it lists. All of them do give something up, 5 fully and 3 in part. In Claude's other 31 suggestions we found none that it had passed over. The [count](counts/) and [Claude's pages](claude/) are here as they came.
+- **Claude stands on both sides here, and that may favor it.** The same model as in the comparison, Opus 5.6, made up the four ideas and the lists of points, and a session of it did the counting. It may think of the same points again, and may understand its own way of writing better. The names of the pages were hidden, but not their style. So 26 against 11 may be too good for Claude. The 7 suggestions of Gemma that give up a sentence don't hang on that: anybody can check them against the idea, and the owner had found most of them on their own.
+- **The owner checks one pair of pages themselves,** the board games, without being told which is whose. They had read Gemma's page before, so they may know it again.
 - **The one of Claude's:** a copy on a USB stick once a week, though the owner never wants to lose the list. The page says how much could be lost.
 - **Gemma asks again what was already said:** 5 of 32 questions. Claude: none.
 - **Where Claude does worse:** 8 of its 32 suggestions are marked as something that the tool can't build yet, and 3 of Gemma's. Four of the 8 marks are wrong: a USB stick is only a folder, and no "camera, printer or another device". The other four are real: three windows with buttons, and a note that comes up by itself. The page says so at the question, but still suggests them.
@@ -264,7 +266,7 @@ Counted by us, so a matter of judgement. "In part" does not count, as in the fir
 
 **What it means**
 
-- **The planner needs a better model,** once the owner allows one, or a better local one. With the same questions and forms, Claude noticed more than twice as much.
+- **The planner needs a better model,** once the owner allows one, or a better local one. With the same questions and forms, Claude noticed more than twice as much. [What that would cost](../price/README.md).
 - **It doesn't show that our questions are good.** It shows that they are good enough for Claude. Gemma may do better if each call asks for less at a time and code checks more. That is what the next changes are for.
 - **It is one run each, and four ideas.** For a gap of 15 points that is enough. For anything finer it isn't.
 - These four ideas are used up. From now on they only serve to find faults, and never to count.
