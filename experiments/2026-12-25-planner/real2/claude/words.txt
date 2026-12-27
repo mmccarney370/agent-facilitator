@@ -1,0 +1,232 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  my daughter learns french at school and i want to quiz her on the words
+   2  i type in the words from her book, french and english
+   3  every evening it asks her ten of them
+   4  words she got wrong should come more often
+   5  she often forgets the accents, thats fine with me
+   6  she should be able to do it alone
+   7  please dont keep anything about her on the computer
+   8  at the end of the month i want to see if she got better
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 6 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (7): "please dont keep anything about her on the computer"
+   You wrote (8): "at the end of the month i want to see if she got better"
+   You wrote (4): "words she got wrong should come more often"
+
+   To repeat her wrong words and show if she got better, the program must remember how she
+   did. Where may it keep that, if anywhere?
+
+     a) On the computer, but without her name: only lines such as "chien: wrong 3 times" and
+        "12 May: 7 of 10".
+     b) On a USB stick that is plugged in every evening and taken out again, so that nothing
+        about her stays on the computer.
+     c) Nowhere: each evening starts afresh, wrong words only come back the same evening,
+        and there is nothing to see when the month ends.
+
+   We suggest b. Words she got wrong can come more often and you can see how the month went,
+   while the computer itself keeps nothing about her. The stick only has to be there every
+   evening.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that b needs a camera, a printer
+     or another device. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is a or c.
+   ! Promised by a, so we test it: What the program keeps on the computer shows words and
+     results, but nowhere the name of the child. The test: Given a girl called Emma answered
+     7 of 10 words on 12 May, when the files of the program are opened and searched for
+     "Emma", then the name is not found, and only lines such as "12 May: 7 of 10" are there.
+   ! Promised by b, so we test it: Once the USB stick is taken out, nothing about how the
+     child did is left on the computer. The test: Given she got "chien" wrong and had 7 of
+     10 on 12 May, when the stick is taken out and the program is started, then it shows no
+     result, and a search on the computer for "12 May: 7 of 10" finds nothing.
+   ! Promised by b, so we test it: Words she got wrong are asked more often than words she
+     knew, and the results of the month can be seen, although they are kept only on the
+     stick. The test: Given 40 words, "chien" wrong and "chat" right on three evenings, when
+     she does the quiz on ten more evenings, then "chien" was asked more often than "chat",
+     and with the stick in, the results of all 13 evenings can be seen, without it none.
+   ! Promised by b, so we test it: It is enough to plug in the stick for the quiz in the
+     evening, and the program then goes on from the evening before. The test: Given she had
+     7 of 10 on 12 May and the stick was then taken out, when it is plugged in again on the
+     evening of 13 May, then the quiz starts and the result of 12 May is still there.
+
+2. Not said yet
+
+   You wrote (6): "she should be able to do it alone"
+
+   How should your daughter get to her ten words in the evening?
+
+     a) It opens as a page in the browser on this computer, with a word such as "dog" and
+        room for her answer.
+     b) In the terminal: she types a word such as quiz, and then everything is plain text
+        without buttons, such as "dog = ?".
+     c) She double-clicks a small picture on the screen, and a window of its own opens with
+        a word such as "dog" and room for her answer.
+
+   We suggest c. She can start it with the mouse, sees only the word and the place for her
+   answer, and has nothing else around it to get lost in.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a web page; c needs a window of its own on the
+     screen. Today it only builds Python programs that run in the terminal of one computer,
+     without the internet.
+     What it can build now is b.
+   ! Promised by c, so we test it: She can start the quiz with the mouse, and during the
+     quiz only the word and the place for her answer are on the screen. The test: Given the
+     words are typed in and the stick is plugged in, when she double-clicks the picture
+     without anybody helping her, then a window shows a word such as "dog" and a place to
+     type, and no list, settings or other buttons to choose from.
+
+3. This can mean more than one thing
+
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+   (Only if you answer a or b to question 1.)
+   How do you want to see at the end of the month whether she got better?
+
+     a) In one plain sentence, such as "she got better in May", without any numbers or
+        words.
+     b) By her evenings: in early May she had 5 of 10 right, and at the end of May 8 of 10.
+     c) By her words: 14 that she had wrong in early May are right now, and 5 such as
+        "oiseau" are still hard.
+
+   We suggest c. Hard words come more often, so her evenings can look worse although she is
+   learning. Her words show what she has gained and what is left to practise.
+   ! Promised by c, so we test it: The view at the end of the month shows rightly which
+     words she has learnt and which are still hard. The test: Given she had "chien" wrong on
+     3 May and right on three evenings after that, and "oiseau" wrong on 3 May and on 28
+     May, when the month is looked at on 31 May, then "chien" is among the learnt words and
+     "oiseau" among the hard ones.
+
+4. Not said yet
+
+   You wrote (2): "i type in the words from her book, french and english"
+
+   Some words have two right answers, such as "voiture" and "auto" for "car". What should
+   count?
+
+     a) Only the word from her book: "voiture" is right, and "auto" is wrong.
+     b) Only the word from her book, but when she writes "auto" she can say that she meant
+        the same, and it counts.
+     c) Every answer that I typed in: I write "voiture, auto" next to "car", and she may
+        answer either.
+
+   We suggest c. A right answer is not counted as wrong, as long as you have typed it in,
+   and you decide yourself what is good enough.
+   ! Promised by c, so we test it: Every answer that was typed in for a word counts as
+     right, and other answers do not. The test: Given "voiture, auto" stands next to "car",
+     when she answers "auto", then it counts as right, and when she answers "bateau", then
+     it is wrong.
+
+5. Not said yet
+
+   You wrote (3): "every evening it asks her ten of them"
+
+   On Monday you type in 20 new words, and 200 older ones are already there. Which ten
+   should she get that evening?
+
+     a) Mostly new ones, such as seven, and three older ones, above all those that she got
+        wrong.
+     b) Only words that I choose, such as the 20 new ones, until I choose something else.
+     c) Any ten out of all 220, so that perhaps one of the new ones is among them.
+
+   We suggest a. She practises what you have just typed in from her book, while the older
+   words keep coming up now and then.
+   If you answer c to question 1, we suggest b. Without remembering how she did, the program
+   can't tell which older words she finds hard. So you say yourself what she should practise
+   now, such as this week's page.
+   ! Promised by a, so we test it: Most of her ten words come from those typed in lately,
+     and some older ones are always among them. The test: Given 200 older words and 20 new
+     ones typed in on Monday, when she does the quiz on Monday, Tuesday and Wednesday, then
+     on each evening most of the ten are from the 20 new ones and a few are from the older
+     ones.
+
+6. Usually done one way. Is it your way?
+
+   You wrote (6): "she should be able to do it alone"
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+   Should your daughter be able to get to your list of words and her results as well?
+
+     a) No, she only gets her ten words: the list and her results open separately, for me.
+     b) She may see how she did, such as 7 of 10, but the list of words opens separately,
+        for me.
+     c) Yes, everything is in the same place: she can look at the list, change it and see
+        how she did.
+
+   We suggest a. While she is alone with it, she does not change your list by accident. It
+   is not locked, though: if she looks for your part, she can open it.
+   ! Promised by a, so we test it: In the part that she uses there is nothing with which the
+     list of words can be changed. The test: Given a list of 220 words, when she starts her
+     quiz, clicks on everything that she finds there and answers her ten words, then the
+     list still has the same 220 words.
+
+--- 2 details ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+7. This can mean more than one thing
+
+   You wrote (2): "i type in the words from her book, french and english"
+   You wrote (3): "every evening it asks her ten of them"
+
+   Which way round should it ask her, such as with "dog" and "chien"?
+
+     a) Mixed: five of the ten from English to French and five from French to English, such
+        as "dog" and then "maison".
+     b) It shows the English word and she types the French one: it says "dog", and she
+        writes "chien".
+     c) It shows the French word and she types the English one: it says "chien", and she
+        writes "dog".
+
+   We suggest b. She practises finding and spelling the French words herself, which is
+   harder than recognising them, and that is also where the accents come in.
+
+8. Not said yet
+
+   You wrote (2): "i type in the words from her book, french and english"
+
+   (Only if you answer a or b to question 7.)
+   Your list says "le chien". What should count when she leaves out "le", or writes "la"
+   instead?
+
+     a) Neither is right: only "le chien" counts, because the small word belongs to it.
+     b) Leaving it out is fine: "chien" counts and it shows her "le chien", but "la chien"
+        is wrong.
+     c) Both are right: "chien" and "la chien" count, and it shows her "le chien" each time.
+
+   We suggest b. Forgetting the small word does not cost her the answer, but a wrong "la" is
+   noticed, so that she does not get used to it.
+   ! Promised by b, so we test it: Leaving out the small word before a French word counts as
+     right, but a wrong small word counts as wrong. The test: Given "le chien = dog" is in
+     the list, when she types "chien", then it counts and "le chien" is shown, and when she
+     types "la chien", then it is wrong.
+
+WHAT WE DID NOT ASK
+
+  - No room for: She knows the word, but types too fast and writes "chein" instead of
+    "chien". What should happen? We would take: She gets another try, because only a letter
+    or two are off, and it counts if she then writes "chien". You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: She types "ecole" instead of "école". What should the program do with that?
+    We would take: Count it as right, but show her "école" for a moment, so that she sees
+    how it is written. You will see it again in the charter, marked as our suggestion.
+  - No room for: When she gets "chien" wrong, when should it come again? We would take:
+    Both: once more the same evening, and then more often on the evenings after that until
+    she has had it right three times. You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: One evening the USB stick can't be found. What should happen with her ten
+    words? We would take: She gets ten words anyway, but that evening isn't counted, and the
+    program tells her so. You will see it again in the charter, marked as our suggestion.
+  - No room for: When you have looked at how she did in May, what should happen to her
+    results? We would take: They are deleted, and only the words that are still hard are
+    kept, such as "oiseau", so that June goes on from there. You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: How do you want to type in the words from her book? We would take: As a
+    list that I see as a whole, with a line for each word, such as "le chien = dog", and I
+    can fix any line. You will see it again in the charter, marked as our suggestion.

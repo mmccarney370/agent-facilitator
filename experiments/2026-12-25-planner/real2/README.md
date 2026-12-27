@@ -169,6 +169,8 @@ The time of C's first run is left out, as written above: 134 and 633 seconds. Tw
 - **We use it** if fewer questions are taken off the page for a reason that makes no sense. We judge that ourselves, sentence by sentence, and list them all.
 - It is one change, tried once. The pages of the real try stay as they came.
 
+**What came out:** with the new numbers, 4 questions are taken off instead of 15 ([all of them](once-more.txt)), so the change is used. The fault is smaller, and not gone. Two of the four still make no sense: "every evening it asks her ten of them" does not say how the quiz works, and that was a point of our list. The other two can be argued about. It was 16 calls and 23 seconds of the card.
+
 ## Prediction
 
 - The first question comes within 5 minutes for all four ideas, and all questions within 12.
@@ -240,3 +242,29 @@ Counted by us, so a matter of judgement. "In part" does not count, as in the fir
     - **Only one of them:** both have a part in it, and we say which.
 
 **Our prediction:** Claude notices more points, but gives up sentences too. The calls that make a suggestion never ask whether it goes against the rest of the idea.
+
+### What came out
+
+**It ran on 26 December 2026 from 18:58 to 19:14. Claude noticed 26 of the 30 points and Gemma 11. Of Claude's 32 suggestions, 1 gives up something of the idea, and of Gemma's 32 it is 7. Both conditions are met, so by our rule Gemma is the limit.**
+
+| | Shared costs | Diary | Words | Games | All |
+|---|---|---|---|---|---|
+| **Points, Claude** | 6 of 8 | 4 of 4 | 8 of 9 | 8 of 9 | **26 of 30** |
+| **Points, Gemma** | 2 of 8 | 2 of 4 | 3 of 9 | 4 of 9 | **11 of 30** |
+| Suggestions that give up a sentence, Claude | 0 | 0 | 0 | 1 | **1 of 32** |
+| Suggestions that give up a sentence, Gemma | 2 | 1 | 2 | 2 | **7 of 32** |
+| First question after, Claude | 22 s | 73 s | 78 s | 44 s | |
+
+- **The count can be trusted that far:** every point that it calls noticed has its words on the page. For Gemma it comes to the same 11 points as our own count in the afternoon, page by page. We read all 8 suggestions that it lists. All of them do give something up, 5 fully and 3 in part. In Claude's other 31 suggestions we found none that it had passed over. The [count](counts/) and [Claude's pages](claude/) are here as they came.
+- **The one of Claude's:** a copy on a USB stick once a week, though the owner never wants to lose the list. The page says how much could be lost.
+- **Gemma asks again what was already said:** 5 of 32 questions. Claude: none.
+- **Where Claude does worse:** 8 of its 32 suggestions are marked as something that the tool can't build yet, and 3 of Gemma's. Four of the 8 marks are wrong: a USB stick is only a folder, and no "camera, printer or another device". The other four are real: three windows with buttons, and a note that comes up by itself. The page says so at the question, but still suggests them.
+
+**Our prediction was half wrong.** Claude notices more, as we thought. But it hardly gives up a sentence, although no call asks for that.
+
+**What it means**
+
+- **The planner needs a better model,** once the owner allows one, or a better local one. With the same questions and forms, Claude noticed more than twice as much.
+- **It doesn't show that our questions are good.** It shows that they are good enough for Claude. Gemma may do better if each call asks for less at a time and code checks more. That is what the next changes are for.
+- **It is one run each, and four ideas.** For a gap of 15 points that is enough. For anything finer it isn't.
+- These four ideas are used up. From now on they only serve to find faults, and never to count.

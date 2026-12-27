@@ -1,0 +1,524 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "I lend my board games to friends and then forget who has them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "I want to write down who took which game and when.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "After four weeks it should tell me, so that I can ask for it back.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Some games I own twice.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "When a game comes back with pieces missing, I want to note that.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "I never want to lose the list.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "It only has to work on my own computer.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "vague",
+   "text": "Ben has had Catan for four weeks. How should the program tell you?",
+   "options": [
+    "When I open the program: \"Catan, with Ben since 3 May\" then stands at the top of the list.",
+    "By itself: a note such as \"Catan, with Ben since 3 May\" comes up on the screen after I switch on my computer."
+   ],
+   "suggested": 2,
+   "reason": "You are told even when you don't think of the program, which matters when you forget who has your games. Your computer only has to be switched on.",
+   "simpler": 1,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "After four weeks it should tell me, so that I can ask for it back",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You are told even when you don't think of the program, which matters when you forget who has your games.",
+     "line": "The program tells when a game has been away for four weeks, even if nobody opens the program.",
+     "test": "Given Ben took Catan on 3 May and the program was not opened since, when the computer is switched on on 31 May, then a note \"Catan, with Ben since 3 May\" comes up on the screen without anybody opening the program."
+    },
+    {
+     "option": 2,
+     "words": "Your computer only has to be switched on.",
+     "line": "For the note to come up, nothing else has to be done than to have the computer switched on.",
+     "test": "Given Ben took Catan on 3 May and the computer has been left on since 30 May, when it is 31 May and nobody starts or clicks anything, then the note about Catan comes up on that day as well."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "message"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "vague",
+   "text": "What should your list survive, so that you don't lose it?",
+   "options": [
+    "A broken computer too: the program also puts a copy in a folder that is kept on the internet, after every change.",
+    "A broken computer too: the program also puts a copy on a USB stick whenever I plug it in, such as once a week.",
+    "Closing the program or a power cut: it is saved on my computer after every change, and that is enough for me."
+   ],
+   "suggested": 2,
+   "reason": "If your computer breaks, you still have the list as it was when the stick was plugged in. Keep the stick apart from the computer.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "I never want to lose the list",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "A broken computer too: the program also puts a copy in a folder that is kept on the internet, after every change.",
+     "line": "After every change there is a copy of the list on the internet, from which it can be brought back if the computer breaks.",
+     "test": "Given Catan was just written down for Ben, when the folder on the internet is opened from another computer a few minutes later, then the copy there has \"Catan, with Ben\" in it, and the program can go on from it."
+    },
+    {
+     "option": 2,
+     "words": "A broken computer too: the program also puts a copy on a USB stick whenever I plug it in, such as once a week.",
+     "line": "The program puts a copy of the list on the USB stick by itself whenever the stick is plugged in.",
+     "test": "Given Catan was written down for Ben, when the stick is plugged in and nothing else is done, then the program says that the copy is made, and the copy on the stick has \"Catan, with Ben\" in it."
+    },
+    {
+     "option": 3,
+     "words": "Closing the program or a power cut: it is saved on my computer after every change, and that is enough for me.",
+     "line": "Everything written down is still there after the program is closed or the power goes off.",
+     "test": "Given Catan was just written down for Ben, when the computer is cut off from the power without closing the program and is then switched on again, then \"Catan, with Ben\" is still in the list."
+    },
+    {
+     "option": 2,
+     "words": "If your computer breaks, you still have the list as it was when the stick was plugged in.",
+     "line": "The whole list can be brought back on another computer from the copy on the stick, as it was when the copy was made.",
+     "test": "Given a list of 12 lent games, a copy made on 10 May and a game added on 12 May, when the copy is opened with the program on another computer, then the 12 games are there and only the one of 12 May is missing."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "internet"
+    },
+    {
+     "what": "2",
+     "needs": "device"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "vague",
+   "text": "You own Catan twice. Do you need to know which of the two Ben has?",
+   "options": [
+    "No, the number is enough: I own two of Catan, one is with Ben and one is at home.",
+    "Yes, I tell them apart: \"Catan, old box\" is with Ben, and \"Catan, new box\" is at home."
+   ],
+   "suggested": 2,
+   "reason": "When pieces are missing from a box, you know which one it is, and you can lend out the complete one.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "Some games I own twice",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "When pieces are missing from a box, you know which one it is, and you can lend out the complete one.",
+     "line": "With a game that is owned twice, one can see which box has pieces missing and which is complete.",
+     "test": "Given \"Catan, old box\" came back without two roads and \"Catan, new box\" is complete, when Catan is to be lent again, then the old box shows \"two roads missing\" and the new box shows nothing missing."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "habit",
+   "text": "How do you want to get to your list on your computer?",
+   "options": [
+    "I double-click a small picture on the screen, and the list opens in a window of its own, with buttons such as \"Lend\" and \"Back\".",
+    "In the terminal: I type a line such as \"lend Catan Ben\", and everything is plain text, without buttons or a mouse.",
+    "It opens as a page in the browser, with buttons such as \"Lend\" and \"Back\", but only on my own computer."
+   ],
+   "suggested": 1,
+   "reason": "You start it like your other programs, see at once what is away, and don't have to remember any words to type while a friend is waiting at the door.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "It only has to work on my own computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "It opens as a page in the browser, with buttons such as \"Lend\" and \"Back\", but only on my own computer.",
+     "line": "The page with the list can only be opened on this computer and not from any other one.",
+     "test": "Given the list is open in the browser, when the same address is typed in on a phone or another computer at home, then the list does not appear there."
+    },
+    {
+     "option": 1,
+     "words": "You start it like your other programs, see at once what is away, and don't have to remember any words to type while a friend is waiting at the door.",
+     "line": "Right after a double-click one sees which games are away, and a game can be lent with buttons alone, without knowing any words to type.",
+     "test": "Given Catan is with Ben, when somebody who has never seen the program double-clicks the picture, then \"Catan, with Ben\" is on the screen at once, and they can write down another game for Cleo by using the buttons, without help."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "window"
+    },
+    {
+     "what": "3",
+     "needs": "browser"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "Ben has brought Catan back. What should the list still show of it?",
+   "options": [
+    "That he had it: \"Ben, 3 May to 5 June\" can still be looked up, but no longer stands among the games that are away.",
+    "Nothing: Catan is at home again, and the line about Ben disappears."
+   ],
+   "suggested": 1,
+   "reason": "You can look up later who had a game and when, for example if you only notice weeks afterwards that a piece is missing.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "I want to write down who took which game and when",
+     "without": ""
+    },
+    {
+     "source": "6",
+     "words": "When a game comes back with pieces missing, I want to note that",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You can look up later who had a game and when, for example if you only notice weeks afterwards that a piece is missing.",
+     "line": "Who had a game and from when to when can still be looked up long after it came back.",
+     "test": "Given Ben had Catan from 3 May to 5 June and Cleo had it from 10 June to 20 June, when Catan is looked up on 1 August, then both names are there with these days."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "habit",
+   "text": "Ben passes Catan on to Cleo. What should the list show while Cleo has it?",
+   "options": [
+    "Only where it is now: \"Catan, with Cleo\", and Ben is no longer there.",
+    "Where it is now and the way it took: \"Catan, with Cleo since 24 May, before that with Ben since 3 May\"."
+   ],
+   "suggested": 2,
+   "reason": "You know whom to ask for the game now, and also who had it before, for example when pieces are missing in the end.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Sometimes a friend passes a game on to another friend, and then I want to know who has it now",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You know whom to ask for the game now, and also who had it before, for example when pieces are missing in the end.",
+     "line": "For a game that was passed on, the list shows who has it now and who had it before.",
+     "test": "Given Ben took Catan on 3 May, when it is written down on 24 May that he passed it on to Cleo, then the list shows Cleo as the one who has it now and Ben with 3 May as the one before her."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "vague",
+   "text": "Ben took Catan on 3 May and passed it on to Cleo on 24 May. When are the four weeks over?",
+   "options": [
+    "On 31 May: they count from the day the game left my house, whoever has it now.",
+    "On 21 June: they start again when Cleo gets it, so that she has her four weeks too."
+   ],
+   "suggested": 1,
+   "reason": "You hear about it when your game has been away for four weeks, however often your friends pass it on.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "After four weeks it should tell me",
+     "without": ""
+    },
+    {
+     "source": "5",
+     "words": "Sometimes a friend passes a game on to another friend",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You hear about it when your game has been away for four weeks, however often your friends pass it on.",
+     "line": "The four weeks count from the day the game was lent out, even if a friend passes it on to another friend.",
+     "test": "Given Ben took Catan on 3 May and passed it on to Cleo on 24 May, when it is 31 May, then the program tells that Catan has been away for four weeks and that Cleo has it now."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "vague",
+   "text": "Ben brings Catan back and two roads are missing. Where do you want to see that later?",
+   "options": [
+    "With the friend: \"Ben: lost two roads of Catan\", so that I see it before I lend him something again.",
+    "With both: Catan shows that two roads are missing since Ben had it, and Ben's games show it too.",
+    "With the game: \"Catan: two roads missing\", so that I see it before I lend it again."
+   ],
+   "suggested": 2,
+   "reason": "You see it when you lend the game again and also when Ben asks for another one, and you still know whom to ask about the roads.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "When a game comes back with pieces missing, I want to note that",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You see it when you lend the game again and also when Ben asks for another one, and you still know whom to ask about the roads.",
+     "line": "Missing pieces are shown when the game is lent again and when the friend who had it takes another game.",
+     "test": "Given Ben brought Catan back without two roads, when Catan is written down for Cleo, then \"two roads missing since Ben had it\" is shown, and when another game is written down for Ben, then the two roads are shown as well."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "When you start, Catan is already with Ben, but you no longer know since when. What should the program do?",
+   "options": [
+    "Leave the day open: it shows \"Catan, with Ben, day not known\" and tells me straight away that I could ask for it.",
+    "Count from the day that I write it down: on 10 May I put it in the list, and on 7 June it tells me.",
+    "Let me guess: I put in a day such as 1 April, and the four weeks count from there."
+   ],
+   "suggested": 1,
+   "reason": "Games that have been away for a long time are not forgotten for another four weeks, and the list doesn't show a day that isn't true.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I lend my board games to friends and then forget who has them",
+     "without": ""
+    },
+    {
+     "source": "2",
+     "words": "who took which game and when",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Games that have been away for a long time are not forgotten for another four weeks, and the list doesn't show a day that isn't true.",
+     "line": "A game whose day is not known is brought up straight away, and no made-up day is shown for it.",
+     "test": "Given Catan is put in the list on 10 May as being with Ben, when the day is left open, then the list says \"day not known\" without any date, and the program tells about Catan the same day and not only on 7 June."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "missing",
+   "text": "On 31 May it tells you about Catan, but Ben may keep it a bit longer. When should it tell you again?",
+   "options": [
+    "When I say so: I choose a day, such as 14 June, and hear nothing about Catan until then.",
+    "Every day until Catan is back, so that I can't forget it.",
+    "Not again: I have been told, and from then on I only see it in the list."
+   ],
+   "suggested": 1,
+   "reason": "You aren't bothered while Ben still has time, and Catan comes up again on the day that you have agreed on with him.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "After four weeks it should tell me, so that I can ask for it back",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You aren't bothered while Ben still has time, and Catan comes up again on the day that you have agreed on with him.",
+     "line": "After a later day was chosen for a game, the program says nothing about it until then and tells again on that day.",
+     "test": "Given the program told about Catan on 31 May and 14 June was chosen, when the computer is used from 1 June to 13 June, then no note about Catan comes up, and on 14 June it comes up again."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "missing",
+   "text": "Which of your games should be in the program?",
+   "options": [
+    "Only those that I have lent at some time: Catan is added when Ben takes it, and can simply be picked later on.",
+    "All of them, such as 60: I type them in at the start, and then I also see which ones are at home."
+   ],
+   "suggested": 1,
+   "reason": "You can begin with the game that a friend is just taking, without typing in all your games before that.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "who took which game and when",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You can begin with the game that a friend is just taking, without typing in all your games before that.",
+     "line": "A game can be lent in the program straight away, without any game having been typed in before.",
+     "test": "Given the program is opened for the first time and the list is empty, when Catan is written down for Ben, then the list shows \"Catan, with Ben\" with today's day, and no other game was asked for."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

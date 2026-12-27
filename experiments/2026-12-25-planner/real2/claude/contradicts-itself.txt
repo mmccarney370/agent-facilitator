@@ -1,0 +1,262 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a diary that runs on my laptop.
+   2  Nobody else should ever be able to read it, not even somebody who steals the laptop.
+   3  I don't want a password, because I always forget them.
+   4  What I have written must never be changed afterwards.
+   5  I make a lot of typing mistakes, so I want to be able to fix old entries.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 5 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (4): "What I have written must never be changed afterwards."
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+                  entries."
+
+   What should happen when you find a typing mistake in an old entry, such as "Tusday"?
+
+     a) It stays as it is: nothing can be changed, and I can only write a new entry that
+        says "Tuesday" was meant.
+     b) I fix it: the entry then says "Tuesday", and "Tusday" is gone for good.
+     c) I fix it and the entry says "Tuesday", but the first version with "Tusday" is kept
+        unchanged and can still be looked at.
+
+   We suggest c. You can fix typing mistakes even in old entries and read the clean text,
+   while what you wrote first is still there as it was.
+   ! Promised by c, so we test it: Old entries can be fixed and are shown with the fix, and
+     the words that were written before the fix are kept unchanged. The test: Given an entry
+     of 3 May that says "Tusday was sunny", when it is fixed on 10 May to "Tuesday was
+     sunny", then the entry shows "Tuesday was sunny", and the earlier version can still be
+     opened and says "Tusday was sunny".
+
+2. Not said yet
+
+   When your diary is open, what do you want to see in front of you?
+
+     a) Today's page, ready to write on, and nothing else until I ask for an older day, such
+        as 3 May.
+     b) A list of all days with a few words of each, such as "3 May: Walk by the lake", and
+        I pick one to read.
+     c) Everything I have written on one long page, with the newest day at the top and the
+        older ones below.
+     d) Today's page, ready to write on, with the list of older days next to it, such as "3
+        May: Walk by the lake".
+
+   We suggest d. You can start writing at once, and still find an older day at a glance when
+   you want to read it again.
+   ! Promised by d, so we test it: As soon as the diary is open, one can write on today's
+     page, and older days can be found in a list next to it. The test: Given an entry "Walk
+     by the lake" of 3 May, when the diary is opened on 10 May, then one can type at once
+     without choosing anything, "3 May: Walk by the lake" is in the list, and picking it
+     shows that entry.
+
+3. Not said yet
+
+   You wrote (1): "I want a diary that runs on my laptop."
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+   Take care: the model left out your "Nobody" when it quoted this. Does the question still
+   fit?
+
+   If the laptop is stolen or breaks down, what should become of everything you have
+   written?
+
+     a) It is gone with the laptop, and there is no copy anywhere else that somebody could
+        find.
+     b) I still have it: the program puts a copy, shut like the diary itself, on a USB stick
+        that I plug in every week.
+
+   We suggest b. You only lose what you wrote since the copy was made. Keep the stick with
+   the copy apart from the laptop, and apart from any stick that opens the diary.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that b needs a camera, a printer
+     or another device. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is a.
+   ! Promised by a, but NOT CHECKED, as we have no test for it: What is written in the diary
+     exists only on this laptop and nowhere else.
+   ! Promised by b, so we test it: The copy on the USB stick can't be read by somebody who
+     finds it, but its owner can open the diary from it on another laptop. The test: Given
+     an entry "Walk by the lake" and a copy on the stick, when the files on it are searched
+     for "lake", then it is not found, and when the owner opens the copy with the program on
+     another laptop in the usual way, then the entry can be read.
+   ! Promised by b, so we test it: If the laptop is gone, everything written before the copy
+     was made is still in the copy. The test: Given entries of 3 May and 9 May, a copy made
+     on 10 May and an entry of 11 May, when the copy is opened on another laptop, then the
+     entries of 3 May and 9 May are complete and only the one of 11 May is missing.
+
+4. Usually done one way. Is it your way?
+
+   You wrote (1): "I want a diary that runs on my laptop."
+
+   How do you want to get to your diary on the laptop?
+
+     a) In the terminal: I type a word such as diary, and everything is plain text, without
+        buttons or a mouse.
+     b) It opens as a page in the browser, where I also read the news, but only on this
+        laptop.
+     c) I double-click a small picture on the screen, and the diary opens in a window of its
+        own, like a notebook.
+
+   We suggest c. You start it like your other programs, and can click, scroll and fix a word
+   with the mouse, as when you write a letter.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs a web page; c needs a window of its own on the
+     screen. Today it only builds Python programs that run in the terminal of one computer,
+     without the internet.
+     What it can build now is a.
+   ! Promised by b, so we test it: The page with the diary can only be opened on this laptop
+     and not from any other machine. The test: Given the diary is open in the browser on the
+     laptop, when the same address is typed in on a phone or another laptop at home, then
+     the diary does not appear there.
+   ! Promised by c, so we test it: The diary starts with a double-click, and one can click,
+     scroll and fix words with the mouse. The test: Given a page that says "Tusday was
+     sunny", when the diary is started with a double-click and "Tusday" is clicked, then
+     "Tuesday" can be typed in its place, and a long page can be scrolled with the mouse.
+
+5. Not said yet
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+   You wrote (3): "I don't want a password, because I always forget them."
+
+   If it opens for you without anything, it opens for a thief too. What should be needed to
+   open your diary?
+
+     a) Nothing: it opens at once and there is nothing to forget, but whoever has the laptop
+        can read everything.
+     b) A password: a thief can't read the diary without it, but if I forget it, I can't
+        read it any more either.
+     c) A USB stick that I keep apart from the laptop: the diary opens with the stick
+        plugged in, and stays shut without it.
+
+   We suggest c. There is no password to forget, and a thief without the stick can't read
+   the closed diary. If the stick is lost, nobody can open the diary, so keep a spare stick
+   somewhere safe.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that c needs a camera, a printer
+     or another device. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is a or b.
+   ! Promised by b, so we test it: Somebody who has the laptop but not the password can't
+     read anything in the diary. The test: Given an entry "Walk by the lake" and a closed
+     diary, when somebody types a wrong password, or opens the diary's files with another
+     program and searches for "lake", then the diary stays shut and "lake" is not found
+     anywhere.
+   ! Promised by c, so we test it: The diary only opens while the right USB stick is plugged
+     in. The test: Given a closed diary with the entry "Walk by the lake", when it is
+     started without the stick or with a different stick, then it shows no entry, and when
+     the right stick is plugged in, then the entry can be read.
+   ! Promised by c, so we test it: Somebody who has the laptop but not the stick can't read
+     anything in the closed diary, and the program never asks for a password. The test:
+     Given an entry "Walk by the lake" and a closed diary, when the stick is taken away and
+     the diary's files are searched for "lake" with another program, then "lake" is not
+     found, and when the stick is back, the diary opens without a password.
+   ! Promised by c, so we test it: Without a stick nobody can open the diary, not even its
+     owner, but a spare stick opens it just as well. The test: Given a diary with the entry
+     "Walk by the lake" and two sticks made for it, when only the spare is plugged in, then
+     the entry can be read, and when neither is plugged in, then the program offers no other
+     way to open it.
+
+--- 3 details ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+6. Not said yet
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+                  the laptop."
+
+   (Only if you answer b or c to question 5.)
+   You walk away from the laptop and the diary is still open. What should happen?
+
+     a) It shuts by itself when I haven't typed for five minutes, and keeps what I have
+        written up to then.
+     b) It stays open until I close it, even if I am away for an hour and somebody else sits
+        down at it.
+     c) It stays open, but a single key shuts it at once, so that I can press it when I get
+        up.
+
+   We suggest a. Somebody who passes by later finds the diary shut, even if you forgot to
+   close it. If you use a stick, take it with you, because whoever has it can open the diary
+   again.
+   ! Promised by a, so we test it: When the diary shuts by itself, nothing that was typed
+     before is lost. The test: Given "Rain all day" was just typed and nothing was saved by
+     hand, when nobody types for six minutes and the diary is then opened again, then "Rain
+     all day" is on today's page.
+   ! Promised by a, so we test it: A diary that was left open is shut a few minutes later,
+     so that nobody who passes by sees an entry. The test: Given the diary is open at "Walk
+     by the lake", when nobody types for six minutes, then no entry can be seen on the
+     screen any more.
+
+7. Not said yet
+
+   You wrote (4): "What I have written must never be changed afterwards."
+
+   What should happen when you want to take out a whole entry, such as one that you regret
+   the next morning?
+
+     a) It disappears from view, but is kept unchanged, and I can bring it back whenever I
+        ask for it.
+     b) Nothing: every entry stays where it is, the one of 3 May too, however much I regret
+        it.
+     c) It is gone for good, after the program has asked once whether I really mean the
+        entry of 3 May.
+
+   We suggest a. You no longer come across an entry that you regret, and still nothing of
+   what you have written is changed or lost by it.
+   ! Promised by a, so we test it: An entry that was taken out no longer shows up by itself,
+     but is kept word for word and can be brought back. The test: Given an entry "Walk by
+     the lake" of 3 May, when it is taken out, then 3 May is no longer in the list of days,
+     and when it is asked for and brought back, then it says "Walk by the lake" exactly as
+     before.
+   ! Promised by c, so we test it: An entry that was taken out for good can't be found
+     again, neither in the diary nor in a copy made afterwards. The test: Given an entry
+     "Walk by the lake" of 3 May, when it is taken out and the program's question is
+     answered with yes, then it is in no list, there is no way to bring it back, and a new
+     copy does not have it either.
+
+8. This can mean more than one thing
+
+   You wrote (4): "What I have written must never be changed afterwards."
+
+   (Only if you answer a or c to question 1.)
+   When does something you have just written count as finished, so that it must stay as it
+   is?
+
+     a) As soon as I close the diary: what I wrote at noon already stays as it is when I
+        open it again in the evening.
+     b) When I say so: I mark the page of 3 May as finished myself, perhaps only on 5 May.
+     c) When the day is over: on 3 May I can still rewrite that day's page freely, and from
+        4 May on it stays as it is.
+
+   We suggest c. You can rewrite today's page as often as you like while the day lasts. Once
+   the day is over, what you wrote is kept as it stands, without you having to think of it.
+   If you answer a to question 1, we suggest b. Nothing can be fixed once a page is
+   finished, so you get as much time as you need to look for typing mistakes before that.
+   ! Promised by b, so we test it: A page can be changed for as long as it is not marked as
+     finished, and not at all after that. The test: Given the page of 3 May says "Tusday"
+     and is not marked as finished, when it is changed to "Tuesday" on 5 May, then it says
+     "Tuesday", and when it is then marked as finished, no word on it can be changed any
+     more.
+   ! Promised by c, so we test it: The page of a day can be rewritten as often as one likes
+     until that day is over. The test: Given "Rain all day" was written at noon on 3 May,
+     when the diary is closed, opened again in the evening and the text is changed to "Rain
+     until four", then the page of 3 May says "Rain until four".
+   ! Promised by c, so we test it: Once a day is over, the words written on it are kept
+     unchanged without anybody doing anything for it. The test: Given the page of 3 May says
+     "Rain all day" at midnight, when the diary is opened on 4 May and somebody tries to
+     write over it, then the words "Rain all day" can still be read there exactly as they
+     were.
+
+WHAT WE DID NOT ASK
+
+  - No room for: On 5 May you want to write about 3 May, because you didn't get round to it.
+    Where should that go? We would take: Under 3 May, with a note that it was written on 5
+    May. You will see it again in the charter, marked as our suggestion.
+  - No room for: Should the diary point out typing mistakes while you write, such as
+    "Tusday"? We would take: Yes, it underlines words that it doesn't know, such as
+    "Tusday", and I decide whether to fix them. You will see it again in the charter, marked
+    as our suggestion.

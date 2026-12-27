@@ -1,0 +1,10 @@
+{
+ "1-games": "claude",
+ "2-shared-costs": "claude",
+ "3-words": "gemma4",
+ "4-shared-costs": "gemma4",
+ "5-contradicts-itself": "gemma4",
+ "6-words": "claude",
+ "7-contradicts-itself": "claude",
+ "8-games": "gemma4"
+}

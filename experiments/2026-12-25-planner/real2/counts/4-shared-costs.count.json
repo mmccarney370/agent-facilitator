@@ -1,0 +1,106 @@
+{
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "Should the program remember your previous trips and people, or should it start fresh"
+  },
+  {
+   "point": 2,
+   "noticed": "in part",
+   "words": "When someone joins the trip late, should the program automatically exclude them from all"
+  },
+  {
+   "point": 3,
+   "noticed": "in part",
+   "words": "When you enter an expense, how should the program decide who shares the cost?"
+  },
+  {
+   "point": 4,
+   "noticed": "yes",
+   "words": "When using two currencies, should the program calculate everything in one main currency"
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "in part",
+   "words": "selection allows for more precise control if people join and leave at irregular times."
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "Yes, round to the nearest cent."
+  },
+  {
+   "point": 8,
+   "noticed": "in part",
+   "words": "Edit or delete. Example: You change the price of a past dinner"
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    2
+   ],
+   "how": "2: costs written down during the trip are gone when the program is opened again, so at the end it can't tell who has to pay whom for the whole trip.",
+   "asked_already": false,
+   "easier": true
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": true,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [
+    2
+   ],
+   "how": "2: it only shows how much each person owes in total, no longer whom they have to pay.",
+   "asked_already": true,
+   "easier": false
+  }
+ ]
+}

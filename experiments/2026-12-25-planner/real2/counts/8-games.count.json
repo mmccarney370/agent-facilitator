@@ -1,0 +1,111 @@
+{
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "Every time you open the program"
+  },
+  {
+   "point": 2,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 3,
+   "noticed": "yes",
+   "words": "When you own two of the same game, should each copy be treated as its own separate item?"
+  },
+  {
+   "point": 4,
+   "noticed": "yes",
+   "words": "Do you want the program to automatically create a backup of your list every time you make"
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "in part",
+   "words": "How often should the program check for games that have been out for four"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "When a game is returned with missing pieces, where should that note be"
+  },
+  {
+   "point": 8,
+   "noticed": "in part",
+   "words": "Show a list of every person who has had the game."
+  },
+  {
+   "point": 9,
+   "noticed": "yes",
+   "words": "The model found no sentences that contradict each other."
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    8
+   ],
+   "how": "8: it would no longer be only on the person's own computer, but would need a shared web link and the internet for the friends.",
+   "asked_already": true,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [
+    7
+   ],
+   "how": "7 in part: with only a file on the one computer, the list is lost if that computer breaks.",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

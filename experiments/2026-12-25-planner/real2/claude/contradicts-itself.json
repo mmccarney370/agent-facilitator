@@ -1,0 +1,516 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want a diary that runs on my laptop.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "Nobody else should ever be able to read it, not even somebody who steals the laptop.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "I don't want a password, because I always forget them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "What I have written must never be changed afterwards.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "I make a lot of typing mistakes, so I want to be able to fix old entries.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "What should happen when you find a typing mistake in an old entry, such as \"Tusday\"?",
+   "options": [
+    "It stays as it is: nothing can be changed, and I can only write a new entry that says \"Tuesday\" was meant.",
+    "I fix it: the entry then says \"Tuesday\", and \"Tusday\" is gone for good.",
+    "I fix it and the entry says \"Tuesday\", but the first version with \"Tusday\" is kept unchanged and can still be looked at."
+   ],
+   "suggested": 3,
+   "reason": "You can fix typing mistakes even in old entries and read the clean text, while what you wrote first is still there as it was.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "What I have written must never be changed afterwards",
+     "without": ""
+    },
+    {
+     "source": "5",
+     "words": "I want to be able to fix old entries",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "You can fix typing mistakes even in old entries and read the clean text, while what you wrote first is still there as it was.",
+     "line": "Old entries can be fixed and are shown with the fix, and the words that were written before the fix are kept unchanged.",
+     "test": "Given an entry of 3 May that says \"Tusday was sunny\", when it is fixed on 10 May to \"Tuesday was sunny\", then the entry shows \"Tuesday was sunny\", and the earlier version can still be opened and says \"Tusday was sunny\"."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "When your diary is open, what do you want to see in front of you?",
+   "options": [
+    "Today's page, ready to write on, and nothing else until I ask for an older day, such as 3 May.",
+    "A list of all days with a few words of each, such as \"3 May: Walk by the lake\", and I pick one to read.",
+    "Everything I have written on one long page, with the newest day at the top and the older ones below.",
+    "Today's page, ready to write on, with the list of older days next to it, such as \"3 May: Walk by the lake\"."
+   ],
+   "suggested": 4,
+   "reason": "You can start writing at once, and still find an older day at a glance when you want to read it again.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "output",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 4,
+     "words": "You can start writing at once, and still find an older day at a glance when you want to read it again.",
+     "line": "As soon as the diary is open, one can write on today's page, and older days can be found in a list next to it.",
+     "test": "Given an entry \"Walk by the lake\" of 3 May, when the diary is opened on 10 May, then one can type at once without choosing anything, \"3 May: Walk by the lake\" is in the list, and picking it shows that entry."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "If the laptop is stolen or breaks down, what should become of everything you have written?",
+   "options": [
+    "It is gone with the laptop, and there is no copy anywhere else that somebody could find.",
+    "I still have it: the program puts a copy, shut like the diary itself, on a USB stick that I plug in every week."
+   ],
+   "suggested": 2,
+   "reason": "You only lose what you wrote since the copy was made. Keep the stick with the copy apart from the laptop, and apart from any stick that opens the diary.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop",
+     "without": ""
+    },
+    {
+     "source": "2",
+     "words": "not even somebody who steals the laptop",
+     "without": "Nobody"
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "It is gone with the laptop, and there is no copy anywhere else that somebody could find.",
+     "line": "What is written in the diary exists only on this laptop and nowhere else.",
+     "test": ""
+    },
+    {
+     "option": 2,
+     "words": "I still have it: the program puts a copy, shut like the diary itself, on a USB stick that I plug in every week.",
+     "line": "The copy on the USB stick can't be read by somebody who finds it, but its owner can open the diary from it on another laptop.",
+     "test": "Given an entry \"Walk by the lake\" and a copy on the stick, when the files on it are searched for \"lake\", then it is not found, and when the owner opens the copy with the program on another laptop in the usual way, then the entry can be read."
+    },
+    {
+     "option": 2,
+     "words": "You only lose what you wrote since the copy was made.",
+     "line": "If the laptop is gone, everything written before the copy was made is still in the copy.",
+     "test": "Given entries of 3 May and 9 May, a copy made on 10 May and an entry of 11 May, when the copy is opened on another laptop, then the entries of 3 May and 9 May are complete and only the one of 11 May is missing."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "device"
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "kind": "habit",
+   "text": "How do you want to get to your diary on the laptop?",
+   "options": [
+    "In the terminal: I type a word such as diary, and everything is plain text, without buttons or a mouse.",
+    "It opens as a page in the browser, where I also read the news, but only on this laptop.",
+    "I double-click a small picture on the screen, and the diary opens in a window of its own, like a notebook."
+   ],
+   "suggested": 3,
+   "reason": "You start it like your other programs, and can click, scroll and fix a word with the mouse, as when you write a letter.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "It opens as a page in the browser, where I also read the news, but only on this laptop.",
+     "line": "The page with the diary can only be opened on this laptop and not from any other machine.",
+     "test": "Given the diary is open in the browser on the laptop, when the same address is typed in on a phone or another laptop at home, then the diary does not appear there."
+    },
+    {
+     "option": 3,
+     "words": "You start it like your other programs, and can click, scroll and fix a word with the mouse, as when you write a letter.",
+     "line": "The diary starts with a double-click, and one can click, scroll and fix words with the mouse.",
+     "test": "Given a page that says \"Tusday was sunny\", when the diary is started with a double-click and \"Tusday\" is clicked, then \"Tuesday\" can be typed in its place, and a long page can be scrolled with the mouse."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "browser"
+    },
+    {
+     "what": "3",
+     "needs": "window"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "If it opens for you without anything, it opens for a thief too. What should be needed to open your diary?",
+   "options": [
+    "Nothing: it opens at once and there is nothing to forget, but whoever has the laptop can read everything.",
+    "A password: a thief can't read the diary without it, but if I forget it, I can't read it any more either.",
+    "A USB stick that I keep apart from the laptop: the diary opens with the stick plugged in, and stays shut without it."
+   ],
+   "suggested": 3,
+   "reason": "There is no password to forget, and a thief without the stick can't read the closed diary. If the stick is lost, nobody can open the diary, so keep a spare stick somewhere safe.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "Nobody else should ever be able to read it, not even somebody who steals the laptop",
+     "without": ""
+    },
+    {
+     "source": "3",
+     "words": "I don't want a password, because I always forget them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": true,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "A password: a thief can't read the diary without it, but if I forget it, I can't read it any more either.",
+     "line": "Somebody who has the laptop but not the password can't read anything in the diary.",
+     "test": "Given an entry \"Walk by the lake\" and a closed diary, when somebody types a wrong password, or opens the diary's files with another program and searches for \"lake\", then the diary stays shut and \"lake\" is not found anywhere."
+    },
+    {
+     "option": 3,
+     "words": "A USB stick that I keep apart from the laptop: the diary opens with the stick plugged in, and stays shut without it.",
+     "line": "The diary only opens while the right USB stick is plugged in.",
+     "test": "Given a closed diary with the entry \"Walk by the lake\", when it is started without the stick or with a different stick, then it shows no entry, and when the right stick is plugged in, then the entry can be read."
+    },
+    {
+     "option": 3,
+     "words": "There is no password to forget, and a thief without the stick can't read the closed diary.",
+     "line": "Somebody who has the laptop but not the stick can't read anything in the closed diary, and the program never asks for a password.",
+     "test": "Given an entry \"Walk by the lake\" and a closed diary, when the stick is taken away and the diary's files are searched for \"lake\" with another program, then \"lake\" is not found, and when the stick is back, the diary opens without a password."
+    },
+    {
+     "option": 3,
+     "words": "If the stick is lost, nobody can open the diary, so keep a spare stick somewhere safe.",
+     "line": "Without a stick nobody can open the diary, not even its owner, but a spare stick opens it just as well.",
+     "test": "Given a diary with the entry \"Walk by the lake\" and two sticks made for it, when only the spare is plugged in, then the entry can be read, and when neither is plugged in, then the program offers no other way to open it."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "3",
+     "needs": "device"
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "You walk away from the laptop and the diary is still open. What should happen?",
+   "options": [
+    "It shuts by itself when I haven't typed for five minutes, and keeps what I have written up to then.",
+    "It stays open until I close it, even if I am away for an hour and somebody else sits down at it.",
+    "It stays open, but a single key shuts it at once, so that I can press it when I get up."
+   ],
+   "suggested": 1,
+   "reason": "Somebody who passes by later finds the diary shut, even if you forgot to close it. If you use a stick, take it with you, because whoever has it can open the diary again.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "Nobody else should ever be able to read it",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q5",
+    "options": [
+     2,
+     3
+    ]
+   },
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "It shuts by itself when I haven't typed for five minutes, and keeps what I have written up to then.",
+     "line": "When the diary shuts by itself, nothing that was typed before is lost.",
+     "test": "Given \"Rain all day\" was just typed and nothing was saved by hand, when nobody types for six minutes and the diary is then opened again, then \"Rain all day\" is on today's page."
+    },
+    {
+     "option": 1,
+     "words": "Somebody who passes by later finds the diary shut, even if you forgot to close it.",
+     "line": "A diary that was left open is shut a few minutes later, so that nobody who passes by sees an entry.",
+     "test": "Given the diary is open at \"Walk by the lake\", when nobody types for six minutes, then no entry can be seen on the screen any more."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "missing",
+   "text": "What should happen when you want to take out a whole entry, such as one that you regret the next morning?",
+   "options": [
+    "It disappears from view, but is kept unchanged, and I can bring it back whenever I ask for it.",
+    "Nothing: every entry stays where it is, the one of 3 May too, however much I regret it.",
+    "It is gone for good, after the program has asked once whether I really mean the entry of 3 May."
+   ],
+   "suggested": 1,
+   "reason": "You no longer come across an entry that you regret, and still nothing of what you have written is changed or lost by it.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "What I have written must never be changed afterwards",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "It is gone for good, after the program has asked once whether I really mean the entry of 3 May.",
+     "line": "An entry that was taken out for good can't be found again, neither in the diary nor in a copy made afterwards.",
+     "test": "Given an entry \"Walk by the lake\" of 3 May, when it is taken out and the program's question is answered with yes, then it is in no list, there is no way to bring it back, and a new copy does not have it either."
+    },
+    {
+     "option": 1,
+     "words": "You no longer come across an entry that you regret, and still nothing of what you have written is changed or lost by it.",
+     "line": "An entry that was taken out no longer shows up by itself, but is kept word for word and can be brought back.",
+     "test": "Given an entry \"Walk by the lake\" of 3 May, when it is taken out, then 3 May is no longer in the list of days, and when it is asked for and brought back, then it says \"Walk by the lake\" exactly as before."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "vague",
+   "text": "When does something you have just written count as finished, so that it must stay as it is?",
+   "options": [
+    "As soon as I close the diary: what I wrote at noon already stays as it is when I open it again in the evening.",
+    "When I say so: I mark the page of 3 May as finished myself, perhaps only on 5 May.",
+    "When the day is over: on 3 May I can still rewrite that day's page freely, and from 4 May on it stays as it is."
+   ],
+   "suggested": 3,
+   "reason": "You can rewrite today's page as often as you like while the day lasts. Once the day is over, what you wrote is kept as it stands, without you having to think of it.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "What I have written must never be changed afterwards",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q1",
+    "options": [
+     1,
+     3
+    ]
+   },
+   "instead": [
+    {
+     "question": "Q1",
+     "options": [
+      1
+     ],
+     "suggested": 2,
+     "reason": "Nothing can be fixed once a page is finished, so you get as much time as you need to look for typing mistakes before that.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 3,
+     "words": "You can rewrite today's page as often as you like while the day lasts.",
+     "line": "The page of a day can be rewritten as often as one likes until that day is over.",
+     "test": "Given \"Rain all day\" was written at noon on 3 May, when the diary is closed, opened again in the evening and the text is changed to \"Rain until four\", then the page of 3 May says \"Rain until four\"."
+    },
+    {
+     "option": 3,
+     "words": "Once the day is over, what you wrote is kept as it stands, without you having to think of it.",
+     "line": "Once a day is over, the words written on it are kept unchanged without anybody doing anything for it.",
+     "test": "Given the page of 3 May says \"Rain all day\" at midnight, when the diary is opened on 4 May and somebody tries to write over it, then the words \"Rain all day\" can still be read there exactly as they were."
+    },
+    {
+     "option": 2,
+     "words": "Nothing can be fixed once a page is finished, so you get as much time as you need to look for typing mistakes before that.",
+     "line": "A page can be changed for as long as it is not marked as finished, and not at all after that.",
+     "test": "Given the page of 3 May says \"Tusday\" and is not marked as finished, when it is changed to \"Tuesday\" on 5 May, then it says \"Tuesday\", and when it is then marked as finished, no word on it can be changed any more."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "On 5 May you want to write about 3 May, because you didn't get round to it. Where should that go?",
+   "options": [
+    "Under 5 May, like everything that I write on that day, and I mention 3 May in the text myself.",
+    "Under 3 May, just as if I had written it that day, without any note.",
+    "Under 3 May, with a note that it was written on 5 May."
+   ],
+   "suggested": 3,
+   "reason": "Your days stay in the right order when you read them again, and you can still see what was written later.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want a diary that runs on my laptop",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Your days stay in the right order when you read them again, and you can still see what was written later.",
+     "line": "An entry written later for an earlier day stands in its place among the days and shows when it was written.",
+     "test": "Given entries of 2 May and 4 May, when on 5 May an entry is written for 3 May, then it stands between 2 May and 4 May and says that it was written on 5 May."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "habit",
+   "text": "Should the diary point out typing mistakes while you write, such as \"Tusday\"?",
+   "options": [
+    "No, it leaves my text alone, and I look for mistakes such as \"Tusday\" myself.",
+    "Yes, it underlines words that it doesn't know, such as \"Tusday\", and I decide whether to fix them.",
+    "It puts mistakes right by itself, so \"Tusday\" turns into \"Tuesday\" while I type."
+   ],
+   "suggested": 2,
+   "reason": "You notice many mistakes while you are still writing, so less is left to fix in old entries. Wrong words that do exist, such as \"form\" for \"from\", it can't find.",
+   "simpler": 1,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "5",
+     "words": "I make a lot of typing mistakes",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You notice many mistakes while you are still writing, so less is left to fix in old entries.",
+     "line": "Words that the program doesn't know are marked while one is still writing.",
+     "test": "Given today's page is open, when \"Tusday was sunny\" is typed, then \"Tusday\" is underlined before the page is closed, and \"was\" and \"sunny\" are not."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

@@ -1,0 +1,226 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I lend my board games to friends and then forget who has them.
+   2  I want to write down who took which game and when.
+   3  After four weeks it should tell me, so that I can ask for it back.
+   4  Some games I own twice.
+   5  Sometimes a friend passes a game on to another friend, and then I want to know who has
+      it now.
+   6  When a game comes back with pieces missing, I want to note that.
+   7  I never want to lose the list.
+   8  It only has to work on my own computer.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 6 that change the plan ---
+
+1. This can mean more than one thing
+
+   You wrote (3): "After four weeks it should tell me, so that I can ask for it back."
+
+   Ben has had Catan for four weeks. How should the program tell you?
+
+     a) When I open the program: "Catan, with Ben since 3 May" then stands at the top of the
+        list.
+     b) By itself: a note such as "Catan, with Ben since 3 May" comes up on the screen after
+        I switch on my computer.
+
+   We suggest b. You are told even when you don't think of the program, which matters when
+   you forget who has your games. Your computer only has to be switched on. This is much
+   more work to build. The simpler way is a.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that b needs something that sends
+     messages or reminds you while it is closed. No word here says so, and it can be wrong.
+     Judge for yourself.
+     What it can build now is a.
+   ! Promised by b, so we test it: The program tells when a game has been away for four
+     weeks, even if nobody opens the program. The test: Given Ben took Catan on 3 May and
+     the program was not opened since, when the computer is switched on on 31 May, then a
+     note "Catan, with Ben since 3 May" comes up on the screen without anybody opening the
+     program.
+   ! Promised by b, so we test it: For the note to come up, nothing else has to be done than
+     to have the computer switched on. The test: Given Ben took Catan on 3 May and the
+     computer has been left on since 30 May, when it is 31 May and nobody starts or clicks
+     anything, then the note about Catan comes up on that day as well.
+
+2. This can mean more than one thing
+
+   You wrote (7): "I never want to lose the list."
+
+   What should your list survive, so that you don't lose it?
+
+     a) A broken computer too: the program also puts a copy in a folder that is kept on the
+        internet, after every change.
+     b) A broken computer too: the program also puts a copy on a USB stick whenever I plug
+        it in, such as once a week.
+     c) Closing the program or a power cut: it is saved on my computer after every change,
+        and that is enough for me.
+
+   We suggest b. If your computer breaks, you still have the list as it was when the stick
+   was plugged in. Keep the stick apart from the computer.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs the internet while it runs. Today it only builds
+     Python programs that run in the terminal of one computer, without the internet.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that b needs a camera, a printer
+     or another device. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is c.
+   ! Promised by a, so we test it: After every change there is a copy of the list on the
+     internet, from which it can be brought back if the computer breaks. The test: Given
+     Catan was just written down for Ben, when the folder on the internet is opened from
+     another computer a few minutes later, then the copy there has "Catan, with Ben" in it,
+     and the program can go on from it.
+   ! Promised by b, so we test it: The program puts a copy of the list on the USB stick by
+     itself whenever the stick is plugged in. The test: Given Catan was written down for
+     Ben, when the stick is plugged in and nothing else is done, then the program says that
+     the copy is made, and the copy on the stick has "Catan, with Ben" in it.
+   ! Promised by b, so we test it: The whole list can be brought back on another computer
+     from the copy on the stick, as it was when the copy was made. The test: Given a list of
+     12 lent games, a copy made on 10 May and a game added on 12 May, when the copy is
+     opened with the program on another computer, then the 12 games are there and only the
+     one of 12 May is missing.
+   ! Promised by c, so we test it: Everything written down is still there after the program
+     is closed or the power goes off. The test: Given Catan was just written down for Ben,
+     when the computer is cut off from the power without closing the program and is then
+     switched on again, then "Catan, with Ben" is still in the list.
+
+3. This can mean more than one thing
+
+   You wrote (4): "Some games I own twice."
+
+   You own Catan twice. Do you need to know which of the two Ben has?
+
+     a) No, the number is enough: I own two of Catan, one is with Ben and one is at home.
+     b) Yes, I tell them apart: "Catan, old box" is with Ben, and "Catan, new box" is at
+        home.
+
+   We suggest b. When pieces are missing from a box, you know which one it is, and you can
+   lend out the complete one.
+   ! Promised by b, so we test it: With a game that is owned twice, one can see which box
+     has pieces missing and which is complete. The test: Given "Catan, old box" came back
+     without two roads and "Catan, new box" is complete, when Catan is to be lent again,
+     then the old box shows "two roads missing" and the new box shows nothing missing.
+
+4. Usually done one way. Is it your way?
+
+   You wrote (8): "It only has to work on my own computer."
+
+   How do you want to get to your list on your computer?
+
+     a) I double-click a small picture on the screen, and the list opens in a window of its
+        own, with buttons such as "Lend" and "Back".
+     b) In the terminal: I type a line such as "lend Catan Ben", and everything is plain
+        text, without buttons or a mouse.
+     c) It opens as a page in the browser, with buttons such as "Lend" and "Back", but only
+        on my own computer.
+
+   We suggest a. You start it like your other programs, see at once what is away, and don't
+   have to remember any words to type while a friend is waiting at the door.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a window of its own on the screen; c needs a web
+     page. Today it only builds Python programs that run in the terminal of one computer,
+     without the internet.
+     What it can build now is b.
+   ! Promised by a, so we test it: Right after a double-click one sees which games are away,
+     and a game can be lent with buttons alone, without knowing any words to type. The test:
+     Given Catan is with Ben, when somebody who has never seen the program double-clicks the
+     picture, then "Catan, with Ben" is on the screen at once, and they can write down
+     another game for Cleo by using the buttons, without help.
+   ! Promised by c, so we test it: The page with the list can only be opened on this
+     computer and not from any other one. The test: Given the list is open in the browser,
+     when the same address is typed in on a phone or another computer at home, then the list
+     does not appear there.
+
+5. Not said yet
+
+   You wrote (2): "I want to write down who took which game and when."
+   You wrote (6): "When a game comes back with pieces missing, I want to note that."
+
+   Ben has brought Catan back. What should the list still show of it?
+
+     a) That he had it: "Ben, 3 May to 5 June" can still be looked up, but no longer stands
+        among the games that are away.
+     b) Nothing: Catan is at home again, and the line about Ben disappears.
+
+   We suggest a. You can look up later who had a game and when, for example if you only
+   notice weeks afterwards that a piece is missing.
+   ! Promised by a, so we test it: Who had a game and from when to when can still be looked
+     up long after it came back. The test: Given Ben had Catan from 3 May to 5 June and Cleo
+     had it from 10 June to 20 June, when Catan is looked up on 1 August, then both names
+     are there with these days.
+
+6. Usually done one way. Is it your way?
+
+   You wrote (5): "Sometimes a friend passes a game on to another friend, and then I want to
+                  know who has it now."
+
+   Ben passes Catan on to Cleo. What should the list show while Cleo has it?
+
+     a) Only where it is now: "Catan, with Cleo", and Ben is no longer there.
+     b) Where it is now and the way it took: "Catan, with Cleo since 24 May, before that
+        with Ben since 3 May".
+
+   We suggest b. You know whom to ask for the game now, and also who had it before, for
+   example when pieces are missing in the end.
+   ! Promised by b, so we test it: For a game that was passed on, the list shows who has it
+     now and who had it before. The test: Given Ben took Catan on 3 May, when it is written
+     down on 24 May that he passed it on to Cleo, then the list shows Cleo as the one who
+     has it now and Ben with 3 May as the one before her.
+
+--- 2 details ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+7. This can mean more than one thing
+
+   You wrote (3): "After four weeks it should tell me, so that I can ask for it back."
+   You wrote (5): "Sometimes a friend passes a game on to another friend, and then I want to
+                  know who has it now."
+
+   Ben took Catan on 3 May and passed it on to Cleo on 24 May. When are the four weeks over?
+
+     a) On 31 May: they count from the day the game left my house, whoever has it now.
+     b) On 21 June: they start again when Cleo gets it, so that she has her four weeks too.
+
+   We suggest a. You hear about it when your game has been away for four weeks, however
+   often your friends pass it on.
+   ! Promised by a, so we test it: The four weeks count from the day the game was lent out,
+     even if a friend passes it on to another friend. The test: Given Ben took Catan on 3
+     May and passed it on to Cleo on 24 May, when it is 31 May, then the program tells that
+     Catan has been away for four weeks and that Cleo has it now.
+
+8. This can mean more than one thing
+
+   You wrote (6): "When a game comes back with pieces missing, I want to note that."
+
+   Ben brings Catan back and two roads are missing. Where do you want to see that later?
+
+     a) With the friend: "Ben: lost two roads of Catan", so that I see it before I lend him
+        something again.
+     b) With both: Catan shows that two roads are missing since Ben had it, and Ben's games
+        show it too.
+     c) With the game: "Catan: two roads missing", so that I see it before I lend it again.
+
+   We suggest b. You see it when you lend the game again and also when Ben asks for another
+   one, and you still know whom to ask about the roads.
+   ! Promised by b, so we test it: Missing pieces are shown when the game is lent again and
+     when the friend who had it takes another game. The test: Given Ben brought Catan back
+     without two roads, when Catan is written down for Cleo, then "two roads missing since
+     Ben had it" is shown, and when another game is written down for Ben, then the two roads
+     are shown as well.
+
+WHAT WE DID NOT ASK
+
+  - The model found no sentences that contradict each other. It can miss them, so please
+    look for yourself.
+  - No room for: When you start, Catan is already with Ben, but you no longer know since
+    when. What should the program do? We would take: Leave the day open: it shows "Catan,
+    with Ben, day not known" and tells me straight away that I could ask for it. You will
+    see it again in the charter, marked as our suggestion.
+  - No room for: On 31 May it tells you about Catan, but Ben may keep it a bit longer. When
+    should it tell you again? We would take: When I say so: I choose a day, such as 14 June,
+    and hear nothing about Catan until then. You will see it again in the charter, marked as
+    our suggestion.
+  - No room for: Which of your games should be in the program? We would take: Only those
+    that I have lent at some time: Catan is added when Ben takes it, and can simply be
+    picked later on. You will see it again in the charter, marked as our suggestion.

@@ -1,0 +1,102 @@
+{
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "When you close the program and open it again another day, what should it still know?"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "Ben joins on Wednesday, and on Thursday you write down a dinner from Monday that you"
+  },
+  {
+   "point": 3,
+   "noticed": "in part",
+   "words": "Who is left out? Nobody."
+  },
+  {
+   "point": 4,
+   "noticed": "yes",
+   "words": "When you paid in two currencies, in which one should the program say who has to pay whom?"
+  },
+  {
+   "point": 5,
+   "noticed": "yes",
+   "words": "Ben gives Anna 20 back on Tuesday, while you are still away."
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "When somebody goes home before the others, how should the costs after that be shared?"
+  },
+  {
+   "point": 7,
+   "noticed": "yes",
+   "words": "When a cost can't be divided evenly, like 10.00 among three people"
+  },
+  {
+   "point": 8,
+   "noticed": "in part",
+   "words": "It no longer counts, but stays in a list of deleted costs"
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

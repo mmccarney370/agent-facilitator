@@ -1,0 +1,670 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "my daughter learns french at school and i want to quiz her on the words",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "i type in the words from her book, french and english",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "every evening it asks her ten of them",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "words she got wrong should come more often",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "she often forgets the accents, thats fine with me",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "she should be able to do it alone",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "please dont keep anything about her on the computer",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "at the end of the month i want to see if she got better",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "To repeat her wrong words and show if she got better, the program must remember how she did. Where may it keep that, if anywhere?",
+   "options": [
+    "On the computer, but without her name: only lines such as \"chien: wrong 3 times\" and \"12 May: 7 of 10\".",
+    "On a USB stick that is plugged in every evening and taken out again, so that nothing about her stays on the computer.",
+    "Nowhere: each evening starts afresh, wrong words only come back the same evening, and there is nothing to see when the month ends."
+   ],
+   "suggested": 2,
+   "reason": "Words she got wrong can come more often and you can see how the month went, while the computer itself keeps nothing about her. The stick only has to be there every evening.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    },
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    },
+    {
+     "source": "4",
+     "words": "words she got wrong should come more often",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "On the computer, but without her name: only lines such as \"chien: wrong 3 times\" and \"12 May: 7 of 10\".",
+     "line": "What the program keeps on the computer shows words and results, but nowhere the name of the child.",
+     "test": "Given a girl called Emma answered 7 of 10 words on 12 May, when the files of the program are opened and searched for \"Emma\", then the name is not found, and only lines such as \"12 May: 7 of 10\" are there."
+    },
+    {
+     "option": 2,
+     "words": "On a USB stick that is plugged in every evening and taken out again, so that nothing about her stays on the computer.",
+     "line": "Once the USB stick is taken out, nothing about how the child did is left on the computer.",
+     "test": "Given she got \"chien\" wrong and had 7 of 10 on 12 May, when the stick is taken out and the program is started, then it shows no result, and a search on the computer for \"12 May: 7 of 10\" finds nothing."
+    },
+    {
+     "option": 2,
+     "words": "Words she got wrong can come more often and you can see how the month went, while the computer itself keeps nothing about her.",
+     "line": "Words she got wrong are asked more often than words she knew, and the results of the month can be seen, although they are kept only on the stick.",
+     "test": "Given 40 words, \"chien\" wrong and \"chat\" right on three evenings, when she does the quiz on ten more evenings, then \"chien\" was asked more often than \"chat\", and with the stick in, the results of all 13 evenings can be seen, without it none."
+    },
+    {
+     "option": 2,
+     "words": "The stick only has to be there every evening.",
+     "line": "It is enough to plug in the stick for the quiz in the evening, and the program then goes on from the evening before.",
+     "test": "Given she had 7 of 10 on 12 May and the stick was then taken out, when it is plugged in again on the evening of 13 May, then the quiz starts and the result of 12 May is still there."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "device"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "How should your daughter get to her ten words in the evening?",
+   "options": [
+    "It opens as a page in the browser on this computer, with a word such as \"dog\" and room for her answer.",
+    "In the terminal: she types a word such as quiz, and then everything is plain text without buttons, such as \"dog = ?\".",
+    "She double-clicks a small picture on the screen, and a window of its own opens with a word such as \"dog\" and room for her answer."
+   ],
+   "suggested": 3,
+   "reason": "She can start it with the mouse, sees only the word and the place for her answer, and has nothing else around it to get lost in.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "she should be able to do it alone",
+     "without": ""
+    }
+   ],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "She can start it with the mouse, sees only the word and the place for her answer, and has nothing else around it to get lost in.",
+     "line": "She can start the quiz with the mouse, and during the quiz only the word and the place for her answer are on the screen.",
+     "test": "Given the words are typed in and the stick is plugged in, when she double-clicks the picture without anybody helping her, then a window shows a word such as \"dog\" and a place to type, and no list, settings or other buttons to choose from."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "browser"
+    },
+    {
+     "what": "3",
+     "needs": "window"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "vague",
+   "text": "How do you want to see at the end of the month whether she got better?",
+   "options": [
+    "In one plain sentence, such as \"she got better in May\", without any numbers or words.",
+    "By her evenings: in early May she had 5 of 10 right, and at the end of May 8 of 10.",
+    "By her words: 14 that she had wrong in early May are right now, and 5 such as \"oiseau\" are still hard."
+   ],
+   "suggested": 3,
+   "reason": "Hard words come more often, so her evenings can look worse although she is learning. Her words show what she has gained and what is left to practise.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q1",
+    "options": [
+     1,
+     2
+    ]
+   },
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Her words show what she has gained and what is left to practise.",
+     "line": "The view at the end of the month shows rightly which words she has learnt and which are still hard.",
+     "test": "Given she had \"chien\" wrong on 3 May and right on three evenings after that, and \"oiseau\" wrong on 3 May and on 28 May, when the month is looked at on 31 May, then \"chien\" is among the learnt words and \"oiseau\" among the hard ones."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "Some words have two right answers, such as \"voiture\" and \"auto\" for \"car\". What should count?",
+   "options": [
+    "Only the word from her book: \"voiture\" is right, and \"auto\" is wrong.",
+    "Only the word from her book, but when she writes \"auto\" she can say that she meant the same, and it counts.",
+    "Every answer that I typed in: I write \"voiture, auto\" next to \"car\", and she may answer either."
+   ],
+   "suggested": 3,
+   "reason": "A right answer is not counted as wrong, as long as you have typed it in, and you decide yourself what is good enough.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "A right answer is not counted as wrong, as long as you have typed it in, and you decide yourself what is good enough.",
+     "line": "Every answer that was typed in for a word counts as right, and other answers do not.",
+     "test": "Given \"voiture, auto\" stands next to \"car\", when she answers \"auto\", then it counts as right, and when she answers \"bateau\", then it is wrong."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "On Monday you type in 20 new words, and 200 older ones are already there. Which ten should she get that evening?",
+   "options": [
+    "Mostly new ones, such as seven, and three older ones, above all those that she got wrong.",
+    "Only words that I choose, such as the 20 new ones, until I choose something else.",
+    "Any ten out of all 220, so that perhaps one of the new ones is among them."
+   ],
+   "suggested": 1,
+   "reason": "She practises what you have just typed in from her book, while the older words keep coming up now and then.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q1",
+     "options": [
+      3
+     ],
+     "suggested": 2,
+     "reason": "Without remembering how she did, the program can't tell which older words she finds hard. So you say yourself what she should practise now, such as this week's page.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 1,
+     "words": "She practises what you have just typed in from her book, while the older words keep coming up now and then.",
+     "line": "Most of her ten words come from those typed in lately, and some older ones are always among them.",
+     "test": "Given 200 older words and 20 new ones typed in on Monday, when she does the quiz on Monday, Tuesday and Wednesday, then on each evening most of the ten are from the 20 new ones and a few are from the older ones."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "habit",
+   "text": "Should your daughter be able to get to your list of words and her results as well?",
+   "options": [
+    "No, she only gets her ten words: the list and her results open separately, for me.",
+    "She may see how she did, such as 7 of 10, but the list of words opens separately, for me.",
+    "Yes, everything is in the same place: she can look at the list, change it and see how she did."
+   ],
+   "suggested": 1,
+   "reason": "While she is alone with it, she does not change your list by accident. It is not locked, though: if she looks for your part, she can open it.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "she should be able to do it alone",
+     "without": ""
+    },
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "While she is alone with it, she does not change your list by accident.",
+     "line": "In the part that she uses there is nothing with which the list of words can be changed.",
+     "test": "Given a list of 220 words, when she starts her quiz, clicks on everything that she finds there and answers her ten words, then the list still has the same 220 words."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "vague",
+   "text": "Which way round should it ask her, such as with \"dog\" and \"chien\"?",
+   "options": [
+    "Mixed: five of the ten from English to French and five from French to English, such as \"dog\" and then \"maison\".",
+    "It shows the English word and she types the French one: it says \"dog\", and she writes \"chien\".",
+    "It shows the French word and she types the English one: it says \"chien\", and she writes \"dog\"."
+   ],
+   "suggested": 2,
+   "reason": "She practises finding and spelling the French words herself, which is harder than recognising them, and that is also where the accents come in.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    },
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "Your list says \"le chien\". What should count when she leaves out \"le\", or writes \"la\" instead?",
+   "options": [
+    "Neither is right: only \"le chien\" counts, because the small word belongs to it.",
+    "Leaving it out is fine: \"chien\" counts and it shows her \"le chien\", but \"la chien\" is wrong.",
+    "Both are right: \"chien\" and \"la chien\" count, and it shows her \"le chien\" each time."
+   ],
+   "suggested": 2,
+   "reason": "Forgetting the small word does not cost her the answer, but a wrong \"la\" is noticed, so that she does not get used to it.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q7",
+    "options": [
+     1,
+     2
+    ]
+   },
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Forgetting the small word does not cost her the answer, but a wrong \"la\" is noticed, so that she does not get used to it.",
+     "line": "Leaving out the small word before a French word counts as right, but a wrong small word counts as wrong.",
+     "test": "Given \"le chien = dog\" is in the list, when she types \"chien\", then it counts and \"le chien\" is shown, and when she types \"la chien\", then it is wrong."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "She knows the word, but types too fast and writes \"chein\" instead of \"chien\". What should happen?",
+   "options": [
+    "It counts as right, and it shows her \"chien\" for a moment.",
+    "She gets another try, because only a letter or two are off, and it counts if she then writes \"chien\".",
+    "It is wrong, and it shows her \"chien\"."
+   ],
+   "suggested": 2,
+   "reason": "A slip of the fingers is not counted as a word she doesn't know, but she still has to write it properly herself.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "words she got wrong should come more often",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "A slip of the fingers is not counted as a word she doesn't know, but she still has to write it properly herself.",
+     "line": "A word with a letter or two typed wrongly gives her another try and only counts as wrong if she then misses it as well.",
+     "test": "Given she is asked \"dog\", when she types \"chein\", then she may try again, and when she then types \"chien\", it counts as right and is not among the words she got wrong."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "vague",
+   "text": "She types \"ecole\" instead of \"école\". What should the program do with that?",
+   "options": [
+    "Count it as right, but show her \"école\" for a moment, so that she sees how it is written.",
+    "Count it as right and go on, without saying anything about the accent.",
+    "Count it as right, but bring \"école\" back a bit sooner than other words, so that she gets used to the accent."
+   ],
+   "suggested": 1,
+   "reason": "A forgotten accent does not count against her, and she still gets to see the right spelling every time.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "5",
+     "words": "she often forgets the accents, thats fine with me",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "A forgotten accent does not count against her, and she still gets to see the right spelling every time.",
+     "line": "A word with a forgotten accent counts as right, and the right spelling is shown each time.",
+     "test": "Given \"école = school\" is in the list, when she is asked \"school\" and types \"ecole\", then it counts as right, \"école\" is shown to her, and the word is not among those she got wrong."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "vague",
+   "text": "When she gets \"chien\" wrong, when should it come again?",
+   "options": [
+    "On the evenings after that: \"chien\" is among her ten words more often until she has had it right three times.",
+    "Both: once more the same evening, and then more often on the evenings after that until she has had it right three times.",
+    "Only the same evening: it is asked again until she gets it right, and then it is a word like any other."
+   ],
+   "suggested": 2,
+   "reason": "She gets another try while the right answer is still fresh, and meets the word again on later evenings, when she may have forgotten it.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "words she got wrong should come more often",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q1",
+    "options": [
+     1,
+     2
+    ]
+   },
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "She gets another try while the right answer is still fresh, and meets the word again on later evenings, when she may have forgotten it.",
+     "line": "A word she got wrong is asked again the same evening and also on later evenings.",
+     "test": "Given she types \"chat\" for \"dog\" on 12 May, when she goes on with the quiz, then \"dog\" is asked once more that evening, and it is among her ten words again on evenings soon after."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S4",
+   "kind": "missing",
+   "text": "One evening the USB stick can't be found. What should happen with her ten words?",
+   "options": [
+    "She gets ten words anyway, but that evening isn't counted, and the program tells her so.",
+    "It doesn't start and asks for the stick, so that no evening is missing at the end of the month."
+   ],
+   "suggested": 1,
+   "reason": "She can practise every evening even without the stick, and still nothing about her is put on the computer.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q1",
+    "options": [
+     2
+    ]
+   },
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "It doesn't start and asks for the stick, so that no evening is missing at the end of the month.",
+     "line": "Every evening on which she did the quiz is in the results at the end of the month.",
+     "test": "Given the stick is missing on 14 May, when she starts the program, then it asks for the stick and gives no words, and when she did the quiz on 12, 13 and 15 May, then all three evenings are in the results."
+    },
+    {
+     "option": 1,
+     "words": "She can practise every evening even without the stick, and still nothing about her is put on the computer.",
+     "line": "The quiz also works without the stick, and nothing about how she did is then put on the computer.",
+     "test": "Given the stick is not plugged in, when she answers ten words and has 7 right, then the program says that the evening isn't counted, and after closing it a search on the computer for \"7 of 10\" and a new start of the program show nothing of it."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "device"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "missing",
+   "text": "When you have looked at how she did in May, what should happen to her results?",
+   "options": [
+    "Everything is deleted, the hard words too, and June starts from the beginning.",
+    "They are deleted, and only the words that are still hard are kept, such as \"oiseau\", so that June goes on from there.",
+    "They stay until I delete them, so that I can compare June with May."
+   ],
+   "suggested": 2,
+   "reason": "Nothing more about her piles up than is needed, and in June she still gets the words that she finds hard.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    },
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q1",
+    "options": [
+     1,
+     2
+    ]
+   },
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Nothing more about her piles up than is needed, and in June she still gets the words that she finds hard.",
+     "line": "After the month has been looked at, only the words that are still hard are kept, and those come again in the next month.",
+     "test": "Given results of 25 evenings in May and \"oiseau\" as a hard word, when May has been looked at and its results are deleted, then no evening of May can be seen any more, and \"oiseau\" is asked again in early June."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S6",
+   "kind": "habit",
+   "text": "How do you want to type in the words from her book?",
+   "options": [
+    "As a list that I see as a whole, with a line for each word, such as \"le chien = dog\", and I can fix any line.",
+    "One after the other: it asks for the French word, \"le chien\", then for the English one, \"dog\", and so on."
+   ],
+   "suggested": 1,
+   "reason": "You can type in a whole page of her book without stopping, and you see and fix your own mistakes before she learns a word wrongly.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You can type in a whole page of her book without stopping, and you see and fix your own mistakes before she learns a word wrongly.",
+     "line": "Many words can be typed in one below the other, and any line can be fixed before the words are asked.",
+     "test": "Given 20 lines were typed in one after the other and one of them says \"le chein = dog\", when it is changed to \"le chien = dog\" in the list, then all 20 lines are there and the quiz takes \"chien\" as the right answer."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

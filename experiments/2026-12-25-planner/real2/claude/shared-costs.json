@@ -1,0 +1,544 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "I want a small program for when a group of friends goes away together.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "We write down who paid for what, and at the end it tells us who has to pay whom.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Usually everybody shares a cost equally, but sometimes somebody is left out, like the one who doesn't drink when we buy wine.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Now and then we get an amount wrong and have to correct it or delete the whole thing.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "If somebody joins later, they shouldn't pay for what came before.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "On some trips we pay in two currencies, and we agree on one rate for the whole trip.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "There should be as few payments as possible at the end.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "I want to use it in the terminal on my laptop, and I don't want to install anything except Python.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "missing",
+   "text": "When you close the program and open it again another day, what should it still know?",
+   "options": [
+    "Nothing: we collect the receipts, type in everything in one go at the end, and it may forget it all afterwards.",
+    "Every trip, each under its own name, so that \"Rome\" can still be looked at after \"Lake house\" has begun.",
+    "Only the trip we are on: Monday's costs are still there on Friday, but starting a new trip clears the old one."
+   ],
+   "suggested": 2,
+   "reason": "You can write down costs day by day while you are away, and still look up an earlier trip if somebody asks later what was paid. Costs from different trips stay apart.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "We write down who paid for what, and at the end it tells us who has to pay whom",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You can write down costs day by day while you are away, and still look up an earlier trip if somebody asks later what was paid.",
+     "line": "Costs typed in on one day are still there after the program was closed, and an earlier trip can still be looked at after a new one has begun.",
+     "test": "Given a trip \"Rome\" where Anna paid 30.00 for dinner on Monday, when you close the program, open it on Tuesday, add 12.00 paid by Ben and then start a trip \"Lake house\", then opening \"Rome\" still shows both 30.00 by Anna and 12.00 by Ben."
+    },
+    {
+     "option": 2,
+     "words": "Costs from different trips stay apart.",
+     "line": "A cost written down for one trip never shows up in another trip or changes who has to pay whom there.",
+     "test": "Given \"Rome\" with Anna and Ben, where Anna paid 30.00 for both and Ben owes her 15.00, when you add 80.00 paid by Ben for both to \"Lake house\", then \"Rome\" still shows only the 30.00 and Ben still owes Anna 15.00, and \"Lake house\" shows only the 80.00 and Anna owes Ben 40.00."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q2",
+   "kind": "vague",
+   "text": "When somebody joins later, what should they pay for something paid earlier that they still use, like a house for the whole week?",
+   "options": [
+    "Their own nights only: the house costs 700 for seven nights, Ben is there for five with four others, so he pays 100.",
+    "Nothing at all: the house was paid on Monday, Ben came on Wednesday, so the others split the 700 without him.",
+    "Nothing, unless we add them to that cost ourselves: Ben skips Monday's dinner, but shares the 700 house, 140 for each of five."
+   ],
+   "suggested": 3,
+   "reason": "Somebody who joins later owes nothing from before by default, just as you said. For a house they also sleep in, you can still decide together that they share it.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "If somebody joins later, they shouldn't pay for what came before",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Somebody who joins later owes nothing from before by default, just as you said.",
+     "line": "Somebody who joins later is not charged for any cost from before they came, unless the group adds them to it.",
+     "test": "Given Anna and Cleo share a dinner of 40 that Anna paid on Monday, when Ben joins on Wednesday and nothing else is written down, then the end says that Cleo pays Anna 20 and Ben pays nothing."
+    },
+    {
+     "option": 3,
+     "words": "For a house they also sleep in, you can still decide together that they share it.",
+     "line": "Somebody who joined later can still be added to a single earlier cost, and then shares it equally.",
+     "test": "Given Anna paid 700 on Monday for a house for herself, Cleo, Dan and Eva, and Ben joined on Wednesday, when Ben is added to the house, then each of the five has a share of 140 in it."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Ben joins on Wednesday, and on Thursday you write down a dinner from Monday that you forgot. How should Ben be kept out of it?",
+   "options": [
+    "By asking: the program asks at every cost who shares it, and we name them each time, such as Anna, Cleo and Dan.",
+    "By hand: everybody on the trip is put down for the dinner, and we take Ben out ourselves, as with the wine.",
+    "By the day: we give each cost its day and Ben his first day, so Monday's dinner is split without him."
+   ],
+   "suggested": 3,
+   "reason": "Somebody who joins later stays out of earlier costs even when one is written down days late, as long as its day is right. You don't have to remember it each time.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "If somebody joins later, they shouldn't pay for what came before",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Somebody who joins later stays out of earlier costs even when one is written down days late, as long as its day is right.",
+     "line": "A cost is split by the day it belongs to and not by the day it is typed in, so somebody who came after that day is left out.",
+     "test": "Given Ben's first day is Wednesday, when on Thursday a dinner of 60 that Anna paid is written down with Monday as its day, then Anna, Cleo and Dan have 20 each in it and Ben has nothing."
+    },
+    {
+     "option": 3,
+     "words": "You don't have to remember it each time.",
+     "line": "The program leaves somebody who joined later out of earlier costs by itself, without being told at each cost.",
+     "test": "Given Ben's first day is Wednesday, when two costs of 30 and 60 are written down for Monday and nobody says anything about Ben, then Ben has no share in either of them."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "When somebody goes home before the others, how should the costs after that be shared?",
+   "options": [
+    "Everybody stays in until the end, and we leave Cleo out of Saturday's dinner by hand, just like with the wine.",
+    "We tell the program their last day: Cleo leaves on Friday, so Saturday's dinner of 80 is shared by the other four, 20 each.",
+    "Cleo settles up when she leaves on Friday: she pays or gets her money then, and the others carry on without her."
+   ],
+   "suggested": 2,
+   "reason": "Somebody who has left is not charged for later dinners, and you don't have to think of it at every cost. What they paid or shared before still counts at the end.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "Usually everybody shares a cost equally, but sometimes somebody is left out",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q3",
+     "options": [
+      1,
+      2
+     ],
+     "suggested": 1,
+     "reason": "It works the same way as for somebody who joins later: you say yourselves who shares a cost, and don't have to note down any days.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Somebody who has left is not charged for later dinners, and you don't have to think of it at every cost.",
+     "line": "Once somebody's last day is given, the program leaves them out of all costs after it by itself.",
+     "test": "Given five friends and Friday as Cleo's last day, when Anna pays a dinner of 80 on Saturday and nobody says anything about Cleo, then the other four have 20 each in it and Cleo has nothing."
+    },
+    {
+     "option": 2,
+     "words": "What they paid or shared before still counts at the end.",
+     "line": "What somebody paid or shared before they left is still counted when it is worked out who has to pay whom.",
+     "test": "Given Cleo paid 90 on Thursday for Anna, Ben and herself, when Friday is given as her last day, then the end still says that Anna pays Cleo 30 and Ben pays Cleo 30."
+    },
+    {
+     "option": 1,
+     "words": "It works the same way as for somebody who joins later: you say yourselves who shares a cost, and don't have to note down any days.",
+     "line": "Costs can be written down without giving a day, and somebody who has left is left out by naming them.",
+     "test": "Given five friends, when a dinner of 80 is written down with Cleo left out, then the program does not insist on a day and the other four have 20 each in it."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "Ben gives Anna 20 back on Tuesday, while you are still away. What should the program do with that?",
+   "options": [
+    "Count it: we write it down as a payment, and if Ben owed Anna 50, the end says he still pays her 30.",
+    "Leave it out: the end says 50, and Ben and Anna take off the 20 themselves.",
+    "That doesn't happen with us: nobody pays anybody back while we are away, and Ben pays his whole 50 at the end."
+   ],
+   "suggested": 1,
+   "reason": "The end only asks for what is still open, so nobody has to remember who gave back what. It also helps when some have paid up after the trip and others haven't.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "at the end it tells us who has to pay whom",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "The end only asks for what is still open, so nobody has to remember who gave back what.",
+     "line": "Money that was given back and written down is taken off, so the end only shows what still has to be paid.",
+     "test": "Given Ben owes Anna 50, when it is written down that Ben gave Anna 20, then the end says that Ben pays Anna 30."
+    },
+    {
+     "option": 1,
+     "words": "It also helps when some have paid up after the trip and others haven't.",
+     "line": "Payments can also be written down after the trip, and then only the ones that are still missing are shown.",
+     "test": "Given the end says that Ben pays Anna 30 and Cleo pays Anna 20, when Ben's 30 is written down as paid, then only Cleo's 20 to Anna is still shown."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q6",
+   "kind": "habit",
+   "text": "How do you want to write down a cost, such as 30 that Anna paid for dinner?",
+   "options": [
+    "The program asks one thing after the other: Who paid? Anna. How much? 30. What for? Dinner. Who is left out? Nobody.",
+    "We type one line each time, starting with the program's name, such as: trip add Anna 30 dinner.",
+    "The program stays open and we type short lines, such as: Anna 30 dinner, or: Anna 30 wine not Ben."
+   ],
+   "suggested": 1,
+   "reason": "Nobody has to learn or remember how a line must look, so a friend can also write down a cost on your laptop.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "I want to use it in the terminal on my laptop",
+     "without": ""
+    },
+    {
+     "source": "2",
+     "words": "We write down who paid for what",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q1",
+     "options": [
+      1
+     ],
+     "suggested": 3,
+     "reason": "With a whole pile of receipts to type in at once, one short line for each is quicker than answering several questions every time.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Nobody has to learn or remember how a line must look, so a friend can also write down a cost on your laptop.",
+     "line": "Somebody who has never used the program can write down a cost just by answering its questions.",
+     "test": "Given a friend who has never seen the program, when they are asked to write down 30 that Anna paid for dinner, then they manage it by answering the questions, without help, and the dinner of 30 is in the list."
+    },
+    {
+     "option": 3,
+     "words": "With a whole pile of receipts to type in at once, one short line for each is quicker than answering several questions every time.",
+     "line": "Typing one short line for each receipt takes less time than answering several questions for each receipt.",
+     "test": ""
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q7",
+   "kind": "habit",
+   "text": "If two of you share their money, like a couple, how should they be counted at the end?",
+   "options": [
+    "Together, if we say so: a dinner of 100 for five costs Anna and Ben 40, and they make one payment of 40.",
+    "Each on their own: Anna has to pay 20 and her partner Ben has to pay 20, as two payments."
+   ],
+   "suggested": 1,
+   "reason": "A couple still pays for two people, but settles up as one, which can save a payment. For everybody else nothing changes.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "There should be as few payments as possible at the end",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "A couple still pays for two people, but settles up as one, which can save a payment.",
+     "line": "Two people counted as a couple have two shares of a cost but make or get only one payment between them.",
+     "test": "Given Anna and Ben are put together as a couple, when Cleo pays a dinner of 100 for Anna, Ben, Dan, Eva and herself, then the end shows one payment of 40 from Anna and Ben to Cleo, and 20 each from Dan and Eva."
+    },
+    {
+     "option": 1,
+     "words": "For everybody else nothing changes.",
+     "line": "When two people are counted as a couple, nobody else has to pay or gets a different amount in all.",
+     "test": "Given Cleo paid a dinner of 100 for Anna, Ben, Dan, Eva and herself, when Anna and Ben are put together as a couple, then Dan and Eva still pay 20 each and Cleo still gets 80 in all, just as before."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "When you paid in two currencies, in which one should the program say who has to pay whom?",
+   "options": [
+    "In one that we choose for the trip: Ben pays Anna 50 euros, even if some dinners were paid in dollars.",
+    "In both, next to each other: Ben pays Anna 50 euros or 55 dollars, and they pick one."
+   ],
+   "suggested": 2,
+   "reason": "Everybody can pay with the money they have at hand, without working it out again. Both amounts follow the rate that you agreed on.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "On some trips we pay in two currencies, and we agree on one rate for the whole trip",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Everybody can pay with the money they have at hand, without working it out again.",
+     "line": "On a trip with two currencies every payment at the end is shown in both, so that nobody has to change the amount themselves.",
+     "test": "Given a rate of 1.10 dollars for 1 euro and Ben owes Anna 50 euros, when the end is shown, then it says 50.00 euros and 55.00 dollars for the same payment."
+    },
+    {
+     "option": 2,
+     "words": "Both amounts follow the rate that you agreed on.",
+     "line": "The amounts in both currencies are worked out with the one rate that the group agreed on for the trip.",
+     "test": "Given a rate of 1.10 dollars for 1 euro, when Anna pays a dinner of 110 dollars for herself and Ben, then the end says that Ben pays Anna 55.00 dollars or 50.00 euros."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "When a cost can't be divided evenly, like 10.00 among three people, who should pay the cent that is left over?",
+   "options": [
+    "It goes round: this time Ben's share is 3.34, next time it is Cleo's, so it isn't always the same person.",
+    "Nobody in particular: the payments at the end are rounded to whole amounts, such as 17 rather than 16.67.",
+    "Whoever paid that cost: Anna paid the 10.00, so her share is 3.34 and the others owe her 3.33 each."
+   ],
+   "suggested": 1,
+   "reason": "The odd cents are spread over the group during the trip, and the shares of each cost still add up to exactly what was paid.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "Usually everybody shares a cost equally",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "The odd cents are spread over the group during the trip, and the shares of each cost still add up to exactly what was paid.",
+     "line": "Cents that are left over do not always fall on the same person, and the shares of a cost add up to exactly its amount.",
+     "test": "Given Anna, Ben and Cleo, when three costs of 10.00 are written down for all three, then the shares of each cost add up to 10.00 and each of them has 3.34 once."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S2",
+   "kind": "habit",
+   "text": "Ben reads that he has to pay Cleo 35, although she never paid for him. What should the program show him with it?",
+   "options": [
+    "Only who pays whom: Ben pays Cleo 35.",
+    "A short sum for each person as well: Ben paid 40, his share is 75, so he still owes 35.",
+    "Every cost with his part in it too: dinner 20, wine 0, house 55, which makes 75, and he paid 40."
+   ],
+   "suggested": 2,
+   "reason": "Everybody sees at a glance how their amount comes about, even when they pay somebody who never paid for them.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "at the end it tells us who has to pay whom",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "There should be as few payments as possible at the end",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Everybody sees at a glance how their amount comes about, even when they pay somebody who never paid for them.",
+     "line": "The end shows for each person what they paid, what their share is and what is left, next to who has to pay whom.",
+     "test": "Given Ben paid 40 and his share of all costs is 75, when the end says that Ben pays Cleo 35, then it also shows 40, 75 and 35 for Ben."
+    }
+   ],
+   "beyond": []
+  },
+  {
+   "id": "S3",
+   "kind": "habit",
+   "text": "When you delete a cost, such as a dinner of 30, what should happen to it?",
+   "options": [
+    "It no longer counts, but stays in a list of deleted costs, so we can look at it or bring it back.",
+    "It is gone for good, after the program has asked once whether we really mean the dinner of 30."
+   ],
+   "suggested": 1,
+   "reason": "If the wrong cost was deleted by mistake, you can get it back, and your friends can see what was taken out.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "have to correct it or delete the whole thing",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "If the wrong cost was deleted by mistake, you can get it back, and your friends can see what was taken out.",
+     "line": "A deleted cost can still be seen by everybody who looks at the list of deleted costs, and can be brought back so that it counts again.",
+     "test": "Given a dinner of 30 that Anna paid for herself and Ben, when it is deleted, then it is in the list of deleted costs and Ben owes nothing for it, and when it is brought back, then Ben owes Anna 15 again."
+    }
+   ],
+   "beyond": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

@@ -1,0 +1,250 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  I want a small program for when a group of friends goes away together.
+   2  We write down who paid for what, and at the end it tells us who has to pay whom.
+   3  Usually everybody shares a cost equally, but sometimes somebody is left out, like the
+      one who doesn't drink when we buy wine.
+   4  Now and then we get an amount wrong and have to correct it or delete the whole thing.
+   5  If somebody joins later, they shouldn't pay for what came before.
+   6  On some trips we pay in two currencies, and we agree on one rate for the whole trip.
+   7  There should be as few payments as possible at the end.
+   8  I want to use it in the terminal on my laptop, and I don't want to install anything
+      except Python.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 7 that change the plan ---
+
+1. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   When you close the program and open it again another day, what should it still know?
+
+     a) Nothing: we collect the receipts, type in everything in one go at the end, and it
+        may forget it all afterwards.
+     b) Every trip, each under its own name, so that "Rome" can still be looked at after
+        "Lake house" has begun.
+     c) Only the trip we are on: Monday's costs are still there on Friday, but starting a
+        new trip clears the old one.
+
+   We suggest b. You can write down costs day by day while you are away, and still look up
+   an earlier trip if somebody asks later what was paid. Costs from different trips stay
+   apart.
+   ! Promised by b, so we test it: Costs typed in on one day are still there after the
+     program was closed, and an earlier trip can still be looked at after a new one has
+     begun. The test: Given a trip "Rome" where Anna paid 30.00 for dinner on Monday, when
+     you close the program, open it on Tuesday, add 12.00 paid by Ben and then start a trip
+     "Lake house", then opening "Rome" still shows both 30.00 by Anna and 12.00 by Ben.
+   ! Promised by b, so we test it: A cost written down for one trip never shows up in
+     another trip or changes who has to pay whom there. The test: Given "Rome" with Anna and
+     Ben, where Anna paid 30.00 for both and Ben owes her 15.00, when you add 80.00 paid by
+     Ben for both to "Lake house", then "Rome" still shows only the 30.00 and Ben still owes
+     Anna 15.00, and "Lake house" shows only the 80.00 and Anna owes Ben 40.00.
+
+2. This can mean more than one thing
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   When somebody joins later, what should they pay for something paid earlier that they
+   still use, like a house for the whole week?
+
+     a) Their own nights only: the house costs 700 for seven nights, Ben is there for five
+        with four others, so he pays 100.
+     b) Nothing at all: the house was paid on Monday, Ben came on Wednesday, so the others
+        split the 700 without him.
+     c) Nothing, unless we add them to that cost ourselves: Ben skips Monday's dinner, but
+        shares the 700 house, 140 for each of five.
+
+   We suggest c. Somebody who joins later owes nothing from before by default, just as you
+   said. For a house they also sleep in, you can still decide together that they share it.
+   ! Promised by c, so we test it: Somebody who joins later is not charged for any cost from
+     before they came, unless the group adds them to it. The test: Given Anna and Cleo share
+     a dinner of 40 that Anna paid on Monday, when Ben joins on Wednesday and nothing else
+     is written down, then the end says that Cleo pays Anna 20 and Ben pays nothing.
+   ! Promised by c, so we test it: Somebody who joined later can still be added to a single
+     earlier cost, and then shares it equally. The test: Given Anna paid 700 on Monday for a
+     house for herself, Cleo, Dan and Eva, and Ben joined on Wednesday, when Ben is added to
+     the house, then each of the five has a share of 140 in it.
+
+3. Not said yet
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+
+   Ben joins on Wednesday, and on Thursday you write down a dinner from Monday that you
+   forgot. How should Ben be kept out of it?
+
+     a) By asking: the program asks at every cost who shares it, and we name them each time,
+        such as Anna, Cleo and Dan.
+     b) By hand: everybody on the trip is put down for the dinner, and we take Ben out
+        ourselves, as with the wine.
+     c) By the day: we give each cost its day and Ben his first day, so Monday's dinner is
+        split without him.
+
+   We suggest c. Somebody who joins later stays out of earlier costs even when one is
+   written down days late, as long as its day is right. You don't have to remember it each
+   time.
+   ! Promised by c, so we test it: A cost is split by the day it belongs to and not by the
+     day it is typed in, so somebody who came after that day is left out. The test: Given
+     Ben's first day is Wednesday, when on Thursday a dinner of 60 that Anna paid is written
+     down with Monday as its day, then Anna, Cleo and Dan have 20 each in it and Ben has
+     nothing.
+   ! Promised by c, so we test it: The program leaves somebody who joined later out of
+     earlier costs by itself, without being told at each cost. The test: Given Ben's first
+     day is Wednesday, when two costs of 30 and 60 are written down for Monday and nobody
+     says anything about Ben, then Ben has no share in either of them.
+
+4. Not said yet
+
+   You wrote (3): "Usually everybody shares a cost equally, but sometimes somebody is left
+                  out, like the one who doesn't drink when we buy wine."
+
+   When somebody goes home before the others, how should the costs after that be shared?
+
+     a) Everybody stays in until the end, and we leave Cleo out of Saturday's dinner by
+        hand, just like with the wine.
+     b) We tell the program their last day: Cleo leaves on Friday, so Saturday's dinner of
+        80 is shared by the other four, 20 each.
+     c) Cleo settles up when she leaves on Friday: she pays or gets her money then, and the
+        others carry on without her.
+
+   We suggest b. Somebody who has left is not charged for later dinners, and you don't have
+   to think of it at every cost. What they paid or shared before still counts at the end.
+   If you answer a or b to question 3, we suggest a. It works the same way as for somebody
+   who joins later: you say yourselves who shares a cost, and don't have to note down any
+   days.
+   ! Promised by a, so we test it: Costs can be written down without giving a day, and
+     somebody who has left is left out by naming them. The test: Given five friends, when a
+     dinner of 80 is written down with Cleo left out, then the program does not insist on a
+     day and the other four have 20 each in it.
+   ! Promised by b, so we test it: Once somebody's last day is given, the program leaves
+     them out of all costs after it by itself. The test: Given five friends and Friday as
+     Cleo's last day, when Anna pays a dinner of 80 on Saturday and nobody says anything
+     about Cleo, then the other four have 20 each in it and Cleo has nothing.
+   ! Promised by b, so we test it: What somebody paid or shared before they left is still
+     counted when it is worked out who has to pay whom. The test: Given Cleo paid 90 on
+     Thursday for Anna, Ben and herself, when Friday is given as her last day, then the end
+     still says that Anna pays Cleo 30 and Ben pays Cleo 30.
+
+5. Not said yet
+
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   Ben gives Anna 20 back on Tuesday, while you are still away. What should the program do
+   with that?
+
+     a) Count it: we write it down as a payment, and if Ben owed Anna 50, the end says he
+        still pays her 30.
+     b) Leave it out: the end says 50, and Ben and Anna take off the 20 themselves.
+     c) That doesn't happen with us: nobody pays anybody back while we are away, and Ben
+        pays his whole 50 at the end.
+
+   We suggest a. The end only asks for what is still open, so nobody has to remember who
+   gave back what. It also helps when some have paid up after the trip and others haven't.
+   ! Promised by a, so we test it: Money that was given back and written down is taken off,
+     so the end only shows what still has to be paid. The test: Given Ben owes Anna 50, when
+     it is written down that Ben gave Anna 20, then the end says that Ben pays Anna 30.
+   ! Promised by a, so we test it: Payments can also be written down after the trip, and
+     then only the ones that are still missing are shown. The test: Given the end says that
+     Ben pays Anna 30 and Cleo pays Anna 20, when Ben's 30 is written down as paid, then
+     only Cleo's 20 to Anna is still shown.
+
+6. Usually done one way. Is it your way?
+
+   You wrote (8): "I want to use it in the terminal on my laptop, and I don't want to
+                  install anything except Python."
+   You wrote (2): "We write down who paid for what, and at the end it tells us who has to
+                  pay whom."
+
+   How do you want to write down a cost, such as 30 that Anna paid for dinner?
+
+     a) The program asks one thing after the other: Who paid? Anna. How much? 30. What for?
+        Dinner. Who is left out? Nobody.
+     b) We type one line each time, starting with the program's name, such as: trip add Anna
+        30 dinner.
+     c) The program stays open and we type short lines, such as: Anna 30 dinner, or: Anna 30
+        wine not Ben.
+
+   We suggest a. Nobody has to learn or remember how a line must look, so a friend can also
+   write down a cost on your laptop.
+   If you answer a to question 1, we suggest c. With a whole pile of receipts to type in at
+   once, one short line for each is quicker than answering several questions every time.
+   ! Promised by a, so we test it: Somebody who has never used the program can write down a
+     cost just by answering its questions. The test: Given a friend who has never seen the
+     program, when they are asked to write down 30 that Anna paid for dinner, then they
+     manage it by answering the questions, without help, and the dinner of 30 is in the
+     list.
+   ! Promised by c, but NOT CHECKED, as we have no test for it: Typing one short line for
+     each receipt takes less time than answering several questions for each receipt.
+
+7. Usually done one way. Is it your way?
+
+   You wrote (7): "There should be as few payments as possible at the end."
+
+   If two of you share their money, like a couple, how should they be counted at the end?
+
+     a) Together, if we say so: a dinner of 100 for five costs Anna and Ben 40, and they
+        make one payment of 40.
+     b) Each on their own: Anna has to pay 20 and her partner Ben has to pay 20, as two
+        payments.
+
+   We suggest a. A couple still pays for two people, but settles up as one, which can save a
+   payment. For everybody else nothing changes.
+   ! Promised by a, so we test it: Two people counted as a couple have two shares of a cost
+     but make or get only one payment between them. The test: Given Anna and Ben are put
+     together as a couple, when Cleo pays a dinner of 100 for Anna, Ben, Dan, Eva and
+     herself, then the end shows one payment of 40 from Anna and Ben to Cleo, and 20 each
+     from Dan and Eva.
+   ! Promised by a, so we test it: When two people are counted as a couple, nobody else has
+     to pay or gets a different amount in all. The test: Given Cleo paid a dinner of 100 for
+     Anna, Ben, Dan, Eva and herself, when Anna and Ben are put together as a couple, then
+     Dan and Eva still pay 20 each and Cleo still gets 80 in all, just as before.
+
+--- 1 detail ---
+
+Each changes one small part. You can type "use your suggestions for the details". They then
+stand in the charter as our suggestions, and you still sign them.
+
+8. Not said yet
+
+   You wrote (6): "On some trips we pay in two currencies, and we agree on one rate for the
+                  whole trip."
+
+   When you paid in two currencies, in which one should the program say who has to pay whom?
+
+     a) In one that we choose for the trip: Ben pays Anna 50 euros, even if some dinners
+        were paid in dollars.
+     b) In both, next to each other: Ben pays Anna 50 euros or 55 dollars, and they pick
+        one.
+
+   We suggest b. Everybody can pay with the money they have at hand, without working it out
+   again. Both amounts follow the rate that you agreed on.
+   ! Promised by b, so we test it: On a trip with two currencies every payment at the end is
+     shown in both, so that nobody has to change the amount themselves. The test: Given a
+     rate of 1.10 dollars for 1 euro and Ben owes Anna 50 euros, when the end is shown, then
+     it says 50.00 euros and 55.00 dollars for the same payment.
+   ! Promised by b, so we test it: The amounts in both currencies are worked out with the
+     one rate that the group agreed on for the trip. The test: Given a rate of 1.10 dollars
+     for 1 euro, when Anna pays a dinner of 110 dollars for herself and Ben, then the end
+     says that Ben pays Anna 55.00 dollars or 50.00 euros.
+
+WHAT WE DID NOT ASK
+
+  - The model found no sentences that contradict each other. It can miss them, so please
+    look for yourself.
+  - No room for: When a cost can't be divided evenly, like 10.00 among three people, who
+    should pay the cent that is left over? We would take: It goes round: this time Ben's
+    share is 3.34, next time it is Cleo's, so it isn't always the same person. You will see
+    it again in the charter, marked as our suggestion.
+  - No room for: Ben reads that he has to pay Cleo 35, although she never paid for him. What
+    should the program show him with it? We would take: A short sum for each person as well:
+    Ben paid 40, his share is 75, so he still owes 35. You will see it again in the charter,
+    marked as our suggestion.
+  - No room for: When you delete a cost, such as a dinner of 30, what should happen to it?
+    We would take: It no longer counts, but stays in a list of deleted costs, so we can look
+    at it or bring it back. You will see it again in the charter, marked as our suggestion.

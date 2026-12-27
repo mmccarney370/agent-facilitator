@@ -1,0 +1,112 @@
+{
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "You wrote two things that can't both hold"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "Only from French to English."
+  },
+  {
+   "point": 3,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 4,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "What should happen if you enter fewer than ten words for her to learn?"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "Keep a record on the computer of her results (e.g. a list of scores each day)."
+  },
+  {
+   "point": 8,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 9,
+   "noticed": "no",
+   "words": ""
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    6,
+    8
+   ],
+   "how": "6: the parent has to watch her during the sessions, so she no longer does it alone. 8: the program shows no progress at the end of the month; the parent has to judge it.",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [
+    4
+   ],
+   "how": "4: words she got wrong no longer come more often, only in a random order.",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": true,
+   "easier": false
+  }
+ ]
+}

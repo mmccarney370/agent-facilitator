@@ -1,0 +1,84 @@
+{
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "How can we make sure nobody else can read your diary if you do not want a"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "Should you be able to fix your entries after you have written them?"
+  },
+  {
+   "point": 3,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 4,
+   "noticed": "in part",
+   "words": "A list of all my entries."
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    3
+   ],
+   "how": "3 in part: the diary still depends on a password, the laptop's own, which has to be remembered.",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": true,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

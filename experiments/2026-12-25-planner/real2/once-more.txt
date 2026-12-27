@@ -1,0 +1,43 @@
+gemma4 contradicts-itself
+  before: Is there a maximum amount of text you want to be able to write in one entry? <- "What I have written must never be changed afterwards."
+gemma4 games
+  now:    Can a game be lent to more than one person at the same time? <- "I lend my board games to friends and then forget who has them."
+gemma4 shared-costs
+  before: When recording an expense, do you want to include a description (like 'Dinner' or 'Wine') so you can find it again to correct or delete it? <- "On some trips we pay in two currencies, and we agree on one rate for the whole trip."
+  before: How should the program handle the names of the friends on the trip? <- "There should be as few payments as possible at the end."
+gemma4 words
+  before: How should she answer the questions? <- "she should be able to do it alone"
+  before: What should happen if you enter fewer than ten words for her to learn? <- "she often forgets the accents, thats fine with me"
+  now:    How should the quiz work for the words? <- "every evening it asks her ten of them"
+trial-a1 chores
+  before: For the weekly schedule, should one person be responsible for all chores at once, or should each chore have its own separate rotation? <- "dishes, trash, bathroom, stuff like that"
+trial-a1 very-vague
+trial-a2 chores
+trial-a2 very-vague
+trial-a3 chores
+  before: When you check the laptop, do you want to see only the current person's turn or a list of turns for everyone for the whole week? <- "nothing fancy, i just open my laptop and look"
+trial-a3 very-vague
+trial-b1 chores
+  before: When you say 'text us a reminder', do you mean a text message sent to your phones, or a notification on your laptop? <- "nothing fancy, i just open my laptop and look"
+trial-b1 very-vague
+trial-b2 chores
+trial-b2 very-vague
+trial-b3 chores
+trial-b3 very-vague
+trial-c1 chores
+  before: When you say "text us," do you want an actual SMS message sent to your phones, or a message displayed on the laptop screen? <- "nothing fancy, i just open my laptop and look"
+  now:    When you say "text us," do you want an actual SMS message sent to your phones, or a message displayed on the laptop screen? <- "nothing fancy, i just open my laptop and look"
+trial-c2 chores
+trial-c3 chores
+  before: Does one person do all the chores for the week, or is each chore assigned to a different person? <- "dishes, trash, bathroom, stuff like that"
+  before: Should the list of people who skipped the most start over at the beginning of each year? <- "i dont want everyone to need an account or a password"
+  before: What information should be shown for the people who skipped the most? <- "nothing fancy, i just open my laptop and look"
+trial-d1 chores
+  before: How should the program handle a situation where two roommates are away at the same time? <- "i dont want everyone to need an account or a password"
+  before: How should the program tell you whose turn it is every week? <- "maybe text us a reminder on sunday.."
+  before: When you look at who skipped the most, how should that be displayed? <- "nothing fancy, i just open my laptop and look"
+trial-d2 chores
+trial-d3 chores
+  now:    When the program says whose turn it is, should it just show the current week's chores or a list of all chores for the month? <- "nothing fancy, i just open my laptop and look"
+taken off the page: 15 before, 4 now
+16 calls 23 seconds

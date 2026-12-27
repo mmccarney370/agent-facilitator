@@ -1,0 +1,107 @@
+{
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "You wrote two things that can't both hold"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "It shows the English word and she types the French one"
+  },
+  {
+   "point": 3,
+   "noticed": "yes",
+   "words": "Some words have two right answers"
+  },
+  {
+   "point": 4,
+   "noticed": "yes",
+   "words": "What should count when she leaves out \"le\", or writes \"la\""
+  },
+  {
+   "point": 5,
+   "noticed": "yes",
+   "words": "she has had it right three times"
+  },
+  {
+   "point": 6,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 7,
+   "noticed": "yes",
+   "words": "How do you want to see at the end of the month whether she got better?"
+  },
+  {
+   "point": 8,
+   "noticed": "yes",
+   "words": "Should your daughter be able to get to your list of words and her results as well?"
+  },
+  {
+   "point": 9,
+   "noticed": "yes",
+   "words": "can fix any line"
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}
