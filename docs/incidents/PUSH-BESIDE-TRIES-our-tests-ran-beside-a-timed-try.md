@@ -22,9 +22,11 @@ A push ran the full tests from 20:43 to 20:46. The first try of an agent on the 
 - A push always waits for calm, and nothing follows a push at once.
 - Beside the sealed run a push may still run. That run lasts for days, and it does again whatever a busy machine disturbed.
 
+**The first push with this fix refused itself.** One of its tests asked for the real turn on this computer, and the push that ran the test was holding it. Alone, that test passed. Now every test has a turn of its own, and a test makes sure of it.
+
 ## Verification
 
-[Tests](../../tests/test_quiet_hours.py) with a made-up clock: a push and other work each wait while another command has its turn, although the processors are calm.
+[Tests](../../tests/test_quiet_hours.py) with a made-up clock: a push and other work each wait while another command has its turn, although the processors are calm. The tests also pass while another program holds the real turn, as a push does.
 
 ## Lesson
 

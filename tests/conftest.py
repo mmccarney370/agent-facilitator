@@ -3,6 +3,7 @@
 import ipaddress
 import os
 import socket
+import sys
 import tempfile
 from collections.abc import Iterator, Sequence
 from pathlib import Path
@@ -124,6 +125,15 @@ def _no_model_server_of_the_owner(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("facilitator.core.setup.SERVERS", ())
     monkeypatch.setattr("facilitator.core.setup.running", list)
     monkeypatch.delenv("OLLAMA_HOST", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _not_the_real_turn(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: Any) -> None:
+    """The push that runs the tests holds the real turn, so a test that wants it waits forever."""
+    if hours := sys.modules.get("hours"):
+        here = tmp_path_factory.mktemp("turn")
+        monkeypatch.setattr(hours, "TURN", here / "turn")
+        monkeypatch.setattr(hours, "ENDED", here / "ended")
 
 
 async def _tried(

@@ -205,6 +205,12 @@ def test_only_one_of_our_commands_runs_at_a_time(
     mine.__exit__(None, None, None)
 
 
+def test_no_test_can_take_or_wait_for_the_real_turn() -> None:
+    """The first push with turns refused itself: one of its own tests waited for its turn."""
+    real = Path.home() / ".local/share/agent-facilitator"
+    assert not {hours.TURN.parent, hours.ENDED.parent} & {real, *real.parents}
+
+
 def test_a_push_may_run_beside_the_sealed_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
