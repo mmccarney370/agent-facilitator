@@ -21,6 +21,7 @@ from tempfile import TemporaryDirectory
 from typing import Literal
 
 from facilitator.agents.turn import Decide
+from facilitator.core.control import Clock
 from facilitator.core.history import Choice, TryEnded
 from facilitator.core.record import (
     CHECK_ALL,
@@ -47,6 +48,7 @@ from facilitator.core.session import (
 )
 from facilitator.core.standing import Standing, look_of, rows_of, stands
 from facilitator.core.store import RunChecks, Store, Suite
+from facilitator.core.unchecked import Unchecked
 from facilitator.policy.charter import Charter
 from facilitator.policy.proposal import Proposal
 from facilitator.verify.step import Step, digest
@@ -216,12 +218,15 @@ async def run_project(
     review: Review | None = None,
     prove: Prove | None = None,
     note: str = "",
+    clock: Clock | None = None,
+    unchecked: Unchecked | None = None,
 ) -> Ended:
     """Go on with a project until it is finished or needs the owner. `snapshots` must be started.
 
     `suite` runs the project's own tests in a full pass. Pass None only if it has none. `again` asks
     the second solutions and older tests of each step in a full pass. Without it nothing is done.
-    `note` is for the first session: what the owner answered since the last run.
+    `note` is for the first session: what the owner answered since the last run. `clock` counts the
+    agent's time and ours apart. `unchecked` keeps finished work through a cut-off.
 
     In shadow mode the steps are done in the plan's order, whatever the record says. What it would
     have chosen after each one goes into the history, marked as not acted on. A step whose present
@@ -249,6 +254,7 @@ async def run_project(
                 steps, work, snapshots, start_agent, verify, decide, store, limits,
                 shadow=shadow, charter=charter, review=review, prove=prove, note=note,
                 goes_on=goes_on, better_only=better, judged_from=start, more=more,
+                clock=clock, unchecked=unchecked,
             )  # fmt: skip
             reports.append(report)
             return report
@@ -275,6 +281,8 @@ async def run_project(
                     return Ended(report.outcome, _why(report, verdict=False), tuple(reports))
                 now = follow.standing()
             for id, since in now.again.items():
+                if clock:
+                    clock.next_step()  # Nothing is committed here, so nothing else would say so.
                 result = now.built[id].result
                 seen = await store.look_again(plan[id], result, snapshots, run, again)
                 follow.looked(id, seen, since)

@@ -1,6 +1,6 @@
 # SLOW-CHECKS: our checking used up the agent's time
 
-**Report ID:** SLOW-CHECKS · **Date:** 2026-12-23 · **Status:** open
+**Report ID:** SLOW-CHECKS · **Date:** 2026-12-23 · **Status:** partly fixed on 2026-12-26
 **Found:** in the [first build with a real agent](../../experiments/2026-12-22-watched-build/README.md), when the 45 minutes for step 3 ran out.
 
 ## Problem
@@ -16,11 +16,19 @@ owner had just allowed it, and the agent had to do it again.
 
 ## Fix
 
-None yet. For this build the owner raised the limit from 45 to 120 minutes. Planned: keep what was written in the store and use it again, count the agent's time and ours apart, and keep finished work through a cut-off.
+For that build the owner raised the limit from 45 to 120 minutes. Since 26 December 2026:
+
+- **The agent and our checks each have limits of their own,** for a step, a day and the whole project. You sign both. Only the agent's own turn counts for the agent. Time from before stays the agent's, so nobody gets more than you signed.
+- **Finished work is kept through a cut-off,** outside the agent's reach. The next start goes on with its check, and the agent has nothing to do again. This only holds for the same version of the step on top of the same commit. Half-finished work is still thrown away.
+- **Each step that is looked at again** has the time for one step, and not all of them together.
+
+**Still open:** what the model wrote for a check is written again after each restart. Using it again could change a verdict. So it waits until the sealed score is out, and until a replay of the saved replies gives every verdict again ([the plan](../vision.md#the-shortest-path-to-one-small-project-from-idea-to-finish)).
 
 ## Verification
 
-The log of the model server shows the same replies, by their length, in all three rounds for step 3. Both verdicts rest on the same 13 checks. So the work was not judged by other checks this time, but only because the seeds are fixed.
+[Tests with a slow scripted check](../../tests/test_slow_checks.py). The two main ones fail on the code from before. No real build has run with this yet.
+
+From the build in which it was found: the log of the model server shows the same replies, by their length, in all three rounds for step 3. Both verdicts rest on the same 13 checks. So the work was not judged by other checks this time, but only because the seeds are fixed.
 
 ## Lesson
 

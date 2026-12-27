@@ -29,10 +29,12 @@ from facilitator.agents.base import (
 )
 from facilitator.agents.process import AgentCommand
 from facilitator.agents.turn import Decide, StoppedBy, TurnLimits, TurnResult, run_turn
+from facilitator.core.control import Clock
 from facilitator.core.history import Choice
 from facilitator.core.message import Lines, write
 from facilitator.core.record import Result
 from facilitator.core.store import Store, charter_text
+from facilitator.core.unchecked import Seen, Unchecked
 from facilitator.policy.charter import Charter, Findings
 from facilitator.policy.proposal import Proposal, allowed
 from facilitator.verify.hiding import hiding
@@ -172,6 +174,19 @@ def _refused(turn: TurnResult, charter: Charter) -> tuple[str, ...]:
             why = charter.refuses(call)
             found.append(f"{call.title[:200]}{f' ({why})' if why else ''}")
     return tuple(found)
+
+
+def _seen(turn: TurnResult, charter: Charter | None, seconds: float) -> Seen:
+    return Seen(
+        stopped_by=turn.stopped_by,
+        ended=turn.ended.reason,
+        gone=turn.killed or turn.ended.reason == "crashed",
+        claims_done=_claims_done(turn),
+        question=_question(turn) if charter else "",
+        tried=_tried(turn, charter) if charter else (),
+        refused=_refused(turn, charter) if charter else (),
+        seconds=seconds,
+    )
 
 
 def _asks(step: Step, verdict: Verdict, found: Findings, shadow: bool) -> tuple[Proposal, ...]:
@@ -354,6 +369,8 @@ async def run_plan(
     goes_on: Callable[[Step], bool] | None = None,
     better_only: bool = False,
     judged_from: Path | None = None,
+    clock: Clock | None = None,
+    unchecked: Unchecked | None = None,
 ) -> Report:
     """Run every step, or end early when the owner is needed. `snapshots` must be started.
 
@@ -375,6 +392,10 @@ async def run_plan(
 
     `judged_from` holds the files that the checks of the first step must fail on, if those are not
     the last verified ones. Mending a step needs the files from before it was built.
+
+    `clock` is told when it is the agent's turn. `unchecked` keeps finished work until its check is
+    over. If a run was cut off in between, the next one begins with that check, and the agent has
+    nothing to do again.
 
     What the charter blocks or keeps for the owner ends the run in shadow mode too, because no
     model decides it. Its other rules are findings about the work, and those follow the mode.
@@ -432,6 +453,7 @@ async def run_plan(
         return plan[number].brief() + (more or {}).get(plan[number].id, "")
 
     message = about(0) + note + rules
+    waits = unchecked.put_back(plan[0], snapshots.head(), work) if unchecked else None
 
     while True:
         sessions += 1
@@ -455,16 +477,25 @@ async def run_plan(
 
                 while True:
                     began = pause.now()
-                    told = message
-                    turn = await _unpaused(agent, session, message, may, limits.turn, must_stop)
+                    told, resumed = message, waits is not None
+                    if waits is not None:
+                        (told, seen), waits = waits, None
+                    else:
+                        with clock.agents_turn() if clock else nullcontext():
+                            turn = await _unpaused(
+                                agent, session, message, may, limits.turn, must_stop
+                            )
+                        seen = _seen(turn, charter, pause.now() - began)
                     # An agent that is gone has no container left to freeze.
-                    gone = turn.killed or turn.ended.reason == "crashed"
+                    own, gone = seen.own, seen.gone
                     stopped = pause.now()
                     async with nullcontext() if gone else agent.command.frozen():
                         replace_contents(work, copy)
+                        if unchecked and own and not resumed:
+                            unchecked.keep(copy, plan[number], snapshots.head(), told, seen)
                         checking = pause.now()
                         start = judged_from if judged_from and number == 0 else snapshots.verified
-                        verdict = await verify(plan[number], start, copy, _claims_done(turn))
+                        verdict = await verify(plan[number], start, copy, seen.claims_done)
                         checked = pause.now()
                         if isinstance(verdict, Judged):  # The history only names these texts.
                             store.keep_evidence(verdict.evidence)
@@ -474,16 +505,13 @@ async def run_plan(
                             asks = charter.new_dependencies(
                                 snapshots.verified, copy, plan[number].id, dependencies()
                             )
-                            found = replace(
-                                found, owner=found.owner + _tried(turn, charter), asks=asks
-                            )
+                            found = replace(found, owner=found.owner + seen.tried, asks=asks)
                         if prove is not None:
                             broke, already = await prove(snapshots.verified, copy)
                             found = replace(found, blocked=found.blocked + broke, already=already)
                         found = replace(found, hides=hiding(snapshots.verified, copy))
-                        question = _question(turn) if charter else ""
+                        question = seen.question
                         # Work that was cut off may name what it has not written yet.
-                        own = turn.stopped_by == "agent" and not gone
                         asks = _asks(plan[number], verdict, found, shadow) if own else ()
                         if found.blocked:
                             ending = "blocked"
@@ -522,10 +550,10 @@ async def run_plan(
                             commit = accept(copy, plan[number], message, verdict, not found.broken)
                     replace_contents(copy, previous)
                     stop = Stop(
-                        number, sessions, turn.stopped_by, turn.ended.reason, changed, moved,
-                        verdict, stopped - began, checked - checking, pause.now() - stopped,
+                        number, sessions, seen.stopped_by, seen.ended, changed, moved,
+                        verdict, seen.seconds, checked - checking, pause.now() - stopped,
                         commit, found, question, notes, asks,
-                        _refused(turn, charter) if charter else (),
+                        seen.refused,
                     )  # fmt: skip
                     stops.append(stop)
                     recent.append(stop)
@@ -551,6 +579,8 @@ async def run_plan(
                             acted=not shadow or ending is not None or bool(found.hides),
                         )
                     )
+                    if unchecked:
+                        unchecked.drop()  # It is checked, whatever came of it.
                     if ending is not None:
                         break
                     if commit is not None:
@@ -572,6 +602,10 @@ async def run_plan(
                         break
                     else:
                         message = _feedback(stop)
+                    if resumed and commit is None:
+                        # Nobody has told this session yet what the step is.
+                        there = "The files hold work on this step already."
+                        message = f"{about(number)}\n\n{there}\n\n{message}"
                     if gone:
                         break
         # The agent is gone now, so nothing can write to the folder while it is put back.

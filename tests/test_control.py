@@ -13,14 +13,14 @@ from test_coordinator import Able, Project
 from test_whole_run import ONE
 
 from facilitator.agents.base import AgentEvent
-from facilitator.core.control import Budgets, Button, Clock, Halted, controlled
+from facilitator.core.control import Budgets, Button, Clock, Halted, Limits, controlled
 from facilitator.core.coordinator import run_project
 from facilitator.core.store import Store
 from facilitator.testing.needs import image_exists
 from facilitator.verify.evidence import _run
 from facilitator.workspace.snapshots import Snapshots
 
-PLENTY = Budgets()
+PLENTY = Limits()
 FAST: dict[str, Any] = {"every": 0.01}
 
 
@@ -53,9 +53,9 @@ class Watched:
             self.ended = "cut off"
             raise
 
-    async def go(self, steps: int, budgets: Budgets = PLENTY, each: float = 0.05) -> str | Halted:
+    async def go(self, steps: int, limits: Limits = PLENTY, each: float = 0.05) -> str | Halted:
         return await controlled(
-            self.run(steps, each), self.button, self.clock, budgets, lambda: self.commits[-1],
+            self.run(steps, each), self.button, self.clock, limits, lambda: self.commits[-1],
             **FAST,
         )  # fmt: skip
 
@@ -109,20 +109,20 @@ def test_the_stronger_stop_stays_and_nonsense_counts_as_now(tmp_path: Path) -> N
 
 
 @pytest.mark.parametrize(
-    ("budgets", "what"),
+    ("limits", "what"),
     [
-        (Budgets(step=0.2 / 60), "for one step"),
-        (Budgets(day=0.2 / 60), "for one day"),
-        (Budgets(whole=0.2 / 60), "for the whole project"),
+        (Limits(checks=Budgets(step=0.2 / 60)), "for checking one step"),
+        (Limits(checks=Budgets(day=0.2 / 60)), "for our checks in one day"),
+        (Limits(checks=Budgets(whole=0.2 / 60)), "for our checks of the whole project"),
     ],
 )
 async def test_a_budget_cuts_it_off_and_starting_again_gives_no_more(
-    tmp_path: Path, budgets: Budgets, what: str
+    tmp_path: Path, limits: Limits, what: str
 ) -> None:
-    found = await Watched(tmp_path).go(1, budgets, each=60)
+    found = await Watched(tmp_path).go(1, limits, each=60)
     assert isinstance(found, Halted) and found.by == "budget" and what in found.why
     again = Watched(tmp_path)
-    assert isinstance(await again.go(1, budgets), Halted)
+    assert isinstance(await again.go(1, limits), Halted)
     assert again.ended == ""
     assert await Watched(tmp_path).go(1) == "finished"  # The owner gave more.
 
@@ -133,17 +133,58 @@ def test_each_commit_starts_a_new_step_and_each_day_a_new_day(tmp_path: Path) ->
     clock.tick("a")
     time.sleep(0.05)
     clock.tick("a")
-    assert clock.step >= 0.05
+    assert clock.checks.step >= 0.05
     clock.tick("b")
-    assert clock.step == 0
+    assert clock.checks.step == 0
     day[0] = "2026-12-23"
     time.sleep(0.05)
     clock.tick("b")
     kept = Clock(tmp_path, lambda: day[0])
-    assert kept.days == clock.days and kept.step == clock.step
-    assert kept.days["2026-12-23"] >= 0.05
-    assert "whole project" in kept.over(Budgets(whole=0.09 / 60))
-    assert kept.over(Budgets(day=0.09 / 60)) == ""
+    assert (kept.checks, kept.agent) == (clock.checks, clock.agent)
+    assert kept.checks.days["2026-12-23"] >= 0.05
+    assert "whole project" in kept.over(Limits(checks=Budgets(whole=0.09 / 60)))
+    assert kept.over(Limits(checks=Budgets(day=0.09 / 60))) == ""
+
+
+def test_the_time_of_the_agent_and_of_our_checks_is_never_mixed(tmp_path: Path) -> None:
+    clock = Clock(tmp_path)
+    clock.tick("a")
+    time.sleep(0.05)
+    with clock.agents_turn():
+        time.sleep(0.1)
+    time.sleep(0.05)
+    clock.tick("a")
+    kept = Clock(tmp_path)
+    assert 0.1 <= kept.agent.step < 0.15 and 0.1 <= kept.checks.step < 0.15
+    assert (kept.agent.whole, kept.today(kept.agent)) == (kept.agent.step, kept.agent.step)
+    little = Budgets(step=0.05 / 60)
+    assert kept.over(Limits(agent=little)) == (
+        "the 0.000833333 minutes that the agent may work on one step are used up"
+    )
+    assert "for checking one step" in kept.over(Limits(checks=little))
+    clock.next_step()
+    assert (clock.agent.step, clock.checks.step) == (0, 0) and clock.agent.whole >= 0.1
+
+
+def test_a_turn_that_is_cut_off_is_still_the_agents_time(tmp_path: Path) -> None:
+    clock = Clock(tmp_path)
+    clock.tick("a")
+    with pytest.raises(RuntimeError), clock.agents_turn():
+        time.sleep(0.05)
+        raise RuntimeError
+    time.sleep(0.02)
+    clock.tick("a")
+    assert 0.05 <= clock.agent.step < 0.07 and clock.checks.step >= 0.02
+
+
+def test_time_from_before_the_two_were_told_apart_gives_nobody_more(tmp_path: Path) -> None:
+    old = {"days": {"2026-12-23": 5400.0}, "commit": "a", "step": 1200.0}
+    (tmp_path / "time.json").write_text(json.dumps(old))
+    clock = Clock(tmp_path, lambda: "2026-12-23")
+    assert (clock.agent.step, clock.agent.whole, clock.checks.whole) == (1200, 5400, 0)
+    assert "in one day" in clock.over(Limits(agent=Budgets(day=90)))
+    clock.tick("a")
+    assert Clock(tmp_path).agent.whole == 5400  # Also in the new form.
 
 
 async def test_a_clock_that_cannot_be_read_stops_the_start(tmp_path: Path) -> None:

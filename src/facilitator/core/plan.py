@@ -20,6 +20,7 @@ from typing import Annotated, Any, Self
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
+from facilitator.core.control import Budgets, Limits
 from facilitator.policy.charter import Area, Charter
 from facilitator.verify.step import Requirement, Step, digest, named
 from facilitator.verify.suite import Suite, how
@@ -96,10 +97,24 @@ class Tests(_Part):
     seconds: float = Field(default=300, gt=0)
 
 
-class Minutes(_Part):
+class Longest(_Part):
+    """In minutes."""
+
     step: float = Field(default=180, gt=0)
     day: float = Field(default=480, gt=0)
     whole: float = Field(default=2400, gt=0)
+
+    def budgets(self) -> Budgets:
+        return Budgets(self.step, self.day, self.whole)
+
+
+class Minutes(Longest):
+    """How long the agent may work, and apart from that how long our own checks may take."""
+
+    checks: Longest = Field(default_factory=Longest)
+
+    def limits(self) -> Limits:
+        return Limits(self.budgets(), self.checks.budgets())
 
 
 class Plan(_Part):
@@ -278,7 +293,7 @@ def _lines(name: str, text: str, goals: Mapping[str, str]) -> list[str]:
         lines += [EXAMPLE_ONLY] if idea["scripted"] else []
     for id in found["order"]:
         lines.append(f"Step {id}: {goals.get(id, '')}".rstrip(": "))
-        for one in idea["from"][id] if idea else ():
+        for one in idea["from"].get(id, ()) if idea else ():
             if one:
                 lines.append(f"  {id} has line {one['line']} of your charter")
                 lines += [f"    {said}" for said in one["says"]]
@@ -291,8 +306,14 @@ def _lines(name: str, text: str, goals: Mapping[str, str]) -> list[str]:
         ]
     else:
         lines.append("The project's own tests: none")
-    names = {"step": "for one step", "day": "for one day", "whole": "for the whole project"}
-    lines += [f"Longest time {names.get(key, key)}: {n:g} minutes" for key, n in minutes.items()]
+    names = {"step": "one step", "day": "one day", "whole": "the whole project"}
+    if checks := minutes.get("checks"):
+        for who, some in (("the agent", minutes), ("our checks", checks)):
+            lines += [f"Longest time of {who} for {name}: {some[key]:g} minutes"
+                      for key, name in names.items()]  # fmt: skip
+    else:  # Signed before the two were counted apart.
+        lines += [f"Longest time of the agent and our checks together, for {name}: "
+                  f"{minutes[key]:g} minutes" for key, name in names.items()]  # fmt: skip
     lines.append(
         f"Money: up to ${money['dollars']:.2f} for {money['model']}"
         if money

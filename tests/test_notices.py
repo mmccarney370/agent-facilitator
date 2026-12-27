@@ -131,7 +131,7 @@ async def test_the_end_of_a_run_sends_one_notice_without_the_projects_name(
     (line,) = sent.read()
     assert line.endswith(notices.TEXT["stuck"]) and "secret-shop" not in line
     said = capsys.readouterr().out
-    assert "Summary\n  Built: 0 of 2 steps\n  Time used: 0 minutes today, 0 in all" in said
+    assert "Summary\n  Built: 0 of 2 steps\n  The agent worked: 0 minutes today, 0 in all" in said
     assert "Spent: nothing. No paid model was used." in said
 
 

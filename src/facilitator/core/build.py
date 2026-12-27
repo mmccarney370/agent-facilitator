@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, Literal, get_args
 
 from facilitator.agents.turn import Decide
-from facilitator.core.control import Budgets, Button, Clock, Halted, controlled
+from facilitator.core.control import Button, Clock, Halted, controlled
 from facilitator.core.coordinator import Ended, run_project
 from facilitator.core.history import Choice, ModeSet, Outcome, OwnerSaid
 from facilitator.core.paid import paid
@@ -36,6 +36,7 @@ from facilitator.core.record import Decision, Row
 from facilitator.core.session import Prove, StartAgent
 from facilitator.core.standing import Standing, look_of, rows_of, stands
 from facilitator.core.store import Store, charter_text
+from facilitator.core.unchecked import Unchecked
 from facilitator.policy.proposal import ABOUT_TESTS, Answered, Proposal, allowed, latest
 from facilitator.verify.evidence import run_requirement_checks
 from facilitator.verify.judge import Judge, Said
@@ -110,8 +111,10 @@ class Status:
     steps: tuple[tuple[str, str, str], ...]  # Id, goal, and how it stands.
     running: bool
     pressed: str | None
-    minutes_today: float
+    minutes_today: float  # Of the agent's.
     minutes: float
+    checks_today: float  # The same of our own checks.
+    checks: float
     last: str  # How the last run ended.
     questions: tuple[Proposal, ...] = ()  # What waits for the owner's answer.
     summary: Summary = Summary(0, 0, 0, 0, 0, 0, 0)
@@ -463,7 +466,7 @@ class Build:
             self.snapshots.restore(self.work)
         self._open.touch()
         self.button.release()
-        minutes = plan.minutes
+        clock = Clock(self.folder)
 
         async def checks(*args: Any, **more: Any) -> Any:
             if gate is not None:
@@ -475,11 +478,12 @@ class Build:
                 plan.named(), self.work, self.snapshots, start_agent, verify, decide, self.store,
                 checks, suite=verify.suite_passes if suite else None,
                 again=verify.again, shadow=True, charter=plan.rules(), prove=prove,
-                note=self._answers_told(),
+                note=self._answers_told(), clock=clock,
+                unchecked=Unchecked(self.folder / "unchecked"),
             ),
             self.button,
-            Clock(self.folder),
-            Budgets(minutes.step, minutes.day, minutes.whole),
+            clock,
+            plan.minutes.limits(),
             self.snapshots.head,
             every=every,
         )  # fmt: skip
@@ -629,8 +633,10 @@ class Build:
             tuple(steps),
             self.running(),
             self.button.pressed(),
-            clock.today() / 60,
-            sum(clock.days.values()) / 60,
+            clock.today(clock.agent) / 60,
+            clock.agent.whole / 60,
+            clock.today(clock.checks) / 60,
+            clock.checks.whole / 60,
             self._last.read_text() if self._last.exists() else "",
             questions,
             summary,

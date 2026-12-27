@@ -737,7 +737,14 @@ def summary(build: Build, mode: modes.Mode) -> str:
     """What a run leaves behind, in a few lines: built, proven, in doubt, waiting, and the cost."""
     now = build.status()
     lines = ["", "Summary", *(f"  {line}" for line in now.summary.told())]
-    lines.append(f"  Time used: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all")
+    lines.append(
+        f"  The agent worked: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all"
+    )
+    if now.summary.hidden:
+        # It could say how long the check of a step took that the owner still has to judge.
+        lines.append("  Our checks: you see their time once you have judged every built step")
+    else:
+        lines.append(f"  Our checks: {now.checks_today:.0f} minutes today, {now.checks:.0f} in all")
     if p.paid(build.folder):
         money = p.spending(build.folder)
         lines.append(f"  Spent, by our own count: ${money.spent:.2f} of ${money.dollars:.2f}")
@@ -950,7 +957,10 @@ def stop(args: argparse.Namespace) -> int:
         return 0
     build.button.press("now" if args.now else "after this step")
     if args.now:
-        print("It is being cut off. The files go back to the last commit.")
+        print(
+            "It is being cut off. The files go back to the last commit. Only finished work that "
+            "waits for its check is kept."
+        )
     else:
         print("It stops after the step that it is on. To stop at once: facilitator stop --now")
     return 0

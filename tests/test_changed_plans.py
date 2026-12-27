@@ -17,7 +17,7 @@ from facilitator.core import build as b
 from facilitator.core import paid, setup
 from facilitator.core.coordinator import Ended
 from facilitator.core.history import Choice, History
-from facilitator.core.plan import Plan, WhichStep, name_steps, to_read, whole
+from facilitator.core.plan import EXAMPLE_ONLY, Plan, Source, WhichStep, name_steps, to_read, whole
 from facilitator.core.record import Recheck
 from facilitator.core.standing import Look, stands
 from facilitator.core.store import Store
@@ -95,6 +95,7 @@ async def test_a_new_step_in_front_is_built_and_no_other_is_built_twice(project:
         "the minutes for a step": plan(F, G, minutes={"step": 18000}),
         "the minutes for a day": plan(F, G, minutes={"day": 48000}),
         "the minutes in all": plan(F, G, minutes={"whole": 240000}),
+        "the minutes for our checks": plan(F, G, minutes={"checks": {"step": 18000}}),
     }.items(),
     ids=lambda one: one[0],
 )
@@ -227,7 +228,8 @@ def test_only_the_difference_is_shown_and_signed(project: Path) -> None:
         "- It has to hold: g() gives 2", "+ It has to hold: g() gives 22",
     ]  # fmt: skip
     assert seen["plan"].splitlines()[1:] == [
-        "- Longest time for one day: 480 minutes", "+ Longest time for one day: 48000 minutes",
+        "- Longest time of the agent for one day: 480 minutes",
+        "+ Longest time of the agent for one day: 48000 minutes",
     ]  # fmt: skip
     assert not build.unsigned()
 
@@ -236,23 +238,36 @@ def test_everything_that_can_be_different_is_seen_by_the_owner() -> None:
     """Otherwise they would say yes to something that the page doesn't show."""
     tests = {"command": ["pytest", "-q"], "files": ["a.py", "b.py"], "seconds": 60}
     money = {"model": "claude-x", "dollars": 5.0}
-    text = whole(Plan(**plan(F, G, tests=tests)).with_names(["S1", "S2"]), ["S3"], money)
+    idea = {"name": "costs", "charter": "0" * 64}
+    source = Source(line=3, says=('Your sentence 1: "f"',))
+    named = Plan(**plan(F, G, tests=tests, idea=idea)).with_names(["S1", "S2"])
+    first = named.steps[0].requirements[0].model_copy(update={"source": source})
+    steps = (named.steps[0].model_copy(update={"requirements": (first,)}), named.steps[1])
+    text = whole(named.model_copy(update={"steps": steps}), ["S3"], money)
     places = [("order", 0), ("order", 1), ("left out", 0), ("tests", "command", 1),
               ("tests", "files", 1), ("tests", "seconds"), ("minutes", "step"),
-              ("minutes", "day"), ("minutes", "whole"), ("money", "model"),
-              ("money", "dollars")]  # fmt: skip
+              ("minutes", "day"), ("minutes", "whole"), ("minutes", "checks", "step"),
+              ("minutes", "checks", "day"), ("minutes", "checks", "whole"), ("money", "model"),
+              ("money", "dollars"), ("idea", "name"), ("idea", "charter"),
+              ("idea", "from", "S1", 0, "line"), ("idea", "from", "S1", 0, "says", 0),
+    ]  # fmt: skip
     kept = json.loads(text)
     assert {one[0] for one in places} == set(kept)  # A new part needs a line here.
-    for one in ("tests", "minutes", "money"):
+    assert kept["idea"].pop("scripted") is False  # A line of its own says so, see below.
+    for one in ("tests", "minutes", "money", "idea"):
         assert {two[1] for two in places if two[0] == one} == set(kept[one])
     for *way, last in places:
         changed = json.loads(text)
         at = changed
         for key in way:
             at = at[key]
-        at[last] = at[last] + ("x" if isinstance(at[last], str) else 0.25)
+        at[last] = "x" + at[last] if isinstance(at[last], str) else at[last] + 0.25
         lines = to_read("plan", json.dumps(changed), text, {})
-        assert len(lines) == 2, (way, last)
+        assert sum(one.startswith("+ ") for one in lines) == 1, (way, last)
+        assert any(one.startswith("- ") for one in lines), (way, last)
+    example = json.loads(text)
+    example["idea"]["scripted"] = True
+    assert to_read("plan", json.dumps(example), text, {}) == [f"+ {EXAMPLE_ONLY}"]
     called = Plan(**plan(F)).steps[0].called("S1").text()
     for part, value in {"goal": "x", "approved": ["area"], "requirements": [
         {"id": "R1", "text": "f() gives 1", "unchanged": True, "example": ""},

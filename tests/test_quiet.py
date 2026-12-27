@@ -24,7 +24,7 @@ from facilitator.agents.turn import TurnLimits, run_turn
 from facilitator.core import build as b
 from facilitator.core import notices, quiet, setup
 from facilitator.core import session as session_module
-from facilitator.core.control import Budgets, Clock
+from facilitator.core.control import Budgets, Clock, Limits
 from facilitator.core.coordinator import Ended
 from facilitator.workspace import sandbox as sandbox_module
 from facilitator.workspace.credential_proxy import ANTHROPIC, NO_KEY, CredentialProxy
@@ -228,11 +228,13 @@ async def test_the_time_of_a_pause_counts_against_nobody(tmp_path: Path) -> None
     await asyncio.sleep(0.2)
     gate.open()
     clock.tick("c1")
-    assert clock.step < 0.1 and clock.today() < 0.1 and gate.pauses == 1
-    assert not clock.over(Budgets(step=0.005, day=0.005, whole=0.005))  # 0.3 seconds each.
+    used = clock.checks
+    assert used.step < 0.1 and clock.today(used) < 0.1 and gate.pauses == 1
+    little = Budgets(step=0.005, day=0.005, whole=0.005)  # 0.3 seconds each.
+    assert not clock.over(Limits(checks=little))
     await asyncio.sleep(0.4)
     clock.tick("c1")
-    assert clock.step >= 0.35 and clock.over(Budgets(step=0.005, day=1, whole=1))
+    assert used.step >= 0.35 and clock.over(Limits(checks=Budgets(step=0.005, day=1, whole=1)))
 
 
 async def test_an_agent_that_waits_at_the_gate_is_not_cut_off_as_idle(tmp_path: Path) -> None:

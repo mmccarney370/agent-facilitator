@@ -460,7 +460,7 @@ Work: **small** is one command or file with its tests; **medium** touches severa
 | 3 | **Quiet mode** that gives the computer back | [Works in our experiments](../experiments/2026-12-22-sealed-set/hours.py), not in the tool. A build does not give way today | Medium | **Yes** |
 | 4 | **Set hours** for heavy work | The same script, with fixed hours | Small, after 3 | **Yes** |
 | 5 | **"Why?"** for each choice and verdict | The record holds the reasons. No command shows them | Small | **Yes,** for what is recorded today |
-| 6 | **Pause and resume,** also after a restart | `stop` and `start` go on from the last commit. Work and checks since then are lost | Medium | **Partly.** Finished work can be kept now. Keeping the checks that a model wrote waits, because it can change a verdict |
+| 6 | **Pause and resume,** also after a restart | `stop` and `start` go on from the last commit, or with the check of work that was finished. Unfinished work and what was written for a check are lost | Medium | **Partly.** Finished work is kept since 26 December. Keeping the checks that a model wrote waits, because it can change a verdict |
 | 7 | **Questions in one batch,** each with a suggested answer | `start` asks all open questions of the last stop, one after the other. No suggestions | Medium | **Yes** |
 | 8 | **Undo** to any verified step | Each step is a commit, and the record knows undone steps. No command | Medium | **Yes** |
 | 9 | **An estimate** for each mode before a build | Times and costs of one small build | Medium, then data | **Partly.** Time and cost as a wide range. Quality has to say "not known" |
