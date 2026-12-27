@@ -1,0 +1,124 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  There are 23 of us in the choir, and every Tuesday two people bring something to eat.
+   2  The program should pick them, so that everybody gets their turn.
+   3  Some can't bake and bring drinks instead.
+   4  People cancel, often on the same day.
+   5  Whoever cancels should come up again soon.
+   6  The others shouldn't notice who cancels a lot, because that would be embarrassing.
+   7  I want to know who never brings anything.
+   8  In summer we have a break of six weeks.
+   9  I read out the names at the end of each evening, so it is enough if only I have the
+      program.
+
+4 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
+
+1. You wrote two things that can't both hold
+
+   You wrote (5): "Whoever cancels should come up again soon."
+   You wrote (6): "The others shouldn't notice who cancels a lot, because that would be
+                  embarrassing."
+
+   When should the name of somebody who cancelled be read out again?
+
+     a) After two to four weeks, changing each time, so it looks like chance. Example:
+        cancelled on 3 March, read out again for 17, 24 or 31 March.
+     b) Only in the next round, when everybody else has had their turn.
+     c) On the very next Tuesday. Example: cancelled on 3 March, read out again for 10
+        March.
+
+   We suggest a. They come up again soon, and it stands out less that they cancelled.
+   ! TAKE CARE, this goes against your own words. With a you lose a part of what you wrote
+     in sentence 6: "The others shouldn't notice who cancels a lot". Somebody who cancels
+     many times is still read out more often than the others, and that can be noticed. We
+     found no better way.
+   ! With b you lose what you wrote in sentence 5: "Whoever cancels should come up again
+     soon.". Whoever cancels is left alone for up to about three months before their name
+     comes again.
+   ! With c you lose what you wrote in sentence 6: "The others shouldn't notice who cancels
+     a lot". A name that is read out two weeks in a row tells everybody who has cancelled.
+   ! Promised by a, so we test it: Whoever cancels comes up again within four weeks, and the
+     time until then is not always the same. The test: Given Anna, Ben and Carla cancelled
+     on three different Tuesdays, when you look for which Tuesdays they are picked again,
+     then each comes two to four weeks later, and not always after the same number of weeks.
+
+2. Not said yet
+
+   You wrote (4): "People cancel, often on the same day."
+   You wrote (7): "I want to know who never brings anything."
+
+   What do you want to enter about who brought something on a Tuesday?
+
+     a) Who brought something, who cancelled, and who stepped in for them. Example: Ben
+        brought cake, Anna cancelled, and Carla brought juice instead.
+     b) For each of the two, whether they brought something or not.
+     c) Only who cancelled. Example: Anna cancelled, so Ben counts as having brought
+        something.
+
+   We suggest a. You see who really never brings anything, and stepping in counts as a turn.
+   ! With b you lose a part of what you wrote in sentence 7: "I want to know who never
+     brings anything.". Somebody who only ever steps in for others looks as if they never
+     brought anything.
+   ! With c you lose a part of what you wrote in sentence 7: "I want to know who never
+     brings anything.". Whoever comes with empty hands without cancelling counts as having
+     brought something, so you don't find out.
+   ! Promised by a, so we test it: The program shows who has never brought anything, and
+     counts stepping in for somebody as a turn. The test: Given Ben brought cake, Anna
+     cancelled and Carla brought juice in her place, when you look at who has never brought
+     anything, then Anna is there, Ben and Carla are not, and Carla counts as having had her
+     turn.
+
+3. Not said yet
+
+   You wrote (7): "I want to know who never brings anything."
+
+   How far back should the program remember who brought something and who cancelled?
+
+     a) The last twelve months.
+     b) Everything since the first evening you entered.
+     c) Only until everybody has had their turn, and then it starts again.
+
+   We suggest b. You can tell who has never brought anything, and not only who didn't
+   lately.
+   ! With a you lose a part of what you wrote in sentence 7: "who never brings anything".
+     You only see who brought nothing in the last twelve months, not who has never brought
+     anything.
+   ! With c you lose what you wrote in sentence 7: "I want to know who never brings
+     anything.". After each round it is forgotten who brought something, so nobody can be
+     seen to never bring anything.
+   ! Promised by b, so we test it: Nothing about who brought something is forgotten, however
+     long ago it was. The test: Given Ben brought cake once two years ago and nothing since,
+     and Anna never brought anything, when you look at who has never brought anything, then
+     Anna is there and Ben is not.
+
+4. Not said yet
+
+   You wrote (9): "I read out the names at the end of each evening, so it is enough if only
+                  I have the program."
+
+   Where do you want to look up the two names before you read them out?
+
+     a) On your phone, at the choir evening.
+     b) On your computer at home, and you write the names down beforehand.
+     c) On a laptop that you take along to the choir.
+
+   We suggest a. You have the names with you, and can enter a cancellation on the same day.
+   This is much more work to build. The simpler way is b.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a phone or a tablet. Today it only builds Python
+     programs that run in the terminal of one computer, without the internet.
+     What it can build now is b or c.
+   ! Promised by a, so we test it: You can see the names on your phone at the choir and
+     enter a cancellation there. The test: Given you are at the choir with your phone and
+     Anna cancels that Tuesday, when you enter it there, then the program shows Anna as
+     cancelled with the date of that day.
+
+WHAT WE DID NOT ASK
+
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

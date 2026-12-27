@@ -1,0 +1,112 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "When you modify a recipe for taste, should the program keep the original version?"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "Should the program show the original recipe text or convert all amounts to grams?"
+  },
+  {
+   "point": 3,
+   "noticed": "yes",
+   "words": "How should the program know the amount in grams for a 'cup' of different ingredients?"
+  },
+  {
+   "point": 4,
+   "noticed": "yes",
+   "words": "When a scaled recipe requires a fraction of an egg, how should the amount be shown?"
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "in part",
+   "words": "How should your brother be able to"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "A single list of all ingredients for all recipes combined."
+  },
+  {
+   "point": 8,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 9,
+   "noticed": "no",
+   "words": ""
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    5
+   ],
+   "how": "5: the recipe still shows her cups; only the shopping list is in grams, not everything",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": true,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [
+    1
+   ],
+   "how": "1: a recipe without a number of people can't be saved, so it is not kept on the computer",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 2,
+   "noticed": "in part",
+   "words": "and the run of 45 minutes is not listed on it"
+  },
+  {
+   "point": 3,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 4,
+   "noticed": "in part",
+   "words": "it shows 7 minutes per km"
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "her run is there with about 4.83 km and 30 minutes"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "Should the page at the end of the year also show your bad days?"
+  },
+  {
+   "point": 8,
+   "noticed": "no",
+   "words": ""
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    7
+   ],
+   "how": "7: the year page no longer has \"everything\"; bad runs are only in the totals, not shown one by one",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

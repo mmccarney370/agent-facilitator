@@ -1,0 +1,86 @@
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+   You wrote two things that can't both hold:
+   You wrote (2): "Both should get the same, so that nobody feels treated badly."
+   You wrote (3): "Mia is three years older, so she should get a bit more."
+
+1. Should both children receive the same amount, or should Mia receive more because she is
+   older?
+
+     a) They should both receive the exact same amount. [gives up "Mia is three years older,
+        so she should get a bit more"]
+     b) Mia should receive a bit more because she is older.
+
+   We suggest b. Mia's age is a specific reason to provide her with a larger amount of
+   money.
+
+   You wrote two things that can't both hold:
+   You wrote (6): "If they want something bigger, they can borrow from the next weeks."
+   You wrote (7): "Nobody should ever be in debt."
+
+2. Should a child be allowed to borrow from future weeks if they spend more than they have?
+
+     a) They can borrow from future weeks. [gives up "Nobody should ever be in debt"]
+     b) They should never have a negative balance.
+
+   We suggest b. This ensures that children never owe more than they have, directly
+   following your requirement that nobody should ever be in debt.
+
+3. Who will be entering the information into the program?
+
+     a) I will enter some, and my children will enter some.
+     b) My children will enter all their own information.
+     c) Only I will enter the information.
+
+   We suggest c. It ensures you maintain control over the calculations and balances.
+
+4. How would you like to see the final balance and status for each child?
+
+     a) A simple list of current balances and totals.
+     b) A full history of all past transactions and changes.
+     c) A summary showing what they owe and what they have earned.
+
+   We suggest a. It provides a clear summary of what is currently owed to each child.
+
+5. Should the program save your information so it is still there when you open it again?
+
+     a) Yes, save everything automatically.
+     b) No, start with a blank screen every time. [gives up a part of "I always lose track
+        of how much I still owe them"] [gives up "they can borrow from the next weeks"]
+
+   We suggest a. This ensures your data isn't lost when you close the program.
+
+The last 3 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+6. Does "how much I still owe them" mean their total current balance or the specific amount
+   of the next payment?
+
+     a) The next payment. Example: The amount for the upcoming Sunday's allowance. [gives up
+        a part of "they can borrow from the next weeks"]
+     b) Their total current balance. Example: Total earned minus what they have spent.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   a child be allowed to borrow from future weeks if they spend more than they have?"
+
+7. When children earn extra money for helping, should the amount be a fixed value for each
+   task or a variable amount?
+
+     a) A fixed value. Example: Every chore is worth 1 pound.
+     b) A variable amount. Example: You enter the amount for each chore.
+
+   We suggest a. A fixed value helps the parent avoid manual calculations for every task.
+
+8. Should the program allow you to add more children in the future?
+
+     a) Yes, it should handle any number of children.
+     b) No, it should only ever handle two children. [gives up a part of "Both should get
+        the same"]
+
+   We suggest a. This allows the program to stay useful if your family grows.
+
+What we did not ask:
+
+  - Also in the details: 2 that we would decide, and that you see again in the charter, 2
+    that you have answered already.

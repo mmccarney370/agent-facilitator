@@ -1,0 +1,100 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  my daughter learns french at school and i want to quiz her on the words
+   2  i type in the words from her book, french and english
+   3  every evening it asks her ten of them
+   4  words she got wrong should come more often
+   5  she often forgets the accents, thats fine with me
+   6  she should be able to do it alone
+   7  please dont keep anything about her on the computer
+   8  at the end of the month i want to see if she got better
+
+4 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (6): "she should be able to do it alone"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+   Should the program save the words you type in so she can do it alone?
+
+     a) Yes, save the words.
+     b) No, do not save the words.
+
+   We suggest a. Saving the words allows her to do the quiz alone without you typing them
+   every time.
+   ! With b you lose what you wrote in sentence 3: "every evening it asks her ten of them".
+     The program cannot track progress or repeat specific words without a saved database.
+   ! With b you lose what you wrote in sentence 4: "words she got wrong should come more
+     often". The program cannot track errors or adjust frequency without saving the history
+     of her answers.
+   ! With b you lose what you wrote in sentence 6: "she should be able to do it alone". She
+     cannot do it alone because the words would disappear after each session.
+   ! With b you lose what you wrote in sentence 8: "at the end of the month i want to see if
+     she got better". There is no saved data to analyze her progress over time.
+   ! Promised by a, so we test it: Saving words enables the user to complete the quiz
+     without manual input from another person. The test: Given the words are saved, when the
+     user starts the quiz, then the input fields are pre-filled.
+
+2. You wrote two things that can't both hold
+
+   You wrote (4): "words she got wrong should come more often"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+   Should the program remember which words she got wrong to repeat them more often?
+
+     a) Yes, remember mistakes.
+     b) No, do not remember anything.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   the program save her results over the month to see if she got better?" Saving the words
+   and results to track progress makes it impossible to keep nothing on the computer.
+   ! With b you lose what you wrote in sentence 4: "words she got wrong should come more
+     often". The program will not prioritize repeating words she missed.
+   ! With b you lose what you wrote in sentence 8: "at the end of the month i want to see if
+     she got better". There is no data saved to track progress over time.
+
+3. You wrote two things that can't both hold
+
+   You wrote (7): "please dont keep anything about her on the computer"
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+   Should the program save her results over the month to see if she got better?
+
+     a) Yes, save results.
+     b) No, do not save results.
+
+   We suggest a. Saving results is necessary to see if she got better at the end of the
+   month.
+   ! With b you lose what you wrote in sentence 8: "i want to see if she got better". She
+     cannot see her progress over the month because no data is stored.
+   ! Promised by a, so we test it: Saving results allows for a comparison of performance
+     over a month. The test: Given results are saved, when the end of the month is reached,
+     then a report showing improvement exists.
+
+4. Not said yet
+
+   Where would you like to use this program?
+
+     a) As a window on the computer
+     b) In a web browser
+     c) In a text terminal
+
+   We suggest b. A browser is a standard way to access an interactive quiz easily.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs a web page. Today it only builds Python programs
+     that run in the terminal of one computer, without the internet.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that a needs a window of its own
+     on the screen. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is c.
+   ! Promised by b, so we test it: A browser is a standard way to access an interactive quiz
+     easily. The test: Given a browser is used, when a user opens the link, then the quiz is
+     accessible without specialized software.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

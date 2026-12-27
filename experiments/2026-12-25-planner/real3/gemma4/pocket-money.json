@@ -1,0 +1,486 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "My two children get pocket money every Sunday, and I always lose track of how much I still owe them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "Both should get the same, so that nobody feels treated badly.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Mia is three years older, so she should get a bit more.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "They can earn something extra if they help at home.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "Sometimes I buy something for one of them, and that comes off what they have.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "If they want something bigger, they can borrow from the next weeks.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "Nobody should ever be in debt.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "I don't want to calculate anything myself.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "9",
+   "words": "It should run on my laptop, and I don't want to install anything except Python.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "Should both children receive the same amount, or should Mia receive more because she is older?",
+   "options": [
+    "They should both receive the exact same amount.",
+    "Mia should receive a bit more because she is older."
+   ],
+   "suggested": 2,
+   "reason": "Mia's age is a specific reason to provide her with a larger amount of money.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "Both should get the same",
+     "without": ""
+    },
+    {
+     "source": "3",
+     "words": "Mia is three years older, so she should get a bit more",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "3",
+      "words": "Mia is three years older, so she should get a bit more",
+      "without": ""
+     },
+     "what": "Mia will not receive a higher amount than her sibling.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "Should a child be allowed to borrow from future weeks if they spend more than they have?",
+   "options": [
+    "They can borrow from future weeks.",
+    "They should never have a negative balance."
+   ],
+   "suggested": 2,
+   "reason": "This ensures that children never owe more than they have, directly following your requirement that nobody should ever be in debt.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "If they want something bigger, they can borrow from the next weeks.",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "Nobody should ever be in debt",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "They should never have a negative balance.",
+     "line": "The account balance will never drop below zero.",
+     "test": "Given the current balance and a pending transaction, if the result is less than zero, then the transaction is blocked or adjusted."
+    },
+    {
+     "option": 2,
+     "words": "This ensures that children never owe more than they have, directly following your requirement that nobody should ever be in debt.",
+     "line": "The program prevents children from ever having a negative balance.",
+     "test": "Given a child's balance of 10, if they attempt to spend 15, then the system prevents the action."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "7",
+      "words": "Nobody should ever be in debt",
+      "without": ""
+     },
+     "what": "They can go into debt as long as it is repaid in future weeks.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Who will be entering the information into the program?",
+   "options": [
+    "I will enter some, and my children will enter some.",
+    "My children will enter all their own information.",
+    "Only I will enter the information."
+   ],
+   "suggested": 3,
+   "reason": "It ensures you maintain control over the calculations and balances.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "people",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "How would you like to see the final balance and status for each child?",
+   "options": [
+    "A simple list of current balances and totals.",
+    "A full history of all past transactions and changes.",
+    "A summary showing what they owe and what they have earned."
+   ],
+   "suggested": 1,
+   "reason": "It provides a clear summary of what is currently owed to each child.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "output",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "Should the program save your information so it is still there when you open it again?",
+   "options": [
+    "Yes, save everything automatically.",
+    "No, start with a blank screen every time."
+   ],
+   "suggested": 1,
+   "reason": "This ensures your data isn't lost when you close the program.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I always lose track of how much I still owe them.",
+     "without": ""
+    },
+    {
+     "source": "9",
+     "words": "I don't want to install anything except Python.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Yes, save everything automatically.",
+     "line": "All data entered is saved to permanent storage automatically.",
+     "test": "When I close the program and reopen it, the data I entered previously is still there."
+    },
+    {
+     "option": 1,
+     "words": "This ensures your data isn't lost when you close the program.",
+     "line": "Data is never lost when the program is closed.",
+     "test": "When I close the program and reopen it, the data I entered previously is still there."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "1",
+      "words": "I always lose track of how much I still owe them",
+      "without": ""
+     },
+     "what": "The program cannot track history because it starts with a blank screen every time.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "they can borrow from the next weeks",
+      "without": ""
+     },
+     "what": "Borrowing is impossible because the program forgets all previous balances upon restarting.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "vague",
+   "text": "Does \"how much I still owe them\" mean their total current balance or the specific amount of the next payment?",
+   "options": [
+    "The next payment. Example: The amount for the upcoming Sunday's allowance.",
+    "Their total current balance. Example: Total earned minus what they have spent."
+   ],
+   "suggested": null,
+   "reason": "What we had in mind doesn't fit with our suggestion for \"Should a child be allowed to borrow from future weeks if they spend more than they have?\" Allowing borrowing from future weeks makes it impossible to ensure a child never has a negative balance or enters debt.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I always lose track of how much I still owe them.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "6",
+      "words": "they can borrow from the next weeks",
+      "without": ""
+     },
+     "what": "The program only calculates the next payment and cannot track borrowing from future weeks.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q7",
+   "kind": "vague",
+   "text": "When children earn extra money for helping, should the amount be a fixed value for each task or a variable amount?",
+   "options": [
+    "A fixed value. Example: Every chore is worth 1 pound.",
+    "A variable amount. Example: You enter the amount for each chore."
+   ],
+   "suggested": 1,
+   "reason": "A fixed value helps the parent avoid manual calculations for every task.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "They can earn something extra if they help at home.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "Should the program allow you to add more children in the future?",
+   "options": [
+    "Yes, it should handle any number of children.",
+    "No, it should only ever handle two children."
+   ],
+   "suggested": 1,
+   "reason": "This allows the program to stay useful if your family grows.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "My two children get pocket money every Sunday",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "2",
+      "words": "Both should get the same",
+      "without": ""
+     },
+     "what": "The program is restricted to only two children regardless of future family changes.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "What should the program do if you enter a letter instead of a number?",
+   "options": [
+    "Skip that entry and do nothing.",
+    "Show an error message and ask you to try again."
+   ],
+   "suggested": 2,
+   "reason": "This prevents the program from crashing or creating errors.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "8",
+     "words": "I don't want to calculate anything myself.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "This prevents the program from crashing or creating errors.",
+     "line": "The program will not crash or create errors when invalid input is given.",
+     "test": "When I enter an invalid input, the program stays running and shows an error message."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "S2",
+   "kind": "habit",
+   "text": "When you buy something for a child, should the program keep a list of the items they have bought?",
+   "options": [
+    "No, just subtract the price from their balance.",
+    "Yes, keep a list of the items. Example: Toy, Book"
+   ],
+   "suggested": 2,
+   "reason": "This helps you remember what they have already spent their money on.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "5",
+     "words": "Sometimes I buy something for one of them, and that comes off what they have.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [
+  {
+   "text": "When borrowing money, should the program block the request if future allowances are not enough to cover the cost?",
+   "why": "Q2"
+  },
+  {
+   "text": "When you buy something for a child, should it come off their current balance or their upcoming allowance?",
+   "why": "Q6"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

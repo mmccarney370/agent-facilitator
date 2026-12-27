@@ -1,0 +1,49 @@
+4 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+Your idea is still very open. So these are only the basics, and more follow.
+
+   You wrote two things that can't both hold:
+   You wrote (4): "dont show me my bad days, that only makes me give up"
+   You wrote (7): "at the end of the year i want one nice page with everything"
+
+1. Should the page at the end of the year also show your bad days?
+
+     a) Every run is on it, the bad ones too. [gives up a part of "dont show me my bad
+        days"]
+     b) Bad days are left out completely and don't count in the totals either. [gives up a
+        part of "with everything"]
+     c) Bad days count in the totals, but are not shown one by one. ...
+
+   We suggest c. Everything you ran is counted, and no single bad day is held up to you.
+   Take care: c gives up a part of what you wrote: "with everything".
+
+2. Where do you want to type in your run in the evening?
+
+     a) On your computer, in a window with fields to fill in and buttons. [can't be built
+        yet, as it needs a window of its own] [gives up a part of "it should not take me
+        more than ten seconds a day"]
+     b) On your computer, by typing one short line. Example: 5.2 km 31 min. [gives up a part
+        of "it should not take me more than ten seconds a day"]
+     c) On your phone. [can't be built yet, as it needs a phone]
+
+   We suggest c. Your phone is close at hand after a run, so you can enter it right away.
+
+3. Who will use the program?
+
+     a) You and your sister, each typing in only your own runs.
+     b) Only you, and you also type in your sister's runs. [gives up a part of "it should
+        not take me more than ten seconds a day"]
+
+   We suggest a. You don't spend your ten seconds on typing in your sister's runs.
+
+4. What should the program still know about your runs when a new year begins?
+
+     a) Only the finished page of each past year. [gives up a part of "it should show me if
+        i get faster"]
+     b) Every run so far, with its date, how far and how long.
+     c) Nothing, so that each year starts fresh. [gives up a part of "it should show me if i
+        get faster"] [gives up a part of "at the end of the year i want one nice page with
+        everything"]
+
+   We suggest b. You can also see whether you get faster from one year to the next.

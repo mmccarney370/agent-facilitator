@@ -1,0 +1,95 @@
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+   You wrote two things that can't both hold:
+   You wrote (5): "Whoever cancels should come up again soon."
+   You wrote (6): "The others shouldn't notice who cancels a lot, because that would be
+   embarrassing."
+
+1. To keep cancellations private, how soon after a cancellation should a person be scheduled
+   to bring something again?
+
+     a) After a delay of at least a month.
+     b) The very next available week. [gives up a part of "come up again soon"]
+     c) After a delay of a few weeks.
+
+   We suggest c. This balances the need for "soon" with the need for privacy.
+
+2. How would you like to enter the list of names and their information into the program?
+
+     a) Type them in manually
+     b) I will provide a list of names
+     c) Upload a file [perhaps can't be built yet, as it needs the internet]
+
+   We suggest a. Manual entry allows you to easily manage the list of choir members.
+
+3. Where would you like to use this program to see the names?
+
+     a) A mobile app [can't be built yet, as it needs a phone]
+     b) A website in a browser [can't be built yet, as it needs a web page]
+     c) A program on a computer [perhaps can't be built yet, as it needs a window of its
+        own]
+     d) In the terminal of one computer, without the internet.
+
+   We suggest b. A browser-based tool is easy to access on any device.
+
+4. When showing who never brings anything, should we include people who were scheduled but
+   canceled every time?
+
+     a) Yes, include people who were scheduled but canceled every single time. ...
+     b) No, only people who were never scheduled. [gives up a part of "who never brings
+        anything"]
+
+   We suggest a. Including people who only cancel is more useful for identifying unreliable
+   participants.
+
+5. During the six-week summer break, should the turns pause or continue counting weeks?
+
+     a) The turns continue. ...
+     b) The turns pause. ...
+
+   We suggest b. Pausing the turns is the standard way to handle a break in a recurring
+   schedule.
+
+The last 3 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+6. Since there are 23 people, should one week ever have only one person to ensure everyone
+   gets a turn exactly once?
+
+     a) No, every week must have two people.
+     b) Yes, one week has one person. [gives up a part of "everybody gets their turn"]
+
+   We suggest a. This ensures that every week maintains the required two-person format and
+   avoids a week where someone is left out.
+
+7. How should the program pick the first two people when you first start it?
+
+     a) A random selection of two people from the list of those who haven't served recently.
+        ...
+     b) A random selection of two people
+     c) The first two people [gives up a part of "pick them, so that everybody gets their
+        turn"]
+
+   We suggest a. This ensures a fair start while allowing the rotation to progress naturally
+   for everyone.
+
+8. Should the two people who bring something each week be a new pair, or can one person be
+   from the previous week?
+
+     a) One person from the previous week and one new person.
+     b) Two completely new people.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Since
+   there are 23 people, should one week ever have only one person to ensure everyone gets a
+   turn exactly once?"
+
+What we did not ask:
+
+  - If someone cancels, should they be the next person picked even if it skips someone
+    else's turn? Without asking, we would take: Yes, they should be the next person picked.
+    It gives up a part of "Whoever cancels should come up again soon".
+  - Still open, without a good question: Should the program know who only brings drinks and
+    ensure they are only picked for drink turns?.
+  - Also in the details: 2 that we would decide, and that you see again in the charter, 2
+    that you have answered already.

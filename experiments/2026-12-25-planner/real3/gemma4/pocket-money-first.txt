@@ -1,0 +1,80 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  My two children get pocket money every Sunday, and I always lose track of how much I
+      still owe them.
+   2  Both should get the same, so that nobody feels treated badly.
+   3  Mia is three years older, so she should get a bit more.
+   4  They can earn something extra if they help at home.
+   5  Sometimes I buy something for one of them, and that comes off what they have.
+   6  If they want something bigger, they can borrow from the next weeks.
+   7  Nobody should ever be in debt.
+   8  I don't want to calculate anything myself.
+   9  It should run on my laptop, and I don't want to install anything except Python.
+
+4 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Both should get the same, so that nobody feels treated badly."
+   You wrote (3): "Mia is three years older, so she should get a bit more."
+
+   Should both children receive the same amount, or should Mia receive more because she is
+   older?
+
+     a) They should both receive the exact same amount.
+     b) Mia should receive a bit more because she is older.
+
+   We suggest b. Mia's age is a specific reason to provide her with a larger amount of
+   money.
+   ! With a you lose what you wrote in sentence 3: "Mia is three years older, so she should
+     get a bit more". Mia will not receive a higher amount than her sibling.
+
+2. You wrote two things that can't both hold
+
+   You wrote (6): "If they want something bigger, they can borrow from the next weeks."
+   You wrote (7): "Nobody should ever be in debt."
+
+   Should a child be allowed to borrow from future weeks if they spend more than they have?
+
+     a) They can borrow from future weeks.
+     b) They should never have a negative balance.
+
+   We suggest b. This ensures that children never owe more than they have, directly
+   following your requirement that nobody should ever be in debt.
+   ! With a you lose what you wrote in sentence 7: "Nobody should ever be in debt". They can
+     go into debt as long as it is repaid in future weeks.
+   ! Promised by b, so we test it: The account balance will never drop below zero. The test:
+     Given the current balance and a pending transaction, if the result is less than zero,
+     then the transaction is blocked or adjusted.
+   ! Promised by b, so we test it: The program prevents children from ever having a negative
+     balance. The test: Given a child's balance of 10, if they attempt to spend 15, then the
+     system prevents the action.
+
+3. Not said yet
+
+   Who will be entering the information into the program?
+
+     a) I will enter some, and my children will enter some.
+     b) My children will enter all their own information.
+     c) Only I will enter the information.
+
+   We suggest c. It ensures you maintain control over the calculations and balances.
+
+4. Not said yet
+
+   How would you like to see the final balance and status for each child?
+
+     a) A simple list of current balances and totals.
+     b) A full history of all past transactions and changes.
+     c) A summary showing what they owe and what they have earned.
+
+   We suggest a. It provides a clear summary of what is currently owed to each child.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

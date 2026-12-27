@@ -1,0 +1,94 @@
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+Perhaps we can't build this yet, as it needs a camera, printer or the like: "my watch gives
+me km, my sister runs in miles and we ..."
+
+   You wrote two things that can't both hold:
+   You wrote (4): "dont show me my bad days, that only makes me give up"
+   You wrote (5): "but i want to see honestly how often i skipped"
+
+1. Should skipped days be hidden from your daily view but included in your year-end summary?
+
+     a) Hide them from the daily view
+     b) Hide them from the daily view but include them in the year-end summary
+     c) Show them in the daily view [gives up a part of "that should not count as running"]
+        [gives up a part of "dont show me my bad days"]
+
+   We suggest b. This keeps your daily experience positive while fulfilling your request for
+   an honest annual summary.
+
+2. Where would you like to open and use this program?
+
+     a) In a terminal window
+     b) A simple personal website accessible from your phone and computer. ... [can't be
+        built yet, as it needs a web page]
+     c) As a program on your phone [can't be built yet, as it needs a phone] [gives up a
+        part of "one nice page with everything"]
+     d) In a web browser [can't be built yet, as it needs a web page]
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   skipped days be hidden from your daily view but included in your year-end summary?"
+
+3. Should the program automatically convert miles to kilometers so you can compare directly?
+
+     a) No, show both units as they are.
+     b) Yes, convert everything to miles. [gives up a part of "my watch gives me km, my
+        sister runs in miles and we want to compare"]
+     c) Show both units and a conversion to a common unit for comparison. ...
+     d) Yes, convert everything to kilometers. [gives up a part of "my watch gives me km, my
+        sister runs in miles and we want to compare"]
+
+   We suggest c. This preserves their original units while allowing for the comparison they
+   requested.
+
+4. How would you like to compare your results with your sister?
+
+     a) Compare the total amount you both went for the year.
+     b) Compare the amount you both went every day. ...
+
+   We suggest a. Yearly totals fit your goal for a year-end summary.
+
+5. If you walk half of your planned distance, how should the program handle that day?
+
+     a) Do not record that day at all.
+     b) Record the day but do not include it in your running totals. [gives up a part of
+        "honestly how often i skipped"]
+
+   We suggest a. Deleting the entry entirely is the only way to ensure a 'half-walk' day
+   does not appear in any running totals or counts.
+
+6. What specific information should be shown on your year-end summary page?
+
+     a) Your fastest and slowest runs of the year.
+     b) A list of every run you completed.
+     c) Totals for distance, time, and average speed. [gives up a part of "that should not
+        count as running"]
+
+   We suggest b. Listing every run allows you to manually verify that 'half-runs' are
+   excluded while still seeing your full history.
+
+The last 2 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+7. What should the program consider a bad day?
+
+     a) Days where you did not go as far as usual. [gives up "dont show me my bad days"]
+     b) Days where you were not as fast as usual. [gives up "dont show me my bad days"]
+     c) Days where you did not run at all. ... [gives up a part of "dont show me my bad
+        days"]
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "If you
+   walk half of your planned distance, how should the program handle that day?"
+
+8. How would you like to see if you are getting faster?
+
+     a) Compare your current run to your usual time. ...
+     b) Show a chart of your time over many days.
+
+   We suggest b. A chart shows your progress over time.
+
+What we did not ask:
+
+  - Also in the details: 2 that we would decide, and that you see again in the charter, 1
+    that you have answered already.

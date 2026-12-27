@@ -1,0 +1,323 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "There are 23 of us in the choir, and every Tuesday two people bring something to eat.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "The program should pick them, so that everybody gets their turn.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Some can't bake and bring drinks instead.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "People cancel, often on the same day.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "Whoever cancels should come up again soon.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "The others shouldn't notice who cancels a lot, because that would be embarrassing.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "I want to know who never brings anything.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "In summer we have a break of six weeks.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "9",
+   "words": "I read out the names at the end of each evening, so it is enough if only I have the program.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "When should the name of somebody who cancelled be read out again?",
+   "options": [
+    "After two to four weeks, changing each time, so it looks like chance. Example: cancelled on 3 March, read out again for 17, 24 or 31 March.",
+    "Only in the next round, when everybody else has had their turn.",
+    "On the very next Tuesday. Example: cancelled on 3 March, read out again for 10 March."
+   ],
+   "suggested": 1,
+   "reason": "They come up again soon, and it stands out less that they cancelled.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Whoever cancels should come up again soon.",
+     "without": ""
+    },
+    {
+     "source": "6",
+     "words": "The others shouldn't notice who cancels a lot, because that would be embarrassing.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "They come up again soon, and it stands out less that they cancelled.",
+     "line": "Whoever cancels comes up again within four weeks, and the time until then is not always the same.",
+     "test": "Given Anna, Ben and Carla cancelled on three different Tuesdays, when you look for which Tuesdays they are picked again, then each comes two to four weeks later, and not always after the same number of weeks."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "6",
+      "words": "The others shouldn't notice who cancels a lot",
+      "without": ""
+     },
+     "what": "Somebody who cancels many times is still read out more often than the others, and that can be noticed.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "Whoever cancels should come up again soon.",
+      "without": ""
+     },
+     "what": "Whoever cancels is left alone for up to about three months before their name comes again.",
+     "part": false
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "6",
+      "words": "The others shouldn't notice who cancels a lot",
+      "without": ""
+     },
+     "what": "A name that is read out two weeks in a row tells everybody who has cancelled.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "What do you want to enter about who brought something on a Tuesday?",
+   "options": [
+    "Who brought something, who cancelled, and who stepped in for them. Example: Ben brought cake, Anna cancelled, and Carla brought juice instead.",
+    "For each of the two, whether they brought something or not.",
+    "Only who cancelled. Example: Anna cancelled, so Ben counts as having brought something."
+   ],
+   "suggested": 1,
+   "reason": "You see who really never brings anything, and stepping in counts as a turn.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "People cancel, often on the same day.",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "I want to know who never brings anything.",
+     "without": ""
+    }
+   ],
+   "basic": "input",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You see who really never brings anything, and stepping in counts as a turn.",
+     "line": "The program shows who has never brought anything, and counts stepping in for somebody as a turn.",
+     "test": "Given Ben brought cake, Anna cancelled and Carla brought juice in her place, when you look at who has never brought anything, then Anna is there, Ben and Carla are not, and Carla counts as having had her turn."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "7",
+      "words": "I want to know who never brings anything.",
+      "without": ""
+     },
+     "what": "Somebody who only ever steps in for others looks as if they never brought anything.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "7",
+      "words": "I want to know who never brings anything.",
+      "without": ""
+     },
+     "what": "Whoever comes with empty hands without cancelling counts as having brought something, so you don't find out.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "How far back should the program remember who brought something and who cancelled?",
+   "options": [
+    "The last twelve months.",
+    "Everything since the first evening you entered.",
+    "Only until everybody has had their turn, and then it starts again."
+   ],
+   "suggested": 2,
+   "reason": "You can tell who has never brought anything, and not only who didn't lately.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "I want to know who never brings anything.",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You can tell who has never brought anything, and not only who didn't lately.",
+     "line": "Nothing about who brought something is forgotten, however long ago it was.",
+     "test": "Given Ben brought cake once two years ago and nothing since, and Anna never brought anything, when you look at who has never brought anything, then Anna is there and Ben is not."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "7",
+      "words": "who never brings anything",
+      "without": ""
+     },
+     "what": "You only see who brought nothing in the last twelve months, not who has never brought anything.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "7",
+      "words": "I want to know who never brings anything.",
+      "without": ""
+     },
+     "what": "After each round it is forgotten who brought something, so nobody can be seen to never bring anything.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "Where do you want to look up the two names before you read them out?",
+   "options": [
+    "On your phone, at the choir evening.",
+    "On your computer at home, and you write the names down beforehand.",
+    "On a laptop that you take along to the choir."
+   ],
+   "suggested": 1,
+   "reason": "You have the names with you, and can enter a cancellation on the same day.",
+   "simpler": 2,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "9",
+     "words": "I read out the names at the end of each evening",
+     "without": ""
+    }
+   ],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You have the names with you, and can enter a cancellation on the same day.",
+     "line": "You can see the names on your phone at the choir and enter a cancellation there.",
+     "test": "Given you are at the choir with your phone and Anna cancels that Tuesday, when you enter it there, then the program shows Anna as cancelled with the date of that day."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "phone"
+    }
+   ],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "later": [],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [
+  "words that can mean two things",
+  "cases that nobody mentioned",
+  "places where the usual way may not be yours"
+ ],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

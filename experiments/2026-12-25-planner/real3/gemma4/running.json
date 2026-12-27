@@ -1,0 +1,665 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "i started running in the evening and want to write down how far and how long",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "it should show me if i get faster",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "some days i walk half of it, that should not count as running",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "dont show me my bad days, that only makes me give up",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "but i want to see honestly how often i skipped",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "my watch gives me km, my sister runs in miles and we want to compare",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "at the end of the year i want one nice page with everything",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "it should not take me more than ten seconds a day",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "Should skipped days be hidden from your daily view but included in your year-end summary?",
+   "options": [
+    "Hide them from the daily view",
+    "Hide them from the daily view but include them in the year-end summary",
+    "Show them in the daily view"
+   ],
+   "suggested": 2,
+   "reason": "This keeps your daily experience positive while fulfilling your request for an honest annual summary.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "dont show me my bad days, that only makes me give up",
+     "without": ""
+    },
+    {
+     "source": "5",
+     "words": "but i want to see honestly how often i skipped",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "This keeps your daily experience positive while fulfilling your request for an honest annual summary.",
+     "line": "The user's daily experience will remain positive.",
+     "test": "If a user interacts with the daily view, then they will report a positive sentiment or provide a positive rating."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 3,
+     "quote": {
+      "source": "3",
+      "words": "that should not count as running",
+      "without": ""
+     },
+     "what": "Skipped days are visible, so they are counted as a type of activity rather than being excluded.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "4",
+      "words": "dont show me my bad days",
+      "without": ""
+     },
+     "what": "Skipped days are visible in the daily view, which may discourage the user.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "Where would you like to open and use this program?",
+   "options": [
+    "In a terminal window",
+    "A simple personal website accessible from your phone and computer. Example: A private URL where you log data and see your stats.",
+    "As a program on your phone",
+    "In a web browser"
+   ],
+   "suggested": null,
+   "reason": "What we had in mind doesn't fit with our suggestion for \"Should skipped days be hidden from your daily view but included in your year-end summary?\" A simple personal website allows for easy data entry and visual summaries, making it the best fit for tracking progress and viewing annual stats.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "browser"
+    },
+    {
+     "what": "3",
+     "needs": "phone"
+    },
+    {
+     "what": "4",
+     "needs": "browser"
+    }
+   ],
+   "losses": [
+    {
+     "option": 3,
+     "quote": {
+      "source": "7",
+      "words": "one nice page with everything",
+      "without": ""
+     },
+     "what": "A mobile app usually focuses on individual entries rather than a comprehensive annual summary page.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Should the program automatically convert miles to kilometers so you can compare directly?",
+   "options": [
+    "No, show both units as they are.",
+    "Yes, convert everything to miles.",
+    "Show both units and a conversion to a common unit for comparison. Example: 5 km (3.1 mi)",
+    "Yes, convert everything to kilometers."
+   ],
+   "suggested": 3,
+   "reason": "This preserves their original units while allowing for the comparison they requested.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "my watch gives me km, my sister runs in miles and we want to compare",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "No, show both units as they are.",
+     "line": "The program will show both units (km and miles) in their original form.",
+     "test": "When I enter 5km, the screen displays '5 km' without changing it to miles."
+    },
+    {
+     "option": 2,
+     "words": "Yes, convert everything to miles.",
+     "line": "The program will convert all distances to miles.",
+     "test": "When I enter 5km, the screen displays '3.1 mi'."
+    },
+    {
+     "option": 3,
+     "words": "Show both units and a conversion to a common unit for comparison. Example: 5 km (3.1 mi)",
+     "line": "The program will show both units and a conversion to a common unit.",
+     "test": "When I enter 5km, the screen displays '5 km (3.1 mi)'."
+    },
+    {
+     "option": 4,
+     "words": "Yes, convert everything to kilometers.",
+     "line": "The program will convert all distances to kilometers.",
+     "test": "When I enter 3.1 miles, the screen displays '5 km'."
+    },
+    {
+     "option": 3,
+     "words": "This preserves their original units while allowing for the comparison they requested.",
+     "line": "The program will preserve original units while allowing for a common comparison.",
+     "test": "When I see my 5km run and her 3mi run, the program shows both and a 'Total: 8km' comparison."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "my watch gives me km, my sister runs in miles and we want to compare",
+      "without": ""
+     },
+     "what": "",
+     "part": true
+    },
+    {
+     "option": 4,
+     "quote": {
+      "source": "6",
+      "words": "my watch gives me km, my sister runs in miles and we want to compare",
+      "without": ""
+     },
+     "what": "",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "vague",
+   "text": "How would you like to compare your results with your sister?",
+   "options": [
+    "Compare the total amount you both went for the year.",
+    "Compare the amount you both went every day. Example: A table showing your distance and her distance for every date."
+   ],
+   "suggested": 1,
+   "reason": "Yearly totals fit your goal for a year-end summary.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "my watch gives me km, my sister runs in miles and we want to compare",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Compare the total amount you both went for the year.",
+     "line": "The program will compare the total distance of two people for the year.",
+     "test": "When I view the yearly comparison, it shows 'Person A: 100 miles, Person B: 120 miles'."
+    },
+    {
+     "option": 2,
+     "words": "Compare the amount you both went every day. Example: A table showing your distance and her distance for every date.",
+     "line": "The program will show a table of daily distances for two people.",
+     "test": "When I view the daily table, it shows a row for every date with two columns for my distance and her distance."
+    },
+    {
+     "option": 1,
+     "words": "Yearly totals fit your goal for a year-end summary.",
+     "line": "The program will provide yearly totals suitable for a summary.",
+     "test": "When I view the year-end summary, it displays a final total of distance and time."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "vague",
+   "text": "If you walk half of your planned distance, how should the program handle that day?",
+   "options": [
+    "Do not record that day at all.",
+    "Record the day but do not include it in your running totals."
+   ],
+   "suggested": 1,
+   "reason": "Deleting the entry entirely is the only way to ensure a 'half-walk' day does not appear in any running totals or counts.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "some days i walk half of it, that should not count as running",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Do not record that day at all.",
+     "line": "The program will allow a user to not record a day at all.",
+     "test": "When I skip a day, that date does not appear in the database or the history list."
+    },
+    {
+     "option": 2,
+     "words": "Record the day but do not include it in your running totals.",
+     "line": "The program will allow a user to record a day without including it in totals.",
+     "test": "When I enter a run and toggle 'exclude from totals', the run appears in the list but the 'Total Distance' count remains unchanged."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "honestly how often i skipped",
+      "without": ""
+     },
+     "what": "The program won't count skipped days if they are simply omitted from the database.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "What specific information should be shown on your year-end summary page?",
+   "options": [
+    "Your fastest and slowest runs of the year.",
+    "A list of every run you completed.",
+    "Totals for distance, time, and average speed."
+   ],
+   "suggested": 2,
+   "reason": "Listing every run allows you to manually verify that 'half-runs' are excluded while still seeing your full history.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "at the end of the year i want one nice page with everything",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Your fastest and slowest runs of the year.",
+     "line": "The program will display the fastest and slowest runs of the year.",
+     "test": "When I view the year summary, it explicitly labels the 'Fastest' and 'Slowest' entries."
+    },
+    {
+     "option": 2,
+     "words": "A list of every run you completed.",
+     "line": "The program will display a list of every completed run.",
+     "test": "When I open the history page, it shows every run I have ever entered."
+    },
+    {
+     "option": 3,
+     "words": "Totals for distance, time, and average speed.",
+     "line": "The program will display totals for distance, time, and average speed.",
+     "test": "When I view my stats, the screen shows 'Distance: X, Time: Y, Avg Speed: Z'."
+    },
+    {
+     "option": 2,
+     "words": "Listing every run allows you to manually verify that 'half-runs' are excluded while still seeing your full history.",
+     "line": "Listing every run allows the user to manually verify that 'half-runs' are excluded while still seeing the full history.",
+     "test": "When I view the full history list, I can see all runs, and I can manually check that my 'Total Distance' calculation does not include the 'half-walk' entries."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 3,
+     "quote": {
+      "source": "3",
+      "words": "that should not count as running",
+      "without": ""
+     },
+     "what": "The list of every run will include the half-distance walks.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q7",
+   "kind": "vague",
+   "text": "What should the program consider a bad day?",
+   "options": [
+    "Days where you did not go as far as usual.",
+    "Days where you were not as fast as usual.",
+    "Days where you did not run at all. Example: A day where you skipped your run entirely."
+   ],
+   "suggested": null,
+   "reason": "What we had in mind doesn't fit with our suggestion for \"If you walk half of your planned distance, how should the program handle that day?\" If you delete the 'half-walk' entries entirely, the program cannot identify those days as 'skipped' to include them in the honest annual summary.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "4",
+     "words": "dont show me my bad days, that only makes me give up",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "4",
+      "words": "dont show me my bad days",
+      "without": ""
+     },
+     "what": "The program will still show days where you were slower or shorter than usual.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "4",
+      "words": "dont show me my bad days",
+      "without": ""
+     },
+     "what": "The program will still show days where you were slower than usual.",
+     "part": false
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "4",
+      "words": "dont show me my bad days",
+      "without": ""
+     },
+     "what": "You will still see your 'bad days' because the definition only excludes days with zero activity.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q8",
+   "kind": "vague",
+   "text": "How would you like to see if you are getting faster?",
+   "options": [
+    "Compare your current run to your usual time. Example: Today you ran 20 minutes, your usual is 22 minutes.",
+    "Show a chart of your time over many days."
+   ],
+   "suggested": 2,
+   "reason": "A chart shows your progress over time.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "it should show me if i get faster",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Compare your current run to your usual time. Example: Today you ran 20 minutes, your usual is 22 minutes.",
+     "line": "The program will display a comparison between the current run and a historical average.",
+     "test": "When I enter a run of 20 minutes and my average is 22 minutes, the screen shows 'Today: 20, Usual: 22'."
+    },
+    {
+     "option": 2,
+     "words": "Show a chart of your time over many days.",
+     "line": "The program will display a chart of run times over many days.",
+     "test": "When I view the history page, a visual chart appears showing time values for the last 30 days."
+    },
+    {
+     "option": 2,
+     "words": "A chart shows your progress over time.",
+     "line": "The program will show a chart of progress over time.",
+     "test": "When I view the progress page, a chart shows an upward or downward trend of my stats over time."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "Can you have more than one run on the same day?",
+   "options": [
+    "Only one run per day.",
+    "More than one run per day."
+   ],
+   "suggested": 1,
+   "reason": "This helps you focus on the run you write down each evening.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "i started running in the evening and want to write down how far and how long",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Only one run per day.",
+     "line": "The program will restrict users to only one run per day.",
+     "test": "When I try to enter a second run on the same date, the program shows an error message."
+    },
+    {
+     "option": 2,
+     "words": "More than one run per day.",
+     "line": "The program will allow more than one run per day.",
+     "test": "When I enter three separate runs on Monday, the program accepts all three and displays them in the history."
+    },
+    {
+     "option": 1,
+     "words": "This helps you focus on the run you write down each evening.",
+     "line": "The program will help the user focus on the specific run entered in the evening.",
+     "test": "When I enter my evening run, the dashboard highlights that specific entry above others."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "it should not take me more than ten seconds a day",
+      "without": ""
+     },
+     "what": "Logging multiple runs per day may exceed the ten-second daily time limit.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "S2",
+   "kind": "missing",
+   "text": "Will your sister enter her own data into the program, or will you enter it for her?",
+   "options": [
+    "You will enter her data for her.",
+    "She will enter her own data."
+   ],
+   "suggested": 2,
+   "reason": "It determines if the program needs multiple user accounts.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "6",
+     "words": "my watch gives me km, my sister runs in miles and we want to compare",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You will enter her data for her.",
+     "line": "The program will allow one user to enter data for another person.",
+     "test": "When I log into my account, I can select 'Enter for Her' and type in her distance."
+    },
+    {
+     "option": 2,
+     "words": "She will enter her own data.",
+     "line": "The program will allow each person to enter their own data.",
+     "test": "When she logs into her own account, she sees her own private dashboard."
+    },
+    {
+     "option": 2,
+     "words": "It determines if the program needs multiple user accounts.",
+     "line": "The program will determine if multiple user accounts are necessary.",
+     "test": "When I select 'Separate Accounts', the system generates two distinct login profiles."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [
+  {
+   "text": "How should the program record the days when you do not run?",
+   "why": "Q1"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [
+  {
+   "what": "6",
+   "needs": "device"
+  }
+ ],
+ "more": []
+}

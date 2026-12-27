@@ -1,0 +1,75 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  There are 23 of us in the choir, and every Tuesday two people bring something to eat.
+   2  The program should pick them, so that everybody gets their turn.
+   3  Some can't bake and bring drinks instead.
+   4  People cancel, often on the same day.
+   5  Whoever cancels should come up again soon.
+   6  The others shouldn't notice who cancels a lot, because that would be embarrassing.
+   7  I want to know who never brings anything.
+   8  In summer we have a break of six weeks.
+   9  I read out the names at the end of each evening, so it is enough if only I have the
+      program.
+
+3 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (5): "Whoever cancels should come up again soon."
+   You wrote (6): "The others shouldn't notice who cancels a lot, because that would be
+                  embarrassing."
+
+   To keep cancellations private, how soon after a cancellation should a person be scheduled
+   to bring something again?
+
+     a) After a delay of at least a month.
+     b) The very next available week.
+     c) After a delay of a few weeks.
+
+   We suggest c. This balances the need for "soon" with the need for privacy.
+   ! With b you lose a part of what you wrote in sentence 5: "come up again soon". They may
+     have to wait several weeks to be scheduled again.
+
+2. Not said yet
+
+   How would you like to enter the list of names and their information into the program?
+
+     a) Type them in manually
+     b) I will provide a list of names
+     c) Upload a file
+
+   We suggest a. Manual entry allows you to easily manage the list of choir members.
+   ! The words sound as if c needs the internet while it runs. The model says that isn't so.
+     If you do want that, the tool can't build it yet.
+   ! Promised by a, so we test it: Manual entry will make it easy to manage the list of
+     choir members. The test: If a user performs a manual entry, then the time taken to
+     update the list is less than a predefined 'easy' threshold.
+
+3. Not said yet
+
+   Where would you like to use this program to see the names?
+
+     a) A mobile app
+     b) A website in a browser
+     c) A program on a computer
+     d) In the terminal of one computer, without the internet.
+
+   We suggest b. A browser-based tool is easy to access on any device.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a phone or a tablet; b needs a web page. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that c needs a window of its own
+     on the screen. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is d.
+   ! Promised by b, so we test it: A browser-based tool is easy to access on any device. The
+     test: Given a URL, if a user on a smartphone, tablet, and laptop can all open the tool
+     and see the same interface, then it is accessible.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

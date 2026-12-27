@@ -1,0 +1,220 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  i started running in the evening and want to write down how far and how long
+   2  it should show me if i get faster
+   3  some days i walk half of it, that should not count as running
+   4  dont show me my bad days, that only makes me give up
+   5  but i want to see honestly how often i skipped
+   6  my watch gives me km, my sister runs in miles and we want to compare
+      ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs a camera, a printer
+        or another device. No word here says so, and it can be wrong. Judge for yourself.
+   7  at the end of the year i want one nice page with everything
+   8  it should not take me more than ten seconds a day
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 6 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (4): "dont show me my bad days, that only makes me give up"
+   You wrote (5): "but i want to see honestly how often i skipped"
+
+   Should skipped days be hidden from your daily view but included in your year-end summary?
+
+     a) Hide them from the daily view
+     b) Hide them from the daily view but include them in the year-end summary
+     c) Show them in the daily view
+
+   We suggest b. This keeps your daily experience positive while fulfilling your request for
+   an honest annual summary.
+   ! With c you lose a part of what you wrote in sentence 3: "that should not count as
+     running". Skipped days are visible, so they are counted as a type of activity rather
+     than being excluded.
+   ! With c you lose a part of what you wrote in sentence 4: "dont show me my bad days".
+     Skipped days are visible in the daily view, which may discourage the user.
+   ! Promised by b, so we test it: The user's daily experience will remain positive. The
+     test: If a user interacts with the daily view, then they will report a positive
+     sentiment or provide a positive rating.
+
+2. Not said yet
+
+   Where would you like to open and use this program?
+
+     a) In a terminal window
+     b) A simple personal website accessible from your phone and computer. Example: A
+        private URL where you log data and see your stats.
+     c) As a program on your phone
+     d) In a web browser
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   skipped days be hidden from your daily view but included in your year-end summary?" A
+   simple personal website allows for easy data entry and visual summaries, making it the
+   best fit for tracking progress and viewing annual stats.
+   ! With c you lose a part of what you wrote in sentence 7: "one nice page with
+     everything". A mobile app usually focuses on individual entries rather than a
+     comprehensive annual summary page.
+   ! THE TOOL CAN'T BUILD THIS YET: b and d need a web page; c needs a phone or a tablet.
+     Today it only builds Python programs that run in the terminal of one computer, without
+     the internet.
+
+3. Not said yet
+
+   You wrote (6): "my watch gives me km, my sister runs in miles and we want to compare"
+
+   Should the program automatically convert miles to kilometers so you can compare directly?
+
+     a) No, show both units as they are.
+     b) Yes, convert everything to miles.
+     c) Show both units and a conversion to a common unit for comparison. Example: 5 km (3.1
+        mi)
+     d) Yes, convert everything to kilometers.
+
+   We suggest c. This preserves their original units while allowing for the comparison they
+   requested.
+   ! With b you lose a part of what you wrote in sentence 6: "my watch gives me km, my
+     sister runs in miles and we want to compare".
+   ! With d you lose a part of what you wrote in sentence 6: "my watch gives me km, my
+     sister runs in miles and we want to compare".
+   ! Promised by a, so we test it: The program will show both units (km and miles) in their
+     original form. The test: When I enter 5km, the screen displays '5 km' without changing
+     it to miles.
+   ! Promised by b, so we test it: The program will convert all distances to miles. The
+     test: When I enter 5km, the screen displays '3.1 mi'.
+   ! Promised by c, so we test it: The program will show both units and a conversion to a
+     common unit. The test: When I enter 5km, the screen displays '5 km (3.1 mi)'.
+   ! Promised by c, so we test it: The program will preserve original units while allowing
+     for a common comparison. The test: When I see my 5km run and her 3mi run, the program
+     shows both and a 'Total: 8km' comparison.
+   ! Promised by d, so we test it: The program will convert all distances to kilometers. The
+     test: When I enter 3.1 miles, the screen displays '5 km'.
+
+4. This can mean more than one thing
+
+   You wrote (6): "my watch gives me km, my sister runs in miles and we want to compare"
+
+   How would you like to compare your results with your sister?
+
+     a) Compare the total amount you both went for the year.
+     b) Compare the amount you both went every day. Example: A table showing your distance
+        and her distance for every date.
+
+   We suggest a. Yearly totals fit your goal for a year-end summary.
+   ! Promised by a, so we test it: The program will compare the total distance of two people
+     for the year. The test: When I view the yearly comparison, it shows 'Person A: 100
+     miles, Person B: 120 miles'.
+   ! Promised by a, so we test it: The program will provide yearly totals suitable for a
+     summary. The test: When I view the year-end summary, it displays a final total of
+     distance and time.
+   ! Promised by b, so we test it: The program will show a table of daily distances for two
+     people. The test: When I view the daily table, it shows a row for every date with two
+     columns for my distance and her distance.
+
+5. This can mean more than one thing
+
+   You wrote (3): "some days i walk half of it, that should not count as running"
+
+   If you walk half of your planned distance, how should the program handle that day?
+
+     a) Do not record that day at all.
+     b) Record the day but do not include it in your running totals.
+
+   We suggest a. Deleting the entry entirely is the only way to ensure a 'half-walk' day
+   does not appear in any running totals or counts.
+   ! With b you lose a part of what you wrote in sentence 5: "honestly how often i skipped".
+     The program won't count skipped days if they are simply omitted from the database.
+   ! Promised by a, so we test it: The program will allow a user to not record a day at all.
+     The test: When I skip a day, that date does not appear in the database or the history
+     list.
+   ! Promised by b, so we test it: The program will allow a user to record a day without
+     including it in totals. The test: When I enter a run and toggle 'exclude from totals',
+     the run appears in the list but the 'Total Distance' count remains unchanged.
+
+6. Not said yet
+
+   You wrote (7): "at the end of the year i want one nice page with everything"
+
+   What specific information should be shown on your year-end summary page?
+
+     a) Your fastest and slowest runs of the year.
+     b) A list of every run you completed.
+     c) Totals for distance, time, and average speed.
+
+   We suggest b. Listing every run allows you to manually verify that 'half-runs' are
+   excluded while still seeing your full history.
+   ! With c you lose a part of what you wrote in sentence 3: "that should not count as
+     running". The list of every run will include the half-distance walks.
+   ! Promised by a, so we test it: The program will display the fastest and slowest runs of
+     the year. The test: When I view the year summary, it explicitly labels the 'Fastest'
+     and 'Slowest' entries.
+   ! Promised by b, so we test it: The program will display a list of every completed run.
+     The test: When I open the history page, it shows every run I have ever entered.
+   ! Promised by b, so we test it: Listing every run allows the user to manually verify that
+     'half-runs' are excluded while still seeing the full history. The test: When I view the
+     full history list, I can see all runs, and I can manually check that my 'Total
+     Distance' calculation does not include the 'half-walk' entries.
+   ! Promised by c, so we test it: The program will display totals for distance, time, and
+     average speed. The test: When I view my stats, the screen shows 'Distance: X, Time: Y,
+     Avg Speed: Z'.
+
+--- 2 details ---
+
+Each changes one small part, or hardly ever comes up. You can type "use your suggestions for
+the details". They then stand in the charter as our suggestions, and you still sign them.
+
+7. This can mean more than one thing
+
+   You wrote (4): "dont show me my bad days, that only makes me give up"
+
+   What should the program consider a bad day?
+
+     a) Days where you did not go as far as usual.
+     b) Days where you were not as fast as usual.
+     c) Days where you did not run at all. Example: A day where you skipped your run
+        entirely.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "If you
+   walk half of your planned distance, how should the program handle that day?" If you
+   delete the 'half-walk' entries entirely, the program cannot identify those days as
+   'skipped' to include them in the honest annual summary.
+   ! With a you lose what you wrote in sentence 4: "dont show me my bad days". The program
+     will still show days where you were slower or shorter than usual.
+   ! With b you lose what you wrote in sentence 4: "dont show me my bad days". The program
+     will still show days where you were slower than usual.
+   ! With c you lose a part of what you wrote in sentence 4: "dont show me my bad days". You
+     will still see your 'bad days' because the definition only excludes days with zero
+     activity.
+
+8. This can mean more than one thing
+
+   You wrote (2): "it should show me if i get faster"
+
+   How would you like to see if you are getting faster?
+
+     a) Compare your current run to your usual time. Example: Today you ran 20 minutes, your
+        usual is 22 minutes.
+     b) Show a chart of your time over many days.
+
+   We suggest b. A chart shows your progress over time.
+   ! Promised by a, so we test it: The program will display a comparison between the current
+     run and a historical average. The test: When I enter a run of 20 minutes and my average
+     is 22 minutes, the screen shows 'Today: 20, Usual: 22'.
+   ! Promised by b, so we test it: The program will display a chart of run times over many
+     days. The test: When I view the history page, a visual chart appears showing time
+     values for the last 30 days.
+   ! Promised by b, so we test it: The program will show a chart of progress over time. The
+     test: When I view the progress page, a chart shows an upward or downward trend of my
+     stats over time.
+
+WHAT WE DID NOT ASK
+
+  - How should the program record the days when you do not run? It is the same decision as
+    question 1.
+  - No room for: Can you have more than one run on the same day? We would take: Only one run
+    per day. You will see it again in the charter, marked as our suggestion.
+  - No room for: Will your sister enter her own data into the program, or will you enter it
+    for her? We would take: She will enter her own data. You will see it again in the
+    charter, marked as our suggestion.

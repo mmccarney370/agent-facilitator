@@ -1,0 +1,185 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  There are 23 of us in the choir, and every Tuesday two people bring something to eat.
+   2  The program should pick them, so that everybody gets their turn.
+   3  Some can't bake and bring drinks instead.
+   4  People cancel, often on the same day.
+   5  Whoever cancels should come up again soon.
+   6  The others shouldn't notice who cancels a lot, because that would be embarrassing.
+   7  I want to know who never brings anything.
+   8  In summer we have a break of six weeks.
+   9  I read out the names at the end of each evening, so it is enough if only I have the
+      program.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 5 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (5): "Whoever cancels should come up again soon."
+   You wrote (6): "The others shouldn't notice who cancels a lot, because that would be
+                  embarrassing."
+
+   To keep cancellations private, how soon after a cancellation should a person be scheduled
+   to bring something again?
+
+     a) After a delay of at least a month.
+     b) The very next available week.
+     c) After a delay of a few weeks.
+
+   We suggest c. This balances the need for "soon" with the need for privacy.
+   ! With b you lose a part of what you wrote in sentence 5: "come up again soon". They may
+     have to wait several weeks to be scheduled again.
+
+2. Not said yet
+
+   How would you like to enter the list of names and their information into the program?
+
+     a) Type them in manually
+     b) I will provide a list of names
+     c) Upload a file
+
+   We suggest a. Manual entry allows you to easily manage the list of choir members.
+   ! The words sound as if c needs the internet while it runs. The model says that isn't so.
+     If you do want that, the tool can't build it yet.
+   ! Promised by a, so we test it: Manual entry will make it easy to manage the list of
+     choir members. The test: If a user performs a manual entry, then the time taken to
+     update the list is less than a predefined 'easy' threshold.
+
+3. Not said yet
+
+   Where would you like to use this program to see the names?
+
+     a) A mobile app
+     b) A website in a browser
+     c) A program on a computer
+     d) In the terminal of one computer, without the internet.
+
+   We suggest b. A browser-based tool is easy to access on any device.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a phone or a tablet; b needs a web page. Today
+     it only builds Python programs that run in the terminal of one computer, without the
+     internet.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that c needs a window of its own
+     on the screen. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is d.
+   ! Promised by b, so we test it: A browser-based tool is easy to access on any device. The
+     test: Given a URL, if a user on a smartphone, tablet, and laptop can all open the tool
+     and see the same interface, then it is accessible.
+
+4. This can mean more than one thing
+
+   You wrote (7): "I want to know who never brings anything."
+
+   When showing who never brings anything, should we include people who were scheduled but
+   canceled every time?
+
+     a) Yes, include people who were scheduled but canceled every single time. Example: A
+        person who was scheduled three times but canceled all three times.
+     b) No, only people who were never scheduled.
+
+   We suggest a. Including people who only cancel is more useful for identifying unreliable
+   participants.
+   ! With b you lose a part of what you wrote in sentence 7: "who never brings anything".
+     People who were scheduled but canceled every time will not be shown as
+     non-contributors.
+
+5. This can mean more than one thing
+
+   You wrote (8): "In summer we have a break of six weeks."
+
+   During the six-week summer break, should the turns pause or continue counting weeks?
+
+     a) The turns continue. Example: The six weeks of break are treated as "turns," skipping
+        six people in the turn order.
+     b) The turns pause. Example: The person who was next before the break is the first
+        person to bring something after the break.
+
+   We suggest b. Pausing the turns is the standard way to handle a break in a recurring
+   schedule.
+
+--- 3 details ---
+
+Each changes one small part, or hardly ever comes up. You can type "use your suggestions for
+the details". They then stand in the charter as our suggestions, and you still sign them.
+
+6. Not said yet
+
+   You wrote (1): "There are 23 of us in the choir, and every Tuesday two people bring
+                  something to eat."
+
+   Since there are 23 people, should one week ever have only one person to ensure everyone
+   gets a turn exactly once?
+
+     a) No, every week must have two people.
+     b) Yes, one week has one person.
+
+   We suggest a. This ensures that every week maintains the required two-person format and
+   avoids a week where someone is left out.
+   ! With b you lose a part of what you wrote in sentence 2: "everybody gets their turn".
+     One person will eventually be left over and never get a turn.
+   ! Promised by a, so we test it: Every week must have two people. The test: Check the
+     schedule for the entire year; if any week shows fewer than two people assigned, the
+     promise is broken.
+   ! Promised by a, so we test it: Every week maintains a two-person format and no one is
+     left out. The test: Check the schedule; if any week has 0, 1, or 3+ people, or if a
+     person is omitted from the rotation, the promise is broken.
+
+7. Not said yet
+
+   You wrote (2): "The program should pick them, so that everybody gets their turn."
+
+   How should the program pick the first two people when you first start it?
+
+     a) A random selection of two people from the list of those who haven't served recently.
+        Example: Picking Sarah and Tom from the pool of available members.
+     b) A random selection of two people
+     c) The first two people
+
+   We suggest a. This ensures a fair start while allowing the rotation to progress naturally
+   for everyone.
+   ! With c you lose a part of what you wrote in sentence 2: "pick them, so that everybody
+     gets their turn". The first two people will always be the same two people every time
+     the program restarts.
+   ! Promised by a, so we test it: The rotation progresses naturally for everyone. The test:
+     Compare the rotation over 20 weeks; if any member is skipped twice without a
+     cancellation or falls into a loop, the promise is broken.
+
+8. Not said yet
+
+   You wrote (1): "There are 23 of us in the choir, and every Tuesday two people bring
+                  something to eat."
+
+   Should the two people who bring something each week be a new pair, or can one person be
+   from the previous week?
+
+     a) One person from the previous week and one new person.
+     b) Two completely new people.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Since
+   there are 23 people, should one week ever have only one person to ensure everyone gets a
+   turn exactly once?" If pairs are completely new every week (Question 9), it is
+   mathematically impossible for 23 people to be divided into pairs without one person being
+   left out (Question 10).
+
+WHAT WE DID NOT ASK
+
+  - Should people who cancel their scheduled turn be included in the list of those who never
+    bring anything? It is the same decision as one that we don't ask.
+  - How should the program identify who "never brings anything"? It is the same decision as
+    question 4.
+  - No room for: If someone cancels, should they be the next person picked even if it skips
+    someone else's turn? We would take: Yes, they should be the next person picked. You will
+    see it again in the charter, marked as our suggestion.
+  - No room for: If a person joins or leaves the choir, how should the program change the
+    turns? We would take: The turns are updated to include or exclude them. You will see it
+    again in the charter, marked as our suggestion.
+  - No room for: What should the program do if you enter a name that is already in the choir
+    list? We would take: Update the existing person's information or status. Example:
+    Updating a member's status from 'bakes' to 'drinks only'. You will see it again in the
+    charter, marked as our suggestion.
+  - Still open, and we have no good question for it: Should the program know who only brings
+    drinks and ensure they are only picked for drink turns?.

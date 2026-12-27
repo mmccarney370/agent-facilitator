@@ -1,0 +1,142 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  My two children get pocket money every Sunday, and I always lose track of how much I
+      still owe them.
+   2  Both should get the same, so that nobody feels treated badly.
+   3  Mia is three years older, so she should get a bit more.
+   4  They can earn something extra if they help at home.
+   5  Sometimes I buy something for one of them, and that comes off what they have.
+   6  If they want something bigger, they can borrow from the next weeks.
+   7  Nobody should ever be in debt.
+   8  I don't want to calculate anything myself.
+   9  It should run on my laptop, and I don't want to install anything except Python.
+
+6 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Both should get the same, so that nobody feels treated badly."
+   You wrote (3): "Mia is three years older, so she should get a bit more."
+
+   Should Mia, who is three years older, get more pocket money each Sunday than your other
+   child?
+
+     a) Both get the same at the same age, so Mia gets more now. Example: 3 a week at age 7
+        and 4 a week at age 10, for either child.
+     b) Both children get exactly the same amount every Sunday, whatever their age.
+     c) Mia always gets a bit more every Sunday, because she is older.
+
+   We suggest a. Mia gets more now, and the younger one gets the same at that age.
+   ! TAKE CARE, this goes against your own words. With a you lose a part of what you wrote
+     in sentence 2: "Both should get the same". On the same Sunday the two children get
+     different amounts; they are only equal at the same age. We found no better way.
+   ! With b you lose what you wrote in sentence 3: "she should get a bit more". Mia gets no
+     more pocket money than the younger child, although she is three years older.
+   ! With c you lose what you wrote in sentence 2: "Both should get the same". The two
+     children never get the same pocket money, because the younger one always gets less.
+
+2. You wrote two things that can't both hold
+
+   You wrote (6): "If they want something bigger, they can borrow from the next weeks."
+   You wrote (7): "Nobody should ever be in debt."
+
+   What should happen when a child wants something that costs more than they have?
+
+     a) They borrow the missing money and owe it to you.
+     b) They get the next Sundays' money early, and those Sundays then pay nothing.
+     c) They wait until they have saved enough.
+
+   We suggest b. They can have bigger things sooner, and nobody drops below zero.
+   ! TAKE CARE, this goes against your own words. With b you lose a part of what you wrote
+     in sentence 1: "get pocket money every Sunday". A child who got money early gets
+     nothing on the Sundays that were already paid out. We found no better way.
+   ! With a you lose what you wrote in sentence 7: "Nobody should ever be in debt". A child
+     who borrows owes you money until later Sundays have covered it.
+   ! With c you lose what you wrote in sentence 6: "they can borrow from the next weeks".
+     The children can't have something bigger early; they have to save for it first.
+   ! Promised by b, so we test it: A child can have something that costs more than they
+     have, and their money never drops below zero. The test: Given Mia has 5 left and gets 4
+     a week, when a toy for 12 is entered, then the program shows 1 left, the next two
+     Sundays add nothing, and no amount is ever below zero.
+
+3. Not said yet
+
+   You wrote (1): "My two children get pocket money every Sunday, and I always lose track of
+                  how much I still owe them."
+
+   What should the program show about each child's money when it is opened?
+
+     a) How much you still owe each child, and what each gets next Sunday. Example: Mia
+        12.50, next Sunday 4 more.
+     b) Only how much you still owe each child now. Example: Mia 12.50.
+
+   We suggest a. You see what you owe now and what comes on top on Sunday.
+
+4. Not said yet
+
+   You wrote (4): "They can earn something extra if they help at home."
+   You wrote (5): "Sometimes I buy something for one of them, and that comes off what they
+                  have."
+
+   What should be typed in when a child has helped or something was bought?
+
+     a) The child and the amount. Example: Mia, 2.50.
+     b) The child, the amount and a few words on what it was for. Example: Mia, 2.50, mowed
+        the lawn.
+     c) Child and job, as every job has a fixed amount; for purchases, the price. Example:
+        Mia, mowed the lawn, and the program adds 2.50.
+
+   We suggest c. Both children earn the same for the same job, without you working it out.
+
+5. Not said yet
+
+   You wrote (9): "It should run on my laptop, and I don't want to install anything except
+                  Python."
+
+   Who will use the program on your laptop?
+
+     a) You and the children, who enter their help at home themselves.
+     b) You, and the children may look at what they have.
+     c) Only you.
+     d) You and a second adult, who both enter things.
+
+   We suggest c. Everything is entered by you, so you know what every amount stands for.
+   ! Promised by c, but NOT CHECKED, as we have no test for it: Nobody except you enters
+     anything in the program.
+
+6. Not said yet
+
+   You wrote (1): "My two children get pocket money every Sunday, and I always lose track of
+                  how much I still owe them."
+
+   What should the program still know about earlier weeks when it is opened again?
+
+     a) Every amount added or taken off, with its date, for good.
+     b) Nothing except how much each child has now.
+     c) The amounts added or taken off in the last three months, with their dates.
+
+   We suggest a. You can look up how an amount came about, even after many months.
+   ! With b you lose a part of what you wrote in sentence 6: "borrow from the next weeks".
+     The program forgets which coming Sundays were already paid out early, and pays them
+     again.
+   ! With b you lose a part of what you wrote in sentence 8: "I don't want to calculate
+     anything myself". You have to work out yourself which Sundays have already been added.
+   ! Promised by a, so we test it: No amount that was entered ever gets lost, and each one
+     keeps its date. The test: Given 2.50 for Mia and a purchase of 6 for the other child
+     were entered today, when the program is closed, the laptop restarted and the program
+     opened again, then both amounts are still there with today's date.
+   ! Promised by a, so we test it: Even after many months, you can look up which entries led
+     to the amount a child has. The test: Given 2.50 for Mia for mowing the lawn was entered
+     on 1 March, when you look up her entries in September, then the 2.50 is there with 1
+     March and the job, and all her entries add up to what she has.
+
+WHAT WE DID NOT ASK
+
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

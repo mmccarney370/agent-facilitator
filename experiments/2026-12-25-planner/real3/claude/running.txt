@@ -1,0 +1,126 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  i started running in the evening and want to write down how far and how long
+   2  it should show me if i get faster
+   3  some days i walk half of it, that should not count as running
+   4  dont show me my bad days, that only makes me give up
+   5  but i want to see honestly how often i skipped
+   6  my watch gives me km, my sister runs in miles and we want to compare
+   7  at the end of the year i want one nice page with everything
+   8  it should not take me more than ten seconds a day
+
+4 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+Your idea still leaves the most basic things open, so we only ask about those now. Once you
+have answered, we ask about the details in a second batch.
+
+1. You wrote two things that can't both hold
+
+   You wrote (4): "dont show me my bad days, that only makes me give up"
+   You wrote (7): "at the end of the year i want one nice page with everything"
+
+   Should the page at the end of the year also show your bad days?
+
+     a) Every run is on it, the bad ones too.
+     b) Bad days are left out completely and don't count in the totals either.
+     c) Bad days count in the totals, but are not shown one by one. Example: 80 runs and 412
+        km in all, and below them only your best runs.
+
+   We suggest c. Everything you ran is counted, and no single bad day is held up to you.
+   ! TAKE CARE, this goes against your own words. With c you lose a part of what you wrote
+     in sentence 7: "with everything". The page does not show each bad run by itself; you
+     find it only in the totals. We found no better way.
+   ! With a you lose a part of what you wrote in sentence 4: "dont show me my bad days". On
+     the page at the end of the year, you see all your bad days after all.
+   ! With b you lose a part of what you wrote in sentence 7: "with everything". The page
+     leaves out some of your runs, so its totals are lower than what you really ran.
+   ! Promised by c, so we test it: The page at the end of the year counts every run in its
+     totals, and shows no bad day by itself. The test: Given three runs of 5 km each, in 30,
+     31 and 45 minutes, when the page for the year is made, then it says 3 runs and 15 km,
+     and the run of 45 minutes is not listed on it.
+
+2. Not said yet
+
+   You wrote (1): "i started running in the evening and want to write down how far and how
+                  long"
+   You wrote (8): "it should not take me more than ten seconds a day"
+
+   Where do you want to type in your run in the evening?
+
+     a) On your computer, in a window with fields to fill in and buttons.
+     b) On your computer, by typing one short line. Example: 5.2 km 31 min.
+     c) On your phone.
+
+   We suggest c. Your phone is close at hand after a run, so you can enter it right away.
+   This is much more work to build. The simpler way is a.
+   ! With a you lose a part of what you wrote in sentence 8: "it should not take me more
+     than ten seconds a day". On evenings when your computer is off, switching it on alone
+     takes longer than ten seconds.
+   ! With b you lose a part of what you wrote in sentence 8: "it should not take me more
+     than ten seconds a day". On evenings when your computer is off, switching it on alone
+     takes longer than ten seconds.
+   ! THE TOOL CAN'T BUILD THIS YET: a needs a window of its own on the screen; c needs a
+     phone or a tablet. Today it only builds Python programs that run in the terminal of one
+     computer, without the internet.
+     What it can build now is b.
+   ! Promised by c, so we test it: You can enter a run on your phone right after running.
+     The test: Given you have just come back from a run with your phone at hand, when you
+     type in 5.2 km and 31 minutes, then the run is saved and shown before ten seconds are
+     over.
+
+3. Not said yet
+
+   You wrote (6): "my watch gives me km, my sister runs in miles and we want to compare"
+
+   Who will use the program?
+
+     a) You and your sister, each typing in only your own runs.
+     b) Only you, and you also type in your sister's runs.
+
+   We suggest a. You don't spend your ten seconds on typing in your sister's runs. This is
+   much more work to build. The simpler way is b.
+   ! With b you lose a part of what you wrote in sentence 8: "it should not take me more
+     than ten seconds a day". On days when your sister ran too, typing in both runs can take
+     longer than ten seconds.
+   ! Promised by a, so we test it: Your sister's runs reach your program without you typing
+     them in. The test: Given your sister types in 3 miles in 30 minutes on her side, when
+     you open the program on yours, then her run is there with about 4.83 km and 30 minutes,
+     and you have typed nothing.
+
+4. Not said yet
+
+   You wrote (2): "it should show me if i get faster"
+   You wrote (7): "at the end of the year i want one nice page with everything"
+
+   What should the program still know about your runs when a new year begins?
+
+     a) Only the finished page of each past year.
+     b) Every run so far, with its date, how far and how long.
+     c) Nothing, so that each year starts fresh.
+
+   We suggest b. You can also see whether you get faster from one year to the next.
+   ! With a you lose a part of what you wrote in sentence 2: "it should show me if i get
+     faster". In January your new runs can't be compared with the single runs of the year
+     before.
+   ! With c you lose a part of what you wrote in sentence 2: "it should show me if i get
+     faster". Every January the program has no earlier runs, so it can't show whether you
+     got faster.
+   ! With c you lose a part of what you wrote in sentence 7: "at the end of the year i want
+     one nice page with everything". If you first look in January, the page of the past year
+     can no longer be made.
+   ! Promised by b, so we test it: No run that was typed in gets lost, not even when a new
+     year begins. The test: Given 5.2 km in 31 minutes was typed in on 30 December, when you
+     open the program on 2 January, then the run is still there with 30 December, 5.2 km and
+     31 minutes.
+   ! Promised by b, so we test it: The program can show whether you got faster compared with
+     the year before. The test: Given 5 km in 35 minutes last November and 5 km in 30
+     minutes this January, when you look in January, then it shows 7 minutes per km for
+     then, 6 for now, and that you got faster.
+
+WHAT WE DID NOT ASK
+
+  - For the second batch, once we know your answers: words that can mean two things, cases
+    that nobody mentioned, places where the usual way may not be yours.

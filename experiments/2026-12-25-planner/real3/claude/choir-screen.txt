@@ -1,0 +1,49 @@
+4 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+Your idea is still very open. So these are only the basics, and more follow.
+
+   You wrote two things that can't both hold:
+   You wrote (5): "Whoever cancels should come up again soon."
+   You wrote (6): "The others shouldn't notice who cancels a lot, because that would be
+   embarrassing."
+
+1. When should the name of somebody who cancelled be read out again?
+
+     a) After two to four weeks, changing each time, so it looks like chance. ...
+     b) Only in the next round, when everybody else has had their turn. [gives up "Whoever
+        cancels should come up again soon."]
+     c) On the very next Tuesday. ... [gives up "The others shouldn't notice who cancels a
+        lot"]
+
+   We suggest a. They come up again soon, and it stands out less that they cancelled.
+   Take care: a gives up a part of what you wrote: "The others shouldn't notice who cancels
+   a lot".
+
+2. What do you want to enter about who brought something on a Tuesday?
+
+     a) Who brought something, who cancelled, and who stepped in for them. ...
+     b) For each of the two, whether they brought something or not. [gives up a part of "I
+        want to know who never brings anything."]
+     c) Only who cancelled. Example: Anna cancelled, so Ben counts as having brought
+        something. [gives up a part of "I want to know who never brings anything."]
+
+   We suggest a. You see who really never brings anything, and stepping in counts as a turn.
+
+3. How far back should the program remember who brought something and who cancelled?
+
+     a) The last twelve months. [gives up a part of "who never brings anything"]
+     b) Everything since the first evening you entered.
+     c) Only until everybody has had their turn, and then it starts again. [gives up "I want
+        to know who never brings anything."]
+
+   We suggest b. You can tell who has never brought anything, and not only who didn't
+   lately.
+
+4. Where do you want to look up the two names before you read them out?
+
+     a) On your phone, at the choir evening. [can't be built yet, as it needs a phone]
+     b) On your computer at home, and you write the names down beforehand.
+     c) On a laptop that you take along to the choir.
+
+   We suggest a. You have the names with you, and can enter a cancellation on the same day.

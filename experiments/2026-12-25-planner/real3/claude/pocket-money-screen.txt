@@ -1,0 +1,68 @@
+6 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+Your idea is still very open. So these are only the basics, and more follow.
+
+   You wrote two things that can't both hold:
+   You wrote (2): "Both should get the same, so that nobody feels treated badly."
+   You wrote (3): "Mia is three years older, so she should get a bit more."
+
+1. Should Mia, who is three years older, get more pocket money each Sunday than your other
+   child?
+
+     a) Both get the same at the same age, so Mia gets more now. ...
+     b) Both children get exactly the same amount every Sunday, whatever their age. [gives
+        up "she should get a bit more"]
+     c) Mia always gets a bit more every Sunday, because she is older. [gives up "Both
+        should get the same"]
+
+   We suggest a. Mia gets more now, and the younger one gets the same at that age.
+   Take care: a gives up a part of what you wrote: "Both should get the same".
+
+   You wrote two things that can't both hold:
+   You wrote (6): "If they want something bigger, they can borrow from the next weeks."
+   You wrote (7): "Nobody should ever be in debt."
+
+2. What should happen when a child wants something that costs more than they have?
+
+     a) They borrow the missing money and owe it to you. [gives up "Nobody should ever be in
+        debt"]
+     b) They get the next Sundays' money early, and those Sundays then pay nothing.
+     c) They wait until they have saved enough. [gives up "they can borrow from the next
+        weeks"]
+
+   We suggest b. They can have bigger things sooner, and nobody drops below zero.
+   Take care: b gives up a part of what you wrote: "get pocket money every Sunday".
+
+3. What should the program show about each child's money when it is opened?
+
+     a) How much you still owe each child, and what each gets next Sunday. ...
+     b) Only how much you still owe each child now. Example: Mia 12.50.
+
+   We suggest a. You see what you owe now and what comes on top on Sunday.
+
+4. What should be typed in when a child has helped or something was bought?
+
+     a) The child and the amount. Example: Mia, 2.50.
+     b) The child, the amount and a few words on what it was for. ...
+     c) Child and job, as every job has a fixed amount; for purchases, the price. ...
+
+   We suggest c. Both children earn the same for the same job, without you working it out.
+
+5. Who will use the program on your laptop?
+
+     a) You and the children, who enter their help at home themselves.
+     b) You, and the children may look at what they have.
+     c) Only you.
+     d) You and a second adult, who both enter things.
+
+   We suggest c. Everything is entered by you, so you know what every amount stands for.
+
+6. What should the program still know about earlier weeks when it is opened again?
+
+     a) Every amount added or taken off, with its date, for good.
+     b) Nothing except how much each child has now. [gives up a part of "borrow from the
+        next weeks"] [gives up a part of "I don't want to calculate anything myself"]
+     c) The amounts added or taken off in the last three months, with their dates.
+
+   We suggest a. You can look up how an amount came about, even after many months.

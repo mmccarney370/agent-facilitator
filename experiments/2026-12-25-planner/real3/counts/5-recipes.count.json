@@ -1,0 +1,108 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "What should happen to your grandmother's recipe when you find something that tastes"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "How should the program show an amount that your grandmother wrote in cups?"
+  },
+  {
+   "point": 3,
+   "noticed": "yes",
+   "words": "How should the program know how many grams one cup of flour or sugar weighs?"
+  },
+  {
+   "point": 4,
+   "noticed": "yes",
+   "words": "What should the program do when the right amount for your number of people is half an"
+  },
+  {
+   "point": 5,
+   "noticed": "yes",
+   "words": "What should happen to amounts without a number, such as a pinch of salt, when you cook"
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "Where should your brother be able to use the recipes?"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "Everything the recipes need, added up."
+  },
+  {
+   "point": 8,
+   "noticed": "yes",
+   "words": "What should the program say about the baking time when you cook for another"
+  },
+  {
+   "point": 9,
+   "noticed": "yes",
+   "words": "How do you want to get the sixty recipes from the notebook into the computer?"
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

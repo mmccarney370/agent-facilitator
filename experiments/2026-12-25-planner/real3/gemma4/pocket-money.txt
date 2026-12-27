@@ -1,0 +1,164 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  My two children get pocket money every Sunday, and I always lose track of how much I
+      still owe them.
+   2  Both should get the same, so that nobody feels treated badly.
+   3  Mia is three years older, so she should get a bit more.
+   4  They can earn something extra if they help at home.
+   5  Sometimes I buy something for one of them, and that comes off what they have.
+   6  If they want something bigger, they can borrow from the next weeks.
+   7  Nobody should ever be in debt.
+   8  I don't want to calculate anything myself.
+   9  It should run on my laptop, and I don't want to install anything except Python.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 5 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (2): "Both should get the same, so that nobody feels treated badly."
+   You wrote (3): "Mia is three years older, so she should get a bit more."
+
+   Should both children receive the same amount, or should Mia receive more because she is
+   older?
+
+     a) They should both receive the exact same amount.
+     b) Mia should receive a bit more because she is older.
+
+   We suggest b. Mia's age is a specific reason to provide her with a larger amount of
+   money.
+   ! With a you lose what you wrote in sentence 3: "Mia is three years older, so she should
+     get a bit more". Mia will not receive a higher amount than her sibling.
+
+2. You wrote two things that can't both hold
+
+   You wrote (6): "If they want something bigger, they can borrow from the next weeks."
+   You wrote (7): "Nobody should ever be in debt."
+
+   Should a child be allowed to borrow from future weeks if they spend more than they have?
+
+     a) They can borrow from future weeks.
+     b) They should never have a negative balance.
+
+   We suggest b. This ensures that children never owe more than they have, directly
+   following your requirement that nobody should ever be in debt.
+   ! With a you lose what you wrote in sentence 7: "Nobody should ever be in debt". They can
+     go into debt as long as it is repaid in future weeks.
+   ! Promised by b, so we test it: The account balance will never drop below zero. The test:
+     Given the current balance and a pending transaction, if the result is less than zero,
+     then the transaction is blocked or adjusted.
+   ! Promised by b, so we test it: The program prevents children from ever having a negative
+     balance. The test: Given a child's balance of 10, if they attempt to spend 15, then the
+     system prevents the action.
+
+3. Not said yet
+
+   Who will be entering the information into the program?
+
+     a) I will enter some, and my children will enter some.
+     b) My children will enter all their own information.
+     c) Only I will enter the information.
+
+   We suggest c. It ensures you maintain control over the calculations and balances.
+
+4. Not said yet
+
+   How would you like to see the final balance and status for each child?
+
+     a) A simple list of current balances and totals.
+     b) A full history of all past transactions and changes.
+     c) A summary showing what they owe and what they have earned.
+
+   We suggest a. It provides a clear summary of what is currently owed to each child.
+
+5. Not said yet
+
+   You wrote (1): "My two children get pocket money every Sunday, and I always lose track of
+                  how much I still owe them."
+   You wrote (9): "It should run on my laptop, and I don't want to install anything except
+                  Python."
+
+   Should the program save your information so it is still there when you open it again?
+
+     a) Yes, save everything automatically.
+     b) No, start with a blank screen every time.
+
+   We suggest a. This ensures your data isn't lost when you close the program.
+   ! With b you lose a part of what you wrote in sentence 1: "I always lose track of how
+     much I still owe them". The program cannot track history because it starts with a blank
+     screen every time.
+   ! With b you lose what you wrote in sentence 6: "they can borrow from the next weeks".
+     Borrowing is impossible because the program forgets all previous balances upon
+     restarting.
+   ! Promised by a, so we test it: All data entered is saved to permanent storage
+     automatically. The test: When I close the program and reopen it, the data I entered
+     previously is still there.
+   ! Promised by a, so we test it: Data is never lost when the program is closed. The test:
+     When I close the program and reopen it, the data I entered previously is still there.
+
+--- 3 details ---
+
+Each changes one small part, or hardly ever comes up. You can type "use your suggestions for
+the details". They then stand in the charter as our suggestions, and you still sign them.
+
+6. This can mean more than one thing
+
+   You wrote (1): "My two children get pocket money every Sunday, and I always lose track of
+                  how much I still owe them."
+
+   Does "how much I still owe them" mean their total current balance or the specific amount
+   of the next payment?
+
+     a) The next payment. Example: The amount for the upcoming Sunday's allowance.
+     b) Their total current balance. Example: Total earned minus what they have spent.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   a child be allowed to borrow from future weeks if they spend more than they have?"
+   Allowing borrowing from future weeks makes it impossible to ensure a child never has a
+   negative balance or enters debt.
+   ! With a you lose a part of what you wrote in sentence 6: "they can borrow from the next
+     weeks". The program only calculates the next payment and cannot track borrowing from
+     future weeks.
+
+7. This can mean more than one thing
+
+   You wrote (4): "They can earn something extra if they help at home."
+
+   When children earn extra money for helping, should the amount be a fixed value for each
+   task or a variable amount?
+
+     a) A fixed value. Example: Every chore is worth 1 pound.
+     b) A variable amount. Example: You enter the amount for each chore.
+
+   We suggest a. A fixed value helps the parent avoid manual calculations for every task.
+
+8. Not said yet
+
+   You wrote (1): "My two children get pocket money every Sunday, and I always lose track of
+                  how much I still owe them."
+
+   Should the program allow you to add more children in the future?
+
+     a) Yes, it should handle any number of children.
+     b) No, it should only ever handle two children.
+
+   We suggest a. This allows the program to stay useful if your family grows.
+   ! With b you lose a part of what you wrote in sentence 2: "Both should get the same". The
+     program is restricted to only two children regardless of future family changes.
+
+WHAT WE DID NOT ASK
+
+  - When borrowing money, should the program block the request if future allowances are not
+    enough to cover the cost? It is the same decision as question 2.
+  - When you buy something for a child, should it come off their current balance or their
+    upcoming allowance? It is the same decision as question 6.
+  - No room for: What should the program do if you enter a letter instead of a number? We
+    would take: Show an error message and ask you to try again. You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: When you buy something for a child, should the program keep a list of the
+    items they have bought? We would take: Yes, keep a list of the items. Example: Toy, Book
+    You will see it again in the charter, marked as our suggestion.

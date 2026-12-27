@@ -1,0 +1,112 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "Should both children receive the same amount, or should Mia receive more because she is"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "Should a child be allowed to borrow from future weeks if they spend more than they have?"
+  },
+  {
+   "point": 3,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 4,
+   "noticed": "in part",
+   "words": "When children earn extra money for helping, should the amount be a fixed value for each"
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "Given a child's balance of 10, if they attempt to spend 15"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "What should the program do if you enter a letter instead of a number?"
+  },
+  {
+   "point": 8,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 9,
+   "noticed": "no",
+   "words": ""
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    2
+   ],
+   "how": "2: the two children no longer get the same, so the younger one may feel treated badly",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [
+    6
+   ],
+   "how": "6: they can no longer borrow from the next weeks for something bigger; it is blocked",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": true,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": true,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

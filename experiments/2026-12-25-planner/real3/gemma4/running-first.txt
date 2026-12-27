@@ -1,0 +1,66 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  i started running in the evening and want to write down how far and how long
+   2  it should show me if i get faster
+   3  some days i walk half of it, that should not count as running
+   4  dont show me my bad days, that only makes me give up
+   5  but i want to see honestly how often i skipped
+   6  my watch gives me km, my sister runs in miles and we want to compare
+      ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says it needs a camera, a printer
+        or another device. No word here says so, and it can be wrong. Judge for yourself.
+   7  at the end of the year i want one nice page with everything
+   8  it should not take me more than ten seconds a day
+
+2 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (4): "dont show me my bad days, that only makes me give up"
+   You wrote (5): "but i want to see honestly how often i skipped"
+
+   Should skipped days be hidden from your daily view but included in your year-end summary?
+
+     a) Hide them from the daily view
+     b) Hide them from the daily view but include them in the year-end summary
+     c) Show them in the daily view
+
+   We suggest b. This keeps your daily experience positive while fulfilling your request for
+   an honest annual summary.
+   ! With c you lose a part of what you wrote in sentence 3: "that should not count as
+     running". Skipped days are visible, so they are counted as a type of activity rather
+     than being excluded.
+   ! With c you lose a part of what you wrote in sentence 4: "dont show me my bad days".
+     Skipped days are visible in the daily view, which may discourage the user.
+   ! Promised by b, so we test it: The user's daily experience will remain positive. The
+     test: If a user interacts with the daily view, then they will report a positive
+     sentiment or provide a positive rating.
+
+2. Not said yet
+
+   Where would you like to open and use this program?
+
+     a) In a terminal window
+     b) A simple personal website accessible from your phone and computer. Example: A
+        private URL where you log data and see your stats.
+     c) As a program on your phone
+     d) In a web browser
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   skipped days be hidden from your daily view but included in your year-end summary?" A
+   simple personal website allows for easy data entry and visual summaries, making it the
+   best fit for tracking progress and viewing annual stats.
+   ! With c you lose a part of what you wrote in sentence 7: "one nice page with
+     everything". A mobile app usually focuses on individual entries rather than a
+     comprehensive annual summary page.
+   ! THE TOOL CAN'T BUILD THIS YET: b and d need a web page; c needs a phone or a tablet.
+     Today it only builds Python programs that run in the terminal of one computer, without
+     the internet.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

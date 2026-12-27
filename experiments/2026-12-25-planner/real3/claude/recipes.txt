@@ -1,0 +1,230 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  My grandmother left me a notebook with about sixty recipes, and I want to keep them on
+      the computer.
+   2  Every recipe is written for a certain number of people, and I want to cook it for any
+      other number.
+   3  The amounts should then be right.
+   4  Half an egg makes no sense.
+   5  She wrote some amounts in cups and some in grams, and I only want grams.
+   6  Her recipes must stay exactly as she wrote them.
+   7  If I find something that tastes better, I want to change the recipe.
+   8  My brother should be able to use them too.
+   9  Tell me what I have to buy if I cook two or three of them on the same weekend.
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 6 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (5): "She wrote some amounts in cups and some in grams, and I only want grams."
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+
+   How should the program show an amount that your grandmother wrote in cups?
+
+     a) Only in grams, and her cups are no longer kept.
+     b) In grams for cooking, with her own words kept and shown when you ask. Example: 240 g
+        flour, and in her recipe 2 cups flour.
+     c) In cups, just as she wrote it.
+
+   We suggest b. You cook in grams only, and her recipe stays exactly as she wrote it.
+   ! With a you lose a part of what you wrote in sentence 6: "Her recipes must stay exactly
+     as she wrote them.". Where she wrote cups, you can no longer see in the program what
+     she really wrote.
+   ! With c you lose what you wrote in sentence 5: "I only want grams". Amounts that she
+     wrote in cups are not given in grams, so you have to convert them yourself.
+   ! Promised by b, so we test it: For cooking there are only grams, and the recipe your
+     grandmother wrote is kept word for word. The test: Given her recipe says 2 cups flour,
+     when you open it for cooking, then it shows 240 g flour and no cups, and when you ask
+     for her recipe, then it says 2 cups flour.
+
+2. You wrote two things that can't both hold
+
+   You wrote (3): "The amounts should then be right."
+   You wrote (4): "Half an egg makes no sense."
+
+   What should the program do when the right amount for your number of people is half an
+   egg?
+
+     a) Say half an egg, so that every amount is right.
+     b) Round to whole eggs and leave all other amounts as they are.
+     c) Whole eggs, with the right amount in grams next to it. Example: 3 eggs for 4 people
+        become 2 eggs for 2 people, of which you use 75 g.
+
+   We suggest c. You count whole eggs, and the amount is still right for your number of
+   people. One egg is taken as about 50 g.
+   ! With a you lose what you wrote in sentence 4: "Half an egg makes no sense.". The
+     program does tell you to use half an egg, and you have to see how.
+   ! With b you lose a part of what you wrote in sentence 3: "The amounts should then be
+     right.". The eggs no longer fit the other amounts, for example 1 egg where half of it
+     is right.
+   ! Promised by c, so we test it: The program names only whole eggs, and the amount of egg
+     is still right for the number of people. The test: Given a recipe for 4 people with 3
+     eggs and 300 g flour, when you cook it for 2, then it shows 2 eggs, of which you use 75
+     g, and 150 g flour.
+   ! Promised by c, so we test it: One egg without its shell weighs about 50 g. The test:
+     Given a kitchen scale with an empty bowl set to 0, when you crack one egg into the
+     bowl, then the scale shows about 50 g.
+
+3. You wrote two things that can't both hold
+
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+   You wrote (7): "If I find something that tastes better, I want to change the recipe."
+
+   What should happen to your grandmother's recipe when you find something that tastes
+   better?
+
+     a) Her recipe stays as it is, and nothing can be changed.
+     b) The change goes straight into her recipe, and her old wording is gone.
+     c) Her recipe stays, and your change is kept as your own version next to it. Example:
+        her apple cake with 200 g sugar, and yours with 150 g.
+
+   We suggest c. You can cook the better one, and hers stays exactly as she wrote it.
+   ! With a you lose what you wrote in sentence 7: "I want to change the recipe". If
+     something tastes better, you can't put it into the program and have to remember it
+     yourself.
+   ! With b you lose what you wrote in sentence 6: "Her recipes must stay exactly as she
+     wrote them.". After a change, the program no longer has what your grandmother wrote in
+     that recipe.
+   ! Promised by c, so we test it: A change of yours never alters the recipe your
+     grandmother wrote. The test: Given her apple cake has 200 g sugar, when you save your
+     own version with 150 g, then yours shows 150 g and hers still shows 200 g.
+
+4. Not said yet
+
+   You wrote (1): "My grandmother left me a notebook with about sixty recipes, and I want to
+                  keep them on the computer."
+
+   How do you want to get the sixty recipes from the notebook into the computer?
+
+     a) You type in each recipe line by line. Example: 2 cups flour.
+     b) You take photos of the pages, and the program reads her handwriting.
+     c) You type in each recipe and add a photo of her page.
+
+   We suggest c. The amounts can be worked out, and you still see the page in her own
+   handwriting.
+   ! With b you lose a part of what you wrote in sentence 3: "The amounts should then be
+     right.". If a number in her handwriting is misread, the amount is wrong and nobody
+     tells you.
+   ! With b you lose a part of what you wrote in sentence 6: "Her recipes must stay exactly
+     as she wrote them.". Words that are misread stand in the recipe differently from what
+     your grandmother wrote.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs another company's program or account; c needs a
+     camera, a printer or another device. Today it only builds Python programs that run in
+     the terminal of one computer, without the internet.
+     What it can build now is a.
+   ! Promised by b, so we test it: The program can read your grandmother's handwriting from
+     a photo without mistakes. The test: Given a photo of a page on which she wrote 2 cups
+     flour and 3 eggs, when the program has read it, then it shows exactly 2 cups flour and
+     3 eggs.
+   ! Promised by c, so we test it: The program works out the amounts of a recipe and also
+     shows the photo of your grandmother's page. The test: Given a recipe for 4 people with
+     300 g flour and a photo of its page, when you open it for 2 people, then it shows 150 g
+     flour, and you can see the photo.
+
+5. This can mean more than one thing
+
+   You wrote (8): "My brother should be able to use them too."
+
+   Where should your brother be able to use the recipes?
+
+     a) On his own computer, with a copy that you give him. Example: you change a cake in
+        May, and he sees the change with the next copy.
+     b) At your computer, when he is with you.
+     c) On his own computer, always with the same recipes as yours. Example: you change a
+        cake, and he sees the change the same day.
+
+   We suggest a. He can cook from them at home, and your own recipes stay as you keep them.
+   ! With b you lose a part of what you wrote in sentence 8: "My brother should be able to
+     use them too.". Your brother can't use the recipes in his own kitchen, only when he is
+     at your computer.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that c needs the internet while
+     it runs. No word here says so, and it can be wrong. Judge for yourself.
+   ! Promised by a, so we test it: The recipes work on your brother's own computer, and
+     nothing he does there changes yours. The test: Given you gave him a copy with the apple
+     cake at 200 g sugar, when he saves a version with 100 g on his computer, then he sees
+     100 g in his version, and yours still shows 200 g.
+   ! Promised by c, so we test it: Your brother always has the same recipes on his own
+     computer as you have on yours. The test: Given both of you have the apple cake with 200
+     g sugar, when you save a version with 150 g on your computer, then your brother sees
+     the 150 g on his computer the same day.
+
+6. This can mean more than one thing
+
+   You wrote (9): "Tell me what I have to buy if I cook two or three of them on the same
+                  weekend."
+
+   What should be on the list of things to buy for a weekend?
+
+     a) Only what is missing, because the program knows what you have at home. Example: 500
+        g flour needed, 200 g at home, so 300 g to buy.
+     b) Everything the recipes need, added up. Example: 300 g and 200 g flour give 500 g
+        flour.
+     c) Everything added up, and you tick off what you have at home. Example: 500 g flour is
+        on the list, and you tick it off.
+
+   We suggest c. You buy only what you lack, without keeping track of your kitchen in the
+   program.
+
+--- 2 details ---
+
+Each changes one small part, or hardly ever comes up. You can type "use your suggestions for
+the details". They then stand in the charter as our suggestions, and you still sign them.
+
+7. Not said yet
+
+   You wrote (5): "She wrote some amounts in cups and some in grams, and I only want grams."
+
+   (Only if you answer a or b to question 1.)
+   How should the program know how many grams one cup of flour or sugar weighs?
+
+     a) You weigh one cup of each thing once, and the program remembers it. Example: you
+        fill her cup with flour, weigh it and type in 130 g.
+     b) The program has usual weights, asks for missing ones, and you can correct them.
+        Example: one cup flour 120 g, one cup sugar 200 g.
+
+   We suggest b. You get grams right away, and can correct them if her cup was bigger.
+
+8. Not said yet
+
+   You wrote (2): "Every recipe is written for a certain number of people, and I want to
+                  cook it for any other number."
+   You wrote (3): "The amounts should then be right."
+
+   What should happen to amounts without a number, such as a pinch of salt, when you cook
+   for more people?
+
+     a) They stay, with a note that they were not worked out. Example: a pinch of salt,
+        meant for 4 people, and you cook for 8.
+     b) You give the grams once, and then they are worked out too. Example: a pinch typed in
+        as 0.5 g becomes 1 g for twice as many people.
+     c) They stay exactly as she wrote them. Example: a pinch of salt for 4 people and for
+        8.
+     d) The program says how many times as much you take. Example: a pinch of salt for 4
+        people becomes 2 pinches for 8, and some butter becomes twice as much butter.
+
+   We suggest d. The amount fits your number of people, and you don't have to weigh a pinch.
+   ! With a you lose a part of what you wrote in sentence 3: "The amounts should then be
+     right.". Amounts like a pinch are not worked out; you have to decide yourself how much
+     more you take.
+   ! With c you lose a part of what you wrote in sentence 3: "The amounts should then be
+     right.". Amounts like a pinch stay too small for more people, and the program does not
+     tell you.
+
+WHAT WE DID NOT ASK
+
+  - No room for: What should happen to your brother's own changes when you give him a new
+    copy of the recipes? We would take: They stay as his own versions next to yours. You
+    will see it again in the charter, marked as our suggestion.
+  - No room for: What should the program say about the baking time when you cook for another
+    number of people? We would take: Her time, with a note that it was meant for her number
+    of people. Example: 40 minutes for 4 people; for 8, look whether it needs longer. You
+    will see it again in the charter, marked as our suggestion.
+  - No room for: What should happen to the typed-in recipes in case your computer breaks one
+    day? We would take: The program puts a copy in a second place after every change.
+    Example: a USB stick that stays plugged in. You will see it again in the charter, marked
+    as our suggestion.

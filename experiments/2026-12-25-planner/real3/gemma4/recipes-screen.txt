@@ -1,0 +1,94 @@
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+   You wrote two things that can't both hold:
+   You wrote (5): "She wrote some amounts in cups and some in grams, and I only want grams."
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+
+1. Should the program show the original recipe text or convert all amounts to grams?
+
+     a) Show original text, but calculate shopping list in grams.
+     b) Convert all amounts to grams. [gives up a part of "I only want grams"] [gives up
+        "Her recipes must stay exactly as she wrote them"]
+
+   We suggest a. This preserves the original writing while providing the gram measurements
+   you want.
+
+   You wrote two things that can't both hold:
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+   You wrote (7): "If I find something that tastes better, I want to change the recipe."
+
+2. When you modify a recipe for taste, should the program keep the original version?
+
+     a) Keep both the original and modified versions.
+     b) Replace the original version with the modified version. [gives up a part of "Her
+        recipes must stay exactly as she wrote them"]
+
+   We suggest a. Keeping both preserves the original history while allowing for your
+   personal improvements.
+
+   You wrote two things that can't both hold:
+   You wrote (2): "Every recipe is written for a certain number of people, and I want to
+   cook it for any other number."
+   You wrote (4): "Half an egg makes no sense."
+
+3. When a scaled recipe requires a fraction of an egg, how should the amount be shown?
+
+     a) Round up to the nearest whole egg. [gives up a part of "Half an egg makes no
+        sense."]
+     b) Show the exact fraction (Example: 1.5 eggs). [gives up a part of "Half an egg makes
+        no sense."]
+     c) Round to the nearest whole egg and display a note if rounding occurs. ... [gives up
+        a part of "Half an egg makes no sense."]
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   the program show the original recipe text or convert all amounts to grams?"
+
+4. Where would you like to use this program?
+
+     a) As a program on my computer
+     b) As an app on my phone [perhaps can't be built yet, as it needs a phone]
+     c) On a website [perhaps can't be built yet, as it needs a web page]
+
+   We suggest a. It allows you to keep the recipes on your computer as requested.
+
+5. How should the program know the amount in grams for a 'cup' of different ingredients?
+
+     a) Use a standard conversion table for common ingredients.
+     b) Ask you to provide the amount in grams for each ingredient.
+
+   We suggest a. The program needs a conversion factor for different ingredients to convert
+   cups to grams.
+
+6. When you choose multiple recipes to cook, how should the shopping list be organized?
+
+     a) A separate list for each recipe you chose.
+     b) Example: Cake and Cookies. / Cake: Flour, Sugar; Cookies: Flour, Sugar.
+     c) A single list of all ingredients for all recipes combined.
+
+   We suggest c. A combined list is more practical for a single shopping trip.
+
+7. How should the program store the recipes on your computer?
+
+     a) As a single database of all recipes.
+     b) As individual files for each recipe. [gives up a part of "Tell me what I have to buy
+        if I cook two or three of them on the same weekend"]
+
+   We suggest a. A database makes it easier to manage and search through many recipes.
+
+The last one is a detail. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+8. What should happen if a recipe has no number of people?
+
+     a) Default to 4 people.
+     b) Do not allow saving the recipe.
+
+   We suggest b. The program needs a base number of people to calculate scaled amounts.
+
+What we did not ask:
+
+  - Still open, without a good question: How should your brother be able to access the
+    recipes?.
+  - Also in the details: 1 that we would decide, and that you see again in the charter, 3
+    that you have answered already.

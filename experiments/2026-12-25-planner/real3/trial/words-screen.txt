@@ -1,0 +1,93 @@
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+   You wrote two things that can't both hold:
+   You wrote (6): "she should be able to do it alone"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+1. Should the program save the words you type in so she can do it alone?
+
+     a) Yes, save the words.
+     b) No, do not save the words. [gives up "every evening it asks her ten of them"] [gives
+        up "words she got wrong should come more often"] [gives up "she should be able to do
+        it alone"] [gives up "at the end of the month i want to see if she got better"]
+
+   We suggest a. Saving the words allows her to do the quiz alone without you typing them
+   every time.
+
+   You wrote two things that can't both hold:
+   You wrote (4): "words she got wrong should come more often"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+2. Should the program remember which words she got wrong to repeat them more often?
+
+     a) Yes, remember mistakes.
+     b) No, do not remember anything. [gives up "words she got wrong should come more
+        often"] [gives up "at the end of the month i want to see if she got better"]
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   the program save her results over the month to see if she got better?"
+
+   You wrote two things that can't both hold:
+   You wrote (7): "please dont keep anything about her on the computer"
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+3. Should the program save her results over the month to see if she got better?
+
+     a) Yes, save results.
+     b) No, do not save results. [gives up "i want to see if she got better"]
+
+   We suggest a. Saving results is necessary to see if she got better at the end of the
+   month.
+
+4. Where would you like to use this program?
+
+     a) As a window on the computer [perhaps can't be built yet, as it needs a window of its
+        own]
+     b) In a web browser [can't be built yet, as it needs a web page]
+     c) In a text terminal
+
+   We suggest b. A browser is a standard way to access an interactive quiz easily.
+
+5. How should the program show her progress at the end of the month?
+
+     a) Show a chart of her progress
+     b) Show a summary of her scores [gives up a part of "i want to see if she got better"]
+
+   We suggest a. A chart makes it easier to see if she is improving over time.
+
+6. How should the program start every evening?
+
+     a) She opens the program whenever she is ready.
+     b) It opens by itself at a specific time. [perhaps can't be built yet, as it needs a
+        window of its own] [gives up a part of "every evening it asks her ten of them"]
+        [gives up a part of "she should be able to do it alone"]
+
+   We suggest a. This allows the child to start the quiz whenever she is ready, ensuring she
+   can actually complete the task alone.
+
+The last 2 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+7. If she forgets an accent, should the program count the word as correct?
+
+     a) Yes, count it as correct.
+     b) No, it should be marked as wrong. [gives up a part of "she often forgets the
+        accents, thats fine with me"]
+
+   We suggest a. This makes the quiz more lenient for her.
+
+8. How would you like to enter the French and English words into the program?
+
+     a) Provide a text file
+     b) Type them into a box
+
+   We suggest b. This allows you to easily add words directly through the program.
+
+What we did not ask:
+
+  - Should the ten words for the evening be different every day? Without asking, we would
+    take: Yes, a different set every day It gives up a part of "every evening it asks her
+    ten of them".
+  - Also in the details: 5 that we would decide, and that you see again in the charter, 6
+    that you have answered already.

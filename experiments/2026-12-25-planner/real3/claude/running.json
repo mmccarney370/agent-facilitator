@@ -1,0 +1,351 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "i started running in the evening and want to write down how far and how long",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "it should show me if i get faster",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "some days i walk half of it, that should not count as running",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "dont show me my bad days, that only makes me give up",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "but i want to see honestly how often i skipped",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "my watch gives me km, my sister runs in miles and we want to compare",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "at the end of the year i want one nice page with everything",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "it should not take me more than ten seconds a day",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "Should the page at the end of the year also show your bad days?",
+   "options": [
+    "Every run is on it, the bad ones too.",
+    "Bad days are left out completely and don't count in the totals either.",
+    "Bad days count in the totals, but are not shown one by one. Example: 80 runs and 412 km in all, and below them only your best runs."
+   ],
+   "suggested": 3,
+   "reason": "Everything you ran is counted, and no single bad day is held up to you.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "dont show me my bad days, that only makes me give up",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "at the end of the year i want one nice page with everything",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Everything you ran is counted, and no single bad day is held up to you.",
+     "line": "The page at the end of the year counts every run in its totals, and shows no bad day by itself.",
+     "test": "Given three runs of 5 km each, in 30, 31 and 45 minutes, when the page for the year is made, then it says 3 runs and 15 km, and the run of 45 minutes is not listed on it."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "4",
+      "words": "dont show me my bad days",
+      "without": ""
+     },
+     "what": "On the page at the end of the year, you see all your bad days after all.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "7",
+      "words": "with everything",
+      "without": ""
+     },
+     "what": "The page leaves out some of your runs, so its totals are lower than what you really ran.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "7",
+      "words": "with everything",
+      "without": ""
+     },
+     "what": "The page does not show each bad run by itself; you find it only in the totals.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "Where do you want to type in your run in the evening?",
+   "options": [
+    "On your computer, in a window with fields to fill in and buttons.",
+    "On your computer, by typing one short line. Example: 5.2 km 31 min.",
+    "On your phone."
+   ],
+   "suggested": 3,
+   "reason": "Your phone is close at hand after a run, so you can enter it right away.",
+   "simpler": 1,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "i started running in the evening and want to write down how far and how long",
+     "without": ""
+    },
+    {
+     "source": "8",
+     "words": "it should not take me more than ten seconds a day",
+     "without": ""
+    }
+   ],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Your phone is close at hand after a run, so you can enter it right away.",
+     "line": "You can enter a run on your phone right after running.",
+     "test": "Given you have just come back from a run with your phone at hand, when you type in 5.2 km and 31 minutes, then the run is saved and shown before ten seconds are over."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "window"
+    },
+    {
+     "what": "3",
+     "needs": "phone"
+    }
+   ],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "8",
+      "words": "it should not take me more than ten seconds a day",
+      "without": ""
+     },
+     "what": "On evenings when your computer is off, switching it on alone takes longer than ten seconds.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "it should not take me more than ten seconds a day",
+      "without": ""
+     },
+     "what": "On evenings when your computer is off, switching it on alone takes longer than ten seconds.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Who will use the program?",
+   "options": [
+    "You and your sister, each typing in only your own runs.",
+    "Only you, and you also type in your sister's runs."
+   ],
+   "suggested": 1,
+   "reason": "You don't spend your ten seconds on typing in your sister's runs.",
+   "simpler": 2,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "my sister runs in miles and we want to compare",
+     "without": ""
+    }
+   ],
+   "basic": "people",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "You don't spend your ten seconds on typing in your sister's runs.",
+     "line": "Your sister's runs reach your program without you typing them in.",
+     "test": "Given your sister types in 3 miles in 30 minutes on her side, when you open the program on yours, then her run is there with about 4.83 km and 30 minutes, and you have typed nothing."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "it should not take me more than ten seconds a day",
+      "without": ""
+     },
+     "what": "On days when your sister ran too, typing in both runs can take longer than ten seconds.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "What should the program still know about your runs when a new year begins?",
+   "options": [
+    "Only the finished page of each past year.",
+    "Every run so far, with its date, how far and how long.",
+    "Nothing, so that each year starts fresh."
+   ],
+   "suggested": 2,
+   "reason": "You can also see whether you get faster from one year to the next.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "it should show me if i get faster",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "at the end of the year i want one nice page with everything",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Every run so far, with its date, how far and how long.",
+     "line": "No run that was typed in gets lost, not even when a new year begins.",
+     "test": "Given 5.2 km in 31 minutes was typed in on 30 December, when you open the program on 2 January, then the run is still there with 30 December, 5.2 km and 31 minutes."
+    },
+    {
+     "option": 2,
+     "words": "You can also see whether you get faster from one year to the next.",
+     "line": "The program can show whether you got faster compared with the year before.",
+     "test": "Given 5 km in 35 minutes last November and 5 km in 30 minutes this January, when you look in January, then it shows 7 minutes per km for then, 6 for now, and that you got faster."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "2",
+      "words": "it should show me if i get faster",
+      "without": ""
+     },
+     "what": "In January your new runs can't be compared with the single runs of the year before.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "2",
+      "words": "it should show me if i get faster",
+      "without": ""
+     },
+     "what": "Every January the program has no earlier runs, so it can't show whether you got faster.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "7",
+      "words": "at the end of the year i want one nice page with everything",
+      "without": ""
+     },
+     "what": "If you first look in January, the page of the past year can no longer be made.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "later": [],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [
+  "words that can mean two things",
+  "cases that nobody mentioned",
+  "places where the usual way may not be yours"
+ ],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

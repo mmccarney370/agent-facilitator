@@ -1,0 +1,392 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "My two children get pocket money every Sunday, and I always lose track of how much I still owe them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "Both should get the same, so that nobody feels treated badly.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Mia is three years older, so she should get a bit more.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "They can earn something extra if they help at home.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "Sometimes I buy something for one of them, and that comes off what they have.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "If they want something bigger, they can borrow from the next weeks.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "Nobody should ever be in debt.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "I don't want to calculate anything myself.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "9",
+   "words": "It should run on my laptop, and I don't want to install anything except Python.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "Should Mia, who is three years older, get more pocket money each Sunday than your other child?",
+   "options": [
+    "Both get the same at the same age, so Mia gets more now. Example: 3 a week at age 7 and 4 a week at age 10, for either child.",
+    "Both children get exactly the same amount every Sunday, whatever their age.",
+    "Mia always gets a bit more every Sunday, because she is older."
+   ],
+   "suggested": 1,
+   "reason": "Mia gets more now, and the younger one gets the same at that age.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "Both should get the same",
+     "without": ""
+    },
+    {
+     "source": "3",
+     "words": "Mia is three years older, so she should get a bit more",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "2",
+      "words": "Both should get the same",
+      "without": ""
+     },
+     "what": "On the same Sunday the two children get different amounts; they are only equal at the same age.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "3",
+      "words": "she should get a bit more",
+      "without": ""
+     },
+     "what": "Mia gets no more pocket money than the younger child, although she is three years older.",
+     "part": false
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "2",
+      "words": "Both should get the same",
+      "without": ""
+     },
+     "what": "The two children never get the same pocket money, because the younger one always gets less.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "What should happen when a child wants something that costs more than they have?",
+   "options": [
+    "They borrow the missing money and owe it to you.",
+    "They get the next Sundays' money early, and those Sundays then pay nothing.",
+    "They wait until they have saved enough."
+   ],
+   "suggested": 2,
+   "reason": "They can have bigger things sooner, and nobody drops below zero.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "they can borrow from the next weeks",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "Nobody should ever be in debt",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "They can have bigger things sooner, and nobody drops below zero.",
+     "line": "A child can have something that costs more than they have, and their money never drops below zero.",
+     "test": "Given Mia has 5 left and gets 4 a week, when a toy for 12 is entered, then the program shows 1 left, the next two Sundays add nothing, and no amount is ever below zero."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "7",
+      "words": "Nobody should ever be in debt",
+      "without": ""
+     },
+     "what": "A child who borrows owes you money until later Sundays have covered it.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "1",
+      "words": "get pocket money every Sunday",
+      "without": ""
+     },
+     "what": "A child who got money early gets nothing on the Sundays that were already paid out.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "6",
+      "words": "they can borrow from the next weeks",
+      "without": ""
+     },
+     "what": "The children can't have something bigger early; they have to save for it first.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "What should the program show about each child's money when it is opened?",
+   "options": [
+    "How much you still owe each child, and what each gets next Sunday. Example: Mia 12.50, next Sunday 4 more.",
+    "Only how much you still owe each child now. Example: Mia 12.50."
+   ],
+   "suggested": 1,
+   "reason": "You see what you owe now and what comes on top on Sunday.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I always lose track of how much I still owe them",
+     "without": ""
+    }
+   ],
+   "basic": "output",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "What should be typed in when a child has helped or something was bought?",
+   "options": [
+    "The child and the amount. Example: Mia, 2.50.",
+    "The child, the amount and a few words on what it was for. Example: Mia, 2.50, mowed the lawn.",
+    "Child and job, as every job has a fixed amount; for purchases, the price. Example: Mia, mowed the lawn, and the program adds 2.50."
+   ],
+   "suggested": 3,
+   "reason": "Both children earn the same for the same job, without you working it out.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "They can earn something extra if they help at home",
+     "without": ""
+    },
+    {
+     "source": "5",
+     "words": "Sometimes I buy something for one of them, and that comes off what they have",
+     "without": ""
+    }
+   ],
+   "basic": "input",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "Who will use the program on your laptop?",
+   "options": [
+    "You and the children, who enter their help at home themselves.",
+    "You, and the children may look at what they have.",
+    "Only you.",
+    "You and a second adult, who both enter things."
+   ],
+   "suggested": 3,
+   "reason": "Everything is entered by you, so you know what every amount stands for.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "9",
+     "words": "It should run on my laptop",
+     "without": ""
+    }
+   ],
+   "basic": "people",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "Everything is entered by you, so you know what every amount stands for.",
+     "line": "Nobody except you enters anything in the program.",
+     "test": ""
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "What should the program still know about earlier weeks when it is opened again?",
+   "options": [
+    "Every amount added or taken off, with its date, for good.",
+    "Nothing except how much each child has now.",
+    "The amounts added or taken off in the last three months, with their dates."
+   ],
+   "suggested": 1,
+   "reason": "You can look up how an amount came about, even after many months.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I always lose track of how much I still owe them",
+     "without": ""
+    }
+   ],
+   "basic": "memory",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Every amount added or taken off, with its date, for good.",
+     "line": "No amount that was entered ever gets lost, and each one keeps its date.",
+     "test": "Given 2.50 for Mia and a purchase of 6 for the other child were entered today, when the program is closed, the laptop restarted and the program opened again, then both amounts are still there with today's date."
+    },
+    {
+     "option": 1,
+     "words": "You can look up how an amount came about, even after many months.",
+     "line": "Even after many months, you can look up which entries led to the amount a child has.",
+     "test": "Given 2.50 for Mia for mowing the lawn was entered on 1 March, when you look up her entries in September, then the 2.50 is there with 1 March and the job, and all her entries add up to what she has."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "borrow from the next weeks",
+      "without": ""
+     },
+     "what": "The program forgets which coming Sundays were already paid out early, and pays them again.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "I don't want to calculate anything myself",
+      "without": ""
+     },
+     "what": "You have to work out yourself which Sundays have already been added.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "later": [],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [
+  "words that can mean two things",
+  "cases that nobody mentioned",
+  "places where the usual way may not be yours"
+ ],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

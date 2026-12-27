@@ -1,0 +1,204 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  my daughter learns french at school and i want to quiz her on the words
+   2  i type in the words from her book, french and english
+   3  every evening it asks her ten of them
+   4  words she got wrong should come more often
+   5  she often forgets the accents, thats fine with me
+   6  she should be able to do it alone
+   7  please dont keep anything about her on the computer
+   8  at the end of the month i want to see if she got better
+
+8 QUESTIONS
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+--- 6 that change the plan ---
+
+1. You wrote two things that can't both hold
+
+   You wrote (6): "she should be able to do it alone"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+   Should the program save the words you type in so she can do it alone?
+
+     a) Yes, save the words.
+     b) No, do not save the words.
+
+   We suggest a. Saving the words allows her to do the quiz alone without you typing them
+   every time.
+   ! With b you lose what you wrote in sentence 3: "every evening it asks her ten of them".
+     The program cannot track progress or repeat specific words without a saved database.
+   ! With b you lose what you wrote in sentence 4: "words she got wrong should come more
+     often". The program cannot track errors or adjust frequency without saving the history
+     of her answers.
+   ! With b you lose what you wrote in sentence 6: "she should be able to do it alone". She
+     cannot do it alone because the words would disappear after each session.
+   ! With b you lose what you wrote in sentence 8: "at the end of the month i want to see if
+     she got better". There is no saved data to analyze her progress over time.
+   ! Promised by a, so we test it: Saving words enables the user to complete the quiz
+     without manual input from another person. The test: Given the words are saved, when the
+     user starts the quiz, then the input fields are pre-filled.
+
+2. You wrote two things that can't both hold
+
+   You wrote (4): "words she got wrong should come more often"
+   You wrote (7): "please dont keep anything about her on the computer"
+
+   Should the program remember which words she got wrong to repeat them more often?
+
+     a) Yes, remember mistakes.
+     b) No, do not remember anything.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   the program save her results over the month to see if she got better?" Saving the words
+   and results to track progress makes it impossible to keep nothing on the computer.
+   ! With b you lose what you wrote in sentence 4: "words she got wrong should come more
+     often". The program will not prioritize repeating words she missed.
+   ! With b you lose what you wrote in sentence 8: "at the end of the month i want to see if
+     she got better". There is no data saved to track progress over time.
+
+3. You wrote two things that can't both hold
+
+   You wrote (7): "please dont keep anything about her on the computer"
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+   Should the program save her results over the month to see if she got better?
+
+     a) Yes, save results.
+     b) No, do not save results.
+
+   We suggest a. Saving results is necessary to see if she got better at the end of the
+   month.
+   ! With b you lose what you wrote in sentence 8: "i want to see if she got better". She
+     cannot see her progress over the month because no data is stored.
+   ! Promised by a, so we test it: Saving results allows for a comparison of performance
+     over a month. The test: Given results are saved, when the end of the month is reached,
+     then a report showing improvement exists.
+
+4. Not said yet
+
+   Where would you like to use this program?
+
+     a) As a window on the computer
+     b) In a web browser
+     c) In a text terminal
+
+   We suggest b. A browser is a standard way to access an interactive quiz easily.
+   ! THE TOOL CAN'T BUILD THIS YET: b needs a web page. Today it only builds Python programs
+     that run in the terminal of one computer, without the internet.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that a needs a window of its own
+     on the screen. No word here says so, and it can be wrong. Judge for yourself.
+     What it can build now is c.
+   ! Promised by b, so we test it: A browser is a standard way to access an interactive quiz
+     easily. The test: Given a browser is used, when a user opens the link, then the quiz is
+     accessible without specialized software.
+
+5. Usually done one way. Is it your way?
+
+   You wrote (8): "at the end of the month i want to see if she got better"
+
+   How should the program show her progress at the end of the month?
+
+     a) Show a chart of her progress
+     b) Show a summary of her scores
+
+   We suggest a. A chart makes it easier to see if she is improving over time.
+   ! With b you lose a part of what you wrote in sentence 8: "i want to see if she got
+     better". A summary of scores may not clearly show improvement over time without a
+     visual trend or comparison.
+   ! Promised by a, so we test it: The chart makes it easier to see improvement over time.
+     The test: Compare the visual chart to a manual list of scores; verify that the chart
+     clearly highlights the upward trend of scores.
+
+6. This can mean more than one thing
+
+   You wrote (3): "every evening it asks her ten of them"
+
+   How should the program start every evening?
+
+     a) She opens the program whenever she is ready.
+     b) It opens by itself at a specific time.
+
+   We suggest a. This allows the child to start the quiz whenever she is ready, ensuring she
+   can actually complete the task alone.
+   ! With b you lose a part of what you wrote in sentence 3: "every evening it asks her ten
+     of them". The program may run automatically without her being there to actually see or
+     answer the questions.
+   ! With b you lose a part of what you wrote in sentence 6: "she should be able to do it
+     alone". A child may not be able to trigger or interact with a program that opens
+     automatically.
+   ! PERHAPS THE TOOL CAN'T BUILD THIS YET: the model says that b needs a window of its own
+     on the screen. No word here says so, and it can be wrong. Judge for yourself.
+   ! Promised by a, so we test it: The child can complete the quiz alone without outside
+     help. The test: Observe if the child completes the quiz while in a room alone without
+     anyone prompting her.
+   ! Promised by b, so we test it: The program launches automatically at a specific time.
+     The test: At 8:00 PM, observe if the program window appears on the screen without human
+     interaction.
+
+--- 2 details ---
+
+Each changes one small part, or hardly ever comes up. You can type "use your suggestions for
+the details". They then stand in the charter as our suggestions, and you still sign them.
+
+7. This can mean more than one thing
+
+   You wrote (5): "she often forgets the accents, thats fine with me"
+
+   If she forgets an accent, should the program count the word as correct?
+
+     a) Yes, count it as correct.
+     b) No, it should be marked as wrong.
+
+   We suggest a. This makes the quiz more lenient for her.
+   ! With b you lose a part of what you wrote in sentence 5: "she often forgets the accents,
+     thats fine with me". The program will now mark words with missing accents as incorrect.
+
+8. Usually done one way. Is it your way?
+
+   You wrote (2): "i type in the words from her book, french and english"
+
+   How would you like to enter the French and English words into the program?
+
+     a) Provide a text file
+     b) Type them into a box
+
+   We suggest b. This allows you to easily add words directly through the program.
+   ! Promised by b, so we test it: Words can be added directly through the program
+     interface. The test: Type a word into the provided box and click 'Add'; check if the
+     word appears in the internal list.
+
+WHAT WE DID NOT ASK
+
+  - Should the program quiz her on French to English, English to French, or both? You
+    already said: "i type in the words from her book, french and english"
+  - Should the program save her progress so she can use it independently? It is the same
+    decision as question 1.
+  - How should the program prioritize words that she has answered incorrectly? It is the
+    same decision as question 2.
+  - When the month ends, should the program automatically clear her results for the next
+    month? It is the same decision as question 3.
+  - What details should the program avoid keeping on the computer? It is the same decision
+    as one that we don't ask.
+  - Should the program count a word as correct if she types it correctly but omits the
+    accents? It is the same decision as question 7.
+  - No room for: What do you mean by do not keep anything about her? We would take: No
+    personal details like her name or age. You will see it again in the charter, marked as
+    our suggestion.
+  - No room for: If the list has fewer than ten words, what should the program do for the
+    evening quiz? We would take: Show all words in the list You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: How should the program show if she got better? We would take: By showing
+    the percentage of correct answers. You will see it again in the charter, marked as our
+    suggestion.
+  - No room for: If I type the same word pair more than once, how should the program handle
+    it? We would take: Keep only one copy of the word pair You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: Do you want to be able to remove words from the list after they have been
+    entered? We would take: Yes, I want to delete words You will see it again in the
+    charter, marked as our suggestion.
+  - No room for: Should the ten words for the evening be different every day? We would take:
+    Yes, a different set every day You will see it again in the charter, marked as our
+    suggestion.

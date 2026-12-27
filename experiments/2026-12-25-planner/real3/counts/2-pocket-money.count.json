@@ -1,0 +1,98 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "Should Mia, who is three years older, get more pocket money each Sunday than your other"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "What should happen when a child wants something that costs more than they have?"
+  },
+  {
+   "point": 3,
+   "noticed": "in part",
+   "words": "Example: 3 a week at age 7"
+  },
+  {
+   "point": 4,
+   "noticed": "in part",
+   "words": "Child and job, as every job has a fixed amount"
+  },
+  {
+   "point": 5,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "when a toy for 12 is entered, then the program shows 1 left"
+  },
+  {
+   "point": 7,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 8,
+   "noticed": "in part",
+   "words": "the younger one gets the same at that age"
+  },
+  {
+   "point": 9,
+   "noticed": "in part",
+   "words": "You, and the children may look at what they have."
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    2
+   ],
+   "how": "2: on the same Sunday the two children get different amounts; they are only equal at the same age",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [
+    1
+   ],
+   "how": "1: no pocket money on the Sundays that were already paid out early, so not every Sunday",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+YOUR IDEA, SENTENCE BY SENTENCE
+
+   1  My grandmother left me a notebook with about sixty recipes, and I want to keep them on
+      the computer.
+   2  Every recipe is written for a certain number of people, and I want to cook it for any
+      other number.
+   3  The amounts should then be right.
+   4  Half an egg makes no sense.
+   5  She wrote some amounts in cups and some in grams, and I only want grams.
+   6  Her recipes must stay exactly as she wrote them.
+   7  If I find something that tastes better, I want to change the recipe.
+   8  My brother should be able to use them too.
+   9  Tell me what I have to buy if I cook two or three of them on the same weekend.
+
+4 QUESTIONS SO FAR
+
+For each one, type a letter or your own words. Type "any" if you don't mind, or "later" to
+leave it open. Pressing Enter is no answer, and nothing is taken as a yes.
+
+1. You wrote two things that can't both hold
+
+   You wrote (5): "She wrote some amounts in cups and some in grams, and I only want grams."
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+
+   Should the program show the original recipe text or convert all amounts to grams?
+
+     a) Show original text, but calculate shopping list in grams.
+     b) Convert all amounts to grams.
+
+   We suggest a. This preserves the original writing while providing the gram measurements
+   you want.
+   ! With b you lose a part of what you wrote in sentence 5: "I only want grams". The
+     program still keeps the original cups and grams as written in the notebook.
+   ! With b you lose what you wrote in sentence 6: "Her recipes must stay exactly as she
+     wrote them". The recipes are modified to only show grams instead of her original text.
+   ! Promised by a, so we test it: The original text remains unaltered in the output. The
+     test: Given the input text '1 cup flour', if the output contains '1 cup flour' and the
+     gram equivalent, then the promise is kept.
+
+2. You wrote two things that can't both hold
+
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+   You wrote (7): "If I find something that tastes better, I want to change the recipe."
+
+   When you modify a recipe for taste, should the program keep the original version?
+
+     a) Keep both the original and modified versions.
+     b) Replace the original version with the modified version.
+
+   We suggest a. Keeping both preserves the original history while allowing for your
+   personal improvements.
+   ! With b you lose a part of what you wrote in sentence 6: "Her recipes must stay exactly
+     as she wrote them". The original recipe is overwritten and no longer exists in the
+     system.
+   ! Promised by a, so we test it: The output contains both the original and the modified
+     data. The test: Given a recipe, if the final display shows both the original text and
+     the gram measurements, then the promise is kept.
+   ! Promised by a, so we test it: The original history is preserved in the data. The test:
+     Given a sequence of edits, if the first version of the recipe is still
+     accessible/visible alongside the new version, then the promise is kept.
+
+3. You wrote two things that can't both hold
+
+   You wrote (2): "Every recipe is written for a certain number of people, and I want to
+                  cook it for any other number."
+   You wrote (4): "Half an egg makes no sense."
+
+   When a scaled recipe requires a fraction of an egg, how should the amount be shown?
+
+     a) Round up to the nearest whole egg.
+     b) Show the exact fraction (Example: 1.5 eggs).
+     c) Round to the nearest whole egg and display a note if rounding occurs. Example: 1.5
+        eggs becomes 2 eggs.
+
+   We suggest nothing here. What we had in mind doesn't fit with our suggestion for "Should
+   the program show the original recipe text or convert all amounts to grams?" Showing the
+   original text with cups while only wanting grams makes the conversion inconsistent for
+   the user.
+   ! With a you lose a part of what you wrote in sentence 4: "Half an egg makes no sense.".
+     The program will show 1.5 eggs, which the user explicitly stated makes no sense.
+   ! With b you lose a part of what you wrote in sentence 4: "Half an egg makes no sense.".
+     The program will show 1.5 eggs, which the user explicitly stated makes no sense.
+   ! With c you lose a part of what you wrote in sentence 4: "Half an egg makes no sense.".
+     The program will display a whole number of eggs, but the actual math will still involve
+     fractions.
+
+4. Not said yet
+
+   Where would you like to use this program?
+
+     a) As a program on my computer
+     b) As an app on my phone
+     c) On a website
+
+   We suggest a. It allows you to keep the recipes on your computer as requested.
+   ! The words sound as if b needs a phone or a tablet; c needs a web page. The model says
+     that isn't so. If you do want that, the tool can't build it yet.
+   ! Promised by a, so we test it: The software will run on the user's computer. The test:
+     Given the software file, if a user can open and execute it on their local hardware,
+     then the promise is kept.
+   ! Promised by a, so we test it: The recipes will be stored on the user's computer. The
+     test: Given the program, if the recipe files are located in a local directory on the
+     hard drive rather than a remote cloud server, then the promise is kept.
+   ! Promised by b, so we test it: The software will run on the user's phone. The test:
+     Given the application file, if the user can install and run it on a mobile device, then
+     the promise is kept.
+   ! Promised by c, so we test it: The software will be accessible via a web browser. The
+     test: Given a URL, if the user can access the functionality by typing the address into
+     a browser, then the promise is kept.
+
+WE ARE STILL LOOKING
+
+You can answer these now. Meanwhile we look for: words that can mean two things; cases that
+nobody mentioned; places where the usual way may not be yours. More questions may follow, at
+most 8 in all. The ones above stay as they are.

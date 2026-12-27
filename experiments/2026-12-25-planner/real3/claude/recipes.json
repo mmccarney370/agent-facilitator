@@ -1,0 +1,686 @@
+{
+ "model": "",
+ "said": [
+  {
+   "source": "1",
+   "words": "My grandmother left me a notebook with about sixty recipes, and I want to keep them on the computer.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "Every recipe is written for a certain number of people, and I want to cook it for any other number.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "The amounts should then be right.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Half an egg makes no sense.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "She wrote some amounts in cups and some in grams, and I only want grams.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "Her recipes must stay exactly as she wrote them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "If I find something that tastes better, I want to change the recipe.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "My brother should be able to use them too.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "9",
+   "words": "Tell me what I have to buy if I cook two or three of them on the same weekend.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "How should the program show an amount that your grandmother wrote in cups?",
+   "options": [
+    "Only in grams, and her cups are no longer kept.",
+    "In grams for cooking, with her own words kept and shown when you ask. Example: 240 g flour, and in her recipe 2 cups flour.",
+    "In cups, just as she wrote it."
+   ],
+   "suggested": 2,
+   "reason": "You cook in grams only, and her recipe stays exactly as she wrote it.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "She wrote some amounts in cups and some in grams, and I only want grams.",
+     "without": ""
+    },
+    {
+     "source": "6",
+     "words": "Her recipes must stay exactly as she wrote them.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You cook in grams only, and her recipe stays exactly as she wrote it.",
+     "line": "For cooking there are only grams, and the recipe your grandmother wrote is kept word for word.",
+     "test": "Given her recipe says 2 cups flour, when you open it for cooking, then it shows 240 g flour and no cups, and when you ask for her recipe, then it says 2 cups flour."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "6",
+      "words": "Her recipes must stay exactly as she wrote them.",
+      "without": ""
+     },
+     "what": "Where she wrote cups, you can no longer see in the program what she really wrote.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "5",
+      "words": "I only want grams",
+      "without": ""
+     },
+     "what": "Amounts that she wrote in cups are not given in grams, so you have to convert them yourself.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "What should the program do when the right amount for your number of people is half an egg?",
+   "options": [
+    "Say half an egg, so that every amount is right.",
+    "Round to whole eggs and leave all other amounts as they are.",
+    "Whole eggs, with the right amount in grams next to it. Example: 3 eggs for 4 people become 2 eggs for 2 people, of which you use 75 g."
+   ],
+   "suggested": 3,
+   "reason": "You count whole eggs, and the amount is still right for your number of people. One egg is taken as about 50 g.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "The amounts should then be right.",
+     "without": ""
+    },
+    {
+     "source": "4",
+     "words": "Half an egg makes no sense.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "You count whole eggs, and the amount is still right for your number of people.",
+     "line": "The program names only whole eggs, and the amount of egg is still right for the number of people.",
+     "test": "Given a recipe for 4 people with 3 eggs and 300 g flour, when you cook it for 2, then it shows 2 eggs, of which you use 75 g, and 150 g flour."
+    },
+    {
+     "option": 3,
+     "words": "One egg is taken as about 50 g.",
+     "line": "One egg without its shell weighs about 50 g.",
+     "test": "Given a kitchen scale with an empty bowl set to 0, when you crack one egg into the bowl, then the scale shows about 50 g."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "4",
+      "words": "Half an egg makes no sense.",
+      "without": ""
+     },
+     "what": "The program does tell you to use half an egg, and you have to see how.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "3",
+      "words": "The amounts should then be right.",
+      "without": ""
+     },
+     "what": "The eggs no longer fit the other amounts, for example 1 egg where half of it is right.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "contradiction",
+   "text": "What should happen to your grandmother's recipe when you find something that tastes better?",
+   "options": [
+    "Her recipe stays as it is, and nothing can be changed.",
+    "The change goes straight into her recipe, and her old wording is gone.",
+    "Her recipe stays, and your change is kept as your own version next to it. Example: her apple cake with 200 g sugar, and yours with 150 g."
+   ],
+   "suggested": 3,
+   "reason": "You can cook the better one, and hers stays exactly as she wrote it.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "Her recipes must stay exactly as she wrote them.",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "If I find something that tastes better, I want to change the recipe.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "You can cook the better one, and hers stays exactly as she wrote it.",
+     "line": "A change of yours never alters the recipe your grandmother wrote.",
+     "test": "Given her apple cake has 200 g sugar, when you save your own version with 150 g, then yours shows 150 g and hers still shows 200 g."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "7",
+      "words": "I want to change the recipe",
+      "without": ""
+     },
+     "what": "If something tastes better, you can't put it into the program and have to remember it yourself.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "Her recipes must stay exactly as she wrote them.",
+      "without": ""
+     },
+     "what": "After a change, the program no longer has what your grandmother wrote in that recipe.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "How do you want to get the sixty recipes from the notebook into the computer?",
+   "options": [
+    "You type in each recipe line by line. Example: 2 cups flour.",
+    "You take photos of the pages, and the program reads her handwriting.",
+    "You type in each recipe and add a photo of her page."
+   ],
+   "suggested": 3,
+   "reason": "The amounts can be worked out, and you still see the page in her own handwriting.",
+   "simpler": null,
+   "matters": "useless",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "a notebook with about sixty recipes, and I want to keep them on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "input",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "You take photos of the pages, and the program reads her handwriting.",
+     "line": "The program can read your grandmother's handwriting from a photo without mistakes.",
+     "test": "Given a photo of a page on which she wrote 2 cups flour and 3 eggs, when the program has read it, then it shows exactly 2 cups flour and 3 eggs."
+    },
+    {
+     "option": 3,
+     "words": "The amounts can be worked out, and you still see the page in her own handwriting.",
+     "line": "The program works out the amounts of a recipe and also shows the photo of your grandmother's page.",
+     "test": "Given a recipe for 4 people with 300 g flour and a photo of its page, when you open it for 2 people, then it shows 150 g flour, and you can see the photo."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "account"
+    },
+    {
+     "what": "3",
+     "needs": "device"
+    }
+   ],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "3",
+      "words": "The amounts should then be right.",
+      "without": ""
+     },
+     "what": "If a number in her handwriting is misread, the amount is wrong and nobody tells you.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "Her recipes must stay exactly as she wrote them.",
+      "without": ""
+     },
+     "what": "Words that are misread stand in the recipe differently from what your grandmother wrote.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "vague",
+   "text": "Where should your brother be able to use the recipes?",
+   "options": [
+    "On his own computer, with a copy that you give him. Example: you change a cake in May, and he sees the change with the next copy.",
+    "At your computer, when he is with you.",
+    "On his own computer, always with the same recipes as yours. Example: you change a cake, and he sees the change the same day."
+   ],
+   "suggested": 1,
+   "reason": "He can cook from them at home, and your own recipes stay as you keep them.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "My brother should be able to use them too.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 3,
+     "words": "On his own computer, always with the same recipes as yours. Example: you change a cake, and he sees the change the same day.",
+     "line": "Your brother always has the same recipes on his own computer as you have on yours.",
+     "test": "Given both of you have the apple cake with 200 g sugar, when you save a version with 150 g on your computer, then your brother sees the 150 g on his computer the same day."
+    },
+    {
+     "option": 1,
+     "words": "He can cook from them at home, and your own recipes stay as you keep them.",
+     "line": "The recipes work on your brother's own computer, and nothing he does there changes yours.",
+     "test": "Given you gave him a copy with the apple cake at 200 g sugar, when he saves a version with 100 g on his computer, then he sees 100 g in his version, and yours still shows 200 g."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "3",
+     "needs": "internet"
+    }
+   ],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "My brother should be able to use them too.",
+      "without": ""
+     },
+     "what": "Your brother can't use the recipes in his own kitchen, only when he is at your computer.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "vague",
+   "text": "What should be on the list of things to buy for a weekend?",
+   "options": [
+    "Only what is missing, because the program knows what you have at home. Example: 500 g flour needed, 200 g at home, so 300 g to buy.",
+    "Everything the recipes need, added up. Example: 300 g and 200 g flour give 500 g flour.",
+    "Everything added up, and you tick off what you have at home. Example: 500 g flour is on the list, and you tick it off."
+   ],
+   "suggested": 3,
+   "reason": "You buy only what you lack, without keeping track of your kitchen in the program.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "9",
+     "words": "Tell me what I have to buy if I cook two or three of them on the same weekend.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q7",
+   "kind": "missing",
+   "text": "How should the program know how many grams one cup of flour or sugar weighs?",
+   "options": [
+    "You weigh one cup of each thing once, and the program remembers it. Example: you fill her cup with flour, weigh it and type in 130 g.",
+    "The program has usual weights, asks for missing ones, and you can correct them. Example: one cup flour 120 g, one cup sugar 200 g."
+   ],
+   "suggested": 2,
+   "reason": "You get grams right away, and can correct them if her cup was bigger.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "5",
+     "words": "She wrote some amounts in cups and some in grams, and I only want grams.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q1",
+    "options": [
+     1,
+     2
+    ]
+   },
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "What should happen to amounts without a number, such as a pinch of salt, when you cook for more people?",
+   "options": [
+    "They stay, with a note that they were not worked out. Example: a pinch of salt, meant for 4 people, and you cook for 8.",
+    "You give the grams once, and then they are worked out too. Example: a pinch typed in as 0.5 g becomes 1 g for twice as many people.",
+    "They stay exactly as she wrote them. Example: a pinch of salt for 4 people and for 8.",
+    "The program says how many times as much you take. Example: a pinch of salt for 4 people becomes 2 pinches for 8, and some butter becomes twice as much butter."
+   ],
+   "suggested": 4,
+   "reason": "The amount fits your number of people, and you don't have to weigh a pinch.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "I want to cook it for any other number",
+     "without": ""
+    },
+    {
+     "source": "3",
+     "words": "The amounts should then be right.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "3",
+      "words": "The amounts should then be right.",
+      "without": ""
+     },
+     "what": "Amounts like a pinch are not worked out; you have to decide yourself how much more you take.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "3",
+      "words": "The amounts should then be right.",
+      "without": ""
+     },
+     "what": "Amounts like a pinch stay too small for more people, and the program does not tell you.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "What should happen to your brother's own changes when you give him a new copy of the recipes?",
+   "options": [
+    "They stay as his own versions next to yours.",
+    "He can't change anything, only cook from the recipes.",
+    "They are replaced by your recipes."
+   ],
+   "suggested": 1,
+   "reason": "He gets your new recipes and still has what he found better himself.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "8",
+     "words": "My brother should be able to use them too.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": {
+    "question": "Q5",
+    "options": [
+     1
+    ]
+   },
+   "instead": [
+    {
+     "question": "Q3",
+     "options": [
+      1
+     ],
+     "suggested": 2,
+     "reason": "Your brother then cooks from the same unchanged recipes as you, and your grandmother's words stay as they are on his computer too.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 2,
+     "words": "He can't change anything, only cook from the recipes.",
+     "line": "Your brother has no way to change a recipe in the program.",
+     "test": "Given he has the apple cake with 200 g sugar on his computer, when he tries to make it 100 g in the program, then that is not possible and it still shows 200 g."
+    },
+    {
+     "option": 1,
+     "words": "He gets your new recipes and still has what he found better himself.",
+     "line": "A new copy brings your brother the new recipes without deleting his own changes.",
+     "test": "Given he has his own apple cake with 100 g sugar, when you give him a new copy with one more recipe, then he has the new recipe and still his apple cake with 100 g."
+    },
+    {
+     "option": 2,
+     "words": "Your brother then cooks from the same unchanged recipes as you, and your grandmother's words stay as they are on his computer too.",
+     "line": "The words your grandmother wrote are the same on your brother's computer as on yours, and stay so.",
+     "test": "Given her recipe says 2 cups flour on your computer, when your brother opens the same recipe on his computer after cooking from it, then her recipe there also says 2 cups flour."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "S2",
+   "kind": "habit",
+   "text": "What should the program say about the baking time when you cook for another number of people?",
+   "options": [
+    "Her time, with a note that it was meant for her number of people. Example: 40 minutes for 4 people; for 8, look whether it needs longer.",
+    "You note the time that worked, and see it next time for that number. Example: 40 minutes for 4 people, and your 55 minutes for 8.",
+    "Her time as she wrote it, without a word about it. Example: 40 minutes, for 4 people and for 8."
+   ],
+   "suggested": 1,
+   "reason": "You are reminded to check the oven, because the right time can't be worked out.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "Every recipe is written for a certain number of people, and I want to cook it for any other number.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 3,
+     "quote": {
+      "source": "2",
+      "words": "I want to cook it for any other number",
+      "without": ""
+     },
+     "what": "Nothing tells you that the baking time may not fit, so a cake can come out raw or burnt.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "S3",
+   "kind": "habit",
+   "text": "What should happen to the typed-in recipes in case your computer breaks one day?",
+   "options": [
+    "They are only on your computer, and you copy them yourself if you want.",
+    "The program puts a copy in a second place after every change. Example: a USB stick that stays plugged in.",
+    "The program reminds you now and then to make a copy. Example: after every ten new or changed recipes."
+   ],
+   "suggested": 2,
+   "reason": "If the computer breaks, you don't have to type in sixty recipes again. The second place has to be outside the computer for that.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want to keep them on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "If the computer breaks, you don't have to type in sixty recipes again.",
+     "line": "If your computer breaks, all typed-in recipes can be brought back from the copy.",
+     "test": "Given sixty recipes were typed in and the USB stick was plugged in, when you plug the stick into another computer that has the program, then all sixty recipes are there with their amounts."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "1",
+      "words": "I want to keep them on the computer",
+      "without": ""
+     },
+     "what": "If the computer breaks and you have made no copy, all the typed-in recipes are gone.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

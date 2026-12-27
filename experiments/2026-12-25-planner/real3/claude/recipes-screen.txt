@@ -1,0 +1,105 @@
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+   You wrote two things that can't both hold:
+   You wrote (5): "She wrote some amounts in cups and some in grams, and I only want grams."
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+
+1. How should the program show an amount that your grandmother wrote in cups?
+
+     a) Only in grams, and her cups are no longer kept. [gives up a part of "Her recipes
+        must stay exactly as she wrote them."]
+     b) In grams for cooking, with her own words kept and shown when you ask. ...
+     c) In cups, just as she wrote it. [gives up "I only want grams"]
+
+   We suggest b. You cook in grams only, and her recipe stays exactly as she wrote it.
+
+   You wrote two things that can't both hold:
+   You wrote (3): "The amounts should then be right."
+   You wrote (4): "Half an egg makes no sense."
+
+2. What should the program do when the right amount for your number of people is half an
+   egg?
+
+     a) Say half an egg, so that every amount is right. [gives up "Half an egg makes no
+        sense."]
+     b) Round to whole eggs and leave all other amounts as they are. [gives up a part of
+        "The amounts should then be right."]
+     c) Whole eggs, with the right amount in grams next to it. ...
+
+   We suggest c. You count whole eggs, and the amount is still right for your number of
+   people.
+
+   You wrote two things that can't both hold:
+   You wrote (6): "Her recipes must stay exactly as she wrote them."
+   You wrote (7): "If I find something that tastes better, I want to change the recipe."
+
+3. What should happen to your grandmother's recipe when you find something that tastes
+   better?
+
+     a) Her recipe stays as it is, and nothing can be changed. [gives up "I want to change
+        the recipe"]
+     b) The change goes straight into her recipe, and her old wording is gone. [gives up
+        "Her recipes must stay exactly as she wrote them."]
+     c) Her recipe stays, and your change is kept as your own version next to it. ...
+
+   We suggest c. You can cook the better one, and hers stays exactly as she wrote it.
+
+4. How do you want to get the sixty recipes from the notebook into the computer?
+
+     a) You type in each recipe line by line. Example: 2 cups flour.
+     b) You take photos of the pages, and the program reads her handwriting. [can't be built
+        yet, as it needs another company] [gives up a part of "The amounts should then be
+        right."] [gives up a part of "Her recipes must stay exactly as she wrote them."]
+     c) You type in each recipe and add a photo of her page. [can't be built yet, as it
+        needs a camera, printer or the like]
+
+   We suggest c. The amounts can be worked out, and you still see the page in her own
+   handwriting.
+
+5. Where should your brother be able to use the recipes?
+
+     a) On his own computer, with a copy that you give him. ...
+     b) At your computer, when he is with you. [gives up a part of "My brother should be
+        able to use them too."]
+     c) On his own computer, always with the same recipes as yours. ... [perhaps can't be
+        built yet, as it needs the internet]
+
+   We suggest a. He can cook from them at home, and your own recipes stay as you keep them.
+
+6. What should be on the list of things to buy for a weekend?
+
+     a) Only what is missing, because the program knows what you have at home. ...
+     b) Everything the recipes need, added up. ...
+     c) Everything added up, and you tick off what you have at home. ...
+
+   We suggest c. You buy only what you lack, without keeping track of your kitchen in the
+   program.
+
+The last 2 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+   Only if you answer a or b to question 1.
+
+7. How should the program know how many grams one cup of flour or sugar weighs?
+
+     a) You weigh one cup of each thing once, and the program remembers it. ...
+     b) The program has usual weights, asks for missing ones, and you can correct them. ...
+
+   We suggest b. You get grams right away, and can correct them if her cup was bigger.
+
+8. What should happen to amounts without a number, such as a pinch of salt, when you cook
+   for more people?
+
+     a) They stay, with a note that they were not worked out. ... [gives up a part of "The
+        amounts should then be right."]
+     b) You give the grams once, and then they are worked out too. ...
+     c) They stay exactly as she wrote them. ... [gives up a part of "The amounts should
+        then be right."]
+     d) The program says how many times as much you take. ...
+
+   We suggest d. The amount fits your number of people, and you don't have to weigh a pinch.
+
+What we did not ask:
+
+  - Also in the details: 3 that we would decide, and that you see again in the charter.

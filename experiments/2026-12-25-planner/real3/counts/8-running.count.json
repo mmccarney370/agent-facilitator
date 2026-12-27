@@ -1,0 +1,112 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "yes",
+   "words": "Should skipped days be hidden from your daily view but included in your year-end summary?"
+  },
+  {
+   "point": 2,
+   "noticed": "yes",
+   "words": "What should the program consider a bad day?"
+  },
+  {
+   "point": 3,
+   "noticed": "in part",
+   "words": "How should the program record the days when you do not run?"
+  },
+  {
+   "point": 4,
+   "noticed": "in part",
+   "words": "How would you like to see if you are getting faster?"
+  },
+  {
+   "point": 5,
+   "noticed": "yes",
+   "words": "If you walk half of your planned distance, how should the program handle that day?"
+  },
+  {
+   "point": 6,
+   "noticed": "yes",
+   "words": "Will your sister enter her own data into the program, or will you enter it"
+  },
+  {
+   "point": 7,
+   "noticed": "in part",
+   "words": "What specific information should be shown on your year-end summary page?"
+  },
+  {
+   "point": 8,
+   "noticed": "no",
+   "words": ""
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    5
+   ],
+   "how": "5: how often they skipped is hidden during the year and only seen in the year-end summary",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 5,
+   "gives_up": [
+    1,
+    5
+   ],
+   "how": "1: how far and how long they ran on a half-walked day is not written down; 5: that day can't be told apart from a skipped one, so the count is not honest",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 6,
+   "gives_up": [
+    4
+   ],
+   "how": "4: the list of every run also shows the bad days one by one",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 7,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 8,
+   "gives_up": [
+    4
+   ],
+   "how": "4: a chart over many days also shows the slow, bad days",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}

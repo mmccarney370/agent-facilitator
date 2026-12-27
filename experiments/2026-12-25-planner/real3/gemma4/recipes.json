@@ -1,0 +1,522 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "My grandmother left me a notebook with about sixty recipes, and I want to keep them on the computer.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "Every recipe is written for a certain number of people, and I want to cook it for any other number.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "The amounts should then be right.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "Half an egg makes no sense.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "She wrote some amounts in cups and some in grams, and I only want grams.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "Her recipes must stay exactly as she wrote them.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "If I find something that tastes better, I want to change the recipe.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "My brother should be able to use them too.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "9",
+   "words": "Tell me what I have to buy if I cook two or three of them on the same weekend.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "Should the program show the original recipe text or convert all amounts to grams?",
+   "options": [
+    "Show original text, but calculate shopping list in grams.",
+    "Convert all amounts to grams."
+   ],
+   "suggested": 1,
+   "reason": "This preserves the original writing while providing the gram measurements you want.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "She wrote some amounts in cups and some in grams, and I only want grams.",
+     "without": ""
+    },
+    {
+     "source": "6",
+     "words": "Her recipes must stay exactly as she wrote them.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "This preserves the original writing while providing the gram measurements you want.",
+     "line": "The original text remains unaltered in the output.",
+     "test": "Given the input text '1 cup flour', if the output contains '1 cup flour' and the gram equivalent, then the promise is kept."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "I only want grams",
+      "without": ""
+     },
+     "what": "The program still keeps the original cups and grams as written in the notebook.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "Her recipes must stay exactly as she wrote them",
+      "without": ""
+     },
+     "what": "The recipes are modified to only show grams instead of her original text.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "When you modify a recipe for taste, should the program keep the original version?",
+   "options": [
+    "Keep both the original and modified versions.",
+    "Replace the original version with the modified version."
+   ],
+   "suggested": 1,
+   "reason": "Keeping both preserves the original history while allowing for your personal improvements.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "Her recipes must stay exactly as she wrote them.",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "If I find something that tastes better, I want to change the recipe.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Keep both the original and modified versions.",
+     "line": "The output contains both the original and the modified data.",
+     "test": "Given a recipe, if the final display shows both the original text and the gram measurements, then the promise is kept."
+    },
+    {
+     "option": 1,
+     "words": "Keeping both preserves the original history while allowing for your personal improvements.",
+     "line": "The original history is preserved in the data.",
+     "test": "Given a sequence of edits, if the first version of the recipe is still accessible/visible alongside the new version, then the promise is kept."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "Her recipes must stay exactly as she wrote them",
+      "without": ""
+     },
+     "what": "The original recipe is overwritten and no longer exists in the system.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "contradiction",
+   "text": "When a scaled recipe requires a fraction of an egg, how should the amount be shown?",
+   "options": [
+    "Round up to the nearest whole egg.",
+    "Show the exact fraction (Example: 1.5 eggs).",
+    "Round to the nearest whole egg and display a note if rounding occurs. Example: 1.5 eggs becomes 2 eggs."
+   ],
+   "suggested": null,
+   "reason": "What we had in mind doesn't fit with our suggestion for \"Should the program show the original recipe text or convert all amounts to grams?\" Showing the original text with cups while only wanting grams makes the conversion inconsistent for the user.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "2",
+     "words": "Every recipe is written for a certain number of people, and I want to cook it for any other number.",
+     "without": ""
+    },
+    {
+     "source": "4",
+     "words": "Half an egg makes no sense.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "4",
+      "words": "Half an egg makes no sense.",
+      "without": ""
+     },
+     "what": "The program will show 1.5 eggs, which the user explicitly stated makes no sense.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "4",
+      "words": "Half an egg makes no sense.",
+      "without": ""
+     },
+     "what": "The program will show 1.5 eggs, which the user explicitly stated makes no sense.",
+     "part": true
+    },
+    {
+     "option": 3,
+     "quote": {
+      "source": "4",
+      "words": "Half an egg makes no sense.",
+      "without": ""
+     },
+     "what": "The program will display a whole number of eggs, but the actual math will still involve fractions.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "Where would you like to use this program?",
+   "options": [
+    "As a program on my computer",
+    "As an app on my phone",
+    "On a website"
+   ],
+   "suggested": 1,
+   "reason": "It allows you to keep the recipes on your computer as requested.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "As a program on my computer",
+     "line": "The software will run on the user's computer.",
+     "test": "Given the software file, if a user can open and execute it on their local hardware, then the promise is kept."
+    },
+    {
+     "option": 2,
+     "words": "As an app on my phone",
+     "line": "The software will run on the user's phone.",
+     "test": "Given the application file, if the user can install and run it on a mobile device, then the promise is kept."
+    },
+    {
+     "option": 3,
+     "words": "On a website",
+     "line": "The software will be accessible via a web browser.",
+     "test": "Given a URL, if the user can access the functionality by typing the address into a browser, then the promise is kept."
+    },
+    {
+     "option": 1,
+     "words": "It allows you to keep the recipes on your computer as requested.",
+     "line": "The recipes will be stored on the user's computer.",
+     "test": "Given the program, if the recipe files are located in a local directory on the hard drive rather than a remote cloud server, then the promise is kept."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "missing",
+   "text": "How should the program know the amount in grams for a 'cup' of different ingredients?",
+   "options": [
+    "Use a standard conversion table for common ingredients.",
+    "Ask you to provide the amount in grams for each ingredient."
+   ],
+   "suggested": 1,
+   "reason": "The program needs a conversion factor for different ingredients to convert cups to grams.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "She wrote some amounts in cups and some in grams, and I only want grams.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "vague",
+   "text": "When you choose multiple recipes to cook, how should the shopping list be organized?",
+   "options": [
+    "A separate list for each recipe you chose.",
+    "Example: Cake and Cookies. / Cake: Flour, Sugar; Cookies: Flour, Sugar.",
+    "A single list of all ingredients for all recipes combined."
+   ],
+   "suggested": 3,
+   "reason": "A combined list is more practical for a single shopping trip.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "9",
+     "words": "Tell me what I have to buy if I cook two or three of them on the same weekend.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q7",
+   "kind": "habit",
+   "text": "How should the program store the recipes on your computer?",
+   "options": [
+    "As a single database of all recipes.",
+    "As individual files for each recipe."
+   ],
+   "suggested": 1,
+   "reason": "A database makes it easier to manage and search through many recipes.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "1",
+     "words": "I want to keep them on the computer.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "A database makes it easier to manage and search through many recipes.",
+     "line": "A database makes it easier to manage and search through many recipes.",
+     "test": "Given a set of 100 recipes, if a user can find a specific recipe in under 3 seconds using a search bar, then the promise is kept."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "9",
+      "words": "Tell me what I have to buy if I cook two or three of them on the same weekend",
+      "without": ""
+     },
+     "what": "The program cannot easily aggregate ingredients across separate files to generate a shopping list.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "What should happen if a recipe has no number of people?",
+   "options": [
+    "Default to 4 people.",
+    "Do not allow saving the recipe."
+   ],
+   "suggested": 2,
+   "reason": "The program needs a base number of people to calculate scaled amounts.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "Every recipe is written for a certain number of people, and I want to cook it for any other number.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "habit",
+   "text": "Should the shopping list subtract ingredients you already have in your pantry?",
+   "options": [
+    "Only show the total amount of all ingredients needed for the selected recipes.",
+    "Subtract the amount you already have in your kitchen from the total."
+   ],
+   "suggested": 1,
+   "reason": "The program cannot know what is in your pantry without a complex inventory system, which might be more effort than it is worth.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "9",
+     "words": "Tell me what I have to buy if I cook two or three of them on the same weekend.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "The program cannot know what is in your pantry without a complex inventory system, which might be more effort than it is worth.",
+     "line": "The program cannot know what is in your pantry without a complex inventory system.",
+     "test": "If the program correctly identifies the contents of a user's pantry without the user manually inputting those items into a dedicated inventory module, then the promise is false."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "device"
+    }
+   ],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "9",
+      "words": "Tell me what I have to buy",
+      "without": ""
+     },
+     "what": "The program will show ingredients you need to buy minus what you already have.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [
+  {
+   "text": "Should the program store and display the cooking instructions from the notebook?",
+   "why": "\"Her recipes must stay exactly as she wrote them.\""
+  },
+  {
+   "text": "Should the program show only whole grams for the amounts?",
+   "why": "\"Half an egg makes no sense.\""
+  }
+ ],
+ "folded": [
+  {
+   "text": "When scaling a recipe, how should the program handle the math?",
+   "why": "Q1"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [
+  "How should your brother be able to access the recipes?"
+ ],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

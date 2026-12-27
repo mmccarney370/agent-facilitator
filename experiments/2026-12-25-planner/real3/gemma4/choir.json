@@ -1,0 +1,582 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "There are 23 of us in the choir, and every Tuesday two people bring something to eat.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "The program should pick them, so that everybody gets their turn.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "Some can't bake and bring drinks instead.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "People cancel, often on the same day.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "Whoever cancels should come up again soon.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "The others shouldn't notice who cancels a lot, because that would be embarrassing.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "I want to know who never brings anything.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "In summer we have a break of six weeks.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "9",
+   "words": "I read out the names at the end of each evening, so it is enough if only I have the program.",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "To keep cancellations private, how soon after a cancellation should a person be scheduled to bring something again?",
+   "options": [
+    "After a delay of at least a month.",
+    "The very next available week.",
+    "After a delay of a few weeks."
+   ],
+   "suggested": 3,
+   "reason": "This balances the need for \"soon\" with the need for privacy.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "5",
+     "words": "Whoever cancels should come up again soon.",
+     "without": ""
+    },
+    {
+     "source": "6",
+     "words": "The others shouldn't notice who cancels a lot, because that would be embarrassing.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "come up again soon",
+      "without": ""
+     },
+     "what": "They may have to wait several weeks to be scheduled again.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "missing",
+   "text": "How would you like to enter the list of names and their information into the program?",
+   "options": [
+    "Type them in manually",
+    "I will provide a list of names",
+    "Upload a file"
+   ],
+   "suggested": 1,
+   "reason": "Manual entry allows you to easily manage the list of choir members.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [],
+   "basic": "input",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Manual entry allows you to easily manage the list of choir members.",
+     "line": "Manual entry will make it easy to manage the list of choir members.",
+     "test": "If a user performs a manual entry, then the time taken to update the list is less than a predefined 'easy' threshold."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "missing",
+   "text": "Where would you like to use this program to see the names?",
+   "options": [
+    "A mobile app",
+    "A website in a browser",
+    "A program on a computer",
+    "In the terminal of one computer, without the internet."
+   ],
+   "suggested": 2,
+   "reason": "A browser-based tool is easy to access on any device.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "A browser-based tool is easy to access on any device.",
+     "line": "A browser-based tool is easy to access on any device.",
+     "test": "Given a URL, if a user on a smartphone, tablet, and laptop can all open the tool and see the same interface, then it is accessible."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "phone"
+    },
+    {
+     "what": "2",
+     "needs": "browser"
+    },
+    {
+     "what": "3",
+     "needs": "window"
+    }
+   ],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "vague",
+   "text": "When showing who never brings anything, should we include people who were scheduled but canceled every time?",
+   "options": [
+    "Yes, include people who were scheduled but canceled every single time. Example: A person who was scheduled three times but canceled all three times.",
+    "No, only people who were never scheduled."
+   ],
+   "suggested": 1,
+   "reason": "Including people who only cancel is more useful for identifying unreliable participants.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "I want to know who never brings anything.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "7",
+      "words": "who never brings anything",
+      "without": ""
+     },
+     "what": "People who were scheduled but canceled every time will not be shown as non-contributors.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "vague",
+   "text": "During the six-week summer break, should the turns pause or continue counting weeks?",
+   "options": [
+    "The turns continue. Example: The six weeks of break are treated as \"turns,\" skipping six people in the turn order.",
+    "The turns pause. Example: The person who was next before the break is the first person to bring something after the break."
+   ],
+   "suggested": 2,
+   "reason": "Pausing the turns is the standard way to handle a break in a recurring schedule.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "In summer we have a break of six weeks.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "missing",
+   "text": "Since there are 23 people, should one week ever have only one person to ensure everyone gets a turn exactly once?",
+   "options": [
+    "No, every week must have two people.",
+    "Yes, one week has one person."
+   ],
+   "suggested": 1,
+   "reason": "This ensures that every week maintains the required two-person format and avoids a week where someone is left out.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "There are 23 of us in the choir",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "No, every week must have two people.",
+     "line": "Every week must have two people.",
+     "test": "Check the schedule for the entire year; if any week shows fewer than two people assigned, the promise is broken."
+    },
+    {
+     "option": 1,
+     "words": "This ensures that every week maintains the required two-person format and avoids a week where someone is left out.",
+     "line": "Every week maintains a two-person format and no one is left out.",
+     "test": "Check the schedule; if any week has 0, 1, or 3+ people, or if a person is omitted from the rotation, the promise is broken."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "2",
+      "words": "everybody gets their turn",
+      "without": ""
+     },
+     "what": "One person will eventually be left over and never get a turn.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q7",
+   "kind": "missing",
+   "text": "How should the program pick the first two people when you first start it?",
+   "options": [
+    "A random selection of two people from the list of those who haven't served recently. Example: Picking Sarah and Tom from the pool of available members.",
+    "A random selection of two people",
+    "The first two people"
+   ],
+   "suggested": 1,
+   "reason": "This ensures a fair start while allowing the rotation to progress naturally for everyone.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "The program should pick them, so that everybody gets their turn.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "This ensures a fair start while allowing the rotation to progress naturally for everyone.",
+     "line": "The rotation progresses naturally for everyone.",
+     "test": "Compare the rotation over 20 weeks; if any member is skipped twice without a cancellation or falls into a loop, the promise is broken."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 3,
+     "quote": {
+      "source": "2",
+      "words": "pick them, so that everybody gets their turn",
+      "without": ""
+     },
+     "what": "The first two people will always be the same two people every time the program restarts.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q8",
+   "kind": "missing",
+   "text": "Should the two people who bring something each week be a new pair, or can one person be from the previous week?",
+   "options": [
+    "One person from the previous week and one new person.",
+    "Two completely new people."
+   ],
+   "suggested": null,
+   "reason": "What we had in mind doesn't fit with our suggestion for \"Since there are 23 people, should one week ever have only one person to ensure everyone gets a turn exactly once?\" If pairs are completely new every week (Question 9), it is mathematically impossible for 23 people to be divided into pairs without one person being left out (Question 10).",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "every Tuesday two people bring something",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "missing",
+   "text": "If someone cancels, should they be the next person picked even if it skips someone else's turn?",
+   "options": [
+    "No, they should wait for their regular turn in the rotation.",
+    "Yes, they should be the next person picked."
+   ],
+   "suggested": 2,
+   "reason": "This decides if skipping others is allowed to prioritize people who canceled.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "The program should pick them, so that everybody gets their turn.",
+     "without": ""
+    },
+    {
+     "source": "5",
+     "words": "Whoever cancels should come up again soon.",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": true,
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q1",
+     "options": [
+      2
+     ],
+     "suggested": 1,
+     "reason": "If we prioritize the cancellation, the others will notice who canceled a lot, violating the requirement for privacy.",
+     "simpler": null
+    }
+   ],
+   "promises": [
+    {
+     "option": 1,
+     "words": "If we prioritize the cancellation, the others will notice who canceled a lot, violating the requirement for privacy.",
+     "line": "The system prevents users from seeing who canceled frequently.",
+     "test": "Log in as a regular user; if you can see the specific cancellation history of a member, the promise is broken."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "Whoever cancels should come up again soon",
+      "without": ""
+     },
+     "what": "They would have to wait for their regular turn instead of being prioritized.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "S2",
+   "kind": "missing",
+   "text": "If a person joins or leaves the choir, how should the program change the turns?",
+   "options": [
+    "The turns are updated to include or exclude them.",
+    "Their turn is skipped or they are added to the end of the list."
+   ],
+   "suggested": 1,
+   "reason": "This determines how the turn order is adjusted when the choir size changes.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "There are 23 of us in the choir",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "Whoever cancels should come up again soon",
+      "without": ""
+     },
+     "what": "Adding a person to the end of the list delays their next turn significantly.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "S3",
+   "kind": "missing",
+   "text": "What should the program do if you enter a name that is already in the choir list?",
+   "options": [
+    "Update the information for that person.",
+    "Show an error message.",
+    "Update the existing person's information or status. Example: Updating a member's status from 'bakes' to 'drinks only'."
+   ],
+   "suggested": 3,
+   "reason": "This allows you to manage the choir list and preferences easily. It ensures all 23 members are accounted for correctly.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "1",
+     "words": "There are 23 of us in the choir",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Show an error message.",
+     "line": "The system shows an error message.",
+     "test": "Perform an invalid action (e.g., submit an empty form); if the screen does not display a visible error message, the promise is broken."
+    },
+    {
+     "option": 3,
+     "words": "It ensures all 23 members are accounted for correctly.",
+     "line": "All 23 members are accounted for correctly.",
+     "test": "Run a count of the member list; if the count is not exactly 23, or if any member is missing from the database, the promise is broken."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 1,
+     "quote": {
+      "source": "1",
+      "words": "There are 23 of us in the choir",
+      "without": ""
+     },
+     "what": "The program cannot handle the initial setup of the 23 members if names are only added via the schedule.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "1",
+      "words": "There are 23 of us in the choir",
+      "without": ""
+     },
+     "what": "The program cannot handle the initial setup of the 23 members if names are only added via the schedule.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [],
+ "folded": [
+  {
+   "text": "Should people who cancel their scheduled turn be included in the list of those who never bring anything?",
+   "why": "S1"
+  },
+  {
+   "text": "How should the program identify who \"never brings anything\"?",
+   "why": "Q4"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [
+  "Should the program know who only brings drinks and ensure they are only picked for drink turns?"
+ ],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

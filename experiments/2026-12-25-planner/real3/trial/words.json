@@ -1,0 +1,762 @@
+{
+ "model": "gemma4:12b",
+ "said": [
+  {
+   "source": "1",
+   "words": "my daughter learns french at school and i want to quiz her on the words",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "2",
+   "words": "i type in the words from her book, french and english",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "3",
+   "words": "every evening it asks her ten of them",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "4",
+   "words": "words she got wrong should come more often",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "5",
+   "words": "she often forgets the accents, thats fine with me",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "6",
+   "words": "she should be able to do it alone",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "7",
+   "words": "please dont keep anything about her on the computer",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  },
+  {
+   "source": "8",
+   "words": "at the end of the month i want to see if she got better",
+   "whose": "words",
+   "asked": "",
+   "replaced_by": ""
+  }
+ ],
+ "second": false,
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "contradiction",
+   "text": "Should the program save the words you type in so she can do it alone?",
+   "options": [
+    "Yes, save the words.",
+    "No, do not save the words."
+   ],
+   "suggested": 1,
+   "reason": "Saving the words allows her to do the quiz alone without you typing them every time.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "6",
+     "words": "she should be able to do it alone",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Saving the words allows her to do the quiz alone without you typing them every time.",
+     "line": "Saving words enables the user to complete the quiz without manual input from another person.",
+     "test": "Given the words are saved, when the user starts the quiz, then the input fields are pre-filled."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "3",
+      "words": "every evening it asks her ten of them",
+      "without": ""
+     },
+     "what": "The program cannot track progress or repeat specific words without a saved database.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "4",
+      "words": "words she got wrong should come more often",
+      "without": ""
+     },
+     "what": "The program cannot track errors or adjust frequency without saving the history of her answers.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "she should be able to do it alone",
+      "without": ""
+     },
+     "what": "She cannot do it alone because the words would disappear after each session.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "at the end of the month i want to see if she got better",
+      "without": ""
+     },
+     "what": "There is no saved data to analyze her progress over time.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q2",
+   "kind": "contradiction",
+   "text": "Should the program remember which words she got wrong to repeat them more often?",
+   "options": [
+    "Yes, remember mistakes.",
+    "No, do not remember anything."
+   ],
+   "suggested": null,
+   "reason": "What we had in mind doesn't fit with our suggestion for \"Should the program save her results over the month to see if she got better?\" Saving the words and results to track progress makes it impossible to keep nothing on the computer.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "4",
+     "words": "words she got wrong should come more often",
+     "without": ""
+    },
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "4",
+      "words": "words she got wrong should come more often",
+      "without": ""
+     },
+     "what": "The program will not prioritize repeating words she missed.",
+     "part": false
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "at the end of the month i want to see if she got better",
+      "without": ""
+     },
+     "what": "There is no data saved to track progress over time.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q3",
+   "kind": "contradiction",
+   "text": "Should the program save her results over the month to see if she got better?",
+   "options": [
+    "Yes, save results.",
+    "No, do not save results."
+   ],
+   "suggested": 1,
+   "reason": "Saving results is necessary to see if she got better at the end of the month.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": false,
+   "about": [
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    },
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Saving results is necessary to see if she got better at the end of the month.",
+     "line": "Saving results allows for a comparison of performance over a month.",
+     "test": "Given results are saved, when the end of the month is reached, then a report showing improvement exists."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "i want to see if she got better",
+      "without": ""
+     },
+     "what": "She cannot see her progress over the month because no data is stored.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q4",
+   "kind": "missing",
+   "text": "Where would you like to use this program?",
+   "options": [
+    "As a window on the computer",
+    "In a web browser",
+    "In a text terminal"
+   ],
+   "suggested": 2,
+   "reason": "A browser is a standard way to access an interactive quiz easily.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [],
+   "basic": "place",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "A browser is a standard way to access an interactive quiz easily.",
+     "line": "A browser is a standard way to access an interactive quiz easily.",
+     "test": "Given a browser is used, when a user opens the link, then the quiz is accessible without specialized software."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "1",
+     "needs": "window"
+    },
+    {
+     "what": "2",
+     "needs": "browser"
+    }
+   ],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "Q5",
+   "kind": "habit",
+   "text": "How should the program show her progress at the end of the month?",
+   "options": [
+    "Show a chart of her progress",
+    "Show a summary of her scores"
+   ],
+   "suggested": 1,
+   "reason": "A chart makes it easier to see if she is improving over time.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "A chart makes it easier to see if she is improving over time.",
+     "line": "The chart makes it easier to see improvement over time.",
+     "test": "Compare the visual chart to a manual list of scores; verify that the chart clearly highlights the upward trend of scores."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "i want to see if she got better",
+      "without": ""
+     },
+     "what": "A summary of scores may not clearly show improvement over time without a visual trend or comparison.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q6",
+   "kind": "vague",
+   "text": "How should the program start every evening?",
+   "options": [
+    "She opens the program whenever she is ready.",
+    "It opens by itself at a specific time."
+   ],
+   "suggested": 1,
+   "reason": "This allows the child to start the quiz whenever she is ready, ensuring she can actually complete the task alone.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": false,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "It opens by itself at a specific time.",
+     "line": "The program launches automatically at a specific time.",
+     "test": "At 8:00 PM, observe if the program window appears on the screen without human interaction."
+    },
+    {
+     "option": 1,
+     "words": "This allows the child to start the quiz whenever she is ready, ensuring she can actually complete the task alone.",
+     "line": "The child can complete the quiz alone without outside help.",
+     "test": "Observe if the child completes the quiz while in a room alone without anyone prompting her."
+    }
+   ],
+   "beyond": [
+    {
+     "what": "2",
+     "needs": "window"
+    }
+   ],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "3",
+      "words": "every evening it asks her ten of them",
+      "without": ""
+     },
+     "what": "The program may run automatically without her being there to actually see or answer the questions.",
+     "part": true
+    },
+    {
+     "option": 2,
+     "quote": {
+      "source": "6",
+      "words": "she should be able to do it alone",
+      "without": ""
+     },
+     "what": "A child may not be able to trigger or interact with a program that opens automatically.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q7",
+   "kind": "vague",
+   "text": "If she forgets an accent, should the program count the word as correct?",
+   "options": [
+    "Yes, count it as correct.",
+    "No, it should be marked as wrong."
+   ],
+   "suggested": 1,
+   "reason": "This makes the quiz more lenient for her.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "5",
+     "words": "she often forgets the accents, thats fine with me",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "5",
+      "words": "she often forgets the accents, thats fine with me",
+      "without": ""
+     },
+     "what": "The program will now mark words with missing accents as incorrect.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "Q8",
+   "kind": "habit",
+   "text": "How would you like to enter the French and English words into the program?",
+   "options": [
+    "Provide a text file",
+    "Type them into a box"
+   ],
+   "suggested": 2,
+   "reason": "This allows you to easily add words directly through the program.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "This allows you to easily add words directly through the program.",
+     "line": "Words can be added directly through the program interface.",
+     "test": "Type a word into the provided box and click 'Add'; check if the word appears in the internal list."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  }
+ ],
+ "later": [
+  {
+   "id": "S1",
+   "kind": "vague",
+   "text": "What do you mean by do not keep anything about her?",
+   "options": [
+    "No personal details like her name or age.",
+    "No records of her scores or mistakes."
+   ],
+   "suggested": 1,
+   "reason": "This allows the program to track her progress without storing personal identity.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "7",
+     "words": "please dont keep anything about her on the computer",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "No personal details like her name or age.",
+     "line": "The program does not store personal identity data.",
+     "test": "Open the database/file storage and verify that no names or ages are written in the records."
+    },
+    {
+     "option": 2,
+     "words": "No records of her scores or mistakes.",
+     "line": "The program does not store scores or mistakes.",
+     "test": "Open the database/file storage and verify that no numerical scores or incorrect answers are recorded."
+    },
+    {
+     "option": 1,
+     "words": "This allows the program to track her progress without storing personal identity.",
+     "line": "The program tracks progress without storing personal identity.",
+     "test": "Observe the progress tracker and verify that it shows progress without associating it with a name or ID."
+    }
+   ],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "8",
+      "words": "i want to see if she got better",
+      "without": ""
+     },
+     "what": "The program cannot track progress over time because it is forbidden to store her scores or mistakes.",
+     "part": false
+    }
+   ],
+   "wrong": []
+  },
+  {
+   "id": "S2",
+   "kind": "missing",
+   "text": "If the list has fewer than ten words, what should the program do for the evening quiz?",
+   "options": [
+    "Show a message to add more words",
+    "Show all words in the list"
+   ],
+   "suggested": 2,
+   "reason": "Ensures she still gets a quiz even with a small list.",
+   "simpler": null,
+   "matters": "wrong",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 2,
+     "words": "Ensures she still gets a quiz even with a small list.",
+     "line": "A quiz will still be available even if the word list is small.",
+     "test": "Reduce the word list to 2 words; check if the 'Start Quiz' button still works and allows a quiz to begin."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "S3",
+   "kind": "vague",
+   "text": "How should the program show if she got better?",
+   "options": [
+    "By showing the percentage of correct answers.",
+    "By showing how much faster she is answering."
+   ],
+   "suggested": 1,
+   "reason": "This provides a clear numerical way to see her improvement.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "8",
+     "words": "at the end of the month i want to see if she got better",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "S4",
+   "kind": "missing",
+   "text": "If I type the same word pair more than once, how should the program handle it?",
+   "options": [
+    "Keep only one copy of the word pair",
+    "Keep every entry as I type it"
+   ],
+   "suggested": 1,
+   "reason": "Prevents duplicate words from affecting the frequency logic.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [
+    {
+     "option": 1,
+     "words": "Prevents duplicate words from affecting the frequency logic.",
+     "line": "Duplicate words do not affect frequency logic.",
+     "test": "Enter the word 'Apple' twice; check if the frequency count for 'Apple' increases by only one."
+    }
+   ],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "S5",
+   "kind": "missing",
+   "text": "Do you want to be able to remove words from the list after they have been entered?",
+   "options": [
+    "No, I do not need to delete words",
+    "Yes, I want to delete words"
+   ],
+   "suggested": 2,
+   "reason": "Allows you to manage the list of words over time.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "2",
+     "words": "i type in the words from her book, french and english",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [],
+   "promises": [],
+   "beyond": [],
+   "losses": [],
+   "wrong": []
+  },
+  {
+   "id": "S6",
+   "kind": "habit",
+   "text": "Should the ten words for the evening be different every day?",
+   "options": [
+    "No, the same set every day",
+    "Yes, a different set every day"
+   ],
+   "suggested": 2,
+   "reason": "A different set each night provides more variety in her practice.",
+   "simpler": null,
+   "matters": "comfort",
+   "detail": true,
+   "about": [
+    {
+     "source": "3",
+     "words": "every evening it asks her ten of them",
+     "without": ""
+    }
+   ],
+   "basic": "",
+   "doubted": false,
+   "only_if": null,
+   "instead": [
+    {
+     "question": "Q3",
+     "options": [
+      1
+     ],
+     "suggested": 1,
+     "reason": "Providing the same set of ten words daily aligns with the user's specific request for the evening quiz.",
+     "simpler": null
+    }
+   ],
+   "promises": [],
+   "beyond": [],
+   "losses": [
+    {
+     "option": 2,
+     "quote": {
+      "source": "3",
+      "words": "every evening it asks her ten of them",
+      "without": ""
+     },
+     "what": "The ten words will change every day instead of being a consistent set for the study period.",
+     "part": true
+    }
+   ],
+   "wrong": []
+  }
+ ],
+ "waiting": [],
+ "unfit": [],
+ "answered": [
+  {
+   "text": "Should the program quiz her on French to English, English to French, or both?",
+   "why": "\"i type in the words from her book, french and english\""
+  }
+ ],
+ "folded": [
+  {
+   "text": "Should the program save her progress so she can use it independently?",
+   "why": "Q1"
+  },
+  {
+   "text": "How should the program prioritize words that she has answered incorrectly?",
+   "why": "Q2"
+  },
+  {
+   "text": "When the month ends, should the program automatically clear her results for the next month?",
+   "why": "Q3"
+  },
+  {
+   "text": "What details should the program avoid keeping on the computer?",
+   "why": "S1"
+  },
+  {
+   "text": "Should the program count a word as correct if she types it correctly but omits the accents?",
+   "why": "Q7"
+  }
+ ],
+ "too_early": [],
+ "thrown_out": [],
+ "no_case": [],
+ "still_open": [],
+ "not_looked": [],
+ "beyond": [],
+ "more": []
+}

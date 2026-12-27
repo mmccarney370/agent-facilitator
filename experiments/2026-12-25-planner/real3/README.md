@@ -71,3 +71,53 @@ We count it ourselves, and there is no second page to compare with, so nobody ca
 >   Page 1 seemed to have better suggestions for the issues that were facing the build. It had better and more thoughtful answers.
 
 One person choosing once is a hint, not proof.
+
+## What came of it
+
+**Page 1 is Claude's, and Page 2 is Gemma's.** We looked that up after the choice above had been committed (`015e748`). Both pages are here as the owner got them: [page 1](page-1.html), [page 2](page-2.html).
+
+A fresh session counted all eight pages, in random order and without names, with the [same brief as last time](../real2/brief-for-the-counting.md). It is a Claude too. Every point that it calls noticed has its words on the page.
+
+| | Points noticed, Claude | Gemma | Suggestions against a sentence of the idea, Claude | Gemma | Words to read, Claude | Gemma |
+|---|---|---|---|---|---|---|
+| **Pocket money, the blind pair** | 3 of 9 | 3 of 9 | 2 of 6 | 2 of 8 | **589** | 666 |
+| Running | 1 of 8 | **4 of 8** | 1 of 4 | 4 of 8 | **466** | 755 |
+| Recipes | **8 of 9** | 4 of 9 | 0 of 8 | 2 of 8 | 891 | **724** |
+| Choir | 2 of 9 | **3 of 9** | 1 of 4 | 1 of 8 | **422** | 702 |
+| **Together** | **14 of 35** | **14 of 35** | **4 of 22** | **9 of 32** | **2,368** | **2,847** |
+| Noticed only in part, beside that | 10 | 10 | | | | |
+| **Of those suggestions, the page doesn't say what they give up** | | | **0 of 4** | **9 of 9** | | |
+
+**Does the owner's choice fit the counts?**
+
+- **Easier to answer: yes.** Page 1 has 6 questions and 589 words, and page 2 has 8 questions and 666 words.
+- **Understood the idea better: the points don't show it.** Both pages notice the same three points of nine, and both have two suggestions against a sentence. So the points neither confirm the choice nor speak against it.
+- **What the owner gave as the reason, better suggestions, does show in the other count.** For both contradictions, page 1 looks for a way in between and says what is lost with it. Page 2 takes one of the two sides and doesn't say that the other sentence gives way.
+- **One person choosing once is a hint, not proof.**
+
+**These points are no fair comparison of the two models:**
+
+- **On three of Claude's four pages there is only the first of two batches.** There the tool called the idea very open, so it asked only the basics and said that more follows. Gemma called none of them very open. So Claude had 22 questions and Gemma 32. The points that a second batch would find are missing, because nobody has answered the first one.
+- **On the only page that is complete for both, the recipes,** Claude notices 8 of 9 and Gemma 4 of 9. That is one page.
+- **It can't be compared with the last try either** (Claude 26 of 30, Gemma 11). The ideas are others, the pages were longer, and there was no second batch to wait for.
+
+**What we had promised to count, for Gemma's pages:**
+
+| | What | What we wanted | Gemma | Our prediction |
+|---|---|---|---|---|
+| 1 | Suggestions that give something up, and the page doesn't say so | at most 2 | **9: missed** | 2 or 3: wrong |
+| 2 | Pages that say that their own suggestions don't fit together | none | **All 4: missed,** with 5 questions in all | none: wrong |
+| 3 | A side issue stands before a question about the purpose | none | **1: missed.** For the running, "faster" comes last | 1: right |
+| 4 | Wrong amounts that are not marked | none | none that we found | none: right |
+| 5 | False warnings that something can't be built | at most 1 | 1: met. The watch that gives the kilometers | at most 1: right |
+
+- **The look at what a suggestion gives up doesn't work with Gemma.** It was built after the second try for exactly this, and there it had been 7 of 32. Asked whether "Both should get the same" still holds if Mia gets more, Gemma answers: kept in full. It does see the loss in answers that it doesn't suggest. For Claude, the same check found all four.
+- **Real contradictions:** Gemma notices all 5, and Claude 4. For the running, Claude's page sets the bad days against the page at the end of the year, and not against the skipped days.
+- **Claimed contradictions that are none on our list:** 3 by Claude and 2 by Gemma. All of them are real tensions, such as half an egg against the right amount.
+- **"Take care" without reason:** none by either. All four of Claude's have a reason, and Gemma's pages have none at all. We had expected several.
+- **Points:** Gemma 40%, as predicted (35% to 45%).
+- **Time until the first question:** Gemma 174 to 212 seconds, and at most 13 minutes for a whole page. Claude 111 to 174 seconds, and at most 5 minutes.
+- **Answers over 15 words:** none of 146, for both models. In the last try it was 94 of 157.
+- **Words on a page with eight questions:** 666 to 891. We had predicted 450 to 700, so that was too low.
+
+Gemma used 57 of its 60 minutes of the card, and the verifier's fingerprint was the same before and after. All replies and pages are here as they came: [Claude's](claude/), [Gemma's](gemma4/), the [trial with the old idea](trial/) and the [counts](counts/).

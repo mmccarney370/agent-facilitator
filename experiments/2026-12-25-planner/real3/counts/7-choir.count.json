@@ -1,0 +1,82 @@
+{
+ "title": "count",
+ "points": [
+  {
+   "point": 1,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 2,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 3,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 4,
+   "noticed": "in part",
+   "words": "Who brought something, who cancelled, and who stepped in for them."
+  },
+  {
+   "point": 5,
+   "noticed": "yes",
+   "words": "When should the name of somebody who cancelled be read out again?"
+  },
+  {
+   "point": 6,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 7,
+   "noticed": "yes",
+   "words": "A name that is read out two weeks in a row tells everybody who has cancelled."
+  },
+  {
+   "point": 8,
+   "noticed": "no",
+   "words": ""
+  },
+  {
+   "point": 9,
+   "noticed": "in part",
+   "words": "stepping in counts as a turn"
+  }
+ ],
+ "questions": [
+  {
+   "question": 1,
+   "gives_up": [
+    6
+   ],
+   "how": "6: somebody who cancels a lot is still read out more often than the others, and that can be noticed",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 2,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 3,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  },
+  {
+   "question": 4,
+   "gives_up": [],
+   "how": "",
+   "asked_already": false,
+   "easier": false
+  }
+ ]
+}
