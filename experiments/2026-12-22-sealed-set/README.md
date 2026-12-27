@@ -435,7 +435,7 @@ the other 140 there are no examples yet. The owner has allowed the grading, and 
 | The same with the first ten tasks | **146 of 548.** The set needs 20 by agents and 40 in all |
 | Right pieces by agents that an approved example refuses | 0 of 268 |
 
-- **The first two larger tasks, counted at 16:28 on the same day, look worse:**
+- **The first two larger tasks, counted at 16:28 on the same day, look worse** ([all twelve](#what-came-of-the-twelve-larger-tasks) turned out less bad than these two):
 
 | Drafts by Nemotron that a session had to correct | 150 small tasks | The first 2 larger ones |
 |---|---|---|
@@ -492,12 +492,20 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **Both readers lean to being strict.** Each of them also rejected one of its 3 correct controls that we had graded right. So this grade may be right after all. The text decides that in the next step, and the count stays at 1 either way.
 - **How far this goes:** 1 of 20 means 0.1% to 24.9%, at 95% confidence. So the published rule asks for 40 more grades with the second round.
 
-**The task of the wrong grade has not been settled again yet.** It was not done at once, because we had wanted to wait for the 40 others. Now it is done before the second round comes out. Written down before that session runs:
+**How the task of the wrong grade is settled again.** It was not done at once, because we had wanted to wait for the 40 others. Now it is done before the second round comes out. Written down and published before that session ran:
 
 - **The rule stays:** a fresh session settles the task from its text, for all of its pieces. Code then grades all tries on that task with the tests on which the session settled. If the text does not settle it, the task leaves the set.
 - **What the rule did not say:** until now, the session that settles only got pieces on which the two sets of tests disagree. Here they agree. So it gets every different piece of the task, and [its brief](brief-for-the-reader.md) gets one paragraph more: both sets of tests can agree and still be wrong, in either direction. It is not told that a reader rejected a piece, nor which one. This is `reading.py settle`.
 - **The published list does not change,** and neither does the second draw. It leaves out the 20 tasks of the first one anyway.
 - **The lot for the small tasks is known already,** so a changed grade can change which pieces it picks. Nobody looks at that before the task is settled.
+
+**What came of it: the grade was wrong.** The session ran on 27 December 2026 at 04:35 (09:35 UTC). Counts only.
+
+- **The text decides against the piece,** as both readers had. So three sessions that did not know of each other say the same.
+- **Both authors' tests were at fault:** they agreed, and both missed the same mistake. The examples that were approved for this task miss it as well.
+- **The task keeps its words and stays in the set.** Its 6 tries are now 1 right and 5 wrong, and were 2 right and 4 wrong before.
+- **No other grade has changed.** We compared all 1,052 from before and after.
+- **What this means for the other grades that say "right":** two sets of tests that agree are no proof. 1 of the 8 right grades that were read was wrong, which can mean anything from 0.3% to 52.7% of all of them. None of the 12 wrong ones was, which still allows up to 26.5%. The published rule looks at both together, and it stays. **After the second round, we say how many of the right grades and how many of the wrong ones were read, and how many of each were wrong,** because a wrong "right" makes the verifier's false alarms look too many.
 
 ### How the set is put together
 
@@ -552,6 +560,31 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 
 - **So the larger tasks will mostly show how the verifier deals with unfinished work and with the authors' faults.** The limit stays as it was published.
 - **Whether the agents lack time or ability can't be seen from this.** After the score, they try a few larger tasks again with a much longer limit, by the owner's decision of the same day. Nothing of that goes into the exam or changes its result.
+
+##### What came of the twelve larger tasks
+
+**Written down on 27 December 2026, when all of their work was graded.** Counts only. The owner has seen that hardly any piece is correct, and decided on the same day that it is fine for the exam and that the limit stays as published.
+
+| 3 tries of 5 minutes for each agent, on 12 tasks | Qwen | Gemma | Together |
+|---|---|---|---|
+| Tries | 36 | 36 | **72** |
+| Correct | 0 | 1 | **1** |
+| Wrong | 36 | 27 | **63** |
+| Nothing was changed | 0 | 8 | **8** |
+| Cut off by the limit | 32 | 24 | **56** |
+| Ended by itself, and wrong | 4 | 11 | **15** |
+
+- **Most of it is unfinished work.** So these tasks say little about how the verifier judges a larger piece that an agent calls done.
+- **Two wrong pieces get past the approved examples.** Both are from the third pair.
+- **A session settled the doubted work on one task,** in the third pair. The task keeps its words. The first author's tests were at fault.
+- **One try was done again.** Another program needed the graphics card in the middle of it.
+- **The drafts by Nemotron: a session corrected 41 of 84, or 49%,** against 33% for the small tasks. 36 of them would have failed right work, and 5 did not test their requirement. After the first two tasks it had been 11 of 14.
+
+| | |
+|---|---|
+| Pieces on the list of the larger tasks | 124: 25 right and 99 wrong. The agents made 64 of them, 36 are the first authors' faults, and 24 are the authors' answers |
+| SHA-256 of that list | `58883d00dcd16d7ee27b267f52d6a720eda8e5bc36f313e1ae0d1875aa745238` |
+| Round for the larger tasks | 35196091, on 27 December 2026 at 17:13 UTC |
 
 ### What is in it
 
@@ -726,7 +759,7 @@ This needs no change to the run: it already saves every reply and what was kept 
 ### What could be wrong while everything passes?
 
 - The author is a language model too, and so are both agents. Their mistakes may be more alike than those of people.
-- **The approved examples are better than what an owner would have.** Nemotron drafts them, and a session of a much stronger model corrected 33% of those for the small tasks, and 79% for the first two larger ones. In a real build, the owner would have to notice that alone, and may approve a wrong one. **So the score says little about a build in which the owner corrects the drafts.** This stands beside the score, by the owner's decision of 26 December 2026.
+- **The approved examples are better than what an owner would have.** Nemotron drafts them, and a session of a much stronger model corrected 33% of those for the small tasks, and 49% for the twelve larger ones (41 of 84). In a real build, the owner would have to notice that alone, and may approve a wrong one. **So the score says little about a build in which the owner corrects the drafts.** This stands beside the score, by the owner's decision of 26 December 2026.
 - **The claim covers clear briefs only.** Tasks whose text does not decide something are reworded or dropped, and real briefs often leave
   things open. How many were reworded or dropped is published with the result.
 - The tasks are small. **Passing would mean that the verifier is reliable on small tasks.** The 12 larger ones only give a first look, and a run in
