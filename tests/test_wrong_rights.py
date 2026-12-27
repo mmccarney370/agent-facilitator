@@ -64,12 +64,21 @@ def test_the_first_line_is_the_score_and_the_others_say_when_a_limit_would_fall(
     found = {AGENTS: Counter(not_done=3, unproven=33, done=83),
              AUTHORS: Counter(not_done=5, unproven=85, done=210),
              "wrong": Counter(not_done=340, unproven=95, done=8)}  # fmt: skip
-    lines = w.told(found, (38, 1))
-    assert "0.1% to 13.8%" in lines[0]
+    lines = w.told(found, {AGENTS: (38, 1), AUTHORS: (20, 0)})
+    assert "0.1% to 13.8%" in lines[0] and "0.0% to 16.8%" in lines[1]
     rows = [line for line in lines if line.count("|") == 6 and "yes" in line]
     assert "| 8 of 419 | yes | 8 of 443 | yes |" in rows[0]
-    assert "5 to 8 of 402 | yes | 8 to 25 of 460 | yes, or NO |" in rows[2]
-    assert len(rows) == 5
+    assert "agents' pieces: 17 | 5 to 8 of 402 | yes | 8 to 25 of 460 | yes, or NO |" in rows[4]
+    # None of the authors' was found wrong, so there it is the score itself.
+    assert "authors' answers: 0 | 8 of 419 | yes | 8 of 443 | yes |" in rows[2]
+    assert len(rows) == 7
+
+
+def test_what_one_check_found_says_nothing_about_the_other_kind() -> None:
+    found = {AGENTS: Counter(done=100), AUTHORS: Counter(done=300), "wrong": Counter(not_done=400)}
+    out = "\n".join(w.told(found, {AGENTS: (40, 0), AUTHORS: (20, 2)}))
+    assert "of the agents' pieces: 0 |" in out and "of the authors' answers: 30 |" in out
+    assert "of both: 30 |" in out
 
 
 def test_it_refuses_before_the_score(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

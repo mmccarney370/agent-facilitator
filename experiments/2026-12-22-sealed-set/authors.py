@@ -310,7 +310,7 @@ async def lay_out(
             if every or not all(how.values()):
                 doubted.append(path)
                 what |= {(name, f"doubted-{len(doubted)}"): end for name, end in how.items()}
-        if not doubted and not any(what.values()):
+        if not every and not doubted and not any(what.values()):
             continue
         to = folder / one.name
         to.mkdir()

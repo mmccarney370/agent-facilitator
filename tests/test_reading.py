@@ -87,11 +87,12 @@ class Reader:
 
 @pytest.fixture
 def reader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Reader:
-    """80 tasks with two pieces each, of which one is right."""
+    """110 tasks with two pieces each, of which one is right, and with an answer by each author."""
     pieces: dict[str, Row] = {}
+    own: dict[str, Row] = {}
     truth = {"".join(t for _, t in sorted(row["files"].items())): row["correct"]
              for row in PRACTICE.values()}  # fmt: skip
-    for number in range(160):
+    for number in range(220):
         batch, task = f"b{number // 20 + 1}", f"{number // 2 % 10 + 1:02}"
         files = {"a.py": f"x = {number}\n"}
         name = f"{batch}/{task}"
@@ -99,6 +100,12 @@ def reader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Reader:
             "batch": batch, "task": task, "name": name, "files": files, "correct": number % 2 == 0,
         }  # fmt: skip
         truth[files["a.py"]] = number % 2 == 0
+        files = {"a.py": f"y = {number}\n"}
+        own[gradecheck.fingerprint(name, files)] = {
+            "batch": batch, "task": task, "name": name, "files": files, "correct": True,
+            "by": f"right-{'ab'[number % 2]}",
+        }  # fmt: skip
+        truth[files["a.py"]] = True
     found = Reader(truth)
 
     def fresh(name: str) -> Path:
@@ -107,6 +114,7 @@ def reader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Reader:
 
     monkeypatch.setattr(r, "KEPT", tmp_path / "kept")
     monkeypatch.setattr(r, "graded", lambda: pieces)
+    monkeypatch.setattr(r, "answers", lambda: own)
     monkeypatch.setattr(gradecheck, "value", lambda number: f"value {number}")
     monkeypatch.setattr(agents, "brief_of", lambda *_: Step("G", (Requirement("R1", "It works."),)))
     monkeypatch.setattr(agents, "before", lambda *_: {})
@@ -115,6 +123,7 @@ def reader(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Reader:
     monkeypatch.setattr(authors, "report", lambda *_: None)
     monkeypatch.setattr(authors, "put_away", shutil.move)
     r.write_list()
+    r.write_answers()
     return found
 
 
@@ -213,11 +222,91 @@ def test_twenty_more_right_grades_are_read_apart(
     capsys.readouterr()
     r.result()
     out = capsys.readouterr().out
-    assert '"apart, read and graded right": 20, "wrong grades": 2' in out
+    assert '"apart, right grades that were read": 20, "wrong": 2' in out
     assert '"read": 60, "wrong grades": 1' in out  # The two of the 20 don't count here.
     read, failed = r.by_grade()["right"]
     assert read == 20 + sum(r.graded()[one]["correct"] for one in main) and failed in (2, 3)
     assert sum(many for many, _ in r.by_grade().values()) == 80
+
+
+def test_the_authors_answers_are_drawn_from_other_tasks_and_from_a_list_of_their_own(
+    reader: Reader, capsys: pytest.CaptureFixture[str]
+) -> None:
+    given = ("value 5", "value 6")
+    own, known = r.pieces_for(7, *given), r.answers()
+    earlier = [
+        *r.pieces_for(1, "value 5", None),
+        *r.pieces_for(3, *given),
+        *r.pieces_for(5, *given),
+    ]
+    tasks = [r.graded()[one]["name"] for one in earlier] + [known[one]["name"] for one in own]
+    assert len(own) == 20 and len(set(tasks)) == len(tasks) == 100
+    # In the published order, from both authors, and at most one for a task.
+    left = [one for one, row in known.items() if row["name"] not in tasks[:80]]
+    order = sorted(left, key=lambda one: hashlib.sha256(f"value 6:answers:{one}".encode()).digest())
+    first = {known[one]["name"]: one for one in reversed(order)}
+    assert own == [one for one in order if first[known[one]["name"]] == one][:20]
+    assert {known[one]["by"] for one in own} == {"right-a", "right-b"}
+    with pytest.raises(SystemExit, match="already"):
+        r.write_answers()
+
+    texts = [known[one]["files"]["a.py"] for one in own]
+    reader.other = {*texts[:3], drawn("value 5")[0]}
+    r.read(1, 5)
+    r.read(2, 5)
+    r.read(3, 5, 6)
+    r.read(5, 5, 6)
+    with pytest.raises(SystemExit, match="not complete"):
+        r.table()
+    r.read(7, 5, 6)
+    assert reader.last == 30
+    before = [name for n in (1, 2, 3, 5) for name in r.said(n)["controls"]]
+    assert r.said(7)["controls"] == r.controls(PRACTICE, "value 6", 7, before)
+    for look in (r.result, r.table):
+        with pytest.raises(SystemExit, match="reader 8"):
+            look()
+    reader.other = set(texts[:2])
+    r.read(8, 5, 6)
+    assert reader.last == 13
+    used = [name for n in (1, 2, 3, 5, 7, 8) for name in r.said(n)["controls"]]
+    assert len(set(used)) >= 50 and not set(r.said(7)["controls"]) & set(r.said(8)["controls"])
+    capsys.readouterr()
+    r.result()
+    out = capsys.readouterr().out
+    assert '"apart, authors\' answers that were read": 20, "wrong": 2' in out
+    assert '"read": 60, "wrong grades": 1' in out  # Neither check changes the 60.
+    r.table()
+    out = capsys.readouterr().out
+    right = sum(r.graded()[one]["correct"] for one in earlier[:60])
+    said_right = int(r.graded()[r.disputed(2)[0]]["correct"])
+    ends = f"1 | 1 | {said_right} | {1 - said_right} | 3 |"
+    assert f"| The agents' work, any grade | 60 | {right} / {60 - right} | {ends}" in out
+    assert "| The agents' work, graded right | 20 | 20 / 0 | 0 | 0 | 0 | 0 | 2 |" in out
+    assert "| The authors' own answers | 20 | 20 / 0 | 3 | 2 | 2 | 0 | 2 |" in out
+    by = [known[one]["by"] for one in own]
+    assert f"{by.count('right-a')} are by the first author and {by.count('right-b')} by" in out
+    assert "y = " not in out and "b1/" not in out
+
+
+def test_more_than_two_wrong_answers_of_the_authors_stop_it(reader: Reader) -> None:
+    own = r.pieces_for(7, "value 5", "value 6")
+    reader.other = {r.answers()[one]["files"]["a.py"] for one in own[:3]}
+    r.read(7, 5, 6)
+    r.read(8, 5, 6)
+    assert r.by_grade() == {"right": (0, 0), "wrong": (0, 0)}  # That is about the agents' work.
+    with pytest.raises(SystemExit, match="too many of the authors' answers"):
+        r.result()
+
+
+def test_a_reader_gets_used_controls_only_if_no_others_are_left(
+    reader: Reader, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r.read(1, 5)
+    few = dict(list(PRACTICE.items()))
+    kept = set(r.said(1)["controls"])
+    monkeypatch.setattr(r, "practice", lambda: {n: few[n] for n in few if n in kept})
+    r.read(7, 5, 6)
+    assert set(r.said(7)["controls"]) == kept
 
 
 def test_more_than_two_of_the_twenty_stop_it_and_the_first_value_decides_nothing(
@@ -294,13 +383,14 @@ class Settler:
 
     def __init__(self, outcome: str = "kept") -> None:
         self.outcome, self.lost = outcome, ""
+        self.at_fault = ["tests-a", "tests-b"]
 
     def __call__(self, prompt: str, folder: Path, log: Path) -> Row:
         self.prompt, (task,) = prompt, folder.iterdir()
         self.saw = {one.name: (one / "a.py").read_text() for one in task.glob("doubted-*")}
         said = {n: "right" if text == GOOD else "wrong" for n, text in self.saw.items()}
         said.pop(self.lost, None)
-        told = {"outcome": self.outcome, "at_fault": ["tests-a", "tests-b"], "doubted": said}
+        told = {"outcome": self.outcome, "at_fault": self.at_fault, "doubted": said}
         (task / "settled.json").write_text(json.dumps(told))
         (task / "final.py").write_text(FINAL)
         (task / "right").mkdir()
@@ -407,6 +497,63 @@ def test_a_wrong_grade_of_the_twenty_is_settled_as_well(
     monkeypatch.setattr(authors, "session", Settler())
     r.settle()
     assert label(graded_wrong["gemma-01"]) == "wrong" and r.wrong_grades() == (0, [])
+
+
+@pytest.fixture
+def own_wrong(graded_wrong: dict[str, Path], tmp_path: Path) -> dict[str, Path]:
+    """The first author's own answer to task 02 is wrong, and both sets of tests accept it."""
+    (tmp_path / "authors" / "b1" / "first" / "02" / "right" / "a.py").write_text("x = 1\ny = 3\n")
+    shutil.rmtree(r.KEPT)
+    own = r.answers()
+    # Those of task 01 are the same as an agent's piece, so they count as the agent's.
+    assert {(row["task"], row["by"]) for row in own.values()} == {
+        ("02", "right-a"),
+        ("02", "right-b"),
+    }
+    # And if both authors wrote the same, up to a comment, it counts once.
+    second = tmp_path / "authors" / "b1" / "second" / "02" / "right" / "a.py"
+    text = second.read_text()
+    second.write_text("x = 1\ny = 3\n# the same\n")
+    assert [row["by"] for row in r.answers().values()] == ["right-a"]
+    second.write_text(text)
+    wrong = next(one for one, row in own.items() if row["by"] == "right-a")
+    for reader in (7, 8):
+        r.folder_of(reader).mkdir(parents=True)
+        said = {"passed": True, "controls": {}, "pieces": {wrong: {"agrees": False}}}
+        (r.folder_of(reader) / "said.json").write_text(json.dumps(said))
+    return graded_wrong
+
+
+@pytest.mark.parametrize("by_agents", [True, False])
+def test_a_wrong_answer_of_an_author_is_settled_and_replaced(
+    own_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch, by_agents: bool
+) -> None:
+    if not by_agents:  # A task on which no agent left a graded piece is laid out all the same.
+        own_wrong["qwen-02"].unlink()
+    settler = Settler()
+    settler.at_fault = ["tests-a", "tests-b", "right-a"]
+    monkeypatch.setattr(authors, "session", settler)
+    r.settle()
+    assert list(settler.saw.values()) == [FORGOT] * by_agents  # The authors' stand apart.
+    assert "holds for `right-a` and `right-b`" in settler.prompt.replace("\n", " ")
+    answers = agents.right_answers("b1", "02")
+    assert all("y = 2" in files["a.py"] for files in answers.values()) and len(answers) == 2
+    if by_agents:
+        assert label(own_wrong["qwen-02"]) == "wrong"
+    assert label(own_wrong["gemma-01"]) == "right"  # Nobody has read that one here.
+    assert not r.answers()  # A session has read this task now, so it is not drawn from any more.
+    with pytest.raises(SystemExit, match="no task with a wrong grade is left"):
+        r.settle()
+
+
+def test_an_answer_that_fails_the_final_tests_and_is_not_named_stops_it(
+    own_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(authors, "session", Settler())
+    with pytest.raises(SystemExit, match=r"refuse \['right-a'\]"):
+        r.settle()
+    assert agents.outcome("b1", "02", "settled-work") == "never settled"
+    assert label(own_wrong["qwen-02"]) == "right"
 
 
 def test_a_task_that_the_text_does_not_settle_leaves_the_set(

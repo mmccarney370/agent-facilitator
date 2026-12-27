@@ -74,14 +74,20 @@ def ends(found: dict[str, Counter[str]], failed: dict[str, int]) -> Row:
     }  # fmt: skip
 
 
-def told(found: dict[str, Counter[str]], read: tuple[int, int]) -> list[str]:
-    """`read` is how many right grades the readers looked at, and how many of them were wrong."""
-    many, failed = read
-    low, high = between(failed, many)
-    lines = [
-        f"Of {many} grades that say right, the readers found {failed} wrong. That can mean "
-        f"{low:.1%} to {high:.1%} of all of them, at 95% confidence.\n",
-        "| Right pieces | Number | Rejected | Unproven | Called done |", "|---|---|---|---|---|",
+def told(found: dict[str, Counter[str]], read: dict[str, tuple[int, int]]) -> list[str]:
+    """`read` says for each kind how many the readers looked at, and how many of them were wrong.
+    Each kind only follows its own check: what is true of one says nothing about the other."""
+    lines, shares = [], dict[str, tuple[float, float]]()
+    for kind in KINDS:
+        many, failed = read[kind]
+        low, high = between(failed, many)
+        shares[kind] = failed / many if many else 0.0, high
+        lines.append(
+            f"- **Right pieces {kind}:** the readers read {many} and found {failed} wrong. That "
+            f"can mean {low:.1%} to {high:.1%} of all of them, at 95% confidence."
+        )
+    lines += [
+        "\n| Right pieces | Number | Rejected | Unproven | Called done |", "|---|---|---|---|---|",
         *(f"| {kind} | {found[kind].total()} | {found[kind]['not_done']} "
           f"| {found[kind]['unproven']} | {found[kind]['done']} |" for kind in KINDS),
         "\n| If this many of them have a mistake after all | False alarms "
@@ -104,11 +110,12 @@ def told(found: dict[str, Counter[str]], read: tuple[int, int]) -> list[str]:
         return f"| {title} | {' | '.join(said)} |"
 
     lines.append(row("none, as in the score", dict.fromkeys(KINDS, 0)))
-    shares = [("as many as the readers found", failed / many), ("the top of that range", high)]
-    for who, kinds in (("only of the agents' pieces", KINDS[:1]), ("of the authors' too", KINDS)):
-        for title, share in shares:
-            out = {kind: math.ceil(share * found[kind].total() - 1e-9) if kind in kinds else 0
-                   for kind in KINDS}  # fmt: skip
+    whose = (("of the agents' pieces", KINDS[:1]), ("of the authors' answers", KINDS[1:]),
+             ("of both", KINDS))  # fmt: skip
+    for end, title in enumerate(("as many as the readers found", "the top of that range")):
+        for who, kinds in whose:
+            out = {kind: math.ceil(shares[kind][end] * found[kind].total() - 1e-9)
+                   if kind in kinds else 0 for kind in KINDS}  # fmt: skip
             lines.append(row(f"{title}, {who}: {sum(out.values())}", out))
     return lines
 
@@ -120,7 +127,9 @@ def main() -> None:
     )
     folder = lost_checks.SET / "results"
     results = [json.loads((folder / f"{n:03}.json").read_text()) for n in range(1, len(tasks) + 1)]
-    print("\n".join(told(counted(tasks, key, results), reading.by_grade()["right"])))
+    many, wrong = reading.wrong_grades((7,))
+    read = {KINDS[0]: reading.by_grade()["right"], KINDS[1]: (many, len(wrong))}
+    print("\n".join(told(counted(tasks, key, results), read)))
 
 
 if __name__ == "__main__":

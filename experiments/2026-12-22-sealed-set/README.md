@@ -519,7 +519,23 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **A wrong grade is settled as usual,** from the task's text and for all of its pieces.
 - **If more than 2 of the 20 are wrong,** we stop, and the owner decides.
 - **We report** how many right grades were read in both checks together, and how many of them were wrong.
-- **What it can't show:** the list only has pieces by the agents. In the exam, about 300 of some 419 right pieces are the authors' own answers. Both sets of tests accept them, but no reader has checked them, except where a session settled the task.
+- **What it can't show:** the list only has pieces by the agents. In the exam, about 300 of some 419 right pieces are the authors' own answers. Both sets of tests accept them, but no reader has checked them, except where a session settled the task. So the owner decided on [a check of those as well](#twenty-of-the-authors-own-answers).
+
+#### Twenty of the authors' own answers
+
+**Decided by the owner on 27 December 2026 at about 07:00, and written down on that day, more than two hours before the second round comes out.** If some of these answers are secretly wrong, the verifier would be blamed for catching real mistakes, or a missed one would count as fine.
+
+- **The list:** all answers by both authors to the 150 small tasks, as the exam uses them. Two groups are left out: the 9 tasks that a session has settled already, and an answer that is the same as an agent's piece or as the other author's. `reading.py answers` wrote it once. It has **282 answers to 141 tasks, 141 by each author**, and its SHA-256 is `18c100f56e1e9da7c615eacae7431b8be20ff1bb9652e1436c26d2409c7d7961`. The list itself stays private until the score is out.
+- **20 answers, at most one from a task,** and none from the 80 tasks of the other checks: the 20, the 40 and the 20 more. If this rule is not public by two hours before the round comes out, we name a later round.
+- **The draw:** the second round, 35205691. The answers are put in the order of SHA-256 of `value:answers:fingerprint`. The lot decides how many are by each author, and we report it. In 1,000 made-up draws it was between 3 and 17 by the first one.
+- **How:** a fresh reader with 10 controls that no earlier reader had, then another fresh one for what is disputed. The brief and the pass mark are those of the main check. Nothing tells a reader where a piece comes from. They only begin when the other checks are through.
+- **If no 10 unused controls are left** for the last reader, which happened in 2 of 300 made-up draws, it gets some that an earlier reader had, but none of those of the reader before. Each reader is a new session, and knows nothing of the others.
+- **It is reported apart.** It changes neither the count of 60 nor its limit of 3, and not the count of the 20 more.
+- **A wrong answer is settled as usual,** from the task's text and for all pieces of that task. An answer that the session finds at fault is replaced by the one that it wrote. If the final tests refuse an answer that the session did not name, everything stops.
+- **If more than 2 of the 20 are wrong,** we stop, and the owner decides.
+- **Before the exam is put together, the owner gets one table** (`reading.py table`): for each of the three checks how many were read, disputed and wrong, and in which direction.
+- **What 20 can't show:** if none is wrong, up to 17% of these answers could still be wrong, at 95% confidence. If 5% of them are, a check of 20 finds none in 36 of 100 cases. It finds a serious fault, and not a rare one.
+- **The larger tasks are not on this list.** They are no part of the claim, and are counted apart.
 
 #### What wrong "right" grades could do to the score
 
@@ -532,20 +548,24 @@ A piece that is graded right and has a mistake after all changes two numbers. If
 | **False alarms** | As many of the wrong grades as can be are among the rejected pieces | None of them is, if there is room elsewhere |
 | **Missed mistakes** | None of them was called "done" | As many of them as can be were |
 
-- **How many could be wrong:** once the share that the readers found, and once the top of its 95% range. The right grades of both checks count together for that, those of the 20 and of the 60.
-- **Once only for the agents' pieces, and once for the authors' answers as well,** as if those were wrong as often. Nobody has checked that.
+- **How many could be wrong:** once the share that the readers found, and once the top of its 95% range.
+- **The agents' work and the authors' answers stay separate.** For the agents' pieces, the right grades of both checks count together, those of the 20 more and of the 60. For the authors' answers, only [their own check](#twenty-of-the-authors-own-answers) counts. The table shows each kind alone, and then both together.
+- **Changed on 27 December 2026, before the second round came out:** at first, the authors' answers were to be counted as if they were wrong as often as the agents' pieces, because nobody had read any. Now they have a check of their own.
+- **It errs on the careful side.** The share also counts for the authors' answers that a session has already settled, and for those that were found wrong and replaced.
 - **Beside each number** stands whether the limit would still hold: at most 1 in 10 right pieces rejected, and surely fewer than 1 in 20 wrong ones called "done".
 - **The score itself doesn't change,** whatever comes out, and neither does "confirmed" or "not confirmed". This stands directly beside it.
 
-**With made-up numbers,** 1 wrong grade among 38 that were read, 8 false alarms and 8 missed mistakes:
+**With made-up numbers:** 1 of the agents' 38 pieces that were read is wrong, and 1 of the authors' 20 answers. There are 8 false alarms and 8 missed mistakes.
 
 | If this many of them have a mistake after all | False alarms | At most 1 in 10? | Missed mistakes | Surely under 1 in 20? |
 |---|---|---|---|---|
 | none, as in the score | 8 of 419 | yes | 8 of 443 | yes |
-| as many as the readers found, only of the agents' pieces: 4 | 5 to 8 of 415 | yes | 8 to 12 of 447 | yes |
-| the top of that range, only of the agents' pieces: 17 | 5 to 8 of 402 | yes | 8 to 25 of 460 | yes, or NO |
-| as many as the readers found, of the authors' too: 12 | 0 to 8 of 407 | yes | 8 to 20 of 455 | yes, or NO |
-| the top of that range, of the authors' too: 59 | 0 to 8 of 360 | yes | 8 to 67 of 502 | yes, or NO |
+| as many as the readers found, of the agents' pieces: 4 | 5 to 8 of 415 | yes | 8 to 12 of 447 | yes |
+| as many as the readers found, of the authors' answers: 15 | 3 to 8 of 404 | yes | 8 to 23 of 458 | yes, or NO |
+| as many as the readers found, of both: 19 | 0 to 8 of 400 | yes | 8 to 27 of 462 | yes, or NO |
+| the top of that range, of the agents' pieces: 17 | 5 to 8 of 402 | yes | 8 to 25 of 460 | yes, or NO |
+| the top of that range, of the authors' answers: 75 | 3 to 8 of 344 | yes | 8 to 83 of 518 | yes, or NO |
+| the top of that range, of both: 92 | 0 to 8 of 327 | yes | 8 to 100 of 535 | yes, or NO |
 
 **What this shows already now:** wrong "right" grades can only make the number of false alarms look too high, and their share changes little. But they could hide missed mistakes, and that is the more dangerous side: the claim that fewer than 1 in 20 get through could then be wrong.
 
