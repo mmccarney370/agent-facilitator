@@ -30,8 +30,8 @@ from facilitator.verify.reviewer import NoAnswer
 # What is asked for, by the title of its form. All the rest thinks. A call that mends or repeats one
 # of these, such as "mend open", is like the one that it belongs to.
 QUICK = frozenset({
-    "basics", "open", "same", "said", "able", "promises", "fit", "proof", "against", "another", "order",
-    "amounts",
+    "basics", "open", "same", "said", "able", "promises", "fit", "proof", "against", "another",
+    "order", "amounts",
 })  # fmt: skip
 # In letters, because the server only counts tokens at the end. With 14,000, most thoughts were cut
 # off, and it noticed no more than without thinking: experiments/2026-12-25-planner/real2.
