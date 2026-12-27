@@ -5,6 +5,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import time
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
@@ -180,14 +181,23 @@ class Store:
         return self._keep(kind, one.name(), one.model_dump_json(exclude_none=True))
 
     @contextmanager
-    def only_run(self) -> Iterator[None]:
-        """Refuses a second run on the same project. The lock goes away with the process."""
+    def only_run(self, patience: float = 0.3) -> Iterator[None]:
+        """Refuses a second run on the same project. The lock goes away with the process.
+
+        Whoever only looks whether a build runs holds it for a moment too. A build that starts just
+        then waits for those `patience` seconds, and isn't refused.
+        """
         self._folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         with (self._folder / "run.lock").open("w") as file:
-            try:
-                fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError as error:
-                raise RuntimeError("another run is working on this project") from error
+            until = time.monotonic() + patience
+            while True:
+                try:
+                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError as error:
+                    if time.monotonic() >= until:
+                        raise RuntimeError("another run is working on this project") from error
+                    time.sleep(0.02)
             yield
 
     def keep_record(self, record: Record, sources: Sources, history: str) -> None:

@@ -60,11 +60,17 @@ async def send(page: Page, path: str, body: Any = None, **more: Any) -> tuple[in
 
 
 # Each address that our page sends to, and what it would send.
-EVERY = ("/waiting", "/answer", "/here", "/idea", "/idea/do", "/idea/own")
+EVERY = (
+    "/waiting", "/answer", "/here", "/idea", "/idea/do", "/idea/own", "/build", "/build/do",
+    "/step/change", "/step/try",
+)  # fmt: skip
 BODIES: dict[str, dict[str, Any]] = {
     "/answer": {"key": "x", "say": "right"},
     "/idea/do": {"say": "", "words": "", "test": "", "word": ""},
     "/idea/own": {"text": "a list"},
+    "/build/do": {"key": "x", "word": ""},
+    "/step/change": {"key": "x"},
+    "/step/try": {"key": "x"},
 }
 
 
@@ -437,8 +443,16 @@ async def test_a_marked_verdict_is_in_no_byte_before_the_owner_has_judged(
         sent = []
         for path in ("/", "/page.js", "/page.css"):
             sent.append(await send(page, path, method="GET", data=None))
+        sent.append(await send(page, "/build", headers=secret))
+        view = json.loads(sent[-1][1])
         sent.append(await send(page, "/waiting", headers=secret))
         items = json.loads(sent[-1][1])["items"]
+        built = [card["step"] for card in view["cards"] if card["step"]]
+        assert len(built) == 2
+        for key in (*built, *(one["key"] for one in items)):
+            for path in ("/step/change", "/step/try"):
+                sent.append(await send(page, path, {"key": key}, headers=secret))
+            assert "diff --git a/a.py" in sent[-2][1] and "facilitator try S" in sent[-1][1]
         assert [one["title"] for one in items] == ["Is step S1 right? Add one.",
                                                    "Is step S2 right? Add two."]  # fmt: skip
         # An answer that is none, or that names something else, says nothing either.
@@ -487,7 +501,7 @@ async def test_what_the_page_does_is_what_the_commands_do(project: Path) -> None
     build = planned(project, sign=False)
     waiting = Waiting(s.home())
     [plan] = waiting.items()
-    assert plan.kind == "sign" and not plan.choices  # Signing stays in the terminal so far.
+    assert plan.kind == "sign" and not plan.choices and plan.go == "build"  # It is signed there.
     assert plan.project == "game" and plan.texts[-1].says == f"facilitator start {project}"
     with pytest.raises(Gone):
         waiting.answer(plan.key, "yes")
@@ -496,7 +510,8 @@ async def test_what_the_page_does_is_what_the_commands_do(project: Path) -> None
     await go(build, project)
     assert [one.kind for one in waiting.items()] == ["judge", "judge"]
     step = waiting.items()[0]
-    assert build.change("S1") in [one.says for one in step.texts]
+    found = waiting.step(step.key)
+    assert found and found[1:] == (project, "S1") and not waiting.step(plan.key)
     assert waiting.answer(step.key, "right") == [
         "Recorded: you said right. The verifier says: unproven."
     ]

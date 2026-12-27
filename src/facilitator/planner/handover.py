@@ -191,6 +191,6 @@ def carry(build: Build, new: Plan) -> list[str]:
     left, done = dict(build.unsigned()), list[str]()
     for there, made in zip(build.plan().steps, new.steps, strict=False):
         if left.get(there.id) == (text := made.called(there.id).text()):
-            build.sign(there.id, text)
+            build.sign(there.id, text, "with the idea")
             done.append(there.id)
     return done

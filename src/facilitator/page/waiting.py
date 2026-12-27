@@ -11,6 +11,7 @@ import hashlib
 import shlex
 import subprocess
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
 from pathlib import Path
@@ -19,14 +20,14 @@ from typing import Any, Literal, cast
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from facilitator.core import setup as s
-from facilitator.core.build import JUDGEMENTS, Build, Judgement, told
-from facilitator.core.coordinator import Ended, needs
+from facilitator.core.build import JUDGEMENTS, Build, Judgement
+from facilitator.core.history import Broken
 from facilitator.core.plan import title as called
-from facilitator.core.waiting import changed_before, let_go_on, shown
+from facilitator.core.waiting import changed_before, let_go_on, shown, still_needed
 from facilitator.planner import desk, examples
 from facilitator.planner.command import PLAYED, can_play
 
-UNREADABLE = (ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError)
+UNREADABLE = (Broken, ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError)
 
 
 class _Part(BaseModel):
@@ -56,7 +57,8 @@ class Item(_Part):
     choices: tuple[Say, ...] = ()
     before: str = ""  # What the owner has to know before they press the button.
     button: str = ""
-    go: bool = False  # It can be done on "My idea". The page has a button that goes there.
+    go: Literal["", "idea", "build"] = ""  # The screen where it is done. A button leads there.
+    step: bool = False  # It is about a built step, which can be tried and whose change can be read.
     key: str = ""  # The fingerprint of all of this. An answer has to name it.
 
     def marked(self, *more: str) -> Item:
@@ -88,13 +90,15 @@ def _seconds(path: Path) -> float:
 # --- A project ---
 
 
-def _judged(build: Build, step: str) -> Act:
-    def act(said: str) -> list[str]:
-        verdict = build.judge(step, cast(Judgement, said))
+@dataclass(frozen=True)
+class _Judged:
+    build: Build
+    step: str
+
+    def __call__(self, said: str) -> list[str]:
+        verdict = self.build.judge(self.step, cast(Judgement, said))
         older = [f"Older tests: {verdict.older}"] if verdict.older else []
         return [f"Recorded: you said {said}. The verifier says: {verdict.state}.", *older]
-
-    return act
 
 
 def _steps(build: Build, name: str) -> Iterator[Found]:
@@ -117,9 +121,8 @@ def _steps(build: Build, name: str) -> Iterator[Found]:
                 *(Text(head="" if n else "It rests on this", says=said)
                   for n, said in enumerate(own)),
                 Text(head="The files", says=str(build.work), how="command"),
-                Text(head="What the step changed. To see it, in the terminal", says=change,
-                     how="command"),
             ),
+            step=True,
             choices=tuple(Say(say=one, label=one.capitalize()) for one in JUDGEMENTS),
             before="The verifier has a verdict on this step. You see it after you have saved your "
             "own judgement. You can't change yours afterwards.",
@@ -127,7 +130,7 @@ def _steps(build: Build, name: str) -> Iterator[Found]:
         )  # fmt: skip
         # When the verdict came, only to put them in order. It is never sent.
         when = datetime.fromisoformat(verdicts[id].time).timestamp()
-        yield when, item.marked(), _judged(build, id)
+        yield when, item.marked(change), _Judged(build, id)
 
 
 def _allowed(build: Build, digest: str, again: Text) -> Act:
@@ -175,8 +178,7 @@ def _project(folder: Path) -> Iterator[Found]:
     elif unsigned := [called(id) for id, _ in build.unsigned()]:
         yield _seconds(folder / "plan.json"), Item(
             kind="sign", project=name, title="A plan isn't signed",
-            texts=(Text(says=f"Not signed yet: {', '.join(unsigned)}. You read and sign it there."),
-                   start),
+            texts=(Text(says=f"Not signed yet: {', '.join(unsigned)}."), start), go="build",
         ).marked(), None  # fmt: skip
     if (folder / "waits").exists() and build.running():
         paused = folder / "paused"
@@ -194,16 +196,15 @@ def _project(folder: Path) -> Iterator[Found]:
             before="Nothing is lost while it waits.", button="Save my answer",
         ).marked(), go  # fmt: skip
     last = (folder / "ended.txt").read_text() if ended else ""
-    needed, answered = told(Ended("needs_owner")), {needs(one) for one in build.answered()}
-    if not questions and last.startswith(needed) and not build.running():
-        left = [line for line in last.splitlines()[1:] if line not in answered]
-        if answered and not left:
+    left = None if questions else still_needed(build)
+    if left is not None:
+        if build.answered() and not left:
             title, text = "A build can go on", Text(says="You have answered all that it asked.")
         else:
             title = "A build has stopped because it needs you"
             text = Text(says="\n".join([last.splitlines()[0], *left]), how="as it is")
         yield ended, Item(
-            kind="look", project=name, title=title, texts=(text, start)
+            kind="look", project=name, title=title, texts=(text, start), go="build",
         ).marked(), None  # fmt: skip
 
 
@@ -238,7 +239,7 @@ def _idea(played: Path, path: Path) -> Iterator[Found]:
     yield _seconds(path), Item(
         kind="sign", project=name, title=title,
         texts=(Text(says=says if here else f"{says} Go on in the terminal, with the command that "
-                         "you began with."),), go=here,
+                         "you began with."),), go="idea" if here else "",
     ).marked(), None  # fmt: skip
 
 
@@ -293,6 +294,15 @@ class Waiting:
     def items(self) -> list[Item]:
         """The oldest first."""
         return [item for _, item, _ in self._all()]
+
+    def step(self, key: str) -> tuple[Build, Path, str] | None:
+        """The built step that an item is about."""
+        for path in sorted((self.home / "projects").glob("*")):
+            for _, item, act in self._of(path, _project) if path.is_dir() else []:
+                if item.key == key and item.step and isinstance(act, _Judged):
+                    where = s.load(path / "config.toml").get("project")
+                    return act.build, Path(str(where or "")), act.step
+        return None
 
     def answer(self, key: str, said: str) -> list[str]:
         """Only for a click of the owner's. `key` is the fingerprint of the item that they read."""

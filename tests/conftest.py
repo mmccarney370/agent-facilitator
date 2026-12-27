@@ -33,6 +33,12 @@ def _no_window_for_a_password(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _no_window_of_a_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test opens one on the owner's desktop. Those that need one bring a stand-in."""
+    monkeypatch.setattr("facilitator.core.trying.TERMINALS", ())
+
+
+@pytest.fixture(autouse=True)
 def _a_person_types(monkeypatch: pytest.MonkeyPatch) -> None:
     """Tests answer in place of a person. The check that refuses a pipe has tests of its own."""
     monkeypatch.setattr("facilitator.cli.at_a_terminal", lambda: True)

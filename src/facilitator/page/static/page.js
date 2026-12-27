@@ -5,18 +5,20 @@ const EVERY = 5000; // Milliseconds between two looks, and only while the page i
 const SOON = 1000; // While a model works and the owner waits for it.
 const SAVE = 600; // After the last letter of an idea.
 const CLOSED = "This page is closed. To open it again, type in the terminal: facilitator open";
+const LOCKED = "It runs locked in: without a network, without your files, and on a copy.";
 const LOST = "The page has lost contact with the tool. If you ended it, type in the terminal: facilitator open";
 const items = document.getElementById("items");
 const told = document.getElementById("told");
 const many = document.getElementById("many");
 const title = document.getElementById("title");
 const working = document.getElementById("working");
-const tabs = { idea: document.getElementById("to-idea"), waiting: document.getElementById("to-waiting") };
+const tabs = {};
+for (const name of ["idea", "build", "waiting"]) tabs[name] = document.getElementById(`to-${name}`);
 const typed = new Map(); // What the owner has typed and not sent, so that no news can take it away.
 const opened = new Set(); // What they have unfolded.
 let secret = sessionStorage.getItem("secret") || "";
 let shown = ""; // What stands on the page, so that it only changes when something changed.
-let screen = ""; // "idea" or "waiting".
+let screen = ""; // "idea", "build" or "waiting".
 let place = "";
 let busy = false;
 let began = 0; // When the model began, by the clock of this page.
@@ -123,15 +125,46 @@ function show(list) {
       const one = make("section");
       one.append(make("p", item.project, "project"), make("h2", item.title));
       for (const text of item.texts) one.append(...piece(text));
+      if (item.step) one.append(...step(item.key));
       if (item.choices.length) one.append(choose(item));
-      if (item.go) one.append(simple("Go to My idea", () => turn("idea")));
+      if (item.go) one.append(simple(`Go to ${tabs[item.go].textContent}`, () => turn(item.go)));
       return one;
     }),
   );
   if (!list.length) items.append(make("p", "Nothing waits for you."));
 }
 
-// --- My idea ---
+// A step that is built: try it in a window of its own, and read what it changed.
+const read = new Map(); // What was fetched, so that no news closes it.
+function step(key) {
+  const said = make("p", undefined, "soft");
+  const change = make("pre", read.get(key) || "One moment.");
+  const box = make("details");
+  async function ask(what, into) {
+    try {
+      into.textContent = (await (await post(`/step/${what}`, { key })).json()).text;
+    } catch (error) {
+      failed(error);
+    }
+  }
+  const tries = simple("Try it", async () => {
+    tries.disabled = true;
+    await ask("try", said);
+    tries.disabled = false;
+  });
+  box.append(make("summary", "What this step changed"), change);
+  box.open = opened.has(key);
+  box.addEventListener("toggle", async () => {
+    if (!box.open) return opened.delete(key);
+    opened.add(key);
+    if (read.has(key)) return;
+    await ask("change", change);
+    read.set(key, change.textContent);
+  });
+  return [make("p", LOCKED, "soft"), tries, said, box];
+}
+
+// --- My idea and the build ---
 
 function simple(label, act) {
   const one = make("button", label);
@@ -209,6 +242,8 @@ function card(one) {
   if (one.head) box.append(make("h2", one.head));
   for (const text of one.texts) box.append(...piece(text));
   for (const act of one.acts) box.append(form(act));
+  if (one.go) box.append(simple("See what waits for you", () => turn(one.go)));
+  if (one.step) box.append(...step(one.step));
   one.folds.forEach((it) => box.append(fold(it, `${place} ${one.head} ${it.label}`)));
   return box;
 }
@@ -264,7 +299,7 @@ function display(view) {
   const other = place !== view.place;
   place = view.place;
   const cards = view.cards.map(card).filter((one) => one.childNodes.length);
-  if (mine !== null) cards.splice(1, 0, own(mine));
+  if (mine != null) cards.splice(1, 0, own(mine));
   items.replaceChildren(...cards);
   tell(view.told);
   if (other) scrollTo(0, 0);
@@ -275,7 +310,7 @@ async function send(act, said) {
   for (const one of items.querySelectorAll("button")) one.disabled = true;
   try {
     const body = { say: "", words: "", test: "", word: "", ...said, key: act.key };
-    const view = await (await post("/idea/do", body)).json();
+    const view = await (await post(`/${screen}/do`, body)).json();
     if (view.done) for (const name of [...typed.keys()]) if (name.startsWith(act.key)) typed.delete(name);
     shown = "";
     display(view);
@@ -306,8 +341,9 @@ async function look() {
     if (!screen) return turn(list.length ? "waiting" : "idea");
     if (screen === "waiting") return show(list);
     count(list);
-    const view = await (await post("/idea", {})).json();
-    if (!busy && screen === "idea") display(view);
+    const asked = screen;
+    const view = await (await post(`/${asked}`, {})).json();
+    if (!busy && screen === asked) display(view);
   } catch (error) {
     failed(error);
   }

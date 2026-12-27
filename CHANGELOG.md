@@ -66,5 +66,8 @@ bar and the whole has not been used on a real project.
 
 - The approved examples test: the verifier caught 31 of 39 wrong pieces and passed all 49 correct ones, but called 4
   wrong pieces "done". That is above the limit of 1 in 20, so it still may not act.
+- `facilitator open`: a page on your own computer with your idea, the build and what waits for you. Its button starts
+  builds with free models only.
+- `facilitator try STEP` runs what a step built in a container without a network, on a copy that is deleted afterwards.
 - Experiments with their predictions, including the ones that failed.
 - Incident reports, discoveries, a decisions log and the [design](docs/design.md).

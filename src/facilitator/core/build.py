@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, Literal, get_args
 
 from facilitator.agents.turn import Decide
-from facilitator.core import password
+from facilitator.core import password, trace
 from facilitator.core.control import Button, Clock, Halted, controlled
 from facilitator.core.coordinator import Ended, run_project
 from facilitator.core.history import Choice, ModeSet, Outcome, OwnerSaid
@@ -294,7 +294,7 @@ class Build:
         needs = tuple(Requirement(**one) for one in row["requirements"])
         return Step(row["goal"], needs, tuple(row["approved"]), row["id"])
 
-    def sign(self, name: str, text: str) -> None:
+    def sign(self, name: str, text: str, where: str = trace.TERMINAL) -> None:
         """Only for the owner's own command, after the owner has read this text."""
         self._as_read(name, text)
         if name == WHOLE:
@@ -304,6 +304,11 @@ class Build:
         self.store.keep_signed(text)
         said = Decision(about=name, digest=digest(text), says="approve")
         self.store.history.add(OwnerSaid(decision=said))
+        trace.add(self.signed_list, title(name), where)
+
+    @property
+    def signed_list(self) -> Path:
+        return self.folder / "signed.jsonl"
 
     def _as_read(self, name: str, text: str) -> None:
         if (name, text) not in self.unsigned():
@@ -506,7 +511,7 @@ class Build:
 
     def running(self) -> bool:
         try:
-            with self.store.only_run():
+            with self.store.only_run(patience=0):
                 return False
         except RuntimeError:
             return True

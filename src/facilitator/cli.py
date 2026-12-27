@@ -19,12 +19,13 @@ from pydantic import SecretStr, ValidationError
 
 from facilitator import pause
 from facilitator.agents.sandboxed import CodeWouldLeave, sandboxed_claude, sandboxed_codex
-from facilitator.core import modes, notices, password, providers, quiet
+from facilitator.core import modes, notices, password, providers, quiet, telling, trace, trying
 from facilitator.core import paid as p
 from facilitator.core import setup as s
 from facilitator.core.build import JUDGEMENTS, Build, told
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
+from facilitator.core.history import Broken
 from facilitator.core.plan import NEW, WHOLE, WhichStep, title
 from facilitator.core.session import SessionAdapter
 from facilitator.core.waiting import changed_before, let_go_on, shown, waits_for_the_owner
@@ -347,7 +348,7 @@ def approve(build: Build, ask: Ask) -> bool:
                 return False
             if name == WHOLE and password.on():
                 print("Now your system asks for your password, in a window of its own.")
-            build.sign(name, text)
+            build.sign(name, text, trace.TERMINAL)
             signed = True
     finally:
         if signed:
@@ -573,8 +574,11 @@ async def _start(
     notify: bool = True,
     watch: quiet.Watch | bool | None = None,
     card_percent: int = quiet.GRAPHICS,
+    free_only: bool = False,
 ) -> int:
-    money = p.paid(build.folder)
+    if free_only:
+        only_free(build, project)  # Once more: the owner may have read questions meanwhile.
+    money = None if free_only else p.paid(build.folder)
     agent, roles, writer, worker = chosen(project, paid=money is not None)
     mode = modes.of(s.load(s.config_path(project)))
     free = mode == modes.FREE
@@ -742,25 +746,7 @@ async def _start(
 
 
 def summary(build: Build, mode: modes.Mode) -> str:
-    """What a run leaves behind, in a few lines: built, proven, in doubt, waiting, and the cost."""
-    now = build.status()
-    lines = ["", "Summary", *(f"  {line}" for line in now.summary.told())]
-    lines.append(
-        f"  The agent worked: {now.minutes_today:.0f} minutes today, {now.minutes:.0f} in all"
-    )
-    if now.summary.hidden:
-        # It could say how long the check of a step took that the owner still has to judge.
-        lines.append("  Our checks: you see their time once you have judged every built step")
-    else:
-        lines.append(f"  Our checks: {now.checks_today:.0f} minutes today, {now.checks:.0f} in all")
-    if p.paid(build.folder):
-        money = p.spending(build.folder)
-        lines.append(f"  Spent, by our own count: ${money.spent:.2f} of ${money.dollars:.2f}")
-    else:
-        lines.append("  Spent: nothing. No paid model was used.")
-    if said := modes.unfinished(mode, now.summary.steps, now.summary.proven, now.summary.hidden):
-        lines.append(f"  {said}")
-    return "\n".join(lines)
+    return "\n".join(["", "Summary", *(f"  {one}" for one in telling.summary(build, mode))])
 
 
 def _notice(ended: Ended | Halted, money_ended: bool) -> notices.Kind | None:
@@ -917,8 +903,21 @@ def ask_for_password(args: argparse.Namespace) -> int:
     return 0
 
 
+def only_free(build: Build, project: Path) -> None:
+    """For the page's button, which may not spend anything, whatever is saved."""
+    if p.paid(build.folder) or modes.of(s.load(s.config_path(project))) != modes.FREE:
+        raise ValueError(
+            "This project may use a paid model, so it is only started in the terminal: "
+            "facilitator start"
+        )
+
+
 def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
+    if args.free_only:
+        if args.paid or args.limit is not None:
+            raise ValueError("give either --free-only or a paid model")
+        only_free(build, project)
     if args.plan and args.idea:
         raise ValueError("give either --plan or --idea: a project has one plan")
     new = handover.take(build, project, s.home(), args.idea) if args.idea else None
@@ -961,6 +960,7 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
             notify=not args.no_notices,
             watch=bool(args.quiet),
             card_percent=args.quiet_card_percent,
+            free_only=args.free_only,
         )
     )
 
@@ -983,29 +983,37 @@ def stop(args: argparse.Namespace) -> int:
 
 def status(args: argparse.Namespace) -> int:
     build = _build(args.project)
-    now = build.status()
-    print("Running" if now.running else "Not running")
-    paused = build.folder / "paused"
-    if now.running and paused.exists():
-        print(f"Paused by quiet mode: {paused.read_text()}. Nothing is lost.")
-    if now.running and now.pressed:
-        print(f"You asked it to stop: {now.pressed}")
-    if [id for id, _, _ in now.steps] != [f"S{n}" for n in range(1, len(now.steps) + 1)]:
-        print("The steps, in their order. A step keeps its name for good, so it is no number.")
+    now = telling.of(build, _mode(args.project))
+    print("\n".join([now.state, *now.notes, *([now.names] if now.names else [])]))
     for id, goal, how in now.steps:
-        print(f"  {id}  {goal.splitlines()[0][:70]}\n      {how}")
-    if now.last and not now.running:
-        print(f"The last run ended: {now.last}")
-    for one in now.questions:
-        print(f"Waiting for your answer: {one.step}, {one.about} {one.name}")
+        print(f"  {id}  {goal[:70]}\n      {how}")
+    for line in ([now.last] if now.last else []) + list(now.questions):
+        print(line)
     if now.questions:
         print("To see each and answer: facilitator start")
-    print(summary(build, _mode(args.project)))
-    for when, change in build.mode_changes()[-3:]:
-        was = f"from {change.old} " if change.old else ""
-        print(f"What a build may use: set {was}to {change.new} on {when[:10]}, by {change.by}")
-    print(f"The files: {build.work}")
+    print("\n".join(["", "Summary", *(f"  {one}" for one in now.summary)]))
+    for line in now.allowed:
+        print(line)
+    print(f"The files: {now.files}")
     return 0
+
+
+def try_step(args: argparse.Namespace) -> int:
+    """The owner tries what a step built, locked in. Their judgement is asked for elsewhere."""
+    if not at_a_terminal():
+        raise ValueError("Run this in a terminal: the program needs one to show itself in.")
+    build = _build(args.project)
+    try:
+        return trying.try_step(build, container(build), args.step)
+    except (ValueError, RuntimeError, OSError) as error:
+        if not args.wait:
+            raise
+        print(error, file=sys.stderr)
+        return 1
+    finally:
+        if args.wait:  # In a window of its own, which would be gone before it is read.
+            with suppress(EOFError):
+                input("Press Enter to close this window. ")
 
 
 def idea(args: argparse.Namespace) -> int:
@@ -1069,6 +1077,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "--limit", type=float, metavar="DOLLARS", help="the most that it may cost in all"
             )
             more.add_argument(
+                "--free-only", action="store_true",
+                help="refuse to start if this project may use a paid model",
+            )  # fmt: skip
+            more.add_argument(
                 "--no-notices", action="store_true",
                 help="send no desktop notice when the build needs you, ends or is stuck",
             )  # fmt: skip
@@ -1101,6 +1113,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         "judge", help="say whether each built step is right, and then see the verifier's verdict"
     )
     one.add_argument("project", nargs="?", default=".", help="the project folder")
+    one = commands.add_parser(
+        "try", help="try what a step built, in a container without a network and your files"
+    )
+    one.add_argument("step", help="its name, such as S3")
+    one.add_argument("project", nargs="?", default=".", help="the project folder")
+    one.add_argument("--wait", action="store_true", help=argparse.SUPPRESS)
     one = commands.add_parser("key", help="keep the API key for a paid model on this machine")
     one.add_argument("--remove", action="store_true", help="delete it from this machine")
     one = commands.add_parser(
@@ -1121,6 +1139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "status": status,
             "key": key,
             "judge": judge,
+            "try": try_step,
             "remind": remind,
             "resume": resume,
             "idea": idea,
@@ -1131,7 +1150,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("\nStopped. Start it again to go on from the last commit.", file=sys.stderr)
     except ValidationError as error:
         print(f"The plan cannot be used:\n{error}", file=sys.stderr)
-    except (ValueError, RuntimeError, OSError) as error:
+    except (Broken, ValueError, RuntimeError, OSError) as error:
         print(error, file=sys.stderr)
     return 1
 

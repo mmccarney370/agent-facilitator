@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built), [part 2](#part-2-is-built) and [part 3](#part-3-is-built) are built:** the page opens, shows what waits for you, and takes an example from the first question to the last signature. "The build" is not on it yet.
+**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **All four parts are built** ([1](#part-1-is-built), [2](#part-2-is-built), [3](#part-3-is-built), [4](#part-4-is-built)): the page opens, shows what waits for you, takes an example from the first question to the last signature, and starts and stops a build.
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -163,8 +163,8 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 | | What it does now | How we know |
 |---|---|---|
-| **You can answer there** | Judge a step, allow or refuse what a step asks for, let a paused build go on. The page calls the same functions as the commands, and shows the same words. To see the code that a step changed, you still copy a command from the page into the terminal. Showing it comes with part 4 | Tests with real made-up builds |
-| **Signing isn't there yet** | It names what isn't signed, and the command to do it. That is part 3 | |
+| **You can answer there** | Judge a step, allow or refuse what a step asks for, let a paused build go on. The page calls the same functions as the commands, and shows the same words. What a step changed can be read there since part 4 | Tests with real made-up builds |
+| **What isn't signed** | It is named, with a button to the screen where you sign it | |
 | **Hidden verdicts** | The page says only that a verdict is waiting. It has no time either, because that would show how long the check took | We hid a marked word in a verdict and looked for it in every byte that the server sent. It came only after the judgement. For "done", "not done" and "unproven", what is sent is the same |
 | **The locks** | Each row of [the table above](#one-command-and-who-can-reach-the-page) | Each is attacked in a test: 16 ways to ask for something with one thing wrong, a second user of the key, a second page on this computer in a real Chrome, and the agent's container |
 | **Text from an agent stays text** | Also if it is written to become a part of the page | In a real Chrome |
@@ -182,7 +182,7 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 **We broke 46 rules of the page once each, to see whether a test notices.** 8 went unnoticed. 7 of them have a better test now. The eighth was a line that did nothing, because another rule already covers it, so it is gone.
 
-**To try it without breaking anything:** `python tests/practice.py` opens the page with a made-up project. It names three things to try. It has a folder of its own, which is deleted when you end it. It found a fault at once: after your last answer, the page still said that the build needs that very answer. Now it says that the build can go on.
+**To try it without breaking anything:** `python tests/practice.py` opens the page with a made-up project. It names five things to try. It has a folder of its own, which is deleted when you end it. It found a fault at once: after your last answer, the page still said that the build needs that very answer. Now it says that the build can go on.
 
 **What we did not try:** which browser your computer really opens, and that the page is pleasant to use. We haven't opened a window on your screen. The first time that you type `facilitator open` is that test.
 
@@ -210,9 +210,34 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 
 **Rules broken on purpose:** 32 copies of the tool, each without one of its rules. At first the tests missed three of them: a warning next to an answer, "Not decided yet", and a damaged list of signatures. Four more ended at a time limit, which proves nothing. All 32 are noticed now.
 
-**What comes with part 4:** the list with time and place for what you sign when a build starts. Today you get one notice for it, and it stands in the project's history.
-
 **To try it without breaking anything:** `python tests/practice.py`, and then "My idea".
+
+### Part 4 is built
+
+**"The build" is on the page.** It says how each step stands, and has the buttons to start, to stop, to try a step and to sign what a build needs.
+
+| | What it does now | How we know |
+|---|---|---|
+| **The same as `facilitator status`** | Both take their words from [one place](../src/facilitator/core/telling.py) | Each line that the command prints is looked for on the page: before, during and after a run, with and without your judgement |
+| **Free only** | The page sends nothing but which button it was. The program that it starts gets `--free-only`, and refuses by itself if the project may use a paid model | We allowed a paid model before the click and after it, and sent the page's old buttons with "paid" added. Nothing started, and no key was read |
+| **Nothing without you** | No button before all is signed and answered, and none beside a running build | Five clicks at once start one build |
+| **If it can't start** | You read the reason in the words of the command | Tested with a refusal and with a fault of our own |
+| **Signing what a build needs** | The rules, each step and the whole plan, each with its own word. After a change you see only the difference. With the option on, the whole plan asks for your computer's password | Wrong words and a plan that has changed since you read it sign nothing |
+| **The list with time and place** | "Signed so far", for the page and the terminal | A test with both |
+| **Trying a step** | "Try it" opens a window with the program in it. In the terminal: `facilitator try 3`. If we find one way to start it, it starts. Otherwise you see how | A real container: no network, no file of yours, and nothing left behind, also if you just close the window |
+| **What a step changed** | It opens on the page | The verdict isn't in it |
+
+**What you try is a copy,** as that step left the files. What the program saves is gone when you close the window, and never gets into the project.
+
+**What the container doesn't stop:** a program that fills the disk or keeps two processor cores busy until you close the window. And a program can print whatever it wants in its window, so don't type a password there.
+
+**Changed for the terminal as well:** `facilitator status` no longer shows the time of our checks while a build runs. It could have told you how long the check of a step took that you still had to judge.
+
+**Three faults that the tests found:** a build that ended in just the wrong moment was shown as still starting. A project with a damaged history made the whole page stop. And looking whether a build runs could have made another one fail that was starting right then.
+
+**Rules broken on purpose:** 39 copies of the tool, each without one of its rules. At first the tests missed three. Two have a better test now. The third was a check that another rule already covers, so it is gone.
+
+**Not tried:** the window on your own desktop, and a whole build with real models from the button. Your first click on "Try it" is that first test. If no window opens, the page shows the command.
 
 ## What could be wrong while every check passes?
 

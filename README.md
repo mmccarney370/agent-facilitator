@@ -250,8 +250,9 @@ name does every step.
 A build tells you with a desktop notice when it needs you, and reminds you until you answer. `facilitator start
 --quiet` pauses its own work while somebody else needs the computer. It is experimental: it has been tested with
 stand-ins only, and not yet in a real build. `facilitator judge` asks you whether each
-built step is right before it shows the verifier's verdict. Approvals and judgements have to be typed in a real
-terminal.
+built step is right before it shows the verifier's verdict. `facilitator try S3` lets you try a step first, in a container
+without a network and without your files. `facilitator open` shows all of this in your browser, on this computer
+only. In the terminal, approvals and judgements have to be typed by a person.
 
 Beside each model it shows whether this machine has a
 scorecard for it and whether the model passed. A scorecard counts only for the same build of the

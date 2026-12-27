@@ -156,7 +156,9 @@ def modules() -> list[str]:
 def test_nothing_that_judges_or_builds_uses_the_planner() -> None:
     """Only then may its prompts be left out here."""
     # These only show things to the owner. So nothing else may use the page either.
-    page = {f"facilitator.page.{name}" for name in ("command", "idea", "server", "waiting")}
+    page = {
+        f"facilitator.page.{name}" for name in ("builds", "command", "idea", "server", "waiting")
+    }
     assert users_of(APART) == {"facilitator.cli"} | page - {"facilitator.page.command"}
     assert users_of("facilitator.page") == {"facilitator.cli"} | page - {"facilitator.page.waiting"}
 
@@ -201,7 +203,7 @@ def test_every_function_that_asks_a_model_is_in_it() -> None:
 NO_PROMPT = {
     f"facilitator.verify.{name}"
     for name in ("evidence._RUNNER", "evidence._WATCHER", "trials._HELPERS", "trials._TRIAL_RUNNER")
-} | {"facilitator.page.command.JUMP"}
+} | {"facilitator.page.command.JUMP", "facilitator.core.trying._INSIDE"}
 
 
 def test_every_prompt_is_in_it() -> None:

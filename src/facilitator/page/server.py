@@ -20,15 +20,20 @@ import asyncio
 import hmac
 import json
 import secrets
+import shlex
 import time
 from collections.abc import Awaitable, Callable
 from importlib import resources
+from pathlib import Path
 from typing import Any
 
 from aiohttp import web
 
+from facilitator.core import trying
+from facilitator.core.build import Build
+from facilitator.page.builds import Builds
 from facilitator.page.idea import Ideas
-from facilitator.page.waiting import Gone, Waiting, as_json
+from facilitator.page.waiting import UNREADABLE, Gone, Waiting, as_json
 from facilitator.planner.desk import Refused
 
 HOST = "127.0.0.1"  # There is no setting for it.
@@ -75,9 +80,11 @@ class Page:
         say: Callable[[str], object] = print,
         clock: Callable[[], float] = time.monotonic,
         ideas: Ideas | None = None,
+        builds: Builds | None = None,
     ) -> None:
         self.waiting, self.say, self.clock = waiting, say, clock
         self.ideas = ideas or Ideas(waiting.home)
+        self.builds = builds or Builds(waiting.home)
         self.port = 0
         self.stolen = asyncio.Event()
         self.open = 0  # Pages that are open now.
@@ -117,6 +124,10 @@ class Page:
                 web.post("/idea", self._idea),
                 web.post("/idea/do", self._do),
                 web.post("/idea/own", self._own),
+                web.post("/build", self._build),
+                web.post("/build/do", self._build_do),
+                web.post("/step/change", self._change),
+                web.post("/step/try", self._try),
                 web.post("/here", self._here),
             ]
         )
@@ -217,7 +228,7 @@ class Page:
         except Gone:
             told = ["This has changed since you read it, so nothing was done. Here is how it is."]
             return web.json_response({"done": False, "told": told, "items": await self._items()})
-        except (ValueError, RuntimeError, OSError) as error:
+        except UNREADABLE as error:
             told = [f"Nothing was done: {error}"]
             return web.json_response({"done": False, "told": told, "items": await self._items()})
         return web.json_response({"done": True, "told": told, "items": await self._items()})
@@ -244,6 +255,47 @@ class Page:
             return web.json_response({"kept": True, "told": self.ideas.keep_own(text)})
         except (Refused, OSError) as error:
             return web.json_response({"kept": False, "told": [str(error)]})
+
+    # --- "The build", and one built step, wherever it is shown. ---
+
+    async def _build(self, request: web.Request) -> web.Response:
+        return web.json_response(await self.builds.view())
+
+    async def _build_do(self, request: web.Request) -> web.Response:
+        [key, word] = await self._said(request, "key", "word")
+        try:
+            done, told = await self.builds.do(key, {"word": word})
+        except Gone:
+            done = False
+            told = ["This has changed since you read it, so nothing was done. Here is how it is."]
+        return web.json_response({"done": done, **await self.builds.view(told)})
+
+    async def _step(self, request: web.Request, do: Callable[..., str]) -> web.Response:
+        [key] = await self._said(request, "key")
+
+        def find() -> str:
+            found = self.waiting.step(key) or self.builds.step(key)
+            if found is None:
+                return "This has changed since you read it. Close it and look again."
+            try:
+                return do(*found)
+            except UNREADABLE as error:
+                return f"It didn't work: {error}"
+
+        async with self._one:
+            return web.json_response({"text": await asyncio.to_thread(find)})
+
+    async def _change(self, request: web.Request) -> web.Response:
+        return await self._step(request, lambda build, _, step: trying.changed(build, step))
+
+    async def _try(self, request: web.Request) -> web.Response:
+        def in_a_window(build: Build, project: Path, step: str) -> str:
+            if trying.open_window(project, step):
+                return "It opens in a window of its own. What it does there is not shown here."
+            how = shlex.join(trying.words(project, step))
+            return f"No window could be opened. Type this in a terminal: {how}"
+
+        return await self._step(request, in_a_window)
 
     async def _here(self, request: web.Request) -> web.StreamResponse:
         """Stays open for as long as the page does. That is how we know that somebody has it open,

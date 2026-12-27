@@ -206,7 +206,7 @@ def test_a_start_ends_without_a_yes_and_says_why(
     plan.write_text(json.dumps(PLAN))
     args = argparse.Namespace(
         project=str(project), plan=str(plan), idea=None, paid=None, limit=None, no_notices=False,
-        no_reminders_between=None, quiet=False, quiet_card_percent=None,
+        no_reminders_between=None, quiet=False, quiet_card_percent=None, free_only=False,
     )  # fmt: skip
     on.types("wrong")
     with pytest.raises(password.NotConfirmed, match="Your system said no"):

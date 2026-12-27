@@ -8,6 +8,7 @@ import contextlib
 import json
 import os
 import shutil
+import sys
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -286,7 +287,7 @@ async def test_another_page_on_this_computer_gets_nowhere(
 async def test_the_practice_project_does_what_its_text_says(
     tab: Tab, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The three things to try, as `practice.py` tells the owner to do them."""
+    """The things to try, as `practice.py` tells the owner to do them."""
     monkeypatch.setenv("FACILITATOR_HOME", str(tmp_path))  # Both are put back afterwards.
     monkeypatch.setitem(vars(build), "run_requirement_checks", None)
     home = await asyncio.to_thread(practice.made_up, tmp_path)
@@ -314,5 +315,33 @@ async def test_the_practice_project_does_what_its_text_says(
         await tab.until(f"{text}.includes('A build can go on')")
         assert "Recorded: not allowed." in await tab.run(told)
         assert "needs you" not in await tab.run(text)
+
+        await tab.click("The build")
+        await tab.until(f"{text}.includes('Go on with free models')")
+        await tab.run("document.querySelector('details summary').click()")
+        await tab.until(f"{text}.includes('+def is_right')")
+        await tab.run(
+            "[...document.querySelectorAll('button')].find(b => b.textContent.startsWith('Go on'))"
+            ".click()"  # A script's click, which must not count.
+        )
+        await asyncio.sleep(0.3)
+        assert not page.builds._started
+        await tab.click("Try it")
+        await tab.until(f"{text}.includes('No window could be opened')")
+        assert "facilitator try S1" in await tab.run(text)
+        monkeypatch.setattr(sys, "executable", "/bin/false")  # It asks no model server.
+        await tab.click("Go on with free models")
+        await tab.until(f"{text}.includes('a fault of the tool')")
+        await tab.do("Emulation.setDeviceMetricsOverride", width=360, height=800,
+                     deviceScaleFactor=1, mobile=False)  # fmt: skip
+        wide = "document.documentElement.scrollWidth <= 360"
+        assert await tab.run(wide)
+        if folder := os.environ.get("SHOTS"):
+            for width in (360, 900):
+                await tab.do("Emulation.setDeviceMetricsOverride", width=width, height=2600,
+                             deviceScaleFactor=1, mobile=False)  # fmt: skip
+                shot = await tab.do("Page.captureScreenshot", format="png")
+                kept = Path(folder, f"build-{width}.png")
+                await asyncio.to_thread(kept.write_bytes, base64.b64decode(shot["data"]))
     finally:
         await page.stop()

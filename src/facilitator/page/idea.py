@@ -98,6 +98,8 @@ class Card(_Part):
     acts: tuple[Act, ...] = ()
     folds: tuple[Fold, ...] = ()
     how: Literal["", "title", "needs you", "done"] = ""
+    go: Literal["", "waiting"] = ""  # A button that only leads to another screen.
+    step: str = ""  # The key of a built step. It can be tried, and what it changed can be read.
 
 
 class View(_Part):

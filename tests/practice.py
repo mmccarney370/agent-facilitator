@@ -32,6 +32,19 @@ ASK = '''def is_right(given: str, answers: list[str]) -> bool:
     """Whether the child typed one of the right answers. Capital letters don't matter."""
     return given.strip().lower() in answers
 '''
+QUIZ = """
+
+if __name__ == "__main__":
+    said = input("What is bread in French? ")
+    print("right" if is_right(said, ["pain", "le pain"]) else "wrong")
+"""
+COUNTED = """
+
+if __name__ == "__main__":
+    words = {"bread": "pain", "milk": "lait", "water": "eau"}
+    results = [is_right(input(f"What is {word} in French? "), [it]) for word, it in words.items()]
+    print("You had", score(results), "right.")
+"""
 SCORE = '''
 
 def score(results: list[bool]) -> str:
@@ -46,29 +59,32 @@ def show(word: str) -> None:
     print(colorama.Fore.GREEN + word)
 """
 STEPS = [
-    ("Say whether an answer is right.", ASK, "done", [
+    ("Say whether an answer is right.", ASK + QUIZ, "done", [
         ('is_right("Pain", ["pain", "le pain"]) gives True',
          'import quiz\nassert quiz.is_right("Pain", ["pain", "le pain"])'),
         ('is_right("lait", ["pain"]) gives False',
          'import quiz\nassert not quiz.is_right("lait", ["pain"])'),
     ]),
-    ("Show how many answers were right.", ASK + SCORE, "not_done", [
+    ("Show how many answers were right.", ASK + SCORE + COUNTED, "not_done", [
         ('score([True, False, True]) gives "2 of 3"',
          'import quiz\nassert quiz.score([True, False, True]) == "2 of 3"'),
     ]),
-    ("Show a word in green.", ASK + SCORE + COLOUR, "unproven", [
+    ("Show a word in green.", ASK + SCORE + COLOUR + COUNTED, "unproven", [
         ("show('pain') prints pain", 'import quiz\nquiz.show("pain")'),
     ]),
 ]  # fmt: skip
 TRY = """
-A practice project is open in your browser. Everything in it is made up. Four things to try:
+A practice project is open in your browser. Everything in it is made up. Five things to try:
 
   1. Step S1 is right. Choose "Right" and save it. Only then the verifier's verdict appears.
-  2. Step S2 is wrong: it says "3 of 3" for two right answers of three. Choose "Wrong", but press
-     Enter instead of the button. Nothing may be saved. Then save it with a click.
+  2. Step S2 is wrong. Press "Try it": a window opens, and the program runs in there, locked in.
+     Give one wrong answer, and it still says "3 of 3". Choose "Wrong", but press Enter instead of
+     the button. Nothing may be saved. Then save it with a click.
   3. Step S3 wants a package from outside. Choose "Don't allow it" and save. The page then says
-     what you decided, and that the build can go on. Don't start it: this one has no real agent.
-  4. Go to "My idea" at the top and open an example. Answer, decide and sign. For each signature
+     what you decided, and that the build can go on.
+  4. Go to "The build". It shows each step, and "What this step changed". Press "Go on with free
+     models". It must refuse and say why: this made-up project has no agent.
+  5. Go to "My idea" at the top and open an example. Answer, decide and sign. For each signature
      you get a notice on your desktop, and it is added to "Signed so far".
 """
 

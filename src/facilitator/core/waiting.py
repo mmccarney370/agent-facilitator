@@ -5,7 +5,7 @@ from __future__ import annotations
 from textwrap import dedent, indent
 
 from facilitator.core.build import Build, Verdict, told
-from facilitator.core.coordinator import Ended
+from facilitator.core.coordinator import Ended, needs
 from facilitator.policy.proposal import Proposal
 from facilitator.verify.step import Step
 
@@ -15,6 +15,16 @@ def waits_for_the_owner(build: Build) -> bool:
     if build.questions() or (build.running() and (build.folder / "waits").exists()):
         return True
     return not build.running() and build.status().last == told(Ended("needs_owner"))
+
+
+def still_needed(build: Build) -> list[str] | None:
+    """What the last run stopped for and what is still open of it. None if it didn't stop for the
+    owner. Empty if nothing of it is open."""
+    last = build.status().last
+    if not last.startswith(told(Ended("needs_owner"))) or build.running():
+        return None
+    answered = {needs(one) for one in build.answered()}
+    return [line for line in last.splitlines()[1:] if line not in answered]
 
 
 def let_go_on(build: Build) -> bool:
