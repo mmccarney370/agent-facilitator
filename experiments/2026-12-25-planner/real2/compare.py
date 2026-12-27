@@ -147,9 +147,9 @@ SHEET: Row = {
 }  # fmt: skip
 
 
-async def count(folder: Path) -> None:
+async def count(folder: Path, listed_in: Path = Path(__file__).parent) -> None:
     told = (Path(__file__).parent / "brief-for-the-counting.md").read_text()
-    points = json.loads((Path(__file__).parent / "points.json").read_text())
+    points = json.loads((listed_in / "points.json").read_text())
     async with Session(folder / "counts.jsonl") as session:
         for path in sorted(folder.glob("*.txt"), key=lambda one: int(one.name.split("-")[0])):
             name = path.stem.partition("-")[2]

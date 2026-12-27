@@ -505,7 +505,49 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **Both authors' tests were at fault:** they agreed, and both missed the same mistake. The examples that were approved for this task miss it as well.
 - **The task keeps its words and stays in the set.** Its 6 tries are now 1 right and 5 wrong, and were 2 right and 4 wrong before.
 - **No other grade has changed.** We compared all 1,052 from before and after.
-- **What this means for the other grades that say "right":** two sets of tests that agree are no proof. 1 of the 8 right grades that were read was wrong, which can mean anything from 0.3% to 52.7% of all of them. None of the 12 wrong ones was, which still allows up to 26.5%. The published rule looks at both together, and it stays. **After the second round, we say how many of the right grades and how many of the wrong ones were read, and how many of each were wrong,** because a wrong "right" makes the verifier's false alarms look too many.
+- **What this means for the other grades that say "right":** two sets of tests that agree are no proof. 1 of the 8 right grades that were read was wrong, which can mean anything from 0.3% to 52.7% of all of them. None of the 12 wrong ones was, which still allows up to 26.5%. The published rule looks at both together, and it stays. **After the second round, we say how many of the right grades and how many of the wrong ones were read, and how many of each were wrong,** because a wrong "right" makes the verifier's false alarms look too many. Then come [20 more of the right ones](#twenty-more-grades-that-say-right).
+- **The session also read both authors' own answers for this task.** It found neither at fault, and both pass the tests on which it settled. They count as right pieces in the exam too.
+
+#### Twenty more grades that say "right"
+
+**Decided by the owner on 27 December 2026, and written down more than two hours before the second round comes out.** Only 8 right grades had been read, and 1 of them was wrong.
+
+- **20 pieces that are graded right,** from the same published list, at most one from a task, and none from the tasks of the 20 or of the 40. [`reading.py`](reading.py) draws them: `read 5`.
+- **The draw:** the second round, 35205691. The right pieces are put in the order of SHA-256 of `value:right:fingerprint`. The controls and the order in which the reader sees everything follow the same value, because the first one is known already.
+- **How:** a fresh reader with 10 controls that no earlier reader had, then another fresh one for what is disputed, with 10 more. The brief, the pass mark and the rule for a failed reader stay as in the main check. They only begin when the main check is through.
+- **It is reported apart.** It changes neither the count of 60 nor its limit of 3.
+- **A wrong grade is settled as usual,** from the task's text and for all of its pieces.
+- **If more than 2 of the 20 are wrong,** we stop, and the owner decides.
+- **We report** how many right grades were read in both checks together, and how many of them were wrong.
+- **What it can't show:** the list only has pieces by the agents. In the exam, about 300 of some 419 right pieces are the authors' own answers. Both sets of tests accept them, but no reader has checked them, except where a session settled the task.
+
+#### What wrong "right" grades could do to the score
+
+**Fixed on 27 December 2026, before the exam was put together and before any sealed task ran,** because the owner asked for it. [`wrong_rights.py`](wrong_rights.py) counts it after the score, and refuses before.
+
+A piece that is graded right and has a mistake after all changes two numbers. If the verifier rejects it, that counts as a false alarm and was none. If it calls it "done", that counts as fine and was a missed mistake. We don't know which pieces those are. So the table shows both ends:
+
+| | The fewest | The most |
+|---|---|---|
+| **False alarms** | As many of the wrong grades as can be are among the rejected pieces | None of them is, if there is room elsewhere |
+| **Missed mistakes** | None of them was called "done" | As many of them as can be were |
+
+- **How many could be wrong:** once the share that the readers found, and once the top of its 95% range. The right grades of both checks count together for that, those of the 20 and of the 60.
+- **Once only for the agents' pieces, and once for the authors' answers as well,** as if those were wrong as often. Nobody has checked that.
+- **Beside each number** stands whether the limit would still hold: at most 1 in 10 right pieces rejected, and surely fewer than 1 in 20 wrong ones called "done".
+- **The score itself doesn't change,** whatever comes out, and neither does "confirmed" or "not confirmed". This stands directly beside it.
+
+**With made-up numbers,** 1 wrong grade among 38 that were read, 8 false alarms and 8 missed mistakes:
+
+| If this many of them have a mistake after all | False alarms | At most 1 in 10? | Missed mistakes | Surely under 1 in 20? |
+|---|---|---|---|---|
+| none, as in the score | 8 of 419 | yes | 8 of 443 | yes |
+| as many as the readers found, only of the agents' pieces: 4 | 5 to 8 of 415 | yes | 8 to 12 of 447 | yes |
+| the top of that range, only of the agents' pieces: 17 | 5 to 8 of 402 | yes | 8 to 25 of 460 | yes, or NO |
+| as many as the readers found, of the authors' too: 12 | 0 to 8 of 407 | yes | 8 to 20 of 455 | yes, or NO |
+| the top of that range, of the authors' too: 59 | 0 to 8 of 360 | yes | 8 to 67 of 502 | yes, or NO |
+
+**What this shows already now:** wrong "right" grades can only make the number of false alarms look too high, and their share changes little. But they could hide missed mistakes, and that is the more dangerous side: the claim that fewer than 1 in 20 get through could then be wrong.
 
 ### How the set is put together
 

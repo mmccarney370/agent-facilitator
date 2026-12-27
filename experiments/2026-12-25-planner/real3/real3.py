@@ -4,6 +4,8 @@
     python real3.py try      # the four new ideas, one after the other, as long as there is time
     python real3.py claude   # one fresh Claude session does the four ideas, without the card
     python real3.py blind    # the two pages for the owner, in random order. Says no names
+    python real3.py shuffle FOLDER  # all pages under random names, for the counting
+    python real3.py count FOLDER    # a fresh Claude session counts them, without the names
     python real3.py times    # the time of each call and each page
 
 Every second of the card counts towards the one hour that is left, also in the trial."""
@@ -76,6 +78,10 @@ if __name__ == "__main__":
             asyncio.run(compare.ask(HERE / "claude"))
         case ["blind"]:
             blind()
+        case ["shuffle", folder]:
+            compare.shuffle(Path(folder), [HERE / "claude", HERE / "gemma4"])
+        case ["count", folder]:
+            asyncio.run(compare.count(Path(folder), HERE))
         case ["times"]:
             real2.times()
         case _:

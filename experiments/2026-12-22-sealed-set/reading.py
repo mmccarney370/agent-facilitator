@@ -5,6 +5,8 @@
     python reading.py read 2 ROUND      # another one gets the disputed ones and 10 other controls
     python reading.py read 3 ROUND SECOND  # only after a wrong grade: 40 more, by the second round
     python reading.py read 4 ROUND      # and the disputed ones of those
+    python reading.py read 5 ROUND SECOND  # 20 more that are graded right. Counted apart
+    python reading.py read 6 ROUND SECOND  # and the disputed ones of those
     python reading.py result            # how the controls went, and how many grades are wrong
     python reading.py settle            # another one settles the next task with a wrong grade
 
@@ -42,6 +44,9 @@ FIRST, MORE = 20, 40
 # How many controls: a right grade and correct, a right grade and wrong, and so on.
 CONTROLS = {("right", True): 3, ("right", False): 2, ("wrong", False): 3, ("wrong", True): 2}
 CAUGHT, REJECTED, MOST_WRONG = 4, 1, 3
+# The owner's check of 27 December 2026: only pieces graded right, and apart from the 60.
+EXTRA, MOST_OF_EXTRA = 20, 2
+READERS = range(1, 7)  # Each odd one reads what is drawn, and the next one what is disputed.
 Row = dict[str, Any]
 Files = dict[str, str]
 
@@ -160,7 +165,14 @@ def pieces_for(reader: int, first: str, second: str | None) -> list[str]:
         case 3 if second:
             tasks = {line.split()[0]: line.split()[1] for line in text.splitlines()[1:]}
             return gradecheck.draw(text, second, MORE, {tasks[one] for one in twenty})
-        case 2 | 4:
+        case 5 if second:
+            head, *rows = text.splitlines()
+            right = "\n".join([head, *(row for row in rows if row.split()[2] == "right")])
+            tasks = {row.split()[0]: row.split()[1] for row in rows}
+            forty = gradecheck.draw(text, second, MORE, {tasks[one] for one in twenty})
+            read_already = {tasks[one] for one in (*twenty, *forty)}
+            return gradecheck.draw(right, f"{second}:right", EXTRA, read_already)
+        case 2 | 4 | 6:
             return disputed(reader - 1)
     raise SystemExit(__doc__)
 
@@ -228,6 +240,10 @@ def read(reader: int, first_round: int, second_round: int | None = None) -> None
         }
     if not ours:
         raise SystemExit("nothing is disputed, so there is nothing to read")
+    if reader in (5, 6):  # The first value is known already, so nothing here may follow it.
+        if not second:
+            raise SystemExit(__doc__)
+        first = second
     used = [name for n in range(1, reader) if folder_of(n).exists() for name in said(n)["controls"]]
     given = controls(practice(), first, reader, used)
     shown = ours | {name: practice()[name] for name in given}
@@ -255,15 +271,30 @@ def show(reader: int) -> None:
     }, indent=1))  # fmt: skip
 
 
-def wrong_grades() -> tuple[int, list[str]]:
+def wrong_grades(readers: Iterable[int] = (1, 3)) -> tuple[int, list[str]]:
     """How many pieces were read, and those that two sessions rejected."""
     many, wrong = 0, []
-    for reader in (1, 3):
+    for reader in readers:
         if folder_of(reader).exists():
             many += len(said(reader)["pieces"])
             if disputed(reader):
                 wrong += disputed(reader + 1)
     return many, wrong
+
+
+def by_grade() -> dict[str, tuple[int, int]]:
+    """Of the right grades and of the wrong ones, in both checks: how many were read, and failed."""
+    grades = {
+        line.split()[0]: line.split()[2]
+        for line in (KEPT / "list.txt").read_text().splitlines()[1:]
+    }
+    read = [one for n in (1, 3, 5) if folder_of(n).exists() for one in said(n)["pieces"]]
+    failed = wrong_grades((1, 3, 5))[1]
+
+    def many(some: list[str], grade: str) -> int:
+        return sum(grades[one] == grade for one in some)
+
+    return {grade: (many(read, grade), many(failed, grade)) for grade in ("right", "wrong")}
 
 
 # A task with a wrong grade
@@ -284,9 +315,9 @@ def settle() -> None:
     why. Then code checks what it handed in, and grades the pieces with its tests. The published
     list stays as it is.
     """
-    if not all(said(n)["passed"] for n in range(1, 5) if folder_of(n).exists()):
+    if not all(said(n)["passed"] for n in READERS if folder_of(n).exists()):
         raise SystemExit("a reader failed the controls, so the owner decides")
-    rows, (_, wrong) = graded(), wrong_grades()
+    rows, (_, wrong) = graded(), wrong_grades((1, 3, 5))
     left = sorted({(rows[one]["batch"], rows[one]["task"]) for one in wrong if one in rows})
     if not left:
         raise SystemExit("no task with a wrong grade is left to settle")
@@ -333,14 +364,21 @@ def labels(batch: str, task: str) -> dict[str, str]:
 
 
 def result() -> None:
-    readers = [n for n in range(1, 5) if folder_of(n).exists()]
+    readers = [n for n in READERS if folder_of(n).exists()]
     for reader in readers:
         show(reader)
     if not all(said(reader)["passed"] for reader in readers):
         raise SystemExit("STOP: a reader failed the controls. The owner decides")
-    for reader in (1, 3):
+    for reader in (1, 3, 5):
         if reader in readers and disputed(reader) and reader + 1 not in readers:
             raise SystemExit(f"next: reader {reader + 1} reads the disputed ones")
+    many, wrong = wrong_grades((5,))
+    if many:
+        print(json.dumps({"apart, read and graded right": many, "wrong grades": len(wrong)}))
+    if len(wrong) > MOST_OF_EXTRA:
+        raise SystemExit("STOP: too many of the right grades are wrong. The owner decides")
+    for grade, (read, failed) in by_grade().items():
+        print(json.dumps({f"graded {grade}, read in all": read, "wrong grades": failed}))
     many, wrong = wrong_grades()
     print(json.dumps({"read": many, "wrong grades": len(wrong)}))
     if many == FIRST and wrong:
@@ -357,8 +395,8 @@ if __name__ == "__main__":
             write_list()
         case ["read", reader, first]:
             read(int(reader), int(first))
-        case ["read", "3", first, second]:
-            read(3, int(first), int(second))
+        case ["read", "3" | "5" | "6" as reader, first, second]:
+            read(int(reader), int(first), int(second))
         case ["result"]:
             result()
         case ["settle"]:

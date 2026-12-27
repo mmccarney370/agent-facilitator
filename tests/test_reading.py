@@ -178,6 +178,62 @@ def test_a_wrong_grade_leads_to_forty_more(
         r.result()
 
 
+def twenty_right(first: str, second: str) -> list[str]:
+    return ["".join(r.graded()[one]["files"].values()) for one in r.pieces_for(5, first, second)]
+
+
+def test_twenty_more_right_grades_are_read_apart(
+    reader: Reader, capsys: pytest.CaptureFixture[str]
+) -> None:
+    extra = r.pieces_for(5, "value 5", "value 6")
+    names = {one: row["name"] for one, row in r.graded().items()}
+    main = [*r.pieces_for(1, "value 5", None), *r.pieces_for(3, "value 5", "value 6")]
+    assert len(extra) == 20 and all(r.graded()[one]["correct"] for one in extra)
+    assert len({names[one] for one in (*main, *extra)}) == 80  # Each from a task of its own.
+    # In the published order, among all that are left.
+    left = [one for one, row in r.graded().items()
+            if row["correct"] and names[one] not in {names[done] for done in main}]  # fmt: skip
+    order = sorted(left, key=lambda one: hashlib.sha256(f"value 6:right:{one}".encode()).digest())
+    assert extra == order[:20]
+
+    texts = twenty_right("value 5", "value 6")
+    reader.other = {*texts[:3], drawn("value 5")[0]}
+    r.read(1, 5)
+    r.read(2, 5)
+    r.read(3, 5, 6)
+    r.read(5, 5, 6)
+    assert reader.last == 30 and len(r.disputed(5)) == 3
+    with pytest.raises(SystemExit, match="reader 6"):
+        r.result()
+    reader.other = set(texts[:2])
+    r.read(6, 5, 6)
+    assert reader.last == 13
+    used = [name for n in (1, 2, 3, 5, 6) for name in r.said(n)["controls"]]
+    assert len(used) == len(set(used)) == 50
+    capsys.readouterr()
+    r.result()
+    out = capsys.readouterr().out
+    assert '"apart, read and graded right": 20, "wrong grades": 2' in out
+    assert '"read": 60, "wrong grades": 1' in out  # The two of the 20 don't count here.
+    read, failed = r.by_grade()["right"]
+    assert read == 20 + sum(r.graded()[one]["correct"] for one in main) and failed in (2, 3)
+    assert sum(many for many, _ in r.by_grade().values()) == 80
+
+
+def test_more_than_two_of_the_twenty_stop_it_and_the_first_value_decides_nothing(
+    reader: Reader,
+) -> None:
+    reader.other = set(twenty_right("value 5", "value 6")[:3])
+    with pytest.raises(SystemExit):
+        r.read(5, 5)  # Without the second round.
+    r.read(5, 5, 6)
+    controls = r.said(5)["controls"]
+    assert controls == r.controls(PRACTICE, "value 6", 5)
+    r.read(6, 5, 6)
+    with pytest.raises(SystemExit, match="too many of the right grades"):
+        r.result()
+
+
 def test_a_reader_who_fails_the_controls_stops_everything(reader: Reader) -> None:
     given = [name for name, grade in r.controls(PRACTICE, "value 5", 1).items() if grade == "wrong"]
     reader.other = {"".join(t for _, t in sorted(PRACTICE[name]["files"].items()))
@@ -341,6 +397,16 @@ def test_a_wrong_grade_is_settled_from_the_text_for_all_pieces_of_its_task(
     assert r.wrong_grades()[1]  # What the readers found stays on record.
     with pytest.raises(SystemExit, match="no task with a wrong grade is left"):
         r.settle()
+
+
+def test_a_wrong_grade_of_the_twenty_is_settled_as_well(
+    graded_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for reader in (1, 2):
+        r.folder_of(reader).rename(r.folder_of(reader + 4))
+    monkeypatch.setattr(authors, "session", Settler())
+    r.settle()
+    assert label(graded_wrong["gemma-01"]) == "wrong" and r.wrong_grades() == (0, [])
 
 
 def test_a_task_that_the_text_does_not_settle_leaves_the_set(
