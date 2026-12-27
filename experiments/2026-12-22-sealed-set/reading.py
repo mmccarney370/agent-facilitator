@@ -6,6 +6,7 @@
     python reading.py read 3 ROUND SECOND  # only after a wrong grade: 40 more, by the second round
     python reading.py read 4 ROUND      # and the disputed ones of those
     python reading.py result            # how the controls went, and how many grades are wrong
+    python reading.py settle            # another one settles the next task with a wrong grade
 
 The rules are in the README, under "A check of the grades". `gradecheck.py` draws the pieces, by a
 public random value that did not exist when the list was published. The controls are pieces of the
@@ -15,11 +16,15 @@ counts, and never a task, a piece or what the reader said about it.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
 import secrets
+import shutil
 import sys
+import tempfile
+from collections import Counter
 from collections.abc import Collection, Iterable
 from pathlib import Path
 from typing import Any
@@ -261,6 +266,72 @@ def wrong_grades() -> tuple[int, list[str]]:
     return many, wrong
 
 
+# A task with a wrong grade
+
+# Added to the brief for the reader who settles, who otherwise gets what the tests disagree on.
+BOTH_MAY_BE_WRONG = """
+
+**In this folder, `doubted-1` and so on are all the answers to the task that others gave,** whether
+the two sets of tests accept them or not. Both sets can agree and still be wrong, in either
+direction. So the text decides about each of these answers, and not how the tests ended.
+"""
+
+
+def settle() -> None:
+    """A fresh session settles the next task with a wrong grade, from its text and for all pieces.
+
+    It is told that both sets of tests may be wrong, and not which piece the readers rejected, nor
+    why. Then code checks what it handed in, and grades the pieces with its tests. The published
+    list stays as it is.
+    """
+    if not all(said(n)["passed"] for n in range(1, 5) if folder_of(n).exists()):
+        raise SystemExit("a reader failed the controls, so the owner decides")
+    rows, (_, wrong) = graded(), wrong_grades()
+    left = sorted({(rows[one]["batch"], rows[one]["task"]) for one in wrong if one in rows})
+    if not left:
+        raise SystemExit("no task with a wrong grade is left to settle")
+    batch, task = left[0]
+    folder, log = authors.fresh(f"settle-{len(left)}"), KEPT / f"settled-{batch}-{task}.jsonl"
+    pieces = [row["files"] for row in rows.values() if (row["batch"], row["task"]) == left[0]]
+    with tempfile.TemporaryDirectory(prefix="facilitator-graded-") as temp:
+        for number, files in enumerate(pieces):
+            for name, content in files.items():
+                path = Path(temp, str(number), name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
+        theirs = {task: [Path(temp, str(number)) for number in range(len(pieces))]}
+        asyncio.run(authors.lay_out(batch, folder, theirs, every=True))
+    text = (HERE / "brief-for-the-reader.md").read_text() + BOTH_MAY_BE_WRONG
+    how = authors.session(text, folder, log)
+    away = KEPT / f"settled-{batch}-{task}"
+    authors.put_away(folder, away)
+    authors.report(log, folder, how)
+    if set(json.loads((away / task / "settled.json").read_text())["doubted"]) != {
+        f"doubted-{n}" for n in range(1, len(pieces) + 1)
+    }:
+        raise SystemExit("STOP: the session did not judge every piece, or judged others")
+    to = agents.place(batch) / "settled-work" / task
+    to.parent.mkdir(exist_ok=True)
+    shutil.copytree(away / task, to)
+    asyncio.run(authors.settled(batch, "settled-work"))
+    before = labels(batch, task)
+    asyncio.run(agents.grade(batch))
+    after = labels(batch, task)
+    row = {
+        "outcome": agents.outcome(batch, task, "settled-work"), "tries": len(before),
+        "graded before": dict(Counter(before.values())), "and now": dict(Counter(after.values())),
+        "grades that changed": sum(before[name] != after[name] for name in before),
+        "tasks left to settle": len(left) - 1,
+    }  # fmt: skip
+    put(away / "came-of-it.json", row)
+    print(json.dumps(row, indent=1))
+
+
+def labels(batch: str, task: str) -> dict[str, str]:
+    rows = {p.name: json.loads(p.read_text()) for p in (agents.place(batch) / "work").glob("*")}
+    return {name: row["label"] for name, row in rows.items() if row["task"] == task}
+
+
 def result() -> None:
     readers = [n for n in range(1, 5) if folder_of(n).exists()]
     for reader in readers:
@@ -290,5 +361,7 @@ if __name__ == "__main__":
             read(3, int(first), int(second))
         case ["result"]:
             result()
+        case ["settle"]:
+            settle()
         case _:
             raise SystemExit(__doc__)

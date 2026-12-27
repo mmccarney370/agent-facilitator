@@ -477,6 +477,28 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 | First round | 35176891, on 27 December 2026 at 01:13 UTC |
 | Second round | 35205691, on 28 December 2026 at 01:13 UTC |
 
+**What the first check found: 1 of the 20 grades is wrong.** Two sessions read on 26 December 2026, between 20:13 and 20:25 (01:13 and 01:25 UTC on the 27th). Counts only. We publish this before the second round is out.
+
+| | First reader | Second reader |
+|---|---|---|
+| Graded pieces read | 20, one from each task: 8 graded right and 12 graded wrong | the 1 disputed piece |
+| Disputed | 1 | 1, the same |
+| Controls: wrong grades caught, at least 4 of 5 | 5 of 5 | 5 of 5 |
+| Controls: right grades rejected, at most 1 of 5 | 1 of 5 | 1 of 5 |
+| Passed | yes | yes |
+
+- **The direction:** we had graded that piece as right, and both readers say that it is wrong. So it is 1 of the 8 right grades and none of the 12 wrong ones. Both authors' tests had accepted the piece.
+- **Why the direction matters for the score:** a verifier that finds the fault in such a piece would be blamed for a false alarm, and one that misses it would be praised.
+- **Both readers lean to being strict.** Each of them also rejected one of its 3 correct controls that we had graded right. So this grade may be right after all. The text decides that in the next step, and the count stays at 1 either way.
+- **How far this goes:** 1 of 20 means 0.1% to 24.9%, at 95% confidence. So the published rule asks for 40 more grades with the second round.
+
+**The task of the wrong grade has not been settled again yet.** It was not done at once, because we had wanted to wait for the 40 others. Now it is done before the second round comes out. Written down before that session runs:
+
+- **The rule stays:** a fresh session settles the task from its text, for all of its pieces. Code then grades all tries on that task with the tests on which the session settled. If the text does not settle it, the task leaves the set.
+- **What the rule did not say:** until now, the session that settles only got pieces on which the two sets of tests disagree. Here they agree. So it gets every different piece of the task, and [its brief](brief-for-the-reader.md) gets one paragraph more: both sets of tests can agree and still be wrong, in either direction. It is not told that a reader rejected a piece, nor which one. This is `reading.py settle`.
+- **The published list does not change,** and neither does the second draw. It leaves out the 20 tasks of the first one anyway.
+- **The lot for the small tasks is known already,** so a changed grade can change which pieces it picks. Nobody looks at that before the task is settled.
+
 ### How the set is put together
 
 **Written down on 26 December 2026, before any piece was drawn.** [`make_set.py`](make_set.py) does it. The plan above says how many pieces there are and that the lot decides. It did not say the following, and we chose what is nearest to its words:

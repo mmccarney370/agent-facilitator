@@ -1,9 +1,12 @@
 """The check of the grades by fresh readers, with a made-up reader. No session and no real task."""
 
+import asyncio
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -223,3 +226,139 @@ def test_an_answer_that_is_not_complete_is_refused() -> None:
         r.judged({"01": {"verdict": "right"}}, numbers)
     with pytest.raises(SystemExit, match="neither"):
         r.judged(good | {"02": {"verdict": "unsure"}}, numbers)
+
+
+# A task with a wrong grade: x has to be 1 and y has to be 2. Both authors forgot to test y.
+TESTS, FINAL = "import a\nassert a.x == 1\n", "import a\nassert (a.x, a.y) == (1, 2)\n"
+GOOD, FORGOT, BAD = "x = 1\ny = 2\n", "x = 1\ny = 0\n", "x = 0\ny = 2\n"
+
+
+class Settler:
+    """A made-up session that reads the text right, and notes what it was shown."""
+
+    def __init__(self, outcome: str = "kept") -> None:
+        self.outcome, self.lost = outcome, ""
+
+    def __call__(self, prompt: str, folder: Path, log: Path) -> Row:
+        self.prompt, (task,) = prompt, folder.iterdir()
+        self.saw = {one.name: (one / "a.py").read_text() for one in task.glob("doubted-*")}
+        said = {n: "right" if text == GOOD else "wrong" for n, text in self.saw.items()}
+        said.pop(self.lost, None)
+        told = {"outcome": self.outcome, "at_fault": ["tests-a", "tests-b"], "doubted": said}
+        (task / "settled.json").write_text(json.dumps(told))
+        (task / "final.py").write_text(FINAL)
+        (task / "right").mkdir()
+        (task / "right" / "a.py").write_text(GOOD)
+        log.write_text("")
+        return {"exit": 0}
+
+
+def run_it(files: dict[str, str], tests: Path) -> str:
+    with tempfile.TemporaryDirectory() as temp:
+        for name, text in (files | {"tests.py": tests.read_text()}).items():
+            Path(temp, name).write_text(text)
+        done = subprocess.run(
+            [sys.executable, "tests.py"], cwd=temp, capture_output=True, text=True
+        )
+    return done.stderr if done.returncode else ""
+
+
+async def by_python(files: dict[str, str], tests: Path) -> str:
+    """In place of the container."""
+    return await asyncio.to_thread(run_it, files, tests)
+
+
+@pytest.fixture
+def graded_wrong(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
+    """Task 01 of batch b1 with four tries. Two readers have rejected the one that forgot y."""
+    monkeypatch.setattr(authors, "KEPT", tmp_path / "authors")
+    monkeypatch.setattr(r, "KEPT", tmp_path / "grades")
+    monkeypatch.setattr(r, "BATCHES", ("b1",))
+    monkeypatch.setattr(authors, "tried", by_python)
+    monkeypatch.setattr(agents, "tried", by_python)
+    monkeypatch.setattr(authors, "PLACE", tmp_path / "place")
+    monkeypatch.setattr(authors, "report", lambda *_: None)
+    monkeypatch.setattr(authors, "put_away", shutil.move)
+    here = tmp_path / "authors" / "b1"
+    task = {"name": "n", "goal": "G", "requirements": [{"id": "R1", "text": "x is 1, y is 2."}]}
+    for who in ("first", "second"):
+        for number in ("01", "02"):
+            (here / who / number / "right").mkdir(parents=True)
+            (here / who / number / "right" / "a.py").write_text(GOOD + f"# {who}\n")
+            (here / who / number / "task.json").write_text(json.dumps(task))
+            (here / who / number / "tests.py").write_text(TESTS)
+            (here / who / number / "open.json").write_text("[]")
+    (here / "examples.json").write_text("{}")
+    (here / "work").mkdir()
+    tries = {}
+    for one, number, text, label in (
+        ("qwen", "01", GOOD, "right"), ("gemma", "01", FORGOT, "right"),
+        ("qwen-2", "01", BAD, "wrong"), ("gemma-2", "01", BAD, "wrong"),
+        ("qwen", "02", FORGOT, "right"),
+    ):  # fmt: skip
+        tries[f"{one}-{number}"] = path = here / "work" / f"{one}-{number}.json"
+        path.write_text(json.dumps({
+            "agent": one[:4], "task": number, "files": {"a.py": text}, "label": label,
+            "changed": True, "brief": agents.brief_of("b1", number).brief(), "cut off": False,
+            "ended": "finished",
+        }))  # fmt: skip
+    forgot = next(one for one, row in r.graded().items()
+                  if row["files"]["a.py"] == FORGOT and row["task"] == "01")  # fmt: skip
+    for reader in (1, 2):
+        r.folder_of(reader).mkdir(parents=True)
+        said = {"passed": True, "controls": {}, "pieces": {forgot: {"agrees": False}}}
+        (r.folder_of(reader) / "said.json").write_text(json.dumps(said))
+    return tries
+
+
+def label(path: Path) -> str:
+    return str(json.loads(path.read_text())["label"])
+
+
+def test_a_wrong_grade_is_settled_from_the_text_for_all_pieces_of_its_task(
+    graded_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    settler = Settler()
+    monkeypatch.setattr(authors, "session", settler)
+    r.settle()
+    # It sees each different piece once, also the one that both sets of tests refuse.
+    assert sorted(settler.saw.values()) == sorted([GOOD, FORGOT, BAD])
+    assert "Both sets can agree and still be wrong" in settler.prompt
+    assert not {"reader", "rejected", "grade"} & set(
+        settler.prompt.split("**In this folder,")[1].split()
+    )
+    assert {name: label(path) for name, path in graded_wrong.items()} == {
+        "qwen-01": "right", "gemma-01": "wrong", "qwen-2-01": "wrong", "gemma-2-01": "wrong",
+        "qwen-02": "right",  # Another task keeps its grade.
+    }  # fmt: skip
+    came = json.loads((r.KEPT / "settled-b1-01" / "came-of-it.json").read_text())
+    assert came == {
+        "outcome": "kept", "tries": 4, "graded before": {"right": 2, "wrong": 2},
+        "and now": {"right": 1, "wrong": 3}, "grades that changed": 1, "tasks left to settle": 0,
+    }  # fmt: skip
+    out = capsys.readouterr().out
+    assert "x is 1" not in out and "a.py" not in out
+    assert r.wrong_grades()[1]  # What the readers found stays on record.
+    with pytest.raises(SystemExit, match="no task with a wrong grade is left"):
+        r.settle()
+
+
+def test_a_task_that_the_text_does_not_settle_leaves_the_set(
+    graded_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(authors, "session", Settler("dropped"))
+    r.settle()
+    assert agents.names("b1") == ["02"]
+    assert {label(graded_wrong[one]) for one in ("qwen-01", "gemma-01")} == {"of a dropped task"}
+
+
+def test_a_session_that_leaves_out_a_piece_changes_no_grade(
+    graded_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settler = Settler()
+    settler.lost = "doubted-2"
+    monkeypatch.setattr(authors, "session", settler)
+    with pytest.raises(SystemExit, match="did not judge every piece"):
+        r.settle()
+    assert label(graded_wrong["gemma-01"]) == "right"
+    assert agents.outcome("b1", "01", "settled-work") == "never settled"

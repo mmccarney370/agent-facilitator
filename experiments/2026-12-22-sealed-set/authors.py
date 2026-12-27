@@ -279,10 +279,13 @@ async def tried(files: dict[str, str], tests: Path) -> str:
     return "" if code == 0 else output.strip()[-1500:] or f"ended with {code}"
 
 
-async def lay_out(batch: str, folder: Path, theirs: dict[str, list[Path]] | None = None) -> int:
+async def lay_out(
+    batch: str, folder: Path, theirs: dict[str, list[Path]] | None = None, *, every: bool = False
+) -> int:
     """Each task on which something does not fit together, for the reader. Gives their number.
 
     With `theirs` it is about the agents' work on these tasks, and not about the wrong answers.
+    With `every` all of that work is shown, also what both sets of tests refuse.
     """
     both = [KEPT / batch / name for name in ("first", "second")]
     for one in sorted(both[0].glob("[0-9]*")):
@@ -304,7 +307,7 @@ async def lay_out(batch: str, folder: Path, theirs: dict[str, list[Path]] | None
         doubted = []
         for path in sorted(one.glob("wrong-*")) if theirs is None else theirs[one.name]:
             how = {name: await tried(code_in(*base, path), test) for name, test in tests.items()}
-            if not all(how.values()):
+            if every or not all(how.values()):
                 doubted.append(path)
                 what |= {(name, f"doubted-{len(doubted)}"): end for name, end in how.items()}
         if not doubted and not any(what.values()):
