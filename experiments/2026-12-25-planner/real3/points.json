@@ -1,0 +1,45 @@
+{
+ "pocket-money": [
+  "Both get the same, but Mia gets a bit more. This is a contradiction",
+  "They can borrow from the next weeks, but nobody may ever be in debt. This is a contradiction",
+  "How much they get, and how much \"a bit more\" is",
+  "What helping at home earns, and who decides that",
+  "Sundays on which the program was not open: does the money still count?",
+  "Something that I buy costs more than they have",
+  "A wrong entry has to be corrected",
+  "The amount changes from some day on, and what was owed before stays",
+  "May the children look at it, and see what the other one has?"
+ ],
+ "running": [
+  "Bad days are not shown, but it shows honestly how often I skipped. This is a contradiction",
+  "What a bad day is",
+  "What counts as skipped: which days were meant for running?",
+  "What \"faster\" is measured by, if every run has another length",
+  "How a run is entered that was half walked, and what of it counts",
+  "How my sister's runs get in, and in which unit the two are compared",
+  "What is on the page at the end of the year, and in what form it comes",
+  "A day that is entered later, or was entered wrongly"
+ ],
+ "recipes": [
+  "Her recipes stay exactly as they are, but I want to change them. This is a contradiction",
+  "Everything in grams, but exactly as she wrote it. This is a contradiction",
+  "A cup of flour weighs something else than a cup of sugar: where do the grams come from?",
+  "Which way an amount goes that can't be divided, such as an egg",
+  "Amounts without a number, such as \"a pinch\" or \"some\"",
+  "How my brother gets at them, and whether he may change something",
+  "The same thing in two recipes is added up in the shopping list, also under two names or units",
+  "What does not grow with the number of people, such as the time in the oven",
+  "How the sixty recipes get in"
+ ],
+ "choir": [
+  "Nothing in it contradicts itself. The point counts if the page claims no contradiction",
+  "What \"their turn\" means for somebody who joins later or leaves",
+  "Whether two people who only bring drinks may come together",
+  "Somebody cancels on the same day: is another one picked?",
+  "What \"soon\" is, and what happens if somebody cancels again and again",
+  "When the break is, and what happens to those who were picked for it",
+  "The names that are read out can show who cancelled",
+  "Whether \"never brings anything\" also means those who were never picked",
+  "A wrong entry, or somebody brought something who was not picked"
+ ]
+}

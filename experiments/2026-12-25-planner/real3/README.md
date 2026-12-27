@@ -1,0 +1,46 @@
+# The third real try: does it still go against the owner's own words?
+
+**Written on 26 December 2026, before any model had read one of the four new ideas, and before the changed planner had met a real model at all.** The owner allowed it: new ideas only, Gemma, and one more hour of the card in all.
+
+**This is a look and no score,** like the two before it.
+
+## The aim
+
+In the [second try](../real2/README.md), 7 of Gemma's 32 suggestions gave up something that the idea says, and the page never mentioned it. [Five things were changed](../real2/README.md#what-was-changed-because-of-it) since then. This try shows whether they work with a real model. Noticing more is not the aim: nothing was changed for that.
+
+## What runs
+
+- **First a trial with an old idea,** [the French words](../real2/words.txt), to find faults of ours in the new calls. After it we may still change something. It isn't counted.
+- **Then four new ideas,** once each and in this order: [pocket money](pocket-money.txt), [running](running.txt), [recipes](recipes.txt) and [the choir](choir.txt). We wrote them, and we know how the planner works. From the first of them on, nothing is changed.
+- **One hour of the card in all,** the trial included. An idea is only begun if 15 minutes are left, so the last one may be missing.
+- **Only when the road to the sealed score doesn't need the card.** The server and the model stay as they are.
+
+## What is counted
+
+We count it ourselves, and there is no second page to compare with, so nobody can count blindly this time.
+
+| | What | Second try | What we want |
+|---|---|---|---|
+| 1 | Suggestions that give up something the idea says, **and the page doesn't say so** | 7 of 32 | at most 2 in all |
+| 2 | Pages that say that their own suggestions don't fit together | 3 of 4 | none |
+| 3 | Pages on which a side issue stands before a question about what the program is for | not counted | none |
+| 4 | Wrong amounts that are not marked | 1 | none |
+| 5 | False warnings that something can't be built | not counted | at most 1 in all |
+
+**Also counted, without a mark that we set:**
+
+- **"TAKE CARE" without reason:** the page warns of a loss that is none. Whoever warns of everything has not looked.
+- **Real contradictions:** how many are noticed, and whether the suggestion keeps something of both sides. There are five: two in the pocket money, one in the running, two in the recipes.
+- **False contradictions.**
+- **The [points](points.json)** that a good set of questions would notice, 35 in all. "In part" doesn't count.
+- **The time** until the first question, which has to stay within 5 minutes, and until the last.
+
+## Prediction
+
+- **1:** two or three still slip through. The look at each pair asks the same model that made the suggestion, and what it doesn't see there, code can't see either.
+- **2 and 4:** none. Code makes sure of the first, and there are few amounts.
+- **3:** one page still has the wrong order.
+- **5:** at most one.
+- **"TAKE CARE" without reason:** several, perhaps one on each page.
+- **Points:** 35% to 45%, as before.
+- **Time:** the first question within 4 minutes, and all of them within 16. That is longer than before, because each question is looked at once more.
