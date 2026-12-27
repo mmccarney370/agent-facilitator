@@ -27,6 +27,7 @@ from facilitator.verify.reviewer import Ask, NoAnswer
 WAY = (
     *SHARED, "change 4", "a", "keep 1", "decide 2", "a", "add", "It is red.", "Look at it.",
     "keep 3", "keep 4", "sign", "sign 1", "wrong 2", "Smaller.", "answer 6", "a", "sign", *SEVEN,
+    "right 9", "right 17", "leave 23", "sign",
 )  # fmt: skip
 
 

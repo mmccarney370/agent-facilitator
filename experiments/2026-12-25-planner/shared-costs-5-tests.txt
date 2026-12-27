@@ -1,0 +1,520 @@
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how this page looks and works. It says nothing about how good a real model would be.
+
+YOUR EXAMPLES AS TESTS: 23
+
+Under each line of your charter stands how you see that it works. Written as a test, the
+tool can check just that once the step is built. Here you read what each test does. It has
+to be what your words say: if a test is wrong, good work is sent back.
+
+WHERE YOU ARE NEEDED
+
+  - Please decide: lines 9, 16 and 21. Something about each of them is doubtful.
+  - They did what they should: lines 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 17, 20, 22,
+    23, 24, 25 and 26. Each of these uses the names and amounts of your words, passes on a
+    small program that we made only to try them, and fails if its line is broken or
+    something else comes out.
+  - No such test: lines 13, 18, 19, 27 and 28. The reasons are below. What the tool can
+    check there, it checks in its usual way.
+
+DOUBTFUL
+
+Type "right 5" if the test of line 5 means what you meant, or "leave 5" to do without it.
+
+    9. Your words: Dan joins on Wednesday. On Thursday you enter Tuesday's dinner, 30.00 for
+       everybody. Then Dan pays nothing for it.
+       1) start trip (trip: Trip; people: Person)
+       2) join (trip: Trip; person: Dan; day: Wednesday (2026-06-03))
+       3) add cost (trip: Trip; payer: Person; amount: 30.00; what: dinner; day: Tuesday
+          (2026-06-02))
+       4) parts (trip: Trip; what: dinner) must not show: Dan
+       ? Your words say "Thursday", and it never uses that day.
+       NOT DECIDED YET.
+
+   21. Your words: The rate is 0.90 euros for a dollar. Ana pays 10.01 dollars for Ana, Ben
+       and Carla. That is 9.009, so 9.01 euros. The three parts are 3.01, 3.00 and 3.00.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla; main: euro; other: dollar; rate:
+          0.90)
+       2) add cost (trip: Trip; payer: Ana; amount: 10.01; what: something; currency:
+          dollar)
+       3) counts as (trip: Trip; what: something) has to give exactly: 9.01
+       4) parts (trip: Trip; what: something) has to give exactly: Ana, 3.01 / Ben, 3.00 /
+          Carla, 3.00
+       ? Your words say "9.009", and it never uses that.
+       NOT DECIDED YET.
+
+   16. Your words: You change the rate from 0.90 to 0.95. Then an older cost of 100.00
+       dollars counts as 95.00 euros.
+       1) start trip (trip: Trip; people: Person; main: euro; other: dollar; rate: 0.90)
+       2) add cost (trip: Trip; payer: Person; amount: 100.00; what: something; currency:
+          dollar)
+       3) set rate (trip: Trip; rate: 0.95)
+       4) counts as (trip: Trip; what: something) has to give exactly: 95.00
+       ? By your words "100.00" comes out, and it doesn't look at that.
+       NOT DECIDED YET.
+
+THESE DID WHAT THEY SHOULD
+
+    1. Your words: You enter that Ana paid 30.00 for dinner. The list of costs then shows
+       Ana, 30.00 and dinner.
+       1) start trip (trip: Trip; people: Ana)
+       2) add cost (trip: Trip; payer: Ana; amount: 30.00; what: dinner)
+       3) costs (trip: Trip) has to show in one row, in this order: Ana, 30.00, dinner
+
+   17. Your words: You enter costs for Rome and for Oslo, close the program and open it
+       again. Both trips are there, and no cost of one shows up in the other.
+       1) start trip (trip: Rome; people: Person)
+       2) add cost (trip: Rome; payer: Person; amount: 1.00; what: something)
+       3) start trip (trip: Oslo; people: Person)
+       4) add cost (trip: Oslo; payer: Person; amount: 1.00; what: something)
+       5) The program is closed and started again.
+       6) trips has to give exactly: Rome, Oslo
+       7) costs (trip: Rome) has to give 1 row
+       8) costs (trip: Oslo) has to give 1 row
+
+    2. Your words: Ana pays 30.00 for Ana, Ben and Carla, and nobody pays anything else.
+       Then it shows: Ben pays Ana 10.00, Carla pays Ana 10.00.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla)
+       2) add cost (trip: Trip; payer: Ana; amount: 30.00; what: something)
+       3) payments (trip: Trip) has to give exactly: Ben, Ana, 10.00 / Carla, Ana, 10.00
+
+    3. Your words: Ana pays 40.00 for four people. Then each part is 10.00.
+       1) start trip (trip: Trip; people: Ana, Person, Person 2, Person 3)
+       2) add cost (trip: Trip; payer: Ana; amount: 40.00; what: something)
+       3) parts (trip: Trip; what: something) has to give exactly: Ana, 10.00 / Person,
+          10.00 / Person 2, 10.00 / Person 3, 10.00
+
+   24. Your words: Ana pays 10.00 for Ana, Ben and Carla. Then Ben and Carla owe Ana 3.33
+       each, and Ana's own part is 3.34.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla)
+       2) add cost (trip: Trip; payer: Ana; amount: 10.00; what: something)
+       3) payments (trip: Trip) has to give exactly: Ben, Ana, 3.33 / Carla, Ana, 3.33
+       4) parts (trip: Trip; what: something) has to show in one row, in this order: Ana,
+          3.34
+
+    4. Your words: Ana pays 20.00 for wine for Ana, Ben and Carla, and Carla is left out.
+       Then Ben owes Ana 10.00 and Carla owes nothing.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla)
+       2) add cost (trip: Trip; payer: Ana; amount: 20.00; what: wine; left out: Carla)
+       3) payments (trip: Trip) has to give exactly: Ben, Ana, 10.00
+       4) payments (trip: Trip) must not show: Carla
+
+   25. Your words: The list is Ana, Ben, Carla, Dan. Ana pays 10.00 for the other three.
+       Then Ben owes Ana 3.34, and Carla and Dan owe 3.33 each.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla, Dan)
+       2) add cost (trip: Trip; payer: Ana; amount: 10.00; what: something; left out: Ana)
+       3) payments (trip: Trip) has to give exactly: Ben, Ana, 3.34 / Carla, Ana, 3.33 /
+          Dan, Ana, 3.33
+
+    7. Your words: Ana's 30.00 for three people should have been 36.00. After the
+       correction, Ben and Carla owe Ana 12.00 each.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla)
+       2) add cost (trip: Trip; payer: Ana; amount: 30.00; what: something)
+       3) correct cost (trip: Trip; what: something; amount: 36.00)
+       4) payments (trip: Trip) has to give exactly: Ben, Ana, 12.00 / Carla, Ana, 12.00
+
+   20. Your words: Ana's 30.00 is the only cost, and you delete it. Then nobody owes
+       anything, and the list shows the cost marked as deleted.
+       1) start trip (trip: Trip; people: Ana, Person)
+       2) add cost (trip: Trip; payer: Ana; amount: 30.00; what: something)
+       3) delete cost (trip: Trip; what: something)
+       4) payments (trip: Trip) has to give exactly: nothing
+       5) costs (trip: Trip) has to show in one row, in this order: Ana, 30.00, deleted
+
+   12. Your words: Ben owes Ana 80.00 and gives 50.00 back. Then it shows: Ben pays Ana
+       30.00.
+       1) start trip (trip: Trip; people: Ana, Ben)
+       2) add cost (trip: Trip; payer: Ana; amount: 80.00; what: something; left out: Ana)
+       3) pay back (trip: Trip; who: Ben; to: Ana; amount: 50.00)
+       4) payments (trip: Trip) has to give exactly: Ben, Ana, 30.00
+
+   23. Your words: Ana owes Ben 10.00, and Ben owes Carla 10.00. Then it shows one payment:
+       Ana pays Carla 10.00.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla)
+       2) add cost (trip: Trip; payer: Ben; amount: 10.00; what: something; left out: Ben,
+          Carla)
+       3) add cost (trip: Trip; payer: Carla; amount: 10.00; what: something 2; left out:
+          Ana, Carla)
+       4) payments (trip: Trip) has to give exactly: Ana, Carla, 10.00
+
+    5. Your words: Ana pays 100.00 for rooms: 40.00 for Ana and 60.00 for Ben. Then Ben owes
+       Ana 60.00.
+       1) start trip (trip: Trip; people: Ana, Ben)
+       2) add cost (trip: Trip; payer: Ana; amount: 100.00; what: rooms; exact: Ana, 40.00 /
+          Ben, 60.00)
+       3) payments (trip: Trip) has to give exactly: Ben, Ana, 60.00
+
+    6. Your words: The bill is 100.00, and the amounts you type add up to 95.00. Then it
+       says that 5.00 is missing, and the list of costs is as it was before.
+       1) start trip (trip: Trip; people: Person)
+       2) add cost (trip: Trip; payer: Person; amount: 100.00; what: something; exact:
+          Person, 95.00) has to be refused, and the message has to say: 5.00
+       3) costs (trip: Trip) has to give exactly: nothing
+
+    8. Your words: A bill of 100.00 has 40.00 for Ana and 60.00 for Ben. You correct it to
+       90.00. With 36.00 and 54.00 it is saved. With 40.00 and 54.00 nothing changes.
+       1) start trip (trip: Trip; people: Ana, Ben)
+       2) add cost (trip: Trip; payer: Ana; amount: 100.00; what: something; exact: Ana,
+          40.00 / Ben, 60.00)
+       3) correct cost (trip: Trip; what: something; amount: 90.00; exact: Ana, 40.00 / Ben,
+          54.00) has to be refused
+       4) payments (trip: Trip) has to give exactly: Ben, Ana, 60.00
+       5) correct cost (trip: Trip; what: something; amount: 90.00; exact: Ana, 36.00 / Ben,
+          54.00)
+       6) payments (trip: Trip) has to give exactly: Ben, Ana, 54.00
+
+   10. Your words: Dan joins on Wednesday. For Tuesday's dinner you type 5.00 for Dan. It
+       says that Dan joined on Wednesday, and nothing is saved.
+       1) start trip (trip: Trip; people: Person)
+       2) join (trip: Trip; person: Dan; day: Wednesday (2026-06-03))
+       3) add cost (trip: Trip; payer: Person; amount: 5.00; what: dinner; exact: Dan, 5.00;
+          day: Tuesday (2026-06-02)) has to be refused, and the message has to say: Dan,
+          Wednesday
+       4) costs (trip: Trip) has to give exactly: nothing
+
+   11. Your words: The rate is 0.90 euros for a dollar. A cost of 100.00 dollars then counts
+       as 90.00 euros.
+       1) start trip (trip: Trip; people: Person; main: euro; other: dollar; rate: 0.90)
+       2) add cost (trip: Trip; payer: Person; amount: 100.00; what: something; currency:
+          dollar)
+       3) counts as (trip: Trip; what: something) has to give exactly: 90.00
+
+   22. Your words: The main currency is the euro and the rate is 0.90. Ana pays 100.00
+       dollars for Ana and Ben. Then it shows: Ben pays Ana 45.00 euros.
+       1) start trip (trip: Trip; people: Ana, Ben; main: euro; other: dollar; rate: 0.90)
+       2) add cost (trip: Trip; payer: Ana; amount: 100.00; what: something; currency:
+          dollar)
+       3) payments (trip: Trip) has to give exactly: Ben, Ana, 45.00
+
+   14. Your words: The main currency is the euro. Ben owes Ana 45.00 euros and gives 45.00
+       back. Then the list shows nothing for Ben.
+       1) start trip (trip: Trip; people: Ana, Ben; main: euro)
+       2) add cost (trip: Trip; payer: Ana; amount: 45.00; what: something; left out: Ana)
+       3) pay back (trip: Trip; who: Ben; to: Ana; amount: 45.00)
+       4) payments (trip: Trip) must not show: Ben
+
+   15. Your words: The rate is 0.90, and Ana pays 100.00 dollars for Ana and Ben. Ben pays
+       45.00 euros back. The rate becomes 0.94. Then it shows: Ben pays Ana 2.00.
+       1) start trip (trip: Trip; people: Ana, Ben; main: euro; other: dollar; rate: 0.90)
+       2) add cost (trip: Trip; payer: Ana; amount: 100.00; what: something; currency:
+          dollar)
+       3) pay back (trip: Trip; who: Ben; to: Ana; amount: 45.00)
+       4) set rate (trip: Trip; rate: 0.94)
+       5) payments (trip: Trip) has to give exactly: Ben, Ana, 2.00
+
+   26. Your words: The rate is 0.90. Ana pays 10.01 dollars: 3.35 for Ana, and 3.33 each for
+       Ben and Carla. The bill is 9.01 euros. Ben and Carla pay 3.00 each, and Ana pays
+       3.01.
+       1) start trip (trip: Trip; people: Ana, Ben, Carla; main: euro; other: dollar; rate:
+          0.90)
+       2) add cost (trip: Trip; payer: Ana; amount: 10.01; what: something; exact: Ana, 3.35
+          / Ben, 3.33 / Carla, 3.33; currency: dollar)
+       3) counts as (trip: Trip; what: something) has to give exactly: 9.01
+       4) parts (trip: Trip; what: something) has to give exactly: Ana, 3.01 / Ben, 3.00 /
+          Carla, 3.00
+
+NO TEST IN CODE
+
+   18. Your words: You type its name in the terminal and press Enter. It opens there.
+       Why not: This can only be seen at the terminal, and not by calling the program from
+       code.
+
+   19. Your words: On a laptop with Python and nothing else installed, it starts, and you
+       can enter a cost.
+       Why not: This is about the laptop. No call can show what is installed there.
+
+   27. Your words: You choose to enter a cost. It asks who paid, and after your answer it
+       asks how much.
+       Why not: This is about what the terminal asks, one thing after the other.
+
+   28. Your words: Do 1,000 made-up things in any order, out of all that the program can do
+       by then, with odd amounts such as 10.01. After each one, what everybody has to pay
+       and gets back adds up to 0.00.
+       Why not: It takes 1,000 made-up things in any order. A test like these only does a
+       few that are written down.
+
+   13. Your words: Ben goes home on Thursday and owes Ana 10.00. On Friday Ana pays 20.00
+       for everybody. Then Ben still owes 10.00.
+       Why not: The model gave no usable reply for it.
+
+WHAT THE WORDS IN THE TESTS MEAN
+
+  - start trip: Starts a trip.
+  - trips: Names every trip.
+  - add cost: Writes down one cost. It refuses exact amounts that don't add up to the bill,
+    or that are for somebody who had not joined by that day.
+  - costs: Gives the list of costs.
+  - parts: Gives what each person pays of one cost, in the main currency.
+  - counts as: Gives what one cost counts in the main currency.
+  - payments: Gives who has to pay whom at the end.
+  - join: Somebody joins the trip later.
+  - correct cost: Corrects the amount of a cost. It refuses exact amounts that don't add up
+    to the new bill.
+  - delete cost: Deletes a cost. It stays in the list as deleted.
+  - pay back: Writes down that somebody paid something back, in the main currency.
+  - set rate: Changes the rate of the trip.
+  - "Trip" and "Person" and "1.00" and "something" stand where your words don't say which
+    one.
+
+Not signed.
+
+THE SAME TESTS AS CODE
+
+The work itself is in program.py, in the class Program. Program(folder) opens what is kept
+in that folder, or begins with nothing, and keeps everything there. So a second
+Program(folder) knows all of it. The part in the terminal only asks, calls these functions
+and shows what they give. Names and other words are texts. Amounts are texts such as
+"10.00", and days are texts such as "2026-06-03". A function that refuses something raises
+ValueError with the message that the person sees, and then nothing is changed.
+
+  - start_trip(trip, people, main=None, other=None, rate=None): Starts a trip. trip: the
+    name of the trip (text); people: who is on it, in order (list); main: the main currency
+    (text); other: the other currency (text); rate: how much of the main currency one of the
+    other is worth (amount). Gives nothing.
+  - trips(): Names every trip. Gives list.
+  - add_cost(trip, payer, amount, what, left_out=None, exact=None, day=None, currency=None):
+    Writes down one cost. It refuses exact amounts that don't add up to the bill, or that
+    are for somebody who had not joined by that day. trip: the name of the trip (text);
+    payer: who paid (text); amount: how much (amount); what: what it was for (text);
+    left_out: who does not share it (list); exact: the exact amount of each person (rows);
+    day: the day of the cost (day); currency: its currency, if it is not the main one
+    (text). Gives nothing.
+  - costs(trip): Gives the list of costs. trip: the name of the trip (text). Gives rows: who
+    paid, amount, what for, deleted or empty.
+  - parts(trip, what): Gives what each person pays of one cost, in the main currency. trip:
+    the name of the trip (text); what: what it was for (text). Gives rows: person, amount.
+  - counts_as(trip, what): Gives what one cost counts in the main currency. trip: the name
+    of the trip (text); what: what it was for (text). Gives amount.
+  - payments(trip): Gives who has to pay whom at the end. trip: the name of the trip (text).
+    Gives rows: who pays, to whom, amount.
+  - join(trip, person, day): Somebody joins the trip later. trip: the name of the trip
+    (text); person: who joins (text); day: their first day (day). Gives nothing.
+  - correct_cost(trip, what, amount, exact=None): Corrects the amount of a cost. It refuses
+    exact amounts that don't add up to the new bill. trip: the name of the trip (text);
+    what: what it was for (text); amount: the right amount (amount); exact: the new exact
+    amount of each person (rows). Gives nothing.
+  - delete_cost(trip, what): Deletes a cost. It stays in the list as deleted. trip: the name
+    of the trip (text); what: what it was for (text). Gives nothing.
+  - pay_back(trip, who, to, amount): Writes down that somebody paid something back, in the
+    main currency. trip: the name of the trip (text); who: who gives it (text); to: who gets
+    it (text); amount: how much (amount). Gives nothing.
+  - set_rate(trip, rate): Changes the rate of the trip. trip: the name of the trip (text);
+    rate: the new rate (amount). Gives nothing.
+
+Line 1:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana"])
+    p.add_cost("Trip", "Ana", "30.00", "dinner")
+    assert any(all(one in row for one in ["Ana", "30.00", "dinner"]) for row in map(iter, p.costs("Trip")))
+
+Line 17:
+
+    from tempfile import mkdtemp
+    from program import Program
+    folder = mkdtemp()
+    p = Program(folder)
+    p.start_trip("Rome", ["Person"])
+    p.add_cost("Rome", "Person", "1.00", "something")
+    p.start_trip("Oslo", ["Person"])
+    p.add_cost("Oslo", "Person", "1.00", "something")
+    p = Program(folder)
+    assert sorted(p.trips()) == ["Oslo", "Rome"]
+    assert len(p.costs("Rome")) == 1
+    assert len(p.costs("Oslo")) == 1
+
+Line 2:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla"])
+    p.add_cost("Trip", "Ana", "30.00", "something")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "10.00"], ["Carla", "Ana", "10.00"]]
+
+Line 3:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Person", "Person 2", "Person 3"])
+    p.add_cost("Trip", "Ana", "40.00", "something")
+    assert sorted(map(list, p.parts("Trip", "something"))) == [["Ana", "10.00"], ["Person", "10.00"], ["Person 2", "10.00"], ["Person 3", "10.00"]]
+
+Line 24:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla"])
+    p.add_cost("Trip", "Ana", "10.00", "something")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "3.33"], ["Carla", "Ana", "3.33"]]
+    assert any(all(one in row for one in ["Ana", "3.34"]) for row in map(iter, p.parts("Trip", "something")))
+
+Line 4:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla"])
+    p.add_cost("Trip", "Ana", "20.00", "wine", left_out=["Carla"])
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "10.00"]]
+    assert not any({"Carla"} <= set(row) for row in p.payments("Trip"))
+
+Line 25:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla", "Dan"])
+    p.add_cost("Trip", "Ana", "10.00", "something", left_out=["Ana"])
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "3.34"], ["Carla", "Ana", "3.33"], ["Dan", "Ana", "3.33"]]
+
+Line 7:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla"])
+    p.add_cost("Trip", "Ana", "30.00", "something")
+    p.correct_cost("Trip", "something", "36.00")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "12.00"], ["Carla", "Ana", "12.00"]]
+
+Line 20:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Person"])
+    p.add_cost("Trip", "Ana", "30.00", "something")
+    p.delete_cost("Trip", "something")
+    assert sorted(map(list, p.payments("Trip"))) == []
+    assert any(all(one in row for one in ["Ana", "30.00", "deleted"]) for row in map(iter, p.costs("Trip")))
+
+Line 12:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben"])
+    p.add_cost("Trip", "Ana", "80.00", "something", left_out=["Ana"])
+    p.pay_back("Trip", "Ben", "Ana", "50.00")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "30.00"]]
+
+Line 23:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla"])
+    p.add_cost("Trip", "Ben", "10.00", "something", left_out=["Ben", "Carla"])
+    p.add_cost("Trip", "Carla", "10.00", "something 2", left_out=["Ana", "Carla"])
+    assert sorted(map(list, p.payments("Trip"))) == [["Ana", "Carla", "10.00"]]
+
+Line 5:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben"])
+    p.add_cost("Trip", "Ana", "100.00", "rooms", exact=[["Ana", "40.00"], ["Ben", "60.00"]])
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "60.00"]]
+
+Line 6:
+
+    import re
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Person"])
+    try:
+        p.add_cost("Trip", "Person", "100.00", "something", exact=[["Person", "95.00"]])
+    except ValueError as refused:
+        assert {"5.00"} <= set(re.findall(r"\w+(?:[.,]\w+)*", str(refused)))
+    else:
+        raise AssertionError("it was not refused")
+    assert sorted(map(list, p.costs("Trip"))) == []
+
+Line 8:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben"])
+    p.add_cost("Trip", "Ana", "100.00", "something", exact=[["Ana", "40.00"], ["Ben", "60.00"]])
+    try:
+        p.correct_cost("Trip", "something", "90.00", exact=[["Ana", "40.00"], ["Ben", "54.00"]])
+    except ValueError as refused:
+        pass
+    else:
+        raise AssertionError("it was not refused")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "60.00"]]
+    p.correct_cost("Trip", "something", "90.00", exact=[["Ana", "36.00"], ["Ben", "54.00"]])
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "54.00"]]
+
+Line 10:
+
+    import re
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Person"])
+    p.join("Trip", "Dan", "2026-06-03")
+    try:
+        p.add_cost("Trip", "Person", "5.00", "dinner", exact=[["Dan", "5.00"]], day="2026-06-02")
+    except ValueError as refused:
+        assert {"Dan", "Wednesday"} <= set(re.findall(r"\w+(?:[.,]\w+)*", str(refused)))
+    else:
+        raise AssertionError("it was not refused")
+    assert sorted(map(list, p.costs("Trip"))) == []
+
+Line 11:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Person"], main="euro", other="dollar", rate="0.90")
+    p.add_cost("Trip", "Person", "100.00", "something", currency="dollar")
+    assert p.counts_as("Trip", "something") == "90.00"
+
+Line 22:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben"], main="euro", other="dollar", rate="0.90")
+    p.add_cost("Trip", "Ana", "100.00", "something", currency="dollar")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "45.00"]]
+
+Line 14:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben"], main="euro")
+    p.add_cost("Trip", "Ana", "45.00", "something", left_out=["Ana"])
+    p.pay_back("Trip", "Ben", "Ana", "45.00")
+    assert not any({"Ben"} <= set(row) for row in p.payments("Trip"))
+
+Line 15:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben"], main="euro", other="dollar", rate="0.90")
+    p.add_cost("Trip", "Ana", "100.00", "something", currency="dollar")
+    p.pay_back("Trip", "Ben", "Ana", "45.00")
+    p.set_rate("Trip", "0.94")
+    assert sorted(map(list, p.payments("Trip"))) == [["Ben", "Ana", "2.00"]]
+
+Line 26:
+
+    from tempfile import mkdtemp
+    from program import Program
+    p = Program(mkdtemp())
+    p.start_trip("Trip", ["Ana", "Ben", "Carla"], main="euro", other="dollar", rate="0.90")
+    p.add_cost("Trip", "Ana", "10.01", "something", exact=[["Ana", "3.35"], ["Ben", "3.33"], ["Carla", "3.33"]], currency="dollar")
+    assert p.counts_as("Trip", "something") == "9.01"
+    assert sorted(map(list, p.parts("Trip", "something"))) == [["Ana", "3.01"], ["Ben", "3.00"], ["Carla", "3.00"]]

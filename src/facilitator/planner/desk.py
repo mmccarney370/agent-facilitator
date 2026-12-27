@@ -12,7 +12,8 @@ show and ask. So neither has a rule of its own:
   something else, one line at a time. What they chose is written into the charter once all are
   decided, so that they wait for the model only once.
 
-Only the owner may cause `sign_charter` and `sign_step` to run. That is up to whoever shows it.
+Only the owner may cause `sign_charter`, `sign_step`, `decide_test` and `sign_tests` to run. That is
+up to whoever shows it.
 """
 
 from __future__ import annotations
@@ -27,8 +28,9 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from facilitator.planner import answers, charter, steps
+from facilitator.planner import answers, charter, examples, steps
 from facilitator.planner.charter import Charter, Ours, Own
+from facilitator.planner.examples import Examples
 from facilitator.planner.gaps import Seen
 from facilitator.planner.idea import Part, plain, shown
 from facilitator.planner.lines import Line
@@ -36,12 +38,14 @@ from facilitator.planner.questions import Batch, Question, ask_first, ask_more
 from facilitator.planner.second import go_over
 from facilitator.planner.steps import Steps
 from facilitator.planner.talk import Said, Talk, understood
+from facilitator.planner.tryout import Run
+from facilitator.verify.evidence import run_requirement_checks
 from facilitator.verify.reviewer import Ask
 
-Stage = Literal["questions", "charter", "steps", "can't be built", "done"]
+Stage = Literal["questions", "charter", "steps", "tests", "can't be built", "done"]
 Work = Literal[
     "", "reading your idea", "looking for more questions", "going over your answers",
-    "writing the charter", "making the steps",
+    "writing the charter", "making the steps", "writing the tests",
 ]  # fmt: skip
 
 
@@ -84,7 +88,10 @@ class Draft(Part):
     earlier: tuple[str, ...] = ()  # Steps that were signed before a change. Equal ones stay signed.
     remarks: tuple[str, ...] = ()
     signed: bool = False  # A signed charter was saved, maybe before a later change.
+    # All of it is signed. In an idea from before the tests in code, that was without them.
     planned: bool = False
+    tests: Examples | None = None
+    tests_before: Examples | None = None  # Those from before a change. Equal ones stay.
 
 
 def draft_path(path: Path) -> Path:
@@ -93,6 +100,10 @@ def draft_path(path: Path) -> Path:
 
 def steps_path(path: Path) -> Path:
     return path.with_name(f"{path.stem}-steps.json")
+
+
+def tests_path(path: Path) -> Path:
+    return path.with_name(f"{path.stem}-tests.json")
 
 
 @contextmanager
@@ -115,6 +126,8 @@ def only_one(path: Path, where: str) -> Iterator[None]:
 
 class Desk:
     """`path` is where the signed charter goes. Use it inside `only_one`."""
+
+    run: Run = staticmethod(run_requirement_checks)  # Tries the tests, in the container.
 
     def __init__(self, path: Path, ask: Ask, draft: Draft, *, resumed: bool = False) -> None:
         self.path, self.ask, self.draft, self.resumed = path, ask, draft, resumed
@@ -169,6 +182,8 @@ class Desk:
             return "writing the charter"
         if self.stage == "steps" and now.steps is None:
             return "making the steps"
+        if self.stage == "tests" and now.tests is None:
+            return "writing the tests"
         return ""
 
     @property
@@ -181,7 +196,7 @@ class Desk:
         if any(one.beyond for one in now.now.lines):
             return "can't be built"
         whole = now.steps and now.steps.steps and not steps.unsigned(now.steps, now.now)
-        return "done" if whole else "steps"
+        return "steps" if not whole else "done" if now.planned else "tests"
 
     @property
     def charter(self) -> Charter:
@@ -194,6 +209,12 @@ class Desk:
         if self.draft.steps is None:
             raise Refused("There are no steps yet.")
         return self.draft.steps
+
+    @property
+    def tests(self) -> Examples:
+        if self.draft.tests is None:
+            raise Refused("There are no tests yet.")
+        return self.draft.tests
 
     def undecided(self) -> list[Line]:
         """Lines that still need the owner: neither kept, nor chosen differently."""
@@ -229,6 +250,12 @@ class Desk:
             case "making the steps":
                 made = await steps.cut(self.charter, self.ask, remarks=now.remarks)
                 self._keep(steps=made.model_copy(update={"signed": now.earlier}))
+            case "writing the tests":
+                before = now.tests_before
+                some = await examples.write(
+                    self.charter, self.steps, self.ask, self.run, before=before
+                )
+                self._keep(tests=some)
             case "":
                 return []
         return self._settle()
@@ -306,6 +333,7 @@ class Desk:
         self._keep(
             batches=talk.batches, answers=talk.answers, details_left=None, choices=(), kept=(),
             written=None, now=None, steps=None, remarks=(), earlier=self._signed_steps(),
+            planned=False, tests=None, tests_before=self._tests(),
         )  # fmt: skip
         return self._settle()
 
@@ -397,12 +425,19 @@ class Desk:
         except ValueError as error:
             raise Refused(str(error)) from error
         charter.save(self.path, signed)
-        # Steps for an older charter no longer count.
-        for old in (steps_path(self.path), steps_path(self.path).with_suffix(".txt")):
+        # Steps and tests for an older charter no longer count.
+        for old in (steps_path(self.path), tests_path(self.path)):
             old.unlink(missing_ok=True)
-        self._keep(now=signed, signed=True, planned=False, steps=None, remarks=())
+            old.with_suffix(".txt").unlink(missing_ok=True)
+        self._keep(
+            now=signed, signed=True, planned=False, steps=None, remarks=(), tests=None,
+            tests_before=self._tests(),
+        )  # fmt: skip
 
     # --- What the owner does with the steps. ---
+
+    def _tests(self) -> Examples | None:
+        return self.draft.tests or self.draft.tests_before
 
     def _signed_steps(self) -> tuple[str, ...]:
         return self.draft.steps.signed if self.draft.steps else self.draft.earlier
@@ -419,7 +454,7 @@ class Desk:
         left = steps.unsigned(now, made)
         if not left and now.steps:
             steps.save(steps_path(self.path), now, made)
-        self._keep(steps=now, planned=not left)
+        self._keep(steps=now)
         return left
 
     def wrong(self, number: int, words: str) -> None:
@@ -441,7 +476,39 @@ class Desk:
     def back(self) -> None:
         """To the charter. It has to be signed again, and the steps are made again."""
         now = self.charter.model_copy(update={"signature": ""})
-        self._keep(now=now, steps=None, remarks=(), earlier=self._signed_steps())
+        self._keep(
+            now=now, steps=None, remarks=(), earlier=self._signed_steps(), planned=False,
+            tests=None, tests_before=self._tests(),
+        )  # fmt: skip
+
+    # --- What the owner does with the tests in code. ---
+
+    def decide_test(self, line: int, take: bool, seen: str) -> list[int]:
+        """Only the owner may cause this. `seen` is the digest of the page that they read. Returns
+        the lines that still need them."""
+        self._same_tests(seen)
+        try:
+            now = examples.decide(self.tests, line, take)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+        self._keep(tests=now)
+        return examples.undecided(now)
+
+    def sign_tests(self, seen: str) -> None:
+        """Only the owner may cause this. All of them at once, with what they decided."""
+        self._same_tests(seen)
+        try:
+            now = examples.sign(self.tests)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+        examples.save(tests_path(self.path), now, self.steps)
+        self._keep(tests=now, planned=True)
+
+    def _same_tests(self, seen: str) -> None:
+        if self.stage != "tests":
+            raise Refused("The tests are not what is open now.")
+        if seen != self.tests.digest():
+            raise Refused("The tests have changed since you read them, so nothing is signed.")
 
     # --- Keeping it. ---
 

@@ -8,7 +8,7 @@ from typing import Any, cast
 
 import pytest
 from test_build import PLAN, Says, planned, project
-from test_planner_charter import EXAMPLES, KEEP, SEVEN, SHARED, owner
+from test_planner_charter import CODED, EXAMPLES, KEEP, SEVEN, SHARED, owner
 from test_planner_steps import cut, step
 from test_planner_steps import signed as charter_of
 from test_session import Scripted
@@ -42,7 +42,7 @@ def idea(home: Path, *typed: str) -> int:
 
 def all_signed(home: Path) -> None:
     """The owner answers, and signs the charter and then each step."""
-    assert idea(home, *SHARED, *KEEP, "sign", "answer 6", "a", "sign", *SEVEN) == 0
+    assert idea(home, *SHARED, *KEEP, "sign", "answer 6", "a", "sign", *SEVEN, *CODED) == 0
 
 
 class Agent(Scripted):
@@ -104,7 +104,7 @@ def test_every_line_is_in_the_build_once_with_the_words_that_it_rests_on(
     home: Path, project: Path
 ) -> None:
     all_signed(home)
-    made, _ = handover.signed(home, NAME)
+    made, *_ = handover.signed(home, NAME)
     plan = handover.take(cli._build(str(project)), project, home, NAME)
     sources = [one.source for step in plan.steps for one in step.requirements if one.source]
     assert sorted(one.line for one in sources) == [one.number for one in made.lines]
@@ -286,7 +286,7 @@ def test_an_idea_never_takes_the_place_of_another_plan(home: Path, project: Path
     build = planned(project)
     with pytest.raises(ValueError, match="has a plan already, from a file of yours"):
         handover.take(build, project, home, "small")
-    made, plan = handover.signed(home, "small")
+    made, plan, _ = handover.signed(home, "small")
     put(home, made, plan, "other")
     text = handover.plan("small", made, plan).model_dump_json()
     build.take_plan(text, {1: "new", 2: "new"})

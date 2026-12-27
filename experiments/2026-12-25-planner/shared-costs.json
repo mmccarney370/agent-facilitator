@@ -1182,6 +1182,2699 @@
      "words": "start it with one command"
     }
    ]
+  },
+  "functions": {
+   "functions": [
+    {
+     "name": "start_trip",
+     "does": "Starts a trip.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "people",
+       "what": "who is on it, in order",
+       "kind": "list",
+       "unsaid": "Person",
+       "optional": false
+      },
+      {
+       "name": "main",
+       "what": "the main currency",
+       "kind": "text",
+       "unsaid": "",
+       "optional": true
+      },
+      {
+       "name": "other",
+       "what": "the other currency",
+       "kind": "text",
+       "unsaid": "",
+       "optional": true
+      },
+      {
+       "name": "rate",
+       "what": "how much of the main currency one of the other is worth",
+       "kind": "amount",
+       "unsaid": "",
+       "optional": true
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    },
+    {
+     "name": "trips",
+     "does": "Names every trip.",
+     "takes": [],
+     "gives": "list",
+     "columns": []
+    },
+    {
+     "name": "add_cost",
+     "does": "Writes down one cost. It refuses exact amounts that don't add up to the bill, or that are for somebody who had not joined by that day.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "payer",
+       "what": "who paid",
+       "kind": "text",
+       "unsaid": "Person",
+       "optional": false
+      },
+      {
+       "name": "amount",
+       "what": "how much",
+       "kind": "amount",
+       "unsaid": "1.00",
+       "optional": false
+      },
+      {
+       "name": "what",
+       "what": "what it was for",
+       "kind": "text",
+       "unsaid": "something",
+       "optional": false
+      },
+      {
+       "name": "left_out",
+       "what": "who does not share it",
+       "kind": "list",
+       "unsaid": "",
+       "optional": true
+      },
+      {
+       "name": "exact",
+       "what": "the exact amount of each person",
+       "kind": "rows",
+       "unsaid": "Person",
+       "optional": true
+      },
+      {
+       "name": "day",
+       "what": "the day of the cost",
+       "kind": "day",
+       "unsaid": "",
+       "optional": true
+      },
+      {
+       "name": "currency",
+       "what": "its currency, if it is not the main one",
+       "kind": "text",
+       "unsaid": "",
+       "optional": true
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    },
+    {
+     "name": "costs",
+     "does": "Gives the list of costs.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      }
+     ],
+     "gives": "rows",
+     "columns": [
+      "who paid",
+      "amount",
+      "what for",
+      "deleted or empty"
+     ]
+    },
+    {
+     "name": "parts",
+     "does": "Gives what each person pays of one cost, in the main currency.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "what",
+       "what": "what it was for",
+       "kind": "text",
+       "unsaid": "something",
+       "optional": false
+      }
+     ],
+     "gives": "rows",
+     "columns": [
+      "person",
+      "amount"
+     ]
+    },
+    {
+     "name": "counts_as",
+     "does": "Gives what one cost counts in the main currency.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "what",
+       "what": "what it was for",
+       "kind": "text",
+       "unsaid": "something",
+       "optional": false
+      }
+     ],
+     "gives": "amount",
+     "columns": []
+    },
+    {
+     "name": "payments",
+     "does": "Gives who has to pay whom at the end.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      }
+     ],
+     "gives": "rows",
+     "columns": [
+      "who pays",
+      "to whom",
+      "amount"
+     ]
+    },
+    {
+     "name": "join",
+     "does": "Somebody joins the trip later.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "person",
+       "what": "who joins",
+       "kind": "text",
+       "unsaid": "",
+       "optional": false
+      },
+      {
+       "name": "day",
+       "what": "their first day",
+       "kind": "day",
+       "unsaid": "",
+       "optional": false
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    },
+    {
+     "name": "correct_cost",
+     "does": "Corrects the amount of a cost. It refuses exact amounts that don't add up to the new bill.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "what",
+       "what": "what it was for",
+       "kind": "text",
+       "unsaid": "something",
+       "optional": false
+      },
+      {
+       "name": "amount",
+       "what": "the right amount",
+       "kind": "amount",
+       "unsaid": "",
+       "optional": false
+      },
+      {
+       "name": "exact",
+       "what": "the new exact amount of each person",
+       "kind": "rows",
+       "unsaid": "Person",
+       "optional": true
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    },
+    {
+     "name": "delete_cost",
+     "does": "Deletes a cost. It stays in the list as deleted.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "what",
+       "what": "what it was for",
+       "kind": "text",
+       "unsaid": "something",
+       "optional": false
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    },
+    {
+     "name": "pay_back",
+     "does": "Writes down that somebody paid something back, in the main currency.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "who",
+       "what": "who gives it",
+       "kind": "text",
+       "unsaid": "",
+       "optional": false
+      },
+      {
+       "name": "to",
+       "what": "who gets it",
+       "kind": "text",
+       "unsaid": "",
+       "optional": false
+      },
+      {
+       "name": "amount",
+       "what": "how much",
+       "kind": "amount",
+       "unsaid": "",
+       "optional": false
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    },
+    {
+     "name": "set_rate",
+     "does": "Changes the rate of the trip.",
+     "takes": [
+      {
+       "name": "trip",
+       "what": "the name of the trip",
+       "kind": "text",
+       "unsaid": "Trip",
+       "optional": false
+      },
+      {
+       "name": "rate",
+       "what": "the new rate",
+       "kind": "amount",
+       "unsaid": "",
+       "optional": false
+      }
+     ],
+     "gives": "nothing",
+     "columns": []
+    }
+   ]
+  },
+  "uses": {
+   "uses": [
+    {
+     "sentence": "You type its name in the terminal",
+     "can": false,
+     "why": "This can only be seen at the terminal, and not by calling the program from code.",
+     "calls": []
+    },
+    {
+     "sentence": "On a laptop with Python and nothing else",
+     "can": false,
+     "why": "This is about the laptop. No call can show what is installed there.",
+     "calls": []
+    },
+    {
+     "sentence": "You enter that Ana paid 30.00 for dinner.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "30.00"
+        },
+        {
+         "name": "what",
+         "value": "dinner"
+        }
+       ],
+       "must": "",
+       "words": "You enter that Ana paid 30.00 for dinner"
+      },
+      {
+       "call": "costs",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "hold",
+       "words": "The list of costs then shows Ana, 30.00 and dinner",
+       "value": [
+        "Ana",
+        "30.00",
+        "dinner"
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "You choose to enter a cost. It asks who paid",
+     "can": false,
+     "why": "This is about what the terminal asks, one thing after the other.",
+     "calls": []
+    },
+    {
+     "sentence": "You enter costs for Rome and for Oslo",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Rome"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Rome"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "1.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "You enter costs for Rome and for Oslo"
+      },
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Oslo"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Oslo"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "1.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "You enter costs for Rome and for Oslo"
+      },
+      {
+       "call": "start again",
+       "given": [],
+       "must": "",
+       "words": "close the program and open it again"
+      },
+      {
+       "call": "trips",
+       "given": [],
+       "must": "be",
+       "words": "Both trips are there",
+       "value": [
+        "Rome",
+        "Oslo"
+       ]
+      },
+      {
+       "call": "costs",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Rome"
+        }
+       ],
+       "must": "count",
+       "words": "no cost of one shows up in the other",
+       "value": 1
+      },
+      {
+       "call": "costs",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Oslo"
+        }
+       ],
+       "must": "count",
+       "words": "no cost of one shows up in the other",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "sentence": "Ana pays 30.00 for Ana, Ben and Carla, and nobody",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "30.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 30.00 for Ana, Ben and Carla"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben pays Ana 10.00, Carla pays Ana 10.00",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "10.00"
+        ],
+        [
+         "Carla",
+         "Ana",
+         "10.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana pays 40.00 for four people.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Person",
+          "Person 2",
+          "Person 3"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "four people"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "40.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 40.00"
+      },
+      {
+       "call": "parts",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "each part is 10.00",
+       "value": [
+        [
+         "Ana",
+         "10.00"
+        ],
+        [
+         "Person",
+         "10.00"
+        ],
+        [
+         "Person 2",
+         "10.00"
+        ],
+        [
+         "Person 3",
+         "10.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana pays 10.00 for Ana, Ben and Carla.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "10.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 10.00 for Ana, Ben and Carla"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben and Carla owe Ana 3.33 each",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "3.33"
+        ],
+        [
+         "Carla",
+         "Ana",
+         "3.33"
+        ]
+       ]
+      },
+      {
+       "call": "parts",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "hold",
+       "words": "Ana's own part is 3.34",
+       "value": [
+        "Ana",
+        "3.34"
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Do 1,000 made-up things in any order",
+     "can": false,
+     "why": "It takes 1,000 made-up things in any order. A test like these only does a few that are written down.",
+     "calls": []
+    },
+    {
+     "sentence": "Ana pays 20.00 for wine for Ana, Ben and Carla",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "20.00"
+        },
+        {
+         "name": "what",
+         "value": "wine"
+        },
+        {
+         "name": "left_out",
+         "value": [
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 20.00 for wine"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben owes Ana 10.00",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "10.00"
+        ]
+       ]
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "lack",
+       "words": "Carla owes nothing",
+       "value": [
+        "Carla"
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "The list is Ana, Ben, Carla, Dan.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla",
+          "Dan"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "The list is Ana, Ben, Carla, Dan"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "10.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "left_out",
+         "value": [
+          "Ana"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 10.00 for the other three"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben owes Ana 3.34, and Carla and Dan owe 3.33 each",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "3.34"
+        ],
+        [
+         "Carla",
+         "Ana",
+         "3.33"
+        ],
+        [
+         "Dan",
+         "Ana",
+         "3.33"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "On Thursday you enter Tuesday's dinner",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "join",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "person",
+         "value": "Dan"
+        },
+        {
+         "name": "day",
+         "value": "2026-06-03"
+        }
+       ],
+       "must": "",
+       "words": "Dan joins on Wednesday"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "30.00"
+        },
+        {
+         "name": "what",
+         "value": "dinner"
+        },
+        {
+         "name": "day",
+         "value": "2026-06-02"
+        }
+       ],
+       "must": "",
+       "words": "Tuesday's dinner, 30.00 for everybody"
+      },
+      {
+       "call": "parts",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "dinner"
+        }
+       ],
+       "must": "lack",
+       "words": "Dan pays nothing for it",
+       "value": [
+        "Dan"
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana's 30.00 for three people should have been 36.00",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "30.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "Ana's 30.00 for three people"
+      },
+      {
+       "call": "correct_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "amount",
+         "value": "36.00"
+        }
+       ],
+       "must": "",
+       "words": "should have been 36.00"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben and Carla owe Ana 12.00 each",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "12.00"
+        ],
+        [
+         "Carla",
+         "Ana",
+         "12.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana's 30.00 is the only cost, and you delete it.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Person"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "30.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "Ana's 30.00 is the only cost"
+      },
+      {
+       "call": "delete_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "",
+       "words": "you delete it"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "nobody owes anything",
+       "value": []
+      },
+      {
+       "call": "costs",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "hold",
+       "words": "the list shows the cost marked as deleted",
+       "value": [
+        "Ana",
+        "30.00",
+        "deleted"
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ben owes Ana 80.00 and gives 50.00 back.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "80.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "left_out",
+         "value": [
+          "Ana"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ben owes Ana 80.00"
+      },
+      {
+       "call": "pay_back",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "who",
+         "value": "Ben"
+        },
+        {
+         "name": "to",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "50.00"
+        }
+       ],
+       "must": "",
+       "words": "gives 50.00 back"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben pays Ana 30.00",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "30.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana owes Ben 10.00, and Ben owes Carla 10.00.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ben"
+        },
+        {
+         "name": "amount",
+         "value": "10.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "left_out",
+         "value": [
+          "Ben",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ana owes Ben 10.00"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Carla"
+        },
+        {
+         "name": "amount",
+         "value": "10.00"
+        },
+        {
+         "name": "what",
+         "value": "something 2"
+        },
+        {
+         "name": "left_out",
+         "value": [
+          "Ana",
+          "Carla"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ben owes Carla 10.00"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ana pays Carla 10.00",
+       "value": [
+        [
+         "Ana",
+         "Carla",
+         "10.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana pays 100.00 for rooms: 40.00 for Ana",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "rooms"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Ana",
+           "40.00"
+          ],
+          [
+           "Ben",
+           "60.00"
+          ]
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 100.00 for rooms"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben owes Ana 60.00",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "60.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "The bill is 100.00, and the amounts you type add up to 95.00.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Person",
+           "95.00"
+          ]
+         ]
+        }
+       ],
+       "must": "refuse",
+       "words": "The bill is 100.00, and the amounts you type add up to 95.00",
+       "value": [
+        "5.00"
+       ]
+      },
+      {
+       "call": "costs",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "the list of costs is as it was before",
+       "value": []
+      }
+     ]
+    },
+    {
+     "sentence": "A bill of 100.00 has 40.00 for Ana and 60.00 for Ben.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Ana",
+           "40.00"
+          ],
+          [
+           "Ben",
+           "60.00"
+          ]
+         ]
+        }
+       ],
+       "must": "",
+       "words": "A bill of 100.00 has 40.00 for Ana and 60.00 for Ben"
+      },
+      {
+       "call": "correct_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "amount",
+         "value": "90.00"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Ana",
+           "40.00"
+          ],
+          [
+           "Ben",
+           "54.00"
+          ]
+         ]
+        }
+       ],
+       "must": "refuse",
+       "words": "With 40.00 and 54.00 nothing changes",
+       "value": []
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "nothing changes",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "60.00"
+        ]
+       ]
+      },
+      {
+       "call": "correct_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "amount",
+         "value": "90.00"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Ana",
+           "36.00"
+          ],
+          [
+           "Ben",
+           "54.00"
+          ]
+         ]
+        }
+       ],
+       "must": "",
+       "words": "With 36.00 and 54.00 it is saved"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "it is saved",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "54.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "For Tuesday's dinner you type 5.00 for Dan.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "join",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "person",
+         "value": "Dan"
+        },
+        {
+         "name": "day",
+         "value": "2026-06-03"
+        }
+       ],
+       "must": "",
+       "words": "Dan joins on Wednesday"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "5.00"
+        },
+        {
+         "name": "what",
+         "value": "dinner"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Dan",
+           "5.00"
+          ]
+         ]
+        },
+        {
+         "name": "day",
+         "value": "2026-06-02"
+        }
+       ],
+       "must": "refuse",
+       "words": "For Tuesday's dinner you type 5.00 for Dan",
+       "value": [
+        "Dan",
+        "Wednesday"
+       ]
+      },
+      {
+       "call": "costs",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "nothing is saved",
+       "value": []
+      }
+     ]
+    },
+    {
+     "sentence": "A cost of 100.00 dollars then counts as 90.00 euros.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        },
+        {
+         "name": "other",
+         "value": "dollar"
+        },
+        {
+         "name": "rate",
+         "value": "0.90"
+        }
+       ],
+       "must": "",
+       "words": "The rate is 0.90 euros for a dollar"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "currency",
+         "value": "dollar"
+        }
+       ],
+       "must": "",
+       "words": "A cost of 100.00 dollars"
+      },
+      {
+       "call": "counts_as",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "counts as 90.00 euros",
+       "value": "90.00"
+      }
+     ]
+    },
+    {
+     "sentence": "The main currency is the euro and the rate is 0.90.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        },
+        {
+         "name": "other",
+         "value": "dollar"
+        },
+        {
+         "name": "rate",
+         "value": "0.90"
+        }
+       ],
+       "must": "",
+       "words": "The main currency is the euro and the rate is 0.90"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "currency",
+         "value": "dollar"
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 100.00 dollars for Ana and Ben"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben pays Ana 45.00 euros",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "45.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "That is 9.009, so 9.01 euros.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        },
+        {
+         "name": "other",
+         "value": "dollar"
+        },
+        {
+         "name": "rate",
+         "value": "0.90"
+        }
+       ],
+       "must": "",
+       "words": "The rate is 0.90 euros for a dollar"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "10.01"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "currency",
+         "value": "dollar"
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 10.01 dollars for Ana, Ben and Carla"
+      },
+      {
+       "call": "counts_as",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "so 9.01 euros",
+       "value": "9.01"
+      },
+      {
+       "call": "parts",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "The three parts are 3.01, 3.00 and 3.00",
+       "value": [
+        [
+         "Ana",
+         "3.01"
+        ],
+        [
+         "Ben",
+         "3.00"
+        ],
+        [
+         "Carla",
+         "3.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ben owes Ana 45.00 euros and gives 45.00 back.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        }
+       ],
+       "must": "",
+       "words": "The main currency is the euro"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "45.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "left_out",
+         "value": [
+          "Ana"
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ben owes Ana 45.00 euros"
+      },
+      {
+       "call": "pay_back",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "who",
+         "value": "Ben"
+        },
+        {
+         "name": "to",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "45.00"
+        }
+       ],
+       "must": "",
+       "words": "gives 45.00 back"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "lack",
+       "words": "the list shows nothing for Ben",
+       "value": [
+        "Ben"
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "You change the rate from 0.90 to 0.95.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Person"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        },
+        {
+         "name": "other",
+         "value": "dollar"
+        },
+        {
+         "name": "rate",
+         "value": "0.90"
+        }
+       ],
+       "must": "",
+       "words": ""
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Person"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "currency",
+         "value": "dollar"
+        }
+       ],
+       "must": "",
+       "words": "an older cost of 100.00 dollars"
+      },
+      {
+       "call": "set_rate",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "rate",
+         "value": "0.95"
+        }
+       ],
+       "must": "",
+       "words": "You change the rate from 0.90 to 0.95"
+      },
+      {
+       "call": "counts_as",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "counts as 95.00 euros",
+       "value": "95.00"
+      }
+     ]
+    },
+    {
+     "sentence": "The rate is 0.90, and Ana pays 100.00 dollars for Ana and Ben.",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        },
+        {
+         "name": "other",
+         "value": "dollar"
+        },
+        {
+         "name": "rate",
+         "value": "0.90"
+        }
+       ],
+       "must": "",
+       "words": "The rate is 0.90"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "100.00"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "currency",
+         "value": "dollar"
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 100.00 dollars for Ana and Ben"
+      },
+      {
+       "call": "pay_back",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "who",
+         "value": "Ben"
+        },
+        {
+         "name": "to",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "45.00"
+        }
+       ],
+       "must": "",
+       "words": "Ben pays 45.00 euros back"
+      },
+      {
+       "call": "set_rate",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "rate",
+         "value": "0.94"
+        }
+       ],
+       "must": "",
+       "words": "The rate becomes 0.94"
+      },
+      {
+       "call": "payments",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        }
+       ],
+       "must": "be",
+       "words": "Ben pays Ana 2.00",
+       "value": [
+        [
+         "Ben",
+         "Ana",
+         "2.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "sentence": "Ana pays 10.01 dollars: 3.35 for Ana, and 3.33 each",
+     "can": true,
+     "why": "",
+     "calls": [
+      {
+       "call": "start_trip",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "people",
+         "value": [
+          "Ana",
+          "Ben",
+          "Carla"
+         ]
+        },
+        {
+         "name": "main",
+         "value": "euro"
+        },
+        {
+         "name": "other",
+         "value": "dollar"
+        },
+        {
+         "name": "rate",
+         "value": "0.90"
+        }
+       ],
+       "must": "",
+       "words": "The rate is 0.90"
+      },
+      {
+       "call": "add_cost",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "payer",
+         "value": "Ana"
+        },
+        {
+         "name": "amount",
+         "value": "10.01"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        },
+        {
+         "name": "currency",
+         "value": "dollar"
+        },
+        {
+         "name": "exact",
+         "value": [
+          [
+           "Ana",
+           "3.35"
+          ],
+          [
+           "Ben",
+           "3.33"
+          ],
+          [
+           "Carla",
+           "3.33"
+          ]
+         ]
+        }
+       ],
+       "must": "",
+       "words": "Ana pays 10.01 dollars: 3.35 for Ana, and 3.33 each for Ben and Carla"
+      },
+      {
+       "call": "counts_as",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "The bill is 9.01 euros",
+       "value": "9.01"
+      },
+      {
+       "call": "parts",
+       "given": [
+        {
+         "name": "trip",
+         "value": "Trip"
+        },
+        {
+         "name": "what",
+         "value": "something"
+        }
+       ],
+       "must": "be",
+       "words": "Ben and Carla pay 3.00 each, and Ana pays 3.01",
+       "value": [
+        [
+         "Ana",
+         "3.01"
+        ],
+        [
+         "Ben",
+         "3.00"
+        ],
+        [
+         "Carla",
+         "3.00"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "trial": {
+   "files": [
+    {
+     "code": "import json\nfrom datetime import date\nfrom decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal\nfrom pathlib import Path\n\n\ndef cents(amount, how=ROUND_HALF_UP):\n    return Decimal(amount).quantize(Decimal(\"0.01\"), how)\n\n\nclass Program:\n    def __init__(self, folder):\n        self.file = Path(folder, \"trips.json\")\n        self.all = json.loads(self.file.read_text()) if self.file.exists() else {}\n\n    def _save(self):\n        self.file.write_text(json.dumps(self.all))\n\n    def start_trip(self, trip, people, main=None, other=None, rate=None):\n        self.all[trip] = {\"people\": people, \"joined\": {}, \"main\": main, \"rate\": rate or \"1\",\n                          \"costs\": [], \"back\": []}\n        self._save()\n\n    def trips(self):\n        return list(self.all)\n\n    def join(self, trip, person, day):\n        self.all[trip][\"people\"].append(person)\n        self.all[trip][\"joined\"][person] = day\n        self._save()\n\n    def _there(self, trip, person, day):\n        return day is None or self.all[trip][\"joined\"].get(person, \"\") <= day\n\n    def _check(self, trip, amount, exact, day):\n        for person, _ in exact or []:\n            if not self._there(trip, person, day):\n                since = date.fromisoformat(self.all[trip][\"joined\"][person])\n                raise ValueError(f\"{person} joined on {since:%A}\")\n        lost = cents(amount) - sum(cents(some) for _, some in exact or [[0, amount]])\n        if lost:\n            raise ValueError(f\"{abs(lost)} is {'missing' if lost > 0 else 'too much'}\")\n\n    def add_cost(self, trip, payer, amount, what, left_out=None, exact=None, day=None,\n                 currency=None):\n        self._check(trip, amount, exact, day)\n        foreign = currency is not None and currency != self.all[trip][\"main\"]\n        self.all[trip][\"costs\"].append(\n            {\"payer\": payer, \"amount\": amount, \"what\": what, \"out\": left_out or [], \"day\": day,\n             \"exact\": exact, \"foreign\": foreign, \"state\": \"\"})\n        self._save()\n\n    def _cost(self, trip, what):\n        return next(one for one in self.all[trip][\"costs\"] if one[\"what\"] == what)\n\n    def costs(self, trip):\n        return [[one[\"payer\"], one[\"amount\"], one[\"what\"], one[\"state\"]]\n                for one in self.all[trip][\"costs\"]]\n\n    def correct_cost(self, trip, what, amount, exact=None):\n        one = self._cost(trip, what)\n        self._check(trip, amount, exact, one[\"day\"])\n        one[\"amount\"], one[\"exact\"] = amount, exact\n        self._save()\n\n    def delete_cost(self, trip, what):\n        self._cost(trip, what)[\"state\"] = \"deleted\"\n        self._save()\n\n    def set_rate(self, trip, rate):\n        self.all[trip][\"rate\"] = rate\n        self._save()\n\n    def _rate(self, trip, one):\n        return Decimal(self.all[trip][\"rate\"] if one[\"foreign\"] else 1)\n\n    def counts_as(self, trip, what):\n        one = self._cost(trip, what)\n        return str(cents(Decimal(one[\"amount\"]) * self._rate(trip, one)))\n\n    def _parts(self, trip, one):\n        bill = Decimal(self.counts_as(trip, one[\"what\"]))\n        if one[\"exact\"]:\n            parts = {who: cents(Decimal(some) * self._rate(trip, one)) for who, some in one[\"exact\"]}\n        else:\n            sharing = [who for who in self.all[trip][\"people\"]\n                       if who not in one[\"out\"] and self._there(trip, who, one[\"day\"])]\n            parts = {who: cents(bill / len(sharing), ROUND_DOWN) for who in sharing}\n        odd = one[\"payer\"] if one[\"payer\"] in parts else next(iter(parts))\n        parts[odd] += bill - sum(parts.values())\n        return parts\n\n    def parts(self, trip, what):\n        return [[who, str(some)] for who, some in self._parts(trip, self._cost(trip, what)).items()]\n\n    def pay_back(self, trip, who, to, amount):\n        self.all[trip][\"back\"].append([who, to, amount])\n        self._save()\n\n    def payments(self, trip):\n        left = dict.fromkeys(self.all[trip][\"people\"], Decimal(0))\n        for one in self.all[trip][\"costs\"]:\n            if one[\"state\"] != \"deleted\":\n                for who, some in self._parts(trip, one).items():\n                    left[who] -= some\n                    left[one[\"payer\"]] += some\n        for who, to, some in self.all[trip][\"back\"]:\n            left[who] += Decimal(some)\n            left[to] -= Decimal(some)\n        found = []\n        while any(left.values()):\n            who, to = min(left, key=left.get), max(left, key=left.get)\n            some = min(-left[who], left[to])\n            left[who] += some\n            left[to] -= some\n            found.append([who, to, str(some)])\n        return found\n"
+    }
+   ]
+  },
+  "broken": {
+   "changes": [
+    {
+     "sentence": "You write down each cost: who paid",
+     "find": "\"what\": what, \"out\"",
+     "put": "\"what\": \"\", \"out\""
+    },
+    {
+     "sentence": "It keeps all your trips",
+     "find": "        self.file.write_text(json.dumps(self.all))",
+     "put": "        pass"
+    },
+    {
+     "sentence": "At the end it shows who has to pay whom, and how much",
+     "find": "found.append([who, to, str(some)])",
+     "put": "found.append([to, who, str(some)])"
+    },
+    {
+     "sentence": "If nothing else is said, everybody on the trip pays the same",
+     "find": "and self._there(trip, who, one[\"day\"])]",
+     "put": "and self._there(trip, who, one[\"day\"])][:3]"
+    },
+    {
+     "sentence": "If an amount can't be divided evenly, the person who paid",
+     "find": "odd = one[\"payer\"] if one[\"payer\"] in parts else next(iter(parts))",
+     "put": "odd = list(parts)[-1]"
+    },
+    {
+     "sentence": "For each cost you can name who is left out",
+     "find": "\"out\": left_out or []",
+     "put": "\"out\": []"
+    },
+    {
+     "sentence": "If the person who paid is left out of the cost",
+     "find": "else next(iter(parts))",
+     "put": "else list(parts)[-1]"
+    },
+    {
+     "sentence": "Every cost has a date. Whoever joins later",
+     "find": "if who not in one[\"out\"] and self._there(trip, who, one[\"day\"])]",
+     "put": "if who not in one[\"out\"]]"
+    },
+    {
+     "sentence": "You can correct the amount of a cost",
+     "find": "one[\"amount\"], one[\"exact\"] = amount, exact",
+     "put": "one[\"exact\"] = exact"
+    },
+    {
+     "sentence": "You can delete a cost. It stays",
+     "find": "if one[\"state\"] != \"deleted\":",
+     "put": "if True:"
+    },
+    {
+     "sentence": "You can write down that somebody paid something back",
+     "find": "self.all[trip][\"back\"].append([who, to, amount])",
+     "put": "pass"
+    },
+    {
+     "sentence": "The list at the end has as few payments",
+     "find": "        found = []\n        while any(left.values()):",
+     "put": "        found = [[who, one[\"payer\"], str(some)] for one in self.all[trip][\"costs\"]\n                 for who, some in self._parts(trip, one).items() if who != one[\"payer\"]]\n        while False:"
+    },
+    {
+     "sentence": "For a cost you can type the exact amount",
+     "find": "if one[\"exact\"]:",
+     "put": "if False:"
+    },
+    {
+     "sentence": "If exact amounts don't add up to the bill",
+     "find": "{abs(lost)} is",
+     "put": "It does not add up, something is"
+    },
+    {
+     "sentence": "If you correct a cost with exact amounts",
+     "find": "self._check(trip, amount, exact, one[\"day\"])",
+     "put": "pass"
+    },
+    {
+     "sentence": "You can't type an exact amount for somebody",
+     "find": "if not self._there(trip, person, day):",
+     "put": "if False:"
+    },
+    {
+     "sentence": "A trip can have two currencies",
+     "find": "[\"rate\"] if one[\"foreign\"] else 1",
+     "put": "[\"rate\"] if False else 1"
+    },
+    {
+     "sentence": "The list at the end is in one main currency",
+     "find": "return found",
+     "put": "rate = Decimal(self.all[trip][\"rate\"])\n        return [[who, to, str(cents(Decimal(some) / rate))] for who, to, some in found]"
+    },
+    {
+     "sentence": "A bill in the other currency is converted and rounded",
+     "find": "def cents(amount, how=ROUND_HALF_UP):",
+     "put": "def cents(amount, how=ROUND_DOWN):"
+    },
+    {
+     "sentence": "What somebody pays back is written down in the main",
+     "find": "left[who] += Decimal(some)",
+     "put": "left[who] += Decimal(some) / 2"
+    },
+    {
+     "sentence": "If you change the rate, all costs",
+     "find": "self.all[trip][\"rate\"] = rate",
+     "put": "pass"
+    },
+    {
+     "sentence": "If the rate changes after somebody paid back",
+     "find": "self.all[trip][\"rate\"] = rate",
+     "put": "self.all[trip][\"back\"] = [[a, b, str(cents(Decimal(c) * Decimal(rate) / Decimal(self.all[trip][\"rate\"])))] for a, b, c in self.all[trip][\"back\"]]\n        self.all[trip][\"rate\"] = rate"
+    },
+    {
+     "sentence": "Exact amounts of a bill in the other currency",
+     "find": "cents(Decimal(some) * self._rate(trip, one)) for",
+     "put": "cents(some) for"
+    }
+   ]
   }
  }
 }

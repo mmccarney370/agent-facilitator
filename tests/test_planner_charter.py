@@ -59,6 +59,8 @@ def drafted(replies: dict[str, Any], *options: str) -> Charter:
 SHARED = ("a", "b", "I want to type exact amounts.", "any", "a", "later", LEAVE, "a", "b")
 KEEP = ("keep 1", "keep 2", "keep 3", "keep 4")  # The lines that need a decision.
 SEVEN = tuple(f"sign {n}" for n in range(1, 8))
+# The tests in code: something about three of them is doubtful, so the owner decides.
+CODED = ("right 9", "right 16", "leave 21", "sign")
 TWO = {"vague": found(raw("First?"), raw("Second?"))}
 
 

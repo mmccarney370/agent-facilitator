@@ -1,4 +1,4 @@
-# From an idea to a charter and its steps: what the owner sees
+# From an idea to a charter, its steps and its tests: what the owner sees
 
 **Scripted. No model has read these ideas, and nothing here was scored.** The ideas, the replies and the owner's answers were written
 beforehand, by the same session that wrote the code. So the pages show how the questions, the charter and the steps look, and what the code does with a
@@ -36,7 +36,26 @@ facilitator start FOLDER --idea scripted-shared-costs
 - **If you change the idea later,** the new plan takes over the steps that stayed the same. You are asked about each one that could be an old step in other words. Until the change is signed, nothing of it is built.
 - **An idea never replaces a plan that came from somewhere else,** and it only begins in a folder without a program. The planner doesn't read existing code yet.
 
-**Still missing:** examples in code for each requirement. The verifier met its bar with them, and did not without them. So far this way has only been tried with a scripted model, agent and judge.
+So far this way has only been tried with a scripted model, agent and judge.
+
+### Your examples as tests in code
+
+The verifier met its bar with examples in code, and did not without them. So after the steps, each signed "You see it like this" becomes a test, if it can. [This is the page](shared-costs-5-tests.txt) for the shared costs: 23 of 28 lines get a test,
+3 of them doubtful, and 5 say why there is none. (It has one line more than the charter above, because the question that was left open is answered by then.)
+
+- **You sign the plain words.** The page says in words what each test does, beside your own words. The code stands below, for whoever wants it.
+- **The model writes no code for a test.** It fills in a form: which function is called, with which values, and what has to come out. Plain code turns that into a test, so nothing else can get in.
+- **Code compares the test with your words.** Each name, amount and day in one has to be in the other, and what comes out by your words has to be looked at. "Trip" or "Person" stand where your words don't say which one.
+- **Each test is tried before you see it.** The model writes a small trial version of the program. The test has to pass there. Then code changes what comes out, such as an amount by one cent, or two names that change places, and the model names a mistake
+  that breaks just this line. The test has to fail each time. For the shared costs that takes about 13 seconds.
+- **A test is never changed to fit the trial version.** Only that version is written again, and it hears which line fails, but never what a test looks like. It is thrown away afterwards. Neither the coding agent nor the verifier sees it.
+- **What is unclear comes first, as doubtful.** You say that it means what you meant, or leave it out. Then one signature counts for all. A doubt can be a false alarm: line 21 is doubtful only because its words name 9.009, a step in between that no test looks at.
+- **The coding agent is told how its program is called,** in each step only what that step needs. After a change of the idea, the functions and each test with the same words stay as they were.
+
+**What this can't do:** see what only shows at the terminal, try 1,000 made-up things in any order, or tell whether a test shows all that its line says. Everything here has been run with replies that we wrote ourselves.
+
+**Still to be measured: which model may write them.** For the [sealed set](../2026-12-22-sealed-set/README.md), 219 of 665 drafts by a local model had to be corrected. That was another task: there the model wrote Python. Here it fills in a form, and more is checked. So we will compare Gemma with a stronger model on
+this job, on ideas that neither has seen. We count wrong tests that look fine, wrong ones that are shown as doubtful, and right ones that are.
 
 ## What code guarantees, and what depends on the model
 
@@ -136,7 +155,7 @@ The strict one even loses "correct a cost" with "type exact amounts", the case t
 - Only pairs are looked at. A case that needs three lines at once can still be missed.
 - 5 lines for a step is a guess. In the one real build, the steps had 2 or 3.
 - The code can't tell whether a step's test uses something that is only built later. The model is told, and the owner sees it.
-- The steps are not connected to a build yet.
+- **The tests in code cost more questions:** 16 more for the shared costs. That is one for each step, up to two more where a test doesn't fit your words, and one each for the functions, the trial version and the mistakes. They are not in the 73.
 - **Before the planner is scored it needs a fingerprint of its own,** as the verifier has one. Then a score only counts for the prompts and the code that it was measured with.
 
 `python experiments/2026-12-25-planner/show.py` writes the pages again. Tests check that they are the ones that the code makes.

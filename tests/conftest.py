@@ -4,13 +4,14 @@ import ipaddress
 import os
 import socket
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from facilitator.core.providers import PROVIDERS
+from facilitator.verify.evidence import CheckResult, RequirementCheck
 
 NOTICES = Path(tempfile.mkdtemp(prefix="notices-"))
 _stand_in = NOTICES / "notify-send"
@@ -123,6 +124,27 @@ def _no_model_server_of_the_owner(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("facilitator.core.setup.SERVERS", ())
     monkeypatch.setattr("facilitator.core.setup.running", list)
     monkeypatch.delenv("OLLAMA_HOST", raising=False)
+
+
+async def _tried(
+    files: dict[str, str], checks: Sequence[RequirementCheck], *_: Any, **__: Any
+) -> list[CheckResult]:
+    """In place of the container: every test does what it should. By the names in `tryout.py`."""
+
+    def passes(name: str) -> bool:
+        number, _, folder = name.partition(" on ")
+        return not folder.startswith("changed-") and folder != f"broken-{number}"
+
+    return [
+        CheckResult(one.requirement, "passed" if passes(one.requirement) else "failed")
+        for one in checks
+    ]
+
+
+@pytest.fixture(autouse=True)
+def _no_container_for_an_idea(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Most tests of an idea are not about its tests in code. Those that are run them for real."""
+    monkeypatch.setattr("facilitator.planner.desk.Desk.run", staticmethod(_tried))
 
 
 @pytest.fixture(autouse=True)

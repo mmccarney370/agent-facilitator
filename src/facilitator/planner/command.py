@@ -18,7 +18,7 @@ from pathlib import Path
 from threading import Thread
 from typing import Any
 
-from facilitator.planner import answers, charter, desk, steps
+from facilitator.planner import answers, charter, desk, examples, steps
 from facilitator.planner.desk import Desk, Draft, Refused
 from facilitator.planner.idea import plain, shown
 from facilitator.planner.questions import SCRIPTED, Batch, Question
@@ -43,6 +43,14 @@ STEP_CHOICES = f"""What now?
   answer 6    answer question 6, which you left open
   back        go back to the charter. After a change you sign it again
   stop        leave. The charter stays signed, and you can go on from here later"""
+
+
+TEST_CHOICES = f"""What now?
+  {SIGN}        sign the tests, once every doubtful one is decided
+  right 7     the test of line 7 means what you meant
+  leave 7     do without the test of line 7. Your words stay as they are
+  back        go back to the charter, to change your words. Then you sign it again
+  stop        leave. What you signed stays signed, and you can go on from here later"""
 
 
 def load(path: Path) -> tuple[str, Ask]:
@@ -74,9 +82,13 @@ def run(script: Path, folder: Path, ask_owner: Callable[[str], str], again: bool
     print(f"Your signed charter: {path.with_suffix('.txt')}")
     if at.draft.now is None or not at.draft.now.signature:
         print("It is from before your last change. The new one isn't signed.")
-    if at.draft.planned:
+    if at.stage in ("tests", "done"):
         print(f"Your signed steps: {desk.steps_path(path).with_suffix('.txt')}")
-    if at.draft.planned:
+    if at.stage == "tests":
+        print("The tests in code are not signed yet. Nothing is built before that.")
+    if at.stage == "done":
+        if at.draft.tests:
+            print(f"Your signed tests: {desk.tests_path(path).with_suffix('.txt')}")
         print(
             "To build it: make a new, empty folder, choose the agent for it with facilitator "
             f"setup FOLDER, and type: facilitator start FOLDER --idea {path.stem}"
@@ -126,6 +138,8 @@ class Terminal:
                 self.the_rest(self.aside)
                 self.aside = None
             elif what := at.work:
+                if what == "writing the tests":
+                    print("Your examples are written as tests now, and tried. This takes a while.")
                 tell = asyncio.run(at.go_on())
                 if what in ("reading your idea", "going over your answers"):
                     self.batch()
@@ -137,6 +151,9 @@ class Terminal:
                     return
             elif at.stage == "steps":
                 if not self.steps():
+                    return
+            elif at.stage == "tests":
+                if not self.tests():
                     return
             else:
                 print("\nYou signed it. The tool can't build all of it yet, so there are no steps.")
@@ -278,6 +295,32 @@ class Terminal:
                     at.wrong(number, words)
                 elif what:
                     self.tell(at.answer_open(number))
+                elif typed:
+                    print(f'"{typed}" is none of them.')
+            except Refused as error:
+                print(error)
+        return True
+
+    def tests(self) -> bool:
+        """Until they are signed, or something else follows. False if the owner leaves."""
+        at = self.at
+        print("=" * answers.WIDTH + "\n" + examples.page(at.tests, at.steps))
+        print(TEST_CHOICES)
+        while not at.work and not at.question and at.stage == "tests":
+            typed, seen = self.typed(), at.tests.digest()
+            what = re.fullmatch(r"(right|leave) (\d+)", typed)
+            try:
+                if typed == "stop":
+                    return False
+                if typed == "back":
+                    at.back()
+                elif typed == SIGN:
+                    at.sign_tests(seen)
+                elif what:
+                    left = at.decide_test(int(what[2]), what[1] == "right", seen)
+                    done = "is right" if what[1] == "right" else "is left out"
+                    more = ", ".join(map(str, left)) or "none"
+                    print(f"The test of line {what[2]} {done}. Not decided yet: {more}.")
                 elif typed:
                     print(f'"{typed}" is none of them.')
             except Refused as error:

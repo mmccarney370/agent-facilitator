@@ -592,3 +592,130 @@ STEPS_FORM = {
         }
     )
 }
+
+# --- The tests in code. ---
+
+CALLS = """Somebody has signed these lines. Together they are everything that a small program has \
+to do. Behind each line stands how they would see that it is met:
+
+{listed}
+
+A coding agent will build it in Python. {house}
+
+Name the functions of the class Program, so that every one of these tests can be done by calling \
+them. Few and simple ones, and none that no line needs. What can only be seen at the terminal, \
+such as the order in which it asks, needs no function.
+{known}
+For each function give:
+- name: in small letters, with _ between the words.
+- does: what it does, in one plain sentence. Also what it refuses.
+- takes: what it needs, in order. For each: name, what it is, and its kind: {given}. \
+"unsaid" is what a test takes if the person's words say nothing about it, such as "Person" for \
+who does it. Leave it empty if their words always say it. "optional" means that it can be left \
+out.
+- gives: {gives}. Give what was worked out, and not a sentence about it.
+- columns: only for rows. What stands in each row, in order. All of them are texts.
+{faults}"""
+CALLS_FORM = {
+    "functions": row(
+        {
+            "name": TEXT,
+            "does": TEXT,
+            "takes": {
+                "type": "array",
+                "items": row(
+                    {"name": TEXT, "what": TEXT, "kind": TEXT, "unsaid": TEXT, "optional": YES}
+                ),
+            },
+            "gives": TEXT,
+            "columns": {"type": "array", "items": TEXT},
+        }
+    )
+}
+
+USES = """A small program in Python has these functions in its class Program:
+
+{manual}
+
+{house}
+
+Somebody has signed these sentences. Each says how they see that something works:
+
+{listed}
+
+Write each of them down as calls, so that it is tested exactly like that: the same names, the same \
+amounts, the same days and the same result. Add no name and no amount of your own. If a sentence \
+doesn't say something that a function needs, take its "unsaid" value, such as "Person". If it \
+needs another one, take "Person 2", then "Person 3".
+
+For each sentence give its number, and "can": whether these functions can show it. If not, say in \
+"why" what is missing, in words for somebody who never programmed, and give no calls. Otherwise \
+give the calls, one after the other:
+- call: the function, or "{again}" for closing the program and starting it once more.
+- given: the name and the value of each thing that it takes.
+- must: how to look at what it gives. Leave it empty for a call that only leads up to the result. \
+"be": exactly this, in any order. "be in this order": exactly this. "hold": these texts stand \
+in one row, in the order of its columns, or in the text. "lack": they don't stand there together. \
+"count": so many entries. "refuse": it is refused, and the message has these names and amounts.
+- value: what is expected.
+- words: the part of the sentence that this call stands for, word for word.
+{faults}"""
+VALUE = {
+    "anyOf": [
+        TEXT, NUMBER, YES,
+        {"type": "array", "items": TEXT},
+        {"type": "array", "items": {"type": "array", "items": TEXT}},
+    ]
+}  # fmt: skip
+USES_FORM = {
+    "uses": row(
+        {
+            "number": NUMBER,
+            "can": YES,
+            "why": TEXT,
+            "calls": {
+                "type": "array",
+                "items": row(
+                    {
+                        "call": TEXT,
+                        "given": {"type": "array", "items": row({"name": TEXT, "value": VALUE})},
+                        "must": TEXT,
+                        "words": TEXT,
+                    },
+                    value=VALUE,
+                ),
+            },
+        }
+    )
+}
+
+TRIAL = """A small program in Python has to do this:
+
+{listed}
+
+{house}
+
+These are the functions of its class Program:
+
+{manual}
+
+Write program.py with this class. It is only used to try some tests on, and is thrown away then. \
+So keep it as short as you can: no terminal, no comments, and nothing but Python's own library. \
+But all of the lines have to hold, to the cent.
+{faults}"""
+TRIAL_FORM = {"files": row({"code": TEXT})}
+
+BROKEN = """This program does what was asked for:
+
+{program}
+
+We want to know whether some tests notice a mistake. For each of these lines, name one small \
+change to the program after which this line no longer holds, and all of the others still do. It \
+has to be the mistake that somebody could make here, such as leaving it out.
+
+{listed}
+
+For each line give its number, and
+- find: a piece of the program, letter by letter, that occurs exactly once.
+- put: what stands there instead. The program has to stay valid Python."""
+BROKEN_FORM = {"changes": row({"number": NUMBER, "find": TEXT, "put": TEXT})}

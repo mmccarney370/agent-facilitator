@@ -22,7 +22,7 @@ from facilitator.core.build import JUDGEMENTS, Build, Judgement, told
 from facilitator.core.coordinator import Ended, needs
 from facilitator.core.plan import title as called
 from facilitator.core.waiting import changed_before, let_go_on, shown
-from facilitator.planner import desk
+from facilitator.planner import desk, examples
 
 UNREADABLE = (ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError)
 
@@ -224,6 +224,11 @@ def _idea(path: Path) -> Iterator[Found]:
             title = "The steps of a plan aren't signed"
             steps = now.steps
             says = f"There are {len(steps.steps)}." if steps else "They aren't made yet."
+        case "tests":
+            title = "The tests in code aren't signed"
+            left = len(examples.undecided(now.tests)) if now.tests else 0
+            says = f"{left} are doubtful and need your decision." if left else "None is doubtful."
+            says = says if now.tests else "They aren't written yet."
         case _:
             return
     yield _seconds(path), Item(

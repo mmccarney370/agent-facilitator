@@ -1,4 +1,5 @@
-"""Writes the pages of the scripted ideas, with made-up answers. No model is asked.
+"""Writes the pages of the scripted ideas, with made-up answers. No model is asked. The tests in
+code really run, in the container.
 
 python experiments/2026-12-25-planner/show.py
 """
@@ -7,9 +8,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from facilitator.planner import answers, charter, steps
+from facilitator.planner import answers, charter, command, desk, examples, steps
 from facilitator.planner.gaps import Seen
 from facilitator.planner.questions import SCRIPTED, ask_about
 from facilitator.planner.scripted import Scripted
@@ -58,8 +62,21 @@ async def pages(name: str) -> dict[str, str]:
     return made
 
 
+def coded(name: str) -> str:
+    """The tests in code, after the question that was left open is answered and all is signed."""
+    script = HERE / f"{name}.json"
+    keep, sign = (f"keep {n}" for n in range(1, 5)), (f"sign {n}" for n in range(1, 8))
+    typed = iter([*TYPED[name], *keep, "sign", "answer 6", "a", "sign", *sign, "stop"])
+    with TemporaryDirectory() as folder, redirect_stdout(StringIO()):
+        command.run(script, Path(folder), lambda _: next(typed))
+        at = desk.look(desk.draft_path(Path(folder, "ideas", f"scripted-{name}.json")))
+    return examples.page(at.tests, at.steps) + "\n" + examples.as_code(at.tests)
+
+
 if __name__ == "__main__":
     for name in TYPED:
         for file, text in asyncio.run(pages(name)).items():
             (HERE / file).write_text(text)
             print(file)
+    (HERE / "shared-costs-5-tests.txt").write_text(coded("shared-costs"))
+    print("shared-costs-5-tests.txt")

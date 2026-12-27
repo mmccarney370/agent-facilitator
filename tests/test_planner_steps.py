@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_planner_charter import KEEP, SEVEN, SHARED, drafted, line, run
+from test_planner_charter import CODED, KEEP, SEVEN, SHARED, drafted, line, run
 from test_planner_questions import Model, flat, found, raw
 
 from facilitator.planner import charter, steps
@@ -168,7 +168,7 @@ def test_an_answer_to_what_was_left_open_changes_the_charter_and_keeps_equal_ste
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     typed = (*SHARED, *KEEP, "sign", "answer 2", "sign 1", "sign 2", "answer 6", STAYS, "sign")
-    path = run("shared-costs", tmp_path, *typed, *SEVEN[2:])
+    path = run("shared-costs", tmp_path, *typed, *SEVEN[2:], *CODED)
     said = capsys.readouterr().out
     assert "Question 2 is not open." in said
     assert "Signed: step 7. Not signed yet: none." in said
