@@ -76,7 +76,12 @@ def run(script: Path, folder: Path, ask_owner: Callable[[str], str], again: bool
         print("It is from before your last change. The new one isn't signed.")
     if at.draft.planned:
         print(f"Your signed steps: {desk.steps_path(path).with_suffix('.txt')}")
-    print("It is an example with scripted replies, so nothing is built from it.")
+    if at.draft.planned:
+        print(
+            "To build it: make a new, empty folder, choose the agent for it with facilitator "
+            f"setup FOLDER, and type: facilitator start FOLDER --idea {path.stem}"
+        )
+    print("It is an example. No model read this idea, and its replies were written by hand.")
     return 0
 
 

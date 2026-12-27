@@ -205,6 +205,11 @@ class Build:
         part.write_text(plan.model_dump_json(indent=1) + "\n")
         part.replace(self._plan)
 
+    def says(self, id: str) -> list[tuple[str, ...]]:
+        """For each requirement of a step, what the owner said that it rests on. Nothing if the plan
+        didn't begin as an idea."""
+        return [one.says if one else () for one in self.plan().sources(id)]
+
     def _left_out(self, plan: Plan) -> set[str]:
         """The steps that were signed or built once, and are no longer in the plan."""
         return self._ever() - {step.id for step in plan.steps}

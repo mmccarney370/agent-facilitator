@@ -32,6 +32,7 @@ AGENT_SETTINGS = Area(
         "CLAUDE.md", "*/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "*/AGENTS.md",
     ),
 )  # fmt: skip
+EXAMPLE_ONLY = "It is an example: no model read this idea, and its questions were written by hand."
 CHARTER, WHOLE = "charter", "plan"  # Signed like the steps, so no step may be called that.
 NEW = "new"
 _NUMBERED = re.compile(r"S(\d+)")
@@ -41,10 +42,26 @@ class _Part(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class Source(_Part):
+    """Where a requirement comes from, if the plan began as an idea in plain words."""
+
+    line: int  # Of the charter that the owner signed.
+    says: tuple[str, ...]  # What the owner said that it rests on, each with its place.
+
+
+class Idea(_Part):
+    """The idea that a plan was made from. The owner signed its charter and its steps."""
+
+    name: str = Field(min_length=1)
+    charter: str  # The signature.
+    scripted: bool = False  # No model read it. Its questions and lines were written by hand.
+
+
 class PlannedRequirement(_Part):
     text: str = Field(min_length=1)
     example: str = ""
     unchanged: bool = False
+    source: Source | None = None
 
 
 class PlannedStep(_Part):
@@ -92,6 +109,7 @@ class Plan(_Part):
     charter: Charter = Charter()
     tests: Tests | None  # Has to be said, even if there are none.
     minutes: Minutes = Field(default_factory=Minutes)
+    idea: Idea | None = None
 
     @model_validator(mode="after")
     def _names(self) -> Self:
@@ -118,6 +136,11 @@ class Plan(_Part):
 
     def named(self) -> dict[str, Step]:
         return named([step.called(step.id) for step in self.steps])
+
+    def sources(self, id: str) -> tuple[Source | None, ...]:
+        """Where each requirement of this step comes from."""
+        step = next(step for step in self.steps if step.id == id)
+        return tuple(one.source for one in step.requirements)
 
     def with_names(self, names: Sequence[str]) -> Plan:
         steps = [
@@ -211,8 +234,16 @@ def name_steps(
 
 def whole(plan: Plan, left_out: Collection[str], money: Mapping[str, Any] | None) -> str:
     """Everything in a plan that is neither the charter nor a step."""
+    idea = plan.idea and {
+        **plan.idea.model_dump(),
+        "from": {
+            step.id: [one and one.model_dump(mode="json") for one in plan.sources(step.id)]
+            for step in plan.steps
+        },
+    }
     return json.dumps(
         {
+            **({"idea": idea} if idea else {}),
             "order": [step.id for step in plan.steps],
             "left out": sorted(left_out),
             "tests": plan.tests.model_dump(mode="json") if plan.tests else None,
@@ -241,7 +272,16 @@ def _lines(name: str, text: str, goals: Mapping[str, str]) -> list[str]:
             lines += [f"  Example: {line}" for line in item["example"].splitlines()]
         return lines + [f"It may change: {area}" for area in found["approved"]]
     tests, minutes, money = found["tests"], found["minutes"], found["money"]
-    lines = [f"Step {id}: {goals.get(id, '')}".rstrip(": ") for id in found["order"]]
+    idea, lines = found.get("idea"), list[str]()
+    if idea:
+        lines.append(f"Made from your idea: {idea['name']}, charter {idea['charter'][:16]}")
+        lines += [EXAMPLE_ONLY] if idea["scripted"] else []
+    for id in found["order"]:
+        lines.append(f"Step {id}: {goals.get(id, '')}".rstrip(": "))
+        for one in idea["from"][id] if idea else ():
+            if one:
+                lines.append(f"  {id} has line {one['line']} of your charter")
+                lines += [f"    {said}" for said in one["says"]]
     lines += [f"No longer in the plan: {id}" for id in found["left out"]]
     if tests:
         lines += [

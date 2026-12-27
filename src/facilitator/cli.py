@@ -30,6 +30,7 @@ from facilitator.core.session import SessionAdapter
 from facilitator.core.waiting import changed_before, let_go_on, shown, waits_for_the_owner
 from facilitator.page import command as page
 from facilitator.planner import command as planner
+from facilitator.planner import handover
 from facilitator.policy.permissions import EditsWithinRoot
 from facilitator.verify.judge import Judge
 from facilitator.verify.probes import prover
@@ -327,6 +328,10 @@ def _mode(project: str) -> modes.Mode:
 
 def _build(project: str) -> Build:
     return Build(s.config_path(Path(project)).parent)
+
+
+def _some(names: Sequence[str], what: str) -> str:
+    return f"{what}{'s' * (len(names) > 1)} {', '.join(names)}"
 
 
 def approve(build: Build, ask: Ask) -> bool:
@@ -826,9 +831,13 @@ def judge(args: argparse.Namespace, ask: Ask | None = None) -> int:
         print("No step waits for your judgement.")
         return 0
     for id in waiting:
-        rules = "\n".join(f"  - {one.text}" for one in plan[id].requirements)
+        rules = "\n".join(
+            "\n".join([f"  - {one.text}", *(f"      {said}" for said in says)])
+            for one, says in zip(plan[id].requirements, build.says(id), strict=True)
+        )
+        goal, _, more = plan[id].goal.partition("\n")
         print(
-            f"\n--- {id}: {plan[id].goal} ---\nIt has to hold:\n{rules}\n"
+            f"\n--- {id}: {goal} ---{more}\nIt has to hold:\n{rules}\n"
             f"The files: {build.work}\nWhat the step changed: {build.change(id)}"
         )
         if again := changed_before(verdicts[id]):
@@ -890,8 +899,12 @@ def key(args: argparse.Namespace) -> int:
 
 def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
+    if args.plan and args.idea:
+        raise ValueError("give either --plan or --idea: a project has one plan")
+    new = handover.take(build, project, s.home(), args.idea) if args.idea else None
     pending = Path(args.plan).read_text() if args.plan else build.kept_text()
-    if args.plan or build.unclear():
+    pending = new.model_dump_json() if new else pending
+    if args.plan or new or build.unclear():
         with suppress(WhichStep):  # The questions about it come after what could stop the start.
             build.take_plan(pending)
             pending = ""
@@ -912,6 +925,11 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
         )
     if pending and not which(build, pending, ask):
         return 1
+    if new and (names := handover.carry(build, new)):
+        print(
+            f"You signed {_some(names, 'step')} with your idea, in exactly these words. That "
+            "counts here too. What an idea doesn't say comes now."
+        )
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
     return asyncio.run(
@@ -1016,6 +1034,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         more.add_argument("project", nargs="?", default=".", help="the project folder")
         if name == "start":
             more.add_argument("--plan", help="a new plan for the project, as a file")
+            more.add_argument(
+                "--idea", metavar="NAME", help="the plan of an idea that you signed, by its name"
+            )
             more.add_argument(
                 "--paid", metavar="MODEL", help="let this paid model build, for this build only"
             )

@@ -16,11 +16,27 @@ suggestions that don't fit together, words that the owner never said.
 
 ## Try it
 
-It asks you in the terminal and builds nothing. Later questions and lines depend on what you answer. Your answers are kept: if you stop, the same command goes on from there. With `--again` you begin anew.
+It asks you in the terminal. Later questions and lines depend on what you answer. Your answers are kept: if you stop, the same command goes on from there. With `--again` you begin anew.
 
 ```
 facilitator idea --scripted experiments/2026-12-25-planner/shared-costs.json
 ```
+
+### From the signed idea to a build
+
+Make a new, empty folder, choose the agent for it with `facilitator setup FOLDER`, and then:
+
+```
+facilitator start FOLDER --idea scripted-shared-costs
+```
+
+- **You type nothing again, and sign nothing twice.** Each step of the build is put together by code from exactly what you signed in the planner, so your signature counts there too. If one letter is different, you are asked.
+- **You sign what an idea doesn't say:** what the agent may do, how the tests are run, the order of the steps, the time and the money. The tool suggests all of it.
+- **Each requirement keeps its line of the charter and your own words.** You see them when you sign the plan and when you judge a step.
+- **If you change the idea later,** the new plan takes over the steps that stayed the same. You are asked about each one that could be an old step in other words. Until the change is signed, nothing of it is built.
+- **An idea never replaces a plan that came from somewhere else,** and it only begins in a folder without a program. The planner doesn't read existing code yet.
+
+**Still missing:** examples in code for each requirement. The verifier met its bar with them, and did not without them. So far this way has only been tried with a scripted model, agent and judge.
 
 ## What code guarantees, and what depends on the model
 

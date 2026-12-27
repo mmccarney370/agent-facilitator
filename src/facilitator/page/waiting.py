@@ -102,12 +102,17 @@ def _steps(build: Build, name: str) -> Iterator[Found]:
     plan, verdicts = build.plan().named(), build.verdicts()
     for id in waiting:
         change, again = build.change(id), changed_before(verdicts[id])
+        goal, _, more = plan[id].goal.partition("\n")
+        own = list(dict.fromkeys(said for says in build.says(id) for said in says))
         item = Item(
-            kind="judge", project=name, title=f"Is step {id} right? {plan[id].goal}",
+            kind="judge", project=name, title=f"Is step {id} right? {goal}",
             texts=(
                 *([Text(head="Look again", says=again)] if again else []),
+                *([Text(says=more.strip())] if more.strip() else []),
                 *(Text(head="" if n else "It has to hold", says=one.text)
                   for n, one in enumerate(plan[id].requirements)),
+                *(Text(head="" if n else "It rests on this", says=said)
+                  for n, said in enumerate(own)),
                 Text(head="The files", says=str(build.work), how="command"),
                 Text(head="What the step changed. To see it, in the terminal", says=change,
                      how="command"),
