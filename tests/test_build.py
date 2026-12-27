@@ -223,7 +223,7 @@ async def test_a_used_up_day_stops_it_and_status_says_so(
     assert isinstance(ended, Halted) and ended.by == "budget"
     cli.main(["status", str(project)])
     said = capsys.readouterr().out
-    assert "Not running" in said and "for one day are used up" in said
+    assert "Not running" in said and "that the agent may work in one day are used up" in said
 
 
 def test_a_model_elsewhere_is_refused() -> None:
