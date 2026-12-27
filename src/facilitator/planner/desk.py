@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import fcntl
 import os
-from collections.abc import Coroutine, Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -28,6 +28,7 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
+from facilitator.core import notices
 from facilitator.planner import answers, charter, examples, steps
 from facilitator.planner.charter import Charter, Ours, Own
 from facilitator.planner.examples import Examples
@@ -106,6 +107,28 @@ def tests_path(path: Path) -> Path:
     return path.with_name(f"{path.stem}-tests.json")
 
 
+def signed_path(path: Path) -> Path:
+    return path.with_name(f"{path.stem}-signed.jsonl")
+
+
+class Signed(Part):
+    """One line of the list of all that was signed. It is no signature itself, only a trace."""
+
+    at: datetime
+    what: str
+    where: str
+
+
+def signed_so_far(path: Path) -> list[str]:
+    """For the owner, so that they notice a signature that isn't theirs."""
+    try:
+        rows = signed_path(path).read_text().splitlines()
+    except FileNotFoundError:
+        return []
+    some = [Signed.model_validate_json(row) for row in rows]
+    return [f"{one.what}: {one.at:%d %B %Y at %H:%M}, {one.where}." for one in some]
+
+
 @contextmanager
 def only_one(path: Path, where: str) -> Iterator[None]:
     """`where` is where the owner sees it, such as "in a terminal". It ends with the process."""
@@ -128,6 +151,8 @@ class Desk:
     """`path` is where the signed charter goes. Use it inside `only_one`."""
 
     run: Run = staticmethod(run_requirement_checks)  # Tries the tests, in the container.
+    where = "in the terminal"  # Where the owner signs, for the list of what was signed.
+    tell: Callable[[notices.Kind], object] = staticmethod(notices.send)
 
     def __init__(self, path: Path, ask: Ask, draft: Draft, *, resumed: bool = False) -> None:
         self.path, self.ask, self.draft, self.resumed = path, ask, draft, resumed
@@ -433,6 +458,13 @@ class Desk:
             now=signed, signed=True, planned=False, steps=None, remarks=(), tests=None,
             tests_before=self._tests(),
         )  # fmt: skip
+        self._trace(f"The charter with {len(signed.lines)} lines")
+
+    def _trace(self, what: str) -> None:
+        one = Signed(at=datetime.now().replace(microsecond=0), what=what, where=self.where)
+        with signed_path(self.path).open("a") as file:
+            file.write(one.model_dump_json() + "\n")
+        self.tell("signed")
 
     # --- What the owner does with the steps. ---
 
@@ -450,11 +482,14 @@ class Desk:
             raise Refused(f"step {number} can't be signed: {reason}")
         if seen != steps.digest(now.steps[number - 1], made):
             raise Refused(f"Step {number} has changed since you read it, so nothing is signed.")
+        new = not steps.is_signed(now.steps[number - 1], now, made)
         now = steps.sign(now, number, made)
         left = steps.unsigned(now, made)
         if not left and now.steps:
             steps.save(steps_path(self.path), now, made)
         self._keep(steps=now)
+        if new:
+            self._trace(f"Step {number}")
         return left
 
     def wrong(self, number: int, words: str) -> None:
@@ -503,6 +538,7 @@ class Desk:
             raise Refused(str(error)) from error
         examples.save(tests_path(self.path), now, self.steps)
         self._keep(tests=now, planned=True)
+        self._trace("The tests in code")
 
     def _same_tests(self, seen: str) -> None:
         if self.stage != "tests":

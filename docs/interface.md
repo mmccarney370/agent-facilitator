@@ -1,6 +1,6 @@
 # The interface: a page on your own computer
 
-**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built) and [part 2](#part-2-is-built) are built:** the page opens and shows what waits for you. "My idea" and "The build" are not on it yet.
+**Approved by the owner on 25 December 2026, with three changes:** a first screen for the idea, a decision on each line that needs one before the charter can be signed, and buttons to start a free build and to try a step. They are worked in below. How it would look: [the drawing](interface-drawing.html). Nothing in the drawing works. **[Part 1](#part-1-is-built), [part 2](#part-2-is-built) and [most of part 3](#part-3-is-built-without-the-password) are built:** the page opens, shows what waits for you, and takes an example from the first question to the last signature. The option with your computer's password and "The build" are not on it yet.
 
 **In short:** `facilitator open` shows three screens in your browser: your idea, the build, and what is waiting for you. The page has no rules of its own. It calls the same code as the commands. Websites can be kept out. **A program that runs under your own account can't,** and the same is true of the commands today.
 
@@ -182,6 +182,26 @@ We broke 35 of its rules on purpose, one at a time, and a test noticed each. **T
 **To try it without breaking anything:** `python tests/practice.py` opens the page with a made-up project. It names three things to try. It has a folder of its own, which is deleted when you end it. It found a fault at once: after your last answer, the page still said that the build needs that very answer. Now it says that the build can go on.
 
 **What we did not try:** which browser your computer really opens, and that the page is pleasant to use. We haven't opened a window on your screen. The first time that you type `facilitator open` is that test.
+
+### Part 3 is built, without the password
+
+**"My idea" is on the page:** the box for your idea, the questions, the charter, the steps and the tests in code, each with its signature. No real model reads an idea there yet. So it plays our three examples, and says so at the top.
+
+| | What it does now | How we know |
+|---|---|---|
+| **The same as the terminal** | Every click calls the function that the command calls. You can begin on the page and go on in the terminal, or the other way round | 4 whole paths and 24 random ones went through both. All files were the same, to the last byte |
+| **The short questions** | The question, its answers, and a reason that says what you'd lose. The rest is behind "Show details" | Every line that the terminal shows is looked for on the page, at each step. Facts and warnings about a line may not be in something that is folded |
+| **Your decision** | "Keep this" and "Choose something else", for each line that needs it. Neither is chosen beforehand | The button to sign isn't there before all are decided. The code that signs checks it once more |
+| **Signing** | You type `sign`, or `sign 2` for step 2, and press the button | In a real Chrome: Enter, a click by a script and another word sign nothing. If the text has changed since, nothing is signed |
+| **The trace** | A notice for each signature, and the list "Signed so far" with the time and the place. The terminal does it too | A test with both |
+| **Nothing is lost** | What you have typed stays when news comes in. If the model breaks, you read why, and "Try again" goes on | Tests in which the model is slow, breaks, or is stopped in the middle |
+| **Your own idea** | It is kept while you type, in a file that only your account can read. Lines that can't be built yet are named at once | There is no button to send it, because nobody would read it |
+
+**A fault that a test found:** the page showed "Your answers so far" before there was one.
+
+**Still missing in part 3:** [your computer's password](#an-option-your-computers-password) for the whole plan and for money.
+
+**To try it without breaking anything:** `python tests/practice.py`, and then "My idea".
 
 ## What could be wrong while every check passes?
 

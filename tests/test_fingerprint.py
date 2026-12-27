@@ -155,11 +155,10 @@ def modules() -> list[str]:
 
 def test_nothing_that_judges_or_builds_uses_the_planner() -> None:
     """Only then may its prompts be left out here."""
-    # Both of these only show things to the owner. So nothing else may use the page either.
-    assert users_of(APART) == {"facilitator.cli", "facilitator.page.waiting"}
-    assert users_of("facilitator.page") == {
-        "facilitator.cli", "facilitator.page.command", "facilitator.page.server",
-    }  # fmt: skip
+    # These only show things to the owner. So nothing else may use the page either.
+    page = {f"facilitator.page.{name}" for name in ("command", "idea", "server", "waiting")}
+    assert users_of(APART) == {"facilitator.cli"} | page - {"facilitator.page.command"}
+    assert users_of("facilitator.page") == {"facilitator.cli"} | page - {"facilitator.page.waiting"}
 
 
 def users_of(package: str) -> set[str]:

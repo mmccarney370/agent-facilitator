@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal, get_args
 
-Kind = Literal["needs you", "ended", "stuck", "stopped", "still waiting", "paused"]
+Kind = Literal["needs you", "ended", "stuck", "stopped", "still waiting", "paused", "signed"]
 KINDS: tuple[Kind, ...] = get_args(Kind)
 TITLE = "Agent Facilitator"
 TEXT: dict[Kind, str] = {
@@ -31,6 +31,7 @@ TEXT: dict[Kind, str] = {
     "stopped": "A build was stopped before its end. To see why: facilitator status",
     "still waiting": "A build still waits for your answer. To see it: facilitator status",
     "paused": "A build is paused and waits for you. To see why: facilitator status",
+    "signed": "Something was signed. If that wasn't you, look at the list: facilitator open",
 }
 _URGENT: frozenset[Kind] = frozenset({"needs you", "stuck", "still waiting", "paused"})
 FIRST = (10.0, 30.0)  # Minutes after the question until the first two reminders.

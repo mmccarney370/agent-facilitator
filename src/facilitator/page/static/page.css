@@ -17,7 +17,10 @@ body {
 }
 main { max-width: 860px; margin: 0 auto; }
 h1 { font-size: 24px; line-height: 1.25; margin: 0; padding: 8px 0 12px; }
-h1 b { background: var(--need-soft); color: var(--need); border-radius: 12px; padding: 0 10px; font-size: 18px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav button { border-color: transparent; }
+nav button[aria-current="true"] { border-color: var(--mark); background: var(--mark-soft); }
+nav b { background: var(--need-soft); color: var(--need); border-radius: 12px; padding: 0 10px; }
 h2 { font-size: 19px; line-height: 1.35; margin: 0 0 8px; overflow-wrap: anywhere; }
 h3 { font-size: 16px; margin: 16px 0 4px; }
 p { margin: 0 0 8px; max-width: 68ch; overflow-wrap: anywhere; white-space: pre-line; }
@@ -42,3 +45,26 @@ button[aria-pressed="true"], button.save { background: var(--mark); color: var(-
 button:disabled { background: transparent; border-color: var(--line); color: var(--soft); cursor: default; }
 button:focus-visible { outline: 3px solid var(--need); outline-offset: 2px; }
 .soft { color: var(--soft); }
+.group { margin: 32px 0 12px; }
+section.needs-you { border-left: 6px solid var(--need); }
+section.done { border-left: 6px solid var(--mark); }
+.answers { display: grid; gap: 8px; margin: 0 0 12px; }
+.answers button { text-align: left; font-weight: 400; white-space: pre-line; overflow-wrap: anywhere; }
+mark { background: var(--need-soft); color: var(--need); border-radius: 4px; padding: 0 6px; }
+label { display: block; margin: 0 0 12px; max-width: 68ch; }
+textarea, input {
+  display: block; width: 100%; font: inherit; color: inherit; background: var(--paper);
+  border: 1px solid var(--soft); border-radius: 6px; padding: 10px 12px; margin: 4px 0 0; min-height: 44px;
+}
+textarea { min-height: 72px; resize: vertical; }
+textarea.own { min-height: 240px; }
+input { max-width: 200px; }
+textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--need); outline-offset: 2px; }
+summary { cursor: pointer; color: var(--mark); font-weight: 600; padding: 10px 0; min-height: 44px; }
+#working { background: var(--mark-soft); border-radius: 10px; padding: 12px 16px; max-width: none; }
+.beside > summary {
+  display: inline-block; list-style: none; padding: 8px 16px; margin: 8px 0 0;
+  border: 1px solid var(--mark); border-radius: 8px;
+}
+.beside > summary::-webkit-details-marker { display: none; }
+.beside[open] > summary { background: var(--mark-soft); margin-bottom: 12px; }

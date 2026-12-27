@@ -26,6 +26,8 @@ from facilitator.planner.scripted import Scripted
 from facilitator.planner.talk import ALL
 from facilitator.verify.reviewer import Ask
 
+# Until a real model reads ideas, the examples are in our repository, and not in an installed tool.
+PLAYED = Path(__file__).parents[3] / "experiments" / "2026-12-25-planner"
 # If the rest of the questions is there within this many seconds, it is shown at once.
 SOON = 0.5
 SIGN = "sign"
@@ -61,14 +63,29 @@ def load(path: Path) -> tuple[str, Ask]:
     return str(script["idea"]), Scripted(script["replies"])
 
 
+def place(script: Path, folder: Path) -> Path:
+    """Where the signed charter of an example goes. The same for the terminal and the page."""
+    return folder / "ideas" / f"{SCRIPTED}-{script.stem}.json"
+
+
+def can_play(draft: Path, source: str, played: Path) -> bool:
+    """Is this an idea of an example that the page can go on with?"""
+    name = draft.name.removesuffix("-draft.json").removeprefix(f"{SCRIPTED}-")
+    script = played / f"{name}.json"
+    return script.exists() and hashlib.sha256(script.read_bytes()).hexdigest() == source
+
+
+def begin(script: Path) -> tuple[Ask, Draft]:
+    idea, ask = load(script)
+    source = hashlib.sha256(script.read_bytes()).hexdigest()
+    return ask, Draft(idea=idea, model=SCRIPTED, source=source)
+
+
 def run(script: Path, folder: Path, ask_owner: Callable[[str], str], again: bool = False) -> int:
     """`ask_owner` has to reach a person at a terminal."""
-    idea, ask = load(script)
-    path = folder / "ideas" / f"{SCRIPTED}-{script.stem}.json"
-    source = hashlib.sha256(script.read_bytes()).hexdigest()
+    path, (ask, new) = place(script, folder), begin(script)
     try:
         with desk.only_one(path, "in a terminal"):
-            new = Draft(idea=idea, model=SCRIPTED, source=source)
             at = Desk.opened(path, ask, new, again=again)
             try:
                 Terminal(at, ask_owner).all()

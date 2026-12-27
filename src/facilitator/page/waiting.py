@@ -12,6 +12,7 @@ import shlex
 import subprocess
 from collections.abc import Callable, Iterator
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -23,6 +24,7 @@ from facilitator.core.coordinator import Ended, needs
 from facilitator.core.plan import title as called
 from facilitator.core.waiting import changed_before, let_go_on, shown
 from facilitator.planner import desk, examples
+from facilitator.planner.command import PLAYED, can_play
 
 UNREADABLE = (ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError)
 
@@ -54,6 +56,7 @@ class Item(_Part):
     choices: tuple[Say, ...] = ()
     before: str = ""  # What the owner has to know before they press the button.
     button: str = ""
+    go: bool = False  # It can be done on "My idea". The page has a button that goes there.
     key: str = ""  # The fingerprint of all of this. An answer has to name it.
 
     def marked(self, *more: str) -> Item:
@@ -207,7 +210,7 @@ def _project(folder: Path) -> Iterator[Found]:
 # --- An idea ---
 
 
-def _idea(path: Path) -> Iterator[Found]:
+def _idea(played: Path, path: Path) -> Iterator[Found]:
     at, name = desk.look(path), path.name.removesuffix("-draft.json")
     now = at.draft
     match at.stage:
@@ -231,9 +234,11 @@ def _idea(path: Path) -> Iterator[Found]:
             says = says if now.tests else "They aren't written yet."
         case _:
             return
+    here = can_play(path, now.source, played)
     yield _seconds(path), Item(
         kind="sign", project=name, title=title,
-        texts=(Text(says=f"{says} Go on in the terminal, with the command that you began with."),),
+        texts=(Text(says=says if here else f"{says} Go on in the terminal, with the command that "
+                         "you began with."),), go=here,
     ).marked(), None  # fmt: skip
 
 
@@ -243,8 +248,8 @@ def _idea(path: Path) -> Iterator[Found]:
 class Waiting:
     """`home` is the tool's own folder. What has not changed on the disk is not worked out again."""
 
-    def __init__(self, home: Path) -> None:
-        self.home = home
+    def __init__(self, home: Path, played: Path = PLAYED) -> None:
+        self.home, self._idea = home, partial(_idea, played)
         self._known: dict[Path, tuple[object, list[Found]]] = {}
 
     def _stamp(self, path: Path) -> object:
@@ -282,7 +287,7 @@ class Waiting:
         projects = [one for one in sorted((self.home / "projects").glob("*")) if one.is_dir()]
         ideas = sorted((self.home / "ideas").glob("*-draft.json"))
         found = [one for path in projects for one in self._of(path, _project)]
-        found += [one for path in ideas for one in self._of(path, _idea)]
+        found += [one for path in ideas for one in self._of(path, self._idea)]
         return sorted(found, key=lambda one: one[0])
 
     def items(self) -> list[Item]:

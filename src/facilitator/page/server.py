@@ -27,11 +27,13 @@ from typing import Any
 
 from aiohttp import web
 
+from facilitator.page.idea import Ideas
 from facilitator.page.waiting import Gone, Waiting, as_json
+from facilitator.planner.desk import Refused
 
 HOST = "127.0.0.1"  # There is no setting for it.
 TICKET_SECONDS = 60
-MOST_BYTES = 64 * 1024  # In one request.
+MOST_BYTES = 192 * 1024  # In one request. The longest idea has to fit in, in any alphabet.
 MOST_PAGES = 20
 BEAT = 15.0  # Seconds between two signs of life to an open page.
 FILES = {
@@ -72,8 +74,10 @@ class Page:
         waiting: Waiting,
         say: Callable[[str], object] = print,
         clock: Callable[[], float] = time.monotonic,
+        ideas: Ideas | None = None,
     ) -> None:
         self.waiting, self.say, self.clock = waiting, say, clock
+        self.ideas = ideas or Ideas(waiting.home)
         self.port = 0
         self.stolen = asyncio.Event()
         self.open = 0  # Pages that are open now.
@@ -103,6 +107,9 @@ class Page:
                 web.post("/enter", self._enter),
                 web.post("/waiting", self._waiting),
                 web.post("/answer", self._answer),
+                web.post("/idea", self._idea),
+                web.post("/idea/do", self._do),
+                web.post("/idea/own", self._own),
                 web.post("/here", self._here),
             ]
         )
@@ -115,6 +122,7 @@ class Page:
     async def stop(self) -> None:
         self._secrets.clear()
         self._ticket = ""
+        self.ideas.close()
         if self._runner:
             await self._runner.cleanup()
 
@@ -210,6 +218,29 @@ class Page:
             told = [f"Nothing was done: {error}"]
             return web.json_response({"done": False, "told": told, "items": await self._items()})
         return web.json_response({"done": True, "told": told, "items": await self._items()})
+
+    # --- "My idea". All of it runs in one thread, so nothing is done twice or in between. ---
+
+    async def _idea(self, request: web.Request) -> web.Response:
+        return web.json_response(self.ideas.view())
+
+    async def _do(self, request: web.Request) -> web.Response:
+        names = ("say", "words", "test", "word")
+        [key, *said] = await self._said(request, "key", *names)
+        try:
+            done, told = await self.ideas.do(key, dict(zip(names, said, strict=True))), None
+        except Gone:
+            done = False
+            told = ["This has changed since you read it, so nothing was done. Here is how it is."]
+        view = self.ideas.view()
+        return web.json_response({"done": done, **view, "told": told or view["told"]})
+
+    async def _own(self, request: web.Request) -> web.Response:
+        [text] = await self._said(request, "text")
+        try:
+            return web.json_response({"kept": True, "told": self.ideas.keep_own(text)})
+        except (Refused, OSError) as error:
+            return web.json_response({"kept": False, "told": [str(error)]})
 
     async def _here(self, request: web.Request) -> web.StreamResponse:
         """Stays open for as long as the page does. That is how we know that somebody has it open,

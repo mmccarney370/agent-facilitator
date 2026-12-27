@@ -59,7 +59,8 @@ def test_a_notice_holds_fixed_words_and_nothing_of_the_project(sent: Any) -> Non
     assert len(lines) == len(notices.KINDS)
     for kind, line in zip(notices.KINDS, lines, strict=True):
         assert line.endswith(f"{notices.TITLE} {notices.TEXT[kind]}")
-        assert "facilitator status" in line
+        # A build stands in the status, and what was signed stands on the page.
+        assert ("facilitator open" if "signed" in line else "facilitator status") in line
     assert "--urgency=critical" in lines[0] and "--urgency=normal" in lines[1]
 
 
