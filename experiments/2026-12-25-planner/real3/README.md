@@ -60,3 +60,14 @@ We count it ourselves, and there is no second page to compare with, so nobody ca
 - **Who counts the points:** we do, with the names hidden. Claude stands on both sides here again: the same model made up the ideas and the points. That may favor it.
 - **Our predictions above were made for the longer pages.** They stay as they are. For the words we expect 450 to 700 on a page with eight questions, for both models, and at most one answer in ten over 15 words. About the owner's choice we predict nothing here, because it could sway them.
 - **The order, written down on 27 December 2026 before Gemma's trial.** Claude did the four ideas at about 03:30, and Gemma's trial with the old idea only comes after that. We had planned the trial first, so that we could still change something. Now we can't: the questions to the model, the code and the layout stay exactly as they were for Claude (`060b45c`), whatever the trial shows. If it shows a fault that makes the pages useless, both models begin anew with the corrected version, and we say so.
+
+## The owner's blind choice
+
+**Written down word for word on 27 December 2026, before anybody looked up which model made which page.** The owner had seen no names, no counts and no comments on either page.
+
+> My blind choice: Page 1 is better than Page 2.
+> • Easier to answer: Page 1
+> • Understood the idea better: Page 1
+>   Page 1 seemed to have better suggestions for the issues that were facing the build. It had better and more thoughtful answers.
+
+One person choosing once is a hint, not proof.
