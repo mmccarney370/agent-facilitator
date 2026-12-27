@@ -65,8 +65,30 @@ def _here(host: object) -> bool:
 _connect, _connect_ex, _lookup = socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo
 
 
+def _in_use() -> set[int]:
+    """The ports of programs that ran here before the tests, such as the owner's model servers.
+
+    Only those that no test is given by chance: a free port for a test comes from the range above.
+    """
+    first = int(Path("/proc/sys/net/ipv4/ip_local_port_range").read_text().split()[0])
+    lines = [
+        line.split()
+        for name in ("tcp", "tcp6")
+        if (path := Path(f"/proc/net/{name}")).exists()
+        for line in path.read_text().splitlines()[1:]
+    ]
+    ports = {int(one[1].rsplit(":", 1)[1], 16) for one in lines if one[3] == "0A"}
+    return {port for port in ports if port < first}
+
+
+NOT_OURS = _in_use() if Path("/proc/net/tcp").exists() else set()
+
+
 def _checked(address: object) -> None:
     host = address[0] if isinstance(address, tuple) else address
+    if isinstance(address, tuple) and address[1] in NOT_OURS:
+        TRIED.append(f"connect to port {address[1]}, where a program runs that no test started")
+        raise BeyondThisMachine(f"a test tried to reach a program on port {address[1]}")
     if not _here(host):
         TRIED.append(f"connect to {host}")
         raise BeyondThisMachine(f"a test tried to connect to {host}")
@@ -93,6 +115,14 @@ def _guarded_lookup(host: Any, *args: Any, **more: Any) -> Any:
 socket.socket.connect = _guarded_connect  # type: ignore[method-assign, assignment]
 socket.socket.connect_ex = _guarded_connect_ex  # type: ignore[method-assign, assignment]
 socket.getaddrinfo = _guarded_lookup
+
+
+@pytest.fixture(autouse=True)
+def _no_model_server_of_the_owner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The tool looks for the model servers that run here. In a test, there are none."""
+    monkeypatch.setattr("facilitator.core.setup.SERVERS", ())
+    monkeypatch.setattr("facilitator.core.setup.running", list)
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
 
 
 @pytest.fixture(autouse=True)

@@ -14,7 +14,8 @@ within two minutes of one that ended here does not wait again.
 While a command runs, and while it waits at night, it keeps the computer from going to sleep. If the
 computer sleeps anyway, what was in progress is stopped and starts again.
 
---whole    does not stop it for other work. For something short that cannot go on where it was.
+--whole    does not stop it for other work. For something short that cannot go on where it was. It
+           also leaves the loaded model alone: that one belongs to other work.
 """
 
 from __future__ import annotations
@@ -117,6 +118,12 @@ def unload() -> None:
         for name in loaded:
             body = json.dumps({"model": name, "keep_alive": 0}).encode()
             urllib.request.urlopen(f"{URL}/api/generate", body, timeout=60).close()
+
+
+def free_the_card(whole: bool) -> None:
+    """After work that uses the model server. A push does not, so a loaded model is not its own."""
+    if not whole:
+        unload()
 
 
 def stop(work: subprocess.Popen[bytes]) -> None:
@@ -223,9 +230,9 @@ def in_turns(
                 why = ""
         except BaseException:
             stop(work)
-            unload()
+            free_the_card(whole)
             raise
-        unload()
+        free_the_card(whole)
         if not why:
             say(f"ended with {work.returncode}")
             ENDED.parent.mkdir(parents=True, exist_ok=True)

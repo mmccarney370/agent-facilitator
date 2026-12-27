@@ -145,6 +145,9 @@ def test_what_cannot_go_on_is_not_stopped_for_other_work(
     started = at("23T03:20")
     machine.busy = lambda now: 0.99 if now > started else 0.1
     assert run(machine, noting(tmp_path, "time.sleep(0.5)"), whole=True) == 0
+    # A push once unloaded the model that other work was using. During the sealed run, it would have
+    # been the verifier's.
+    assert machine.unloaded == 0
     assert starts(tmp_path) == 1 and machine.time > started + timedelta(minutes=20)
     assert "stopped" not in capsys.readouterr().out
 

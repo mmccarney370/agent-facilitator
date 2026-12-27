@@ -17,6 +17,8 @@ sys.path.insert(0, str(HERE.parent / "real2"))
 
 import real2  # noqa: E402
 
+from facilitator.planner.local import QUICK  # noqa: E402
+
 real2.HERE, real2.CLOCK, real2.MOST = HERE, HERE / "seconds-of-the-card.txt", 3600
 IDEAS = ("pocket-money", "running", "recipes", "choir")
 NEEDS = 15 * 60  # A page took 7 to 11 minutes the last time, and more is asked now.
@@ -38,13 +40,13 @@ def left() -> float:
 if __name__ == "__main__":
     match sys.argv[1:]:
         case ["trial"]:
-            asyncio.run(real2.run(("words",), HERE / "trial", real2.QUICK))
+            asyncio.run(real2.run(("words",), HERE / "trial", QUICK))
         case ["try"]:
             for name in IDEAS:
                 if left() < NEEDS:
                     print(f"{name} is not begun: only {left():.0f} seconds are left")
                     continue
-                asyncio.run(real2.run((name,), HERE / "gemma4", real2.QUICK))
+                asyncio.run(real2.run((name,), HERE / "gemma4", QUICK))
         case ["times"]:
             real2.times()
         case _:

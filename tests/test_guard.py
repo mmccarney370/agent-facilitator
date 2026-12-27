@@ -9,7 +9,7 @@ import aiohttp
 import conftest
 import pytest
 
-from facilitator.core import paid
+from facilitator.core import paid, setup
 from facilitator.core.providers import PROVIDERS
 
 
@@ -46,3 +46,32 @@ async def test_this_machine_can_still_be_reached() -> None:
     writer.close()
     server.close()
     assert not conftest.TRIED
+
+
+async def test_a_program_that_ran_before_the_tests_is_left_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One test asked every model server on the owner's machine for its list of models."""
+    server = await asyncio.start_server(lambda r, w: w.close(), "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    monkeypatch.setattr(conftest, "NOT_OURS", {port})
+    with pytest.raises(conftest.BeyondThisMachine):
+        socket.create_connection(("127.0.0.1", port), timeout=1)
+    server.close()
+    assert len(conftest.TRIED) == 1
+    conftest.TRIED.clear()
+    assert setup.servers() == ((), ())  # And in a test, the tool finds none by itself.
+    assert not conftest.TRIED
+
+
+def test_the_programs_that_run_here_are_found() -> None:
+    with socket.socket() as one:
+        for port in range(20000, 20050):  # Below the ports that a test is given by chance.
+            try:
+                one.bind(("127.0.0.1", port))
+                break
+            except OSError:
+                continue
+        assert port not in conftest._in_use()
+        one.listen()
+        assert port in conftest._in_use()
