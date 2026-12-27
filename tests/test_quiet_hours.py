@@ -43,6 +43,7 @@ class Machine:
         monkeypatch.setattr(hours.Awake, "LOCK", ("sleep", "infinity"))
         monkeypatch.setattr(hours, "DAY_STRETCH", 15)
         monkeypatch.setattr(hours, "ENDED", tmp / "ended")
+        monkeypatch.setattr(hours, "TURN", tmp / "turn")
         self.plugged: Any = lambda now: True
         monkeypatch.setattr(hours, "plugged_in", lambda: self.plugged(self.time))
 
@@ -166,6 +167,53 @@ def test_the_next_command_follows_at_once_unless_somebody_needs_the_card(
     assert machine.time - then >= timedelta(minutes=15)
     monkeypatch.setattr(hours, "NEXT", 0)
     assert not hours.follows()
+
+
+def test_a_push_never_follows_at_once_and_nothing_follows_it_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """One did, and the full tests ran beside tries that have five minutes each."""
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T12:00:00")
+    run(machine, noting(tmp_path, "pass"))
+    for whole in (True, False):
+        then = machine.time
+        run(machine, noting(tmp_path, "pass"), whole=whole)
+        assert machine.time - then >= timedelta(minutes=12)
+        (tmp_path / "ended").unlink(missing_ok=whole)
+    assert starts(tmp_path) == 3
+
+
+@pytest.mark.parametrize("whole", [True, False])
+def test_only_one_of_our_commands_runs_at_a_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, whole: bool
+) -> None:
+    """The agents use the card, so the processors are calm all the while."""
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T12:00:00")
+    other, until = hours.my_turn(False), at("22T14:00")
+    assert other and hours.my_turn(True) is None and hours.my_turn(False) is None
+
+    def card(now: datetime) -> bool:
+        if now >= until:
+            other.__exit__(None, None, None)
+        return False
+
+    machine.card = card
+    assert run(machine, noting(tmp_path, "pass"), whole=whole) == 0
+    assert until <= machine.time < until + timedelta(minutes=12) and starts(tmp_path) == 1
+    mine = hours.my_turn(False)  # It is free again.
+    assert mine
+    mine.__exit__(None, None, None)
+
+
+def test_a_push_may_run_beside_the_sealed_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T12:00:00")
+    monkeypatch.setattr(hours, "sealed_run_is_going", lambda: True)
+    verifier = hours.my_turn(False)
+    assert verifier and run(machine, noting(tmp_path, "pass"), whole=True) == 0
+    verifier.__exit__(None, None, None)
+    assert machine.time < at("22T12:40")
 
 
 def test_it_ends_what_does_not_listen(monkeypatch: pytest.MonkeyPatch) -> None:

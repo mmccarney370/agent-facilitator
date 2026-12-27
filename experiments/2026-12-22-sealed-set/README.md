@@ -243,6 +243,7 @@ as wrong. If most of the set's mistakes were of that kind, the verifier could pa
 
 - It starts when the machine is plugged in, nobody else uses the card, and less than a quarter of the processors were in use: for 5 minutes from 11 PM to 7 AM, and for 15 minutes at any other time.
 - It stops and frees the card if more than half of the processors were in use over 5 minutes, if anybody else uses the card, or if the machine is unplugged. Two short things are not stopped, because they cannot go on where they were: a push with its checks, and an approval session.
+- **Only one of our own commands runs at a time,** since 26 December 2026. A push waits until the agents' tries are over. Only beside the sealed run, which lasts for days, a push may run: whatever a busy machine disturbs there is done again. [Why](../../docs/incidents/PUSH-BESIDE-TRIES-our-tests-ran-beside-a-timed-try.md).
 - No time that was measured beside the owner's work counts.
 - While something runs, the computer does not go to sleep. If it does anyway, or restarts, what was in progress is thrown away and done again. A result is written in one go, so a file is either complete or not there.
 

@@ -11,11 +11,16 @@ machine is unplugged, it stops the command, frees the card and waits again. Then
 anew, so it has to go on where it was, as `agents.py` and `sealed_run.py` do. A command that follows
 within two minutes of one that ended here does not wait again.
 
+Only one of our commands runs at a time. Work on the card leaves the processors calm, so the load
+alone does not show it.
+
 While a command runs, and while it waits at night, it keeps the computer from going to sleep. If the
 computer sleeps anyway, what was in progress is stopped and starts again.
 
 --whole    does not stop it for other work. For something short that cannot go on where it was. It
-           also leaves the loaded model alone: that one belongs to other work.
+           also leaves the loaded model alone: that one belongs to other work. It always waits for
+           calm, and it may run beside the sealed run, which lasts for days and does again whatever
+           a busy machine disturbed.
 """
 
 from __future__ import annotations
@@ -44,6 +49,7 @@ STRETCH, DAY_STRETCH = 20, 60  # How many of these make 5 and 15 minutes.
 NEXT = 120  # Seconds within which the next command may follow.
 ENDED = Path.home() / ".local/share/agent-facilitator/last-command-ended"
 SEALED = Path.home() / ".local/share/agent-facilitator/sealed-set/running"
+TURN = Path.home() / ".local/share/agent-facilitator/turn"
 
 
 def night(now: datetime) -> bool:
@@ -109,6 +115,20 @@ def sealed_run_is_going() -> bool:
     except OSError:
         pass
     return False
+
+
+def my_turn(whole: bool) -> contextlib.AbstractContextManager[object] | None:
+    """Held while a command runs, and nothing if another one of ours has it."""
+    if whole and sealed_run_is_going():
+        return contextlib.nullcontext()
+    TURN.parent.mkdir(parents=True, exist_ok=True)
+    file = TURN.open("a")
+    try:
+        fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        file.close()
+        return None
+    return file
 
 
 def unload() -> None:
@@ -193,7 +213,7 @@ def in_turns(
     command: list[str], whole: bool, clock: Callable[[], datetime],
     sleep: Callable[[float], None], awake: Awake,
 ) -> int:  # fmt: skip
-    at_once = follows()
+    at_once = not whole and follows()
     while True:
         load = Load()
         while True:
@@ -201,43 +221,45 @@ def in_turns(
             awake.hold(night(clock()))
             calm = at_once or load.calm(STRETCH if night(clock()) else DAY_STRETCH)
             free = not others_on_the_card() and (whole or not sealed_run_is_going())
-            if calm and plugged_in() and free:
+            if calm and plugged_in() and free and (turn := my_turn(whole)):
                 break
             at_once = False
             sleep(EVERY)
         at_once = False
         awake.hold(True)
-        say(f"starts: {' '.join(command)[-100:]}")
-        work = subprocess.Popen(command, start_new_session=True)
-        load, why, asleep = Load(), "", slept()
-        try:
-            while work.poll() is None:
-                sleep(EVERY)
-                load.look()
-                awake.hold(True)
-                share = load.over(STRETCH)
-                if slept() - asleep > 2:
-                    why = "the computer slept"
-                elif not whole and share is not None and share > BUSY:
-                    why = "other work needs the processors"
-                elif not whole and others_on_the_card():
-                    why = "other work needs the card"
-                elif not whole and not plugged_in():
-                    why = "the computer is not plugged in"
-                if why and work.poll() is None:
-                    stop(work)
-                    break
-                why = ""
-        except BaseException:
-            stop(work)
+        with turn:
+            say(f"starts: {' '.join(command)[-100:]}")
+            work = subprocess.Popen(command, start_new_session=True)
+            load, why, asleep = Load(), "", slept()
+            try:
+                while work.poll() is None:
+                    sleep(EVERY)
+                    load.look()
+                    awake.hold(True)
+                    share = load.over(STRETCH)
+                    if slept() - asleep > 2:
+                        why = "the computer slept"
+                    elif not whole and share is not None and share > BUSY:
+                        why = "other work needs the processors"
+                    elif not whole and others_on_the_card():
+                        why = "other work needs the card"
+                    elif not whole and not plugged_in():
+                        why = "the computer is not plugged in"
+                    if why and work.poll() is None:
+                        stop(work)
+                        break
+                    why = ""
+            except BaseException:
+                stop(work)
+                free_the_card(whole)
+                raise
             free_the_card(whole)
-            raise
-        free_the_card(whole)
-        if not why:
-            say(f"ended with {work.returncode}")
-            ENDED.parent.mkdir(parents=True, exist_ok=True)
-            ENDED.write_text(str(time.clock_gettime(time.CLOCK_BOOTTIME)))
-            return work.returncode
+            if not why:
+                say(f"ended with {work.returncode}")
+                if not whole:  # Nothing follows a push at once.
+                    ENDED.parent.mkdir(parents=True, exist_ok=True)
+                    ENDED.write_text(str(time.clock_gettime(time.CLOCK_BOOTTIME)))
+                return work.returncode
         say(f"stopped: {why}")
 
 
