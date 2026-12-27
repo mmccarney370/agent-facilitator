@@ -196,7 +196,8 @@ async def test_the_time_of_our_checks_is_no_hint_at_a_verdict(project: Path) -> 
     await go(build, project)
     said = cli.summary(build, FREE)
     assert "The agent worked: 0 minutes today" in said
-    assert "Our checks: you see their time once you have judged every built step" in said
+    hidden = "Our checks: you see their time once nothing runs and you have judged every built step"
+    assert hidden in said
     for id in build.to_judge():
         build.judge(id, "right")
     assert "Our checks: 0 minutes today, 0 in all" in cli.summary(build, FREE)

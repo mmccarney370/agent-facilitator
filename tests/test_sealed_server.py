@@ -240,6 +240,8 @@ def test_nothing_else_starts_while_the_sealed_run_is_going(
     waited: list[float] = []
     monkeypatch.setattr(hours, "follows", lambda: True)
     monkeypatch.setattr(hours.Load, "calm", lambda *_: True)
+    # The other tests keep the processors busy, and for that a command is stopped and starts again.
+    monkeypatch.setattr(hours.Load, "over", lambda *_: 0.0)
     for name, value in (("plugged_in", True), ("others_on_the_card", False)):
         monkeypatch.setattr(hours, name, lambda value=value: value)
     monkeypatch.setattr(hours.Awake, "hold", lambda *_: None)
