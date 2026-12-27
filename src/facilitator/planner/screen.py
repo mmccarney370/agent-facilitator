@@ -1,11 +1,13 @@
 """What the owner has to read of the questions, and what is behind "Show details".
 
-On the screen a question has only its text, short answers and one sentence with the reason. All the
-rest is one word or one click away: `details` holds the whole text that `answers.py` writes, so
-nothing can get lost between the two. These things are never only in the details:
+On the screen a question has only its text, short answers and one sentence with the reason, and one
+more if the owner loses something. All the rest is one word or one click away: `details` holds the
+whole text that `answers.py` writes, so nothing can get lost between the two. These
+things are never only in the details:
 
 - that the tool can't build an answer yet, in a few words next to that answer,
 - that an answer gives up something that the owner wrote,
+- what else the owner would lose with our suggestion, or has to do or watch out for because of it,
 - numbers that don't come out, and a "not" that the model left out,
 - among what we did not ask: contradictions, suggestions that take something away, and what could
   not be looked for. How much else there is stands below, with numbers.
@@ -29,7 +31,19 @@ from facilitator.planner.talk import ALL, DETAILS, LEAVE, LETTERS, Said, opens, 
 AIM = 15  # Words of an answer. A longer one is still shown, without its example.
 QUOTED = 12  # Words of the owner's sentence, where only the place has to be clear.
 _EXAMPLE = re.compile(r"\s*(?:\((?:for )?example\b[^()]*\)|\b(?:for )?example: .*)\s*$", re.I)
-_FIRST = re.compile(r".*?[.!?][\"')]*(?=\s+[\"'(]*[A-Z])")
+_END = re.compile(r"(?<=[.!?])(?P<quote>[\"')]*)\s+(?=[\"'(]*[A-Z])")
+# A sentence with one of these may say what somebody loses. It is shown, also if it says none.
+_LOSES = re.compile(
+    r"\b(?:but|though|although|however|yet|still|except|instead|less|fewer|worse|slower|longer"
+    r"|los(?:e|es|ing|t|s)|giv(?:e|es|en|ing) up|gone|miss(?:es|ing|ed)?|without|cannot|can't)\b"
+    r"|\bno longer\b",
+    re.IGNORECASE,
+)
+_CARE = re.compile(
+    r"\b(?:if|unless|until|only|once|when|while|have to|has to|had to|must|needs?|keep|take|not|no"
+    r"|never|nobody|nothing|none|every time|each time|careful\w*|risk\w*|costs?)\b|n't\b",
+    re.IGNORECASE,
+)
 # Words that only make sense next to the sentence that they point at.
 _BACK = re.compile(
     r"\b(?:this|these|those)\b|^(?:\W*\w+){0,2}\W*\bthat\b"
@@ -78,9 +92,20 @@ def _short(text: str) -> tuple[str, bool]:
     return cut, True
 
 
-def _first(reason: str) -> str:
-    found = _FIRST.match(reason)
-    return found.group() if found else reason
+def _sentences(text: str) -> list[str]:
+    return _END.sub(lambda found: f"{found['quote']}\n", text.strip()).split("\n")
+
+
+def _loses(reason: str) -> list[str]:
+    """What comes after the reason itself and says that something is lost."""
+    return [one for one in _sentences(reason)[1:] if _LOSES.search(one)]
+
+
+def reason(text: str) -> str:
+    """The first sentence, and each one that may say what the owner loses or has to watch out for.
+    When in doubt it is shown: a hidden loss is worse than a sentence too many."""
+    first, *others = _sentences(text)
+    return " ".join([first, *(one for one in others if _LOSES.search(one) or _CARE.search(one))])
 
 
 def _begin(text: str) -> str:
@@ -133,15 +158,16 @@ def asked(
         marks = _marks(one, n, mine)
         choices.append(Choice(letter=LETTERS[n - 1], text=text, marks=marks, more=more))
     if best is None:
-        after = [f"We suggest nothing here. {_first(one.reason)}"]
+        after = [f"We suggest nothing here. {reason(one.reason)}"]
     else:
         start = f"After your answer to {answers.number(best.because_of)}, we now suggest"
         start = start if best.because_of else "We suggest"
-        after = [f"{start} {LETTERS[mine - 1]}. {_first(best.reason)}"]
+        after = [f"{start} {LETTERS[mine - 1]}. {reason(best.reason)}"]
     for other in one.instead if said is None else ():
         given = f"If you answer {answers.letters(other.options)} to "
+        we = f"we suggest {LETTERS[other.suggested - 1]}."
         after.append(
-            f"{given}{answers.number(other.question)}, we suggest {LETTERS[other.suggested - 1]}."
+            " ".join([f"{given}{answers.number(other.question)}, {we}", *_loses(other.reason)])
         )
     after += [
         f"Take care: {LETTERS[mine - 1]} gives up {'a part of ' * row.part}what you wrote: "
@@ -215,11 +241,12 @@ def _know(batch: Batch) -> tuple[list[str], str]:
             continue
         lost = [row for row in left.losses if row.option == best.option]
         marks = _marks(left, best.option, best.option)
-        if not lost and not marks and not left.wrong:
+        if not lost and not marks and not left.wrong and not _loses(best.reason):
             quiet += 1
             continue
         care = [f'It gives up {"a part of " * row.part}"{row.quote.words}".' for row in lost]
         care += [f"It {mark}." for mark in marks]
+        care += _loses(best.reason)
         care += [f"Numbers in it don't come out: {'; '.join(left.wrong)}."] * bool(left.wrong)
         option = left.options[best.option - 1]
         lines.append(f"{left.text} Without asking, we would take: {option} {' '.join(care)}")

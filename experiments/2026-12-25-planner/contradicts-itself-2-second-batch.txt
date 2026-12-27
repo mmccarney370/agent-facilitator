@@ -18,10 +18,11 @@ A second and last batch: 1 question. Your answers bring it up.
         something installed]
      c) It can't. The copy only helps while you still have the old laptop.
 
-   We suggest a. You forget passwords, and a printed key can't be forgotten.
+   We suggest a. You forget passwords, and a printed key can't be forgotten. If you lose it,
+   the copy stays locked for good.
 
 ============================================================================================
-The owner reads the 191 words above. All details have 277:
+The owner reads the 201 words above. All details have 277:
 ============================================================================================
 
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show

@@ -10,7 +10,8 @@ how the page looks and works. It says nothing about how good a real model would 
      b) Only the trip you are on. A new trip replaces the old one.
      c) Nothing. You enter everything in one go at the end.
 
-   We suggest a. You write costs down during the trip, so they have to be kept.
+   We suggest a. You write costs down during the trip, so they have to be kept. With each
+   trip apart, you can look up an old one while a new one is running.
 
    You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
    Take care: the model left out your "shouldn't". Does the question still fit?
@@ -21,7 +22,8 @@ how the page looks and works. It says nothing about how good a real model would 
      a) Yes. What counts is when you write it down.
      b) No. What counts is the day of the dinner, so every cost needs a date.
 
-   We suggest b. People often write costs down a day late.
+   We suggest b. People often write costs down a day late. Without the date, Dan would pay
+   for a dinner that Dan wasn't at, which you ruled out.
 
 3. When a cost isn't shared equally, how do you want to say who pays what?
 
@@ -29,7 +31,8 @@ how the page looks and works. It says nothing about how good a real model would 
      b) You can also give exact amounts. Example: Ana pays 30, Ben pays 10.
      c) You can also give parts of different sizes. Example: Ana pays two parts, Ben one.
 
-   We suggest a. Leaving somebody out is the only case you mention.
+   We suggest a. Leaving somebody out is the only case you mention. It is quick to type, and
+   there is less to get wrong.
 
 4. In which currency should the list at the end be?
 
@@ -64,7 +67,7 @@ charter as our suggestions.
         payments.
 
    We suggest a. You ask for as few payments as possible, and this is how payments are
-   saved.
+   saved. Everybody still pays exactly what they owe.
 
 8. Three people share 10.00. That is 3.33 each, and one cent is left. Who pays it?
 
@@ -76,11 +79,14 @@ charter as our suggestions.
 
 What we did not ask:
 
-  - Also in the details: 3 that we would decide, and that you see again in the charter, 2
+  - How do you want to enter a cost? Without asking, we would take: The program asks for one
+    thing after the other: who paid, how much, for what, who shares it. It takes a little
+    longer for each cost.
+  - Also in the details: 2 that we would decide, and that you see again in the charter, 2
     that you have answered already, 1 that we threw out.
 
 ============================================================================================
-The owner reads the 639 words above. All details have 1248:
+The owner reads the 731 words above. All details have 1248:
 ============================================================================================
 
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show

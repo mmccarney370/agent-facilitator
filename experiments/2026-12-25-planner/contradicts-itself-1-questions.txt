@@ -19,7 +19,9 @@ how the page looks and works. It says nothing about how good a real model would 
         as it needs something installed]
      c) That you need no password. Whoever gets into your laptop can read it.
 
-   We suggest a. You type nothing extra, and a thief without your login reads nothing.
+   We suggest a. You type nothing extra, and a thief without your login reads nothing. But
+   it doesn't fully keep your second sentence: whoever sits at your laptop while you are
+   logged in can read it.
 
    You wrote two things that can't both hold:
    You wrote (4): "What I have written must never be changed afterwards."
@@ -33,6 +35,7 @@ how the page looks and works. It says nothing about how good a real model would 
      c) Never. A correction goes below it with its date, and the old words stay.
 
    We suggest c. You can put every mistake right, and what you first wrote is still there.
+   The mistake itself stays visible, though.
 
 3. How do you want to find an old entry again?
 
@@ -51,7 +54,8 @@ how the page looks and works. It says nothing about how good a real model would 
      b) A second key opens it. You print it once and keep it at home. [perhaps can't be
         built yet, as it needs something installed]
 
-   We suggest b. You write that you always forget them.
+   We suggest b. You write that you always forget them. Any way back in that needs no key at
+   all would be open to a thief too.
 
    You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
    the laptop."
@@ -63,10 +67,11 @@ how the page looks and works. It says nothing about how good a real model would 
         can't be built yet, as it needs something installed]
      b) Yes. There is only the one on the laptop.
 
-   We suggest a. You think of theft yourself.
+   We suggest a. You think of theft yourself. Without a copy, years of writing would be gone
+   with the laptop.
 
 ============================================================================================
-The owner reads the 519 words above. All details have 890:
+The owner reads the 575 words above. All details have 890:
 ============================================================================================
 
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show

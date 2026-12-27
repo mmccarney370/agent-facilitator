@@ -77,8 +77,9 @@ Never take one because it is easier to build, and never one that goes against an
 of theirs.
 - simpler: only if your suggestion is much more work to build than another option that would still \
 be of use. Then give the number of that simpler one. They will see both.
-- reason: what your suggestion does for them, in one short sentence of at most 15 words. If more \
-has to be said, add one more sentence after it. How easy it is to build is no \
+- reason: what your suggestion does for them, in one short sentence of at most 15 words. If they \
+lose something with it, or have to do or watch out for something because of it, say that in a \
+second short sentence that begins with "But". Say nothing else. How easy it is to build is no \
 reason. Neither is that the program stays simple, or that "it is common". Do not name an option by \
 its number or place, because the order will change. Promise nothing that the program can't keep.
 - matters: "useless" if the program would be of no use to them with the wrong answer, "wrong" if \
@@ -227,7 +228,7 @@ For each pair give:
 - way: this way as an answer to a question about it, in at most 15 words, and then an example, as \
 "Example: ...". It has to make sense by itself.
 - reason: first what they get of each of the two, in one short sentence of at most 15 words. Then, \
-in another sentence, what they still lose.
+in another short sentence that begins with "But", what they still lose.
 - found: false if every way gives up one of the two completely."""
 )
 BETWEEN_FORM = {"pairs": row({"pair": NUMBER, "way": TEXT, "reason": TEXT, "found": YES})}
@@ -279,8 +280,9 @@ out just what one of their sentences is against.
 - suggested: the number of the answer, or 0 for a new one.
 - new: the new answer, in at most 15 words, and then an example, as "Example: ...". It has to make \
 sense by itself. Leave it empty if you take one that is there.
-- reason: what it does for them, in one short sentence of at most 15 words. If more has to be \
-said, add one more sentence after it. How easy it is to build is no reason. Do not name an answer \
+- reason: what it does for them, in one short sentence of at most 15 words. If they lose something \
+with it, or have to do or watch out for something because of it, say that in a second short \
+sentence that begins with "But". How easy it is to build is no reason. Do not name an answer \
 by its number."""
 )
 ANOTHER_FORM = {
@@ -384,7 +386,9 @@ one that would still be of use.
 the later question, the earlier one (`after`), the numbers of those answers (`answers`), and what \
 you would then suggest, with the reason. Leave out the ones that change nothing.
 
-A reason has at most 40 words, says what it does for them, and names no option by its number."""
+A reason says what it does for them, in one short sentence of at most 15 words. If they lose \
+something with it, a second short sentence says that and begins with "But". It names no option by \
+its number."""
 )
 _SUGGEST = {"question": NUMBER, "suggested": NUMBER, "reason": TEXT}
 FIT_FORM = {

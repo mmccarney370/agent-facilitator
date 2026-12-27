@@ -21,7 +21,8 @@ Your idea is still very open. So these are only the basics, and more follow.
         yet, as it needs reminders or messages]
      c) On your computer. You open it yourself, and it can't remind you while it is closed.
 
-   We suggest a. If forgetting is the trouble, it has to come to you.
+   We suggest a. If forgetting is the trouble, it has to come to you. A program that waits
+   until you open it is forgotten like the plants.
    If you answer a or c to question 1, we suggest c.
 
 3. How much are you willing to type in for each plant?
@@ -49,7 +50,7 @@ Your idea is still very open. So these are only the basics, and more follow.
    We suggest a. It takes almost no space, and what was never kept can't be looked up later.
 
 ============================================================================================
-The owner reads the 385 words above. All details have 704:
+The owner reads the 398 words above. All details have 704:
 ============================================================================================
 
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show

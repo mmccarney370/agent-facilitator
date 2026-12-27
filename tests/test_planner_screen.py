@@ -309,6 +309,64 @@ def test_what_is_signed_is_shown_in_full() -> None:
     assert promised >= 2
 
 
+@pytest.mark.parametrize(
+    ("reason", "shown"),
+    [
+        ("You see it at once. It is also red.", "You see it at once."),
+        ("You see it at once. But you lose the old one.", None),
+        ("No password to forget. If the stick is lost, nobody can open it, so keep a spare.", None),
+        ('It says "done." The rest is quiet. You can no longer change it.',
+         'It says "done." You can no longer change it.'),
+        ("It is kept. You have to plug in the stick each evening.", None),
+        ("You get both. Entries older than a year are gone.", None),
+        ("You get both. It is red. Though only for a day.", "You get both. Though only for a day."),
+        ("One sentence without an end", None),
+    ],
+)  # fmt: skip
+def test_what_the_owner_would_lose_is_in_the_visible_reason(reason: str, shown: str | None) -> None:
+    whole = shown or reason
+    assert screen.reason(reason) == whole
+    one = question("Q1", "Which?").model_copy(update={"reason": reason})
+    assert screen.asked(one, SAID).after[0] == f"We suggest a. {whole}"
+    open_ = one.model_copy(update={"suggested": None})
+    assert screen.asked(open_, SAID).after[0] == f"We suggest nothing here. {whole}"
+
+
+def test_a_loss_is_also_shown_with_a_later_suggestion_and_with_one_that_is_not_asked() -> None:
+    one = question("Q2", "Which?", instead=(
+        {"question": "Q1", "options": (2,), "suggested": 2,
+         "reason": "It is quick. It is red. But you lose the names."},
+    ))  # fmt: skip
+    after = " ".join(screen.asked(one, SAID).after)
+    assert "to question 1, we suggest b. But you lose the names." in after and "red" not in after
+    quiet, loses = (
+        question(id, f"Really {id}?").model_copy(update={"reason": reason})
+        for id, reason in (("L1", "It is quick. It is red."), ("L2", "Quick. But the names go."))
+    )
+    page = screen.screen(FULL.model_copy(update={"later": (*FULL.later, quiet, loses)}))
+    know = " ".join(page.know)
+    assert "Really L2? Without asking, we would take: Yes, always. But the names go." in know
+    before = int(re.findall(r"(\d+) that we would decide", screen.screen(FULL).hidden)[0])
+    assert "L1" not in know and f"{before + 1} that we would decide" in page.hidden
+
+
+def test_no_sentence_of_a_real_reply_that_names_a_loss_is_hidden() -> None:
+    """Of all real tries: what is hidden of a reason stands in none of these words."""
+    loss = re.compile(
+        r"\b(?:but|lose|lost|only|not|never|nobody|if|unless|have to|keep)\b|n't", re.I
+    )
+    many = hidden = 0
+    for batch in REAL:
+        for one in batch.questions:
+            shown = screen.reason(one.reason)
+            for sentence in re.split(r"(?<=[.!?])\s+", one.reason):
+                many += 1
+                if sentence not in shown:
+                    hidden += 1
+                    assert not loss.search(sentence), sentence
+    assert many > 60 and hidden
+
+
 def test_the_pair_for_the_blind_choice_names_nobody(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
