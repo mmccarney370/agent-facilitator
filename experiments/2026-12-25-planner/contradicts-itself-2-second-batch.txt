@@ -1,6 +1,32 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
 how the page looks and works. It says nothing about how good a real model would be.
 
+A second and last batch: 1 question. Your answers bring it up.
+
+   Two of these don't fit together:
+   You answered (question 1): "Some of both. It opens while you are logged in to the laptop,
+   and stays locked for a thief who can't log in."
+   You answered (question 5): "No. It keeps a locked copy in a place you choose, such as a
+   USB stick."
+
+6. After a theft you have a new laptop, and the old login is gone. How should the copy open
+   there?
+
+     a) With a key that you print once and keep at home, away from the stick. [perhaps can't
+        be built yet, as it needs something installed]
+     b) With a password that is only for the copy. [perhaps can't be built yet, as it needs
+        something installed]
+     c) It can't. The copy only helps while you still have the old laptop.
+
+   We suggest a. You forget passwords, and a printed key can't be forgotten.
+
+============================================================================================
+The owner reads the 191 words above. All details have 277:
+============================================================================================
+
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model would be.
+
 A SECOND AND LAST BATCH: 1 QUESTION
 
 We went over all your answers together. This is what they bring up.

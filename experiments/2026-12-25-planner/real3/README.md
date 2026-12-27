@@ -4,6 +4,8 @@
 
 **This is a look and no score,** like the two before it.
 
+**Changed on 27 December 2026, still before any model had read one of the four new ideas,** because the owner asked for shorter pages and for a clean blind test: [what changed](#changed-before-the-first-new-idea).
+
 ## The aim
 
 In the [second try](../real2/README.md), 7 of Gemma's 32 suggestions gave up something that the idea says, and the page never mentioned it. [Five things were changed](../real2/README.md#what-was-changed-because-of-it) since then. This try shows whether they work with a real model. Noticing more is not the aim: nothing was changed for that.
@@ -44,3 +46,16 @@ We count it ourselves, and there is no second page to compare with, so nobody ca
 - **"TAKE CARE" without reason:** several, perhaps one on each page.
 - **Points:** 35% to 45%, as before.
 - **Time:** the first question within 4 minutes, and all of them within 16. That is longer than before, because each question is looked at once more.
+
+## Changed before the first new idea
+
+**The owner's decision of 27 December 2026.** They had chosen Gemma's page of the board games because it is easier to read. That choice was not fully blind, and it says nothing about which page understood the idea better.
+
+- **The pages are shorter,** whichever model writes them: [what is on the screen, and what is behind "Show details"](../README.md#what-is-on-the-screen-and-what-is-behind-show-details). For that, the questions to the model changed as well. They now ask for answers of at most 15 words, for a reason in one short sentence, and for questions that are clear without the owner's sentence beside them. So this try tests that too, and it can't be compared with the second one in everything.
+- **Both models do the four new ideas.** Gemma as planned. Claude in one fresh session (Opus 5.6) on the owner's plan, as [in the comparison](../real2/README.md#is-it-the-model-or-our-questions), within the 8% that they allowed. It doesn't need the card. The hour of the card stays, and Gemma's trial with the old idea counts towards it.
+- **The blind pair is the pocket money.** It is named here, before anybody has seen a page, so that nobody can pick a pair that suits. If one of the two pages can't be finished, it is the running, then the recipes, then the choir, and we say so.
+- **The owner gets "Page 1" and "Page 2"** in random order and in the same layout, and answers two questions: which is easier to answer, and which understood the idea better?
+- **Nobody comments on the pages before that.** Until the owner has answered, there are no counts, no pages and no names in a report or on GitHub, and nobody opens the file that says which is whose.
+- **Counted as well, for each page, beside the points noticed:** the words that the owner has to read before they can answer all questions, and how many answers have more than 15 words.
+- **Who counts the points:** we do, with the names hidden. Claude stands on both sides here again: the same model made up the ideas and the points. That may favor it.
+- **Our predictions above were made for the longer pages.** They stay as they are. For the words we expect 450 to 700 on a page with eight questions, for both models, and at most one answer in ten over 15 words. About the owner's choice we predict nothing here, because it could sway them.

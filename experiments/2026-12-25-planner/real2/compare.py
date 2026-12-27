@@ -21,7 +21,6 @@ from typing import Any
 
 import real2
 
-from facilitator.planner import answers
 from facilitator.planner.questions import ask_first, ask_more
 from facilitator.verify.reviewer import NoAnswer
 
@@ -104,7 +103,7 @@ async def ask(folder: Path) -> None:
             many = len(session.calls)
             whole = await ask_more(text, first, session, 1, 1) if first.more else first
             (folder / f"{name}.json").write_text(whole.model_dump_json(indent=1) + "\n")
-            (folder / f"{name}.txt").write_text(answers.page(whole))
+            real2.keep(folder, name, whole)
             calls = [one["seconds"] for one in session.calls]
             print(json.dumps({
                 "idea": name, "calls": len(calls) - before, "questions": len(whole.questions),

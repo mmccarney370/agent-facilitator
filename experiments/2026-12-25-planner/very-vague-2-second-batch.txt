@@ -1,6 +1,40 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
 how the page looks and works. It says nothing about how good a real model would be.
 
+A second and last batch: 3 questions. Your answers bring them up.
+
+6. How should it know when a plant needs water?
+
+     a) You say for each plant how many days there are between two waterings.
+     b) It learns the days from when you tick a plant.
+
+   We suggest a. It works from the first day, and you can see why a plant is on the list.
+
+The last 2 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+7. You miss a day. What happens to the plant?
+
+     a) It stays on the list until you tick it.
+     b) It leaves the list and comes back at the next date.
+
+   We suggest a. A thirsty plant doesn't stop being thirsty because the day has passed.
+
+8. Most plants need less water in winter. Should the days change with the season?
+
+     a) The same all year.
+     b) Two rhythms, one for summer and one for winter. You set both.
+
+   We suggest b. With one number all year, they get too much water in winter, and that harms
+   them more than too little.
+
+============================================================================================
+The owner reads the 223 words above. All details have 329:
+============================================================================================
+
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model would be.
+
 A SECOND AND LAST BATCH: 3 QUESTIONS
 
 We went over all your answers together. This is what they bring up.

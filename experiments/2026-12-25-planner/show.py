@@ -13,9 +13,9 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from facilitator.planner import answers, charter, command, desk, examples, steps
+from facilitator.planner import answers, charter, command, desk, examples, screen, steps
 from facilitator.planner.gaps import Seen
-from facilitator.planner.questions import SCRIPTED, ask_about
+from facilitator.planner.questions import SCRIPTED, Batch, ask_about
 from facilitator.planner.scripted import Scripted
 from facilitator.planner.second import go_over
 from facilitator.planner.talk import LEAVE, Talk
@@ -31,6 +31,13 @@ TYPED = {
     "very-vague": ["b", "any", "any", "any", "any", "any", LEAVE],
     "contradicts-itself": ["a", "c", "a", "a", "b"],
 }  # fmt: skip
+
+
+def opened(batch: Batch) -> str:
+    """What the owner reads, and below it all that "all details" opens."""
+    read, more = screen.as_text(screen.screen(batch)), answers.page(batch)
+    many = f"The owner reads the {screen.words(read)} words above. All details have"
+    return f"{read}\n{'=' * 92}\n{many} {screen.words(more)}:\n{'=' * 92}\n\n{more}"
 
 
 async def pages(name: str) -> dict[str, str]:
@@ -50,8 +57,8 @@ async def pages(name: str) -> dict[str, str]:
     said = answers.answer(second, owner, talk.answers, quiet)
     draft = await charter.draft(Talk(batches=(first, second), answers=said), ask, seen=seen)
     made = {
-        f"{name}-1-questions.txt": answers.page(first),
-        f"{name}-2-second-batch.txt": answers.page(second),
+        f"{name}-1-questions.txt": opened(first),
+        f"{name}-2-second-batch.txt": opened(second),
         f"{name}-3-charter.txt": charter.page(draft),
     }
     if not any(one.beyond for one in draft.lines):

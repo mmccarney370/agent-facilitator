@@ -88,7 +88,7 @@ def test_the_owner_answers_while_the_model_still_looks(
     def owner(prompt: str) -> str:
         seen.append(prompt)
         if len(seen) == 1:
-            assert "SO FAR" in capsys.readouterr().out and not go.is_set()
+            assert "question so far." in capsys.readouterr().out and not go.is_set()
             go.set()  # The rest only comes after the first answer has begun.
         return typed.pop(0)
 
@@ -114,12 +114,12 @@ def test_the_rest_is_shown_as_soon_as_it_is_there(
     go = slow(monkeypatch, "habit")
     assert command.run(script, tmp_path / "slow", owner) == 0
     # Three questions are there from the start. It doesn't wait until all three are answered.
-    assert ["WE HAVE LOOKED AT THE REST" in one for one in seen] == [False, True, False]
-    assert "3 QUESTIONS SO FAR" in seen[0] and "We are still looking" not in "".join(seen)
+    assert ["We have looked at the rest" in one for one in seen] == [False, True, False]
+    assert "3 questions so far." in seen[0] and "One moment" not in "".join(seen)
     monkeypatch.setattr(command, "SOON", 20)
     seen.clear()
     assert command.run(script, tmp_path / "quick", owner) == 0
-    assert "WE HAVE LOOKED AT THE REST" in seen[0]  # Whoever is quick interrupts nobody.
+    assert "We have looked at the rest" in seen[0]  # Whoever is quick interrupts nobody.
 
 
 def test_who_answers_faster_than_the_model_is_told_to_wait(

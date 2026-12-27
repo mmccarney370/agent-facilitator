@@ -18,11 +18,12 @@ from pathlib import Path
 from threading import Thread
 from typing import Any
 
-from facilitator.planner import answers, charter, desk, examples, steps
+from facilitator.planner import answers, charter, desk, examples, screen, steps
 from facilitator.planner.desk import Desk, Draft, Refused
 from facilitator.planner.idea import plain, shown
 from facilitator.planner.questions import SCRIPTED, Batch, Question
 from facilitator.planner.scripted import Scripted
+from facilitator.planner.talk import ALL
 from facilitator.verify.reviewer import Ask
 
 # If the rest of the questions is there within this many seconds, it is shown at once.
@@ -165,7 +166,7 @@ class Terminal:
             print("That was the last one so far. We are still looking for more. One moment.\n")
         whole, seen = aside.found.result(), len(self.at.draft.batches[0].questions)
         tell = self.at.take(whole)
-        print("=" * answers.WIDTH + "\n" + answers.rest(whole, seen) + "=" * answers.WIDTH + "\n")
+        self.around(screen.screen(whole, seen))
         self.tell(tell)
 
     def tell(self, lines: Sequence[str]) -> None:
@@ -173,26 +174,34 @@ class Terminal:
             print(line)
 
     def batch(self) -> None:
-        """The whole page of the last batch, before the first of its questions."""
+        """What there is to know of the last batch, before the first of its questions. Each question
+        is shown when its turn comes, so that nobody has to read it twice."""
         batches = self.at.draft.batches
-        if len(batches) == 1:
-            print(answers.page(batches[0]))
-            print("=" * answers.WIDTH + "\nNow your answers, one question at a time.\n")
-            return
-        print("=" * answers.WIDTH)
-        if batches[-1].questions:
-            print(answers.page(batches[-1]))
+        if len(batches) == 1 or batches[-1].questions:
+            self.around(screen.screen(batches[-1]))
         else:
             print("We went over all your answers together. Nothing calls for a second batch.\n")
+
+    def around(self, shown: screen.Screen) -> None:
+        above, below = screen.around(shown)
+        if shown.small:
+            above += [*answers.lines_of(screen.small(shown.small)), ""]
+        if below:
+            below += [*answers.lines_of(f'"{ALL}" shows all of it, at any question.'), ""]
+        print("=" * answers.WIDTH + "\n" + "\n".join([*above, *below]) + "=" * answers.WIDTH + "\n")
 
     def question(self, one: Question) -> None:
         at = self.at
         said = {two.question: two for two in at.draft.answers}
         batch = next(two for two in at.draft.batches if one in two.questions)
-        print("\n".join(answers.shown_question(one, batch.said, said)))
+        print("\n".join(screen.question_text(screen.asked(one, batch.said, said))))
         heard = one.id in said
         while not heard:
-            self.tell(at.answer(one.id, self.ask_owner(answers.your_answer(one))))
+            typed = self.ask_owner(answers.your_answer(one))
+            if more := screen.opened(typed, one, batch, said):
+                print(more)
+                continue
+            self.tell(at.answer(one.id, typed))
             heard = one.id in {two.question for two in at.draft.answers}
 
     def typed(self) -> str:

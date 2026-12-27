@@ -1,6 +1,91 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
 how the page looks and works. It says nothing about how good a real model would be.
 
+8 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+1. What should still be there when you close the program and open it again?
+
+     a) All your trips, each one apart from the others.
+     b) Only the trip you are on. A new trip replaces the old one.
+     c) Nothing. You enter everything in one go at the end.
+
+   We suggest a. You write costs down during the trip, so they have to be kept.
+
+   You wrote (5): "If somebody joins later, they shouldn't pay for what came before."
+   Take care: the model left out your "shouldn't". Does the question still fit?
+
+2. Dan joins on Wednesday. On Thursday you write down Tuesday's dinner. Does Dan pay a part
+   of it?
+
+     a) Yes. What counts is when you write it down.
+     b) No. What counts is the day of the dinner, so every cost needs a date.
+
+   We suggest b. People often write costs down a day late.
+
+3. When a cost isn't shared equally, how do you want to say who pays what?
+
+     a) You only name who is left out. They pay nothing, and the others pay the same.
+     b) You can also give exact amounts. Example: Ana pays 30, Ben pays 10.
+     c) You can also give parts of different sizes. Example: Ana pays two parts, Ben one.
+
+   We suggest a. Leaving somebody out is the only case you mention.
+
+4. In which currency should the list at the end be?
+
+     a) In both, with a separate list for each currency.
+     b) In one main currency, which you choose when the trip starts.
+
+   We suggest b. Two lists would mean more payments, and you want as few as possible.
+
+5. Ben gives Ana 50 back in cash during the trip. Should you be able to write that down?
+
+     a) Yes, and the list at the end takes it into account.
+     b) No. Nobody pays anything back before the end.
+
+   We suggest a. Without it, the list would ask Ben for the same 50 again.
+
+6. What happens if somebody goes home early?
+
+     a) From that day on they share no new costs. What they owe so far stays.
+     b) Nothing special. You leave them out of each cost by hand.
+
+   We suggest a. It is the same rule as for joining later, only the other way round, so you
+   don't have to think of it at every cost.
+
+The last 2 are details. Type "use your suggestions for the details", and they stand in the
+charter as our suggestions.
+
+7. May the list tell you to pay somebody you never shared a cost with, if that saves a
+   payment?
+
+     a) Yes. Ana owes Ben 10 and Ben owes Carla 10, so Ana pays Carla 10.
+     b) No. Everybody only pays people they shared a cost with, even if that takes more
+        payments.
+
+   We suggest a. You ask for as few payments as possible, and this is how payments are
+   saved.
+
+8. Three people share 10.00. That is 3.33 each, and one cent is left. Who pays it?
+
+     a) Whoever comes first in the list of names.
+     b) The person who paid the bill.
+     c) Somebody else each time, so that it evens out over the trip.
+
+   We suggest b. It is easy to check by hand, and the others all pay the same.
+
+What we did not ask:
+
+  - Also in the details: 3 that we would decide, and that you see again in the charter, 2
+    that you have answered already, 1 that we threw out.
+
+============================================================================================
+The owner reads the 639 words above. All details have 1248:
+============================================================================================
+
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model would be.
+
 YOUR IDEA, SENTENCE BY SENTENCE
 
    1  I want a small program for when a group of friends goes away together.

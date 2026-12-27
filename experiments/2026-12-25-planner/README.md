@@ -22,6 +22,24 @@ It asks you in the terminal. Later questions and lines depend on what you answer
 facilitator idea --scripted experiments/2026-12-25-planner/shared-costs.json
 ```
 
+### What is on the screen, and what is behind "Show details"
+
+The owner reads a short page, whichever model writes it. In the terminal, `details` opens the rest of a question and `all details` the whole page. On a page in the browser it is a click.
+
+| On the screen | Behind "Show details" |
+|---|---|
+| The question | The kind of question, and the owner's sentence. It is on the screen if the question is about a contradiction or points back at it |
+| Short answers. We ask the model for at most 15 words | The example of an answer that is too long with it. "..." says so. An answer is never cut in the middle |
+| One sentence with the reason for our suggestion | The rest of the reason, and which answer is less work to build |
+| In a few words beside the answer: that the tool can't build it yet, or that it gives up something the owner wrote | The whole explanation |
+| Numbers that don't come out, and a "not" that the model left out | What the answers promise, and how we would test it |
+| Of what we did not ask: contradictions, suggestions that take something away or can't be built yet, and what could not be looked for. For the rest, how many there are | Every single one, with the reason |
+
+- **Nothing is lost.** Behind "Show details" stands the whole page as it was before, word for word. [Tests](../../tests/test_planner_screen.py) compare the two, also with the eight pages of the last real try.
+- **What you sign is always in full.** The charter has the whole answers and each promised test, and none of that depends on the short page.
+- **We count the words** that you have to read before you can answer all questions: for the shared costs 639 instead of 1,248.
+- **In the browser this is only a page in a file so far.** The interface doesn't show an idea's questions yet. When it does, it uses the same layout.
+
 ### From the signed idea to a build
 
 Make a new, empty folder, choose the agent for it with `facilitator setup FOLDER`, and then:

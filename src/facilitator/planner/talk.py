@@ -16,6 +16,11 @@ LETTERS = "abcde"
 LEAVE = "use your suggestions for the details"
 _LEAVE = {plain(LEAVE), plain("use your suggestions for details")}
 
+DETAILS, ALL = "details", "all details"  # What the owner types to read more.
+_OPENS = {plain(one): DETAILS for one in (DETAILS, "detail", "show details")} | {
+    plain(one): ALL for one in (ALL, "details all", "show all details")
+}
+
 How = Literal["option", "own words", "any", "details", "not asked", "later", "does not apply"]
 OURS: tuple[How, ...] = ("any", "details", "not asked")  # Then it is our suggestion that counts.
 
@@ -81,6 +86,8 @@ def understood(
         return taken(question, "any", said or {})
     if word == "later":
         return Said(question=question.id, how="later")
+    if opens(text):
+        return "That shows the details, and is no answer."
     if len(word) == 1 and word.isalpha():
         number = LETTERS.find(word) + 1
         if 1 <= number <= len(question.options):
@@ -91,6 +98,11 @@ def understood(
     if word in ("yes", "y", "no", "ok", "okay", "sure"):
         return f'"{text}" does not say which answer you mean. Type its letter, or your own words.'
     return Said(question=question.id, how="own words", words=text)
+
+
+def opens(typed: str) -> str:
+    """DETAILS or ALL, if the owner wants to read more. Else nothing."""
+    return _OPENS.get(plain(typed), "")
 
 
 def leaves_details(typed: str) -> bool:

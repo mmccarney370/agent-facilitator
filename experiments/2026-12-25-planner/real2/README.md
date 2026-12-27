@@ -254,12 +254,17 @@ Counted by us, so a matter of judgement. "In part" does not count, as in the fir
 | Suggestions that give up a sentence, Claude | 0 | 0 | 0 | 1 | **1 of 32** |
 | Suggestions that give up a sentence, Gemma | 2 | 1 | 2 | 2 | **7 of 32** |
 | First question after, Claude | 22 s | 73 s | 78 s | 44 s | |
+| Words to read before all questions are answered, Claude | 2,722 | 2,778 | 2,399 | 2,397 | **10,296** |
+| Words to read before all questions are answered, Gemma | 1,467 | 1,140 | 1,451 | 1,715 | **5,773** |
+| The same replies in the shorter layout, Claude | 922 | 1,079 | 1,011 | 857 | **3,869** |
+| The same replies in the shorter layout, Gemma | 682 | 664 | 831 | 715 | **2,892** |
 
+- **The words were counted on 27 December 2026,** after the owner's choice, by [code](../../../src/facilitator/planner/screen.py). Claude's pages have almost twice as many. In the [shorter layout](../README.md#what-is-on-the-screen-and-what-is-behind-show-details) nothing is lost, but the points that a page notices only at the bottom may then stand in the details.
 - **The count can be trusted that far:** every point that it calls noticed has its words on the page. For Gemma it comes to the same 11 points as our own count in the afternoon, page by page. We read all 8 suggestions that it lists. All of them do give something up, 5 fully and 3 in part. In Claude's other 31 suggestions we found none that it had passed over. The [count](counts/) and [Claude's pages](claude/) are here as they came.
 - **Claude stands on both sides here, and that may favor it.** The same model as in the comparison, Opus 5.6, made up the four ideas and the lists of points, and a session of it did the counting. It may think of the same points again, and may understand its own way of writing better. The names of the pages were hidden, but not their style. So 26 against 11 may be too good for Claude. The 7 suggestions of Gemma that give up a sentence don't hang on that: anybody can check them against the idea, and the owner had found most of them on their own.
 - **The owner checks one pair of pages themselves,** the board games, without being told which is whose. They had read Gemma's page before, so they may know it again.
     - **Their choice on 27 December 2026: Gemma's page, because it is easier to read. Not fully blind.** They had seen one of the two pages before, and somebody had told them whose it was.
-    - **It says something about reading, and not about which page understood the idea better.** Gemma's page has 1,747 words and Claude's 2,424, although Claude's notices more.
+    - **It says something about reading, and not about which page understood the idea better.** Gemma's page has 1,715 words and Claude's 2,397, although Claude's notices more.
     - **What follows:** the pages get shorter, whichever model writes them, and from now on we count the words as well. A clean test comes with [the four new ideas](../real3/README.md).
 - **The one of Claude's:** a copy on a USB stick once a week, though the owner never wants to lose the list. The page says how much could be lost.
 - **Gemma asks again what was already said:** 5 of 32 questions. Claude: none.

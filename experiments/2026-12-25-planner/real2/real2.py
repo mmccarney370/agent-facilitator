@@ -21,10 +21,10 @@ from typing import Any
 
 import aiohttp
 
-from facilitator.planner import answers
+from facilitator.planner import answers, screen
 from facilitator.planner.idea import sentences
 from facilitator.planner.local import QUICK, THOUGHT, Local
-from facilitator.planner.questions import Looking, ask_first, ask_more
+from facilitator.planner.questions import Batch, Looking, ask_first, ask_more
 
 HERE = Path(__file__).resolve().parent
 URL, MODEL = "http://127.0.0.1:11435", "gemma4:12b"
@@ -60,6 +60,22 @@ def idea(name: str) -> str:
     return text
 
 
+def keep(folder: Path, name: str, batch: Batch) -> dict[str, int]:
+    """The whole page, and what the owner reads of it, as text and as a page for the browser."""
+    shown, whole = screen.screen(batch), answers.page(batch)
+    read = screen.as_text(shown)
+    (folder / f"{name}.txt").write_text(whole)
+    (folder / f"{name}-screen.txt").write_text(read)
+    long = sum(screen.words(one.text) > screen.AIM for row in shown.asked for one in row.choices)
+    found = {
+        "words to read": screen.words(read), "words with all details": screen.words(whole),
+        "answers": sum(len(row.choices) for row in shown.asked), "of them over 15 words": long,
+    }  # fmt: skip
+    with (folder / "words.jsonl").open("a") as file:
+        file.write(json.dumps({"idea": name} | found) + "\n")
+    return found
+
+
 async def counting(began: float, before: float) -> None:
     while True:
         spent = before + time.monotonic() - began
@@ -89,7 +105,7 @@ async def one(
     (folder / f"{name}-first.txt").write_text(answers.page(first))
     whole = await ask_more(idea(name), first, ask, seed, rounds) if first.more else first
     (folder / f"{name}.json").write_text(whole.model_dump_json(indent=1) + "\n")
-    (folder / f"{name}.txt").write_text(answers.page(whole))
+    keep(folder, name, whole)
     calls = [json.loads(row)["seconds"] for row in ask.kept.read_text().splitlines()]
     row = {
         "idea": name, "calls": len(calls), "first questions": len(first.questions),

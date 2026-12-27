@@ -2,6 +2,8 @@
 
     python real3.py trial    # an old idea, to find faults of ours. It is not counted
     python real3.py try      # the four new ideas, one after the other, as long as there is time
+    python real3.py claude   # one fresh Claude session does the four ideas, without the card
+    python real3.py blind    # the two pages for the owner, in random order. Says no names
     python real3.py times    # the time of each call and each page
 
 Every second of the card counts towards the one hour that is left, also in the trial."""
@@ -9,15 +11,20 @@ Every second of the card counts towards the one hour that is left, also in the t
 from __future__ import annotations
 
 import asyncio
+import json
+import random
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "real2"))
 
+import compare  # noqa: E402
 import real2  # noqa: E402
 
+from facilitator.planner import screen  # noqa: E402
 from facilitator.planner.local import QUICK  # noqa: E402
+from facilitator.planner.questions import Batch  # noqa: E402
 
 real2.HERE, real2.CLOCK, real2.MOST = HERE, HERE / "seconds-of-the-card.txt", 3600
 IDEAS = ("pocket-money", "running", "recipes", "choir")
@@ -29,7 +36,25 @@ def idea(name: str) -> str:
     return (here if here.exists() else HERE.parent / "real2" / f"{name}.txt").read_text()
 
 
-real2.idea = idea
+real2.idea, real2.IDEAS = idea, IDEAS
+# Fixed before any model has read it, so that nobody can choose a pair that suits.
+PAIR = "pocket-money"
+BLIND = Path.home() / ".local/share/agent-facilitator/blind-pages"
+
+
+def blind(out: Path = BLIND) -> None:
+    """Both pages of one idea in the same layout. Only a file knows which is whose."""
+    out.mkdir(parents=True)  # Never a second time: then somebody could wait for an order.
+    who = ["gemma4", "claude"]
+    random.SystemRandom().shuffle(who)
+    for number, name in enumerate(who, 1):
+        batch = Batch.model_validate_json((HERE / name / f"{PAIR}.json").read_text())
+        page = screen.as_html(screen.screen(batch), f"Page {number}")
+        (out / f"Page {number}.html").write_text(page)
+    key = out / "key.json"
+    key.touch(mode=0o600)
+    key.write_text(json.dumps({f"Page {n}": name for n, name in enumerate(who, 1)}))
+    print(f"the two pages are in {out}")
 
 
 def left() -> float:
@@ -47,6 +72,10 @@ if __name__ == "__main__":
                     print(f"{name} is not begun: only {left():.0f} seconds are left")
                     continue
                 asyncio.run(real2.run((name,), HERE / "gemma4", QUICK))
+        case ["claude"]:
+            asyncio.run(compare.ask(HERE / "claude"))
+        case ["blind"]:
+            blind()
         case ["times"]:
             real2.times()
         case _:

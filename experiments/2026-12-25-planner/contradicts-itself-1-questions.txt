@@ -1,6 +1,77 @@
 SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
 how the page looks and works. It says nothing about how good a real model would be.
 
+5 questions. Type a letter or your own words. "any" leaves it to us, "later" leaves it open,
+"details" shows more. Pressing Enter is never a yes.
+
+   You wrote two things that can't both hold:
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+   the laptop."
+   You wrote (3): "I don't want a password, because I always forget them."
+
+1. Without a password, anybody who gets into your laptop can read the diary. Which matters
+   more to you?
+
+     a) Some of both. It opens while you are logged in to the laptop, and stays locked for a
+        thief who can't log in. [perhaps can't be built yet, as it needs something
+        installed]
+     b) That nobody can read it. You type a password each time. [perhaps can't be built yet,
+        as it needs something installed]
+     c) That you need no password. Whoever gets into your laptop can read it.
+
+   We suggest a. You type nothing extra, and a thief without your login reads nothing.
+
+   You wrote two things that can't both hold:
+   You wrote (4): "What I have written must never be changed afterwards."
+   You wrote (5): "I make a lot of typing mistakes, so I want to be able to fix old
+   entries."
+
+2. May an old entry be changed or not?
+
+     a) Only on the day you wrote it. After that it is fixed.
+     b) Yes, at any time. The old words are gone.
+     c) Never. A correction goes below it with its date, and the old words stay.
+
+   We suggest c. You can put every mistake right, and what you first wrote is still there.
+
+3. How do you want to find an old entry again?
+
+     a) Only by its day.
+     b) By its day, and also by a word that is in it.
+     c) You read from the newest entry backwards.
+
+   We suggest b. After a year there are hundreds of entries, and you may remember what you
+   wrote about, but not the day.
+
+   Only if you answer b to question 1.
+
+4. What should happen when you forget the password?
+
+     a) Nothing can be done. The diary stays locked for good.
+     b) A second key opens it. You print it once and keep it at home. [perhaps can't be
+        built yet, as it needs something installed]
+
+   We suggest b. You write that you always forget them.
+
+   You wrote (2): "Nobody else should ever be able to read it, not even somebody who steals
+   the laptop."
+   Take care: the model left out your "Nobody". Does the question still fit?
+
+5. If your laptop breaks or is stolen, is the diary gone?
+
+     a) No. It keeps a locked copy in a place you choose, such as a USB stick. [perhaps
+        can't be built yet, as it needs something installed]
+     b) Yes. There is only the one on the laptop.
+
+   We suggest a. You think of theft yourself.
+
+============================================================================================
+The owner reads the 519 words above. All details have 890:
+============================================================================================
+
+SCRIPTED EXAMPLE. No model has read this idea. The replies were written beforehand, to show
+how the page looks and works. It says nothing about how good a real model would be.
+
 YOUR IDEA, SENTENCE BY SENTENCE
 
    1  I want a diary that runs on my laptop.

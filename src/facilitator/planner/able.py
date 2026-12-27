@@ -39,6 +39,17 @@ CANT = {
     "extra": "something to install besides Python",
     "device": "a camera, a printer or another device",
 }
+# The same next to an answer, where only a few words have room: "can't be built yet, as it ..."
+FEW = {
+    "phone": "needs a phone",
+    "browser": "needs a web page",
+    "window": "needs a window of its own",
+    "internet": "needs the internet",
+    "message": "needs reminders or messages",
+    "account": "needs another company",
+    "extra": "needs something installed",
+    "device": "needs a camera, printer or the like",
+}
 NOTHING = "nothing"
 _WHOM = r"(?:me|us|him|her|them|you|people|every(?:body|one)|my \w+)"
 _SIGNS = {
