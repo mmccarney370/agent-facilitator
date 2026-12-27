@@ -4,6 +4,8 @@ Notable changes to this project are listed here.
 
 ## Not released yet
 
+- A new install works again. Since 27 December 2026 it took version 1.2.0 of `agent-client-protocol`, with which every
+  session with an agent ended in an error. Until the tool can read its new count of tokens, it stays with 1.1.
 - `facilitator setup` finds the coding agents, model servers, models and hardware on this machine,
   and saves the owner's choice of agent and reviewing models for a project. A model without a passed
   scorecard on this machine works in shadow mode only.
