@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict
 from facilitator.core.history import Broken, History
 from facilitator.core.message import read
 from facilitator.core.record import (
+    Decision,
     FullPass,
     Recheck,
     Record,
@@ -151,6 +152,29 @@ class Store:
             read_in(base_of(texts[name]))
         return Evidence(result.second, result.older, texts)
 
+    def keep_signed(self, text: str) -> str:
+        """Keep a text that the owner signed, so that a later change can be shown against it."""
+        return self._keep("signed", digest(text), text)
+
+    def signed(self, name: str) -> str | None:
+        """The signed text with this digest. None if it was signed before such texts were kept."""
+        path = self._folder / "signed" / name
+        text = path.read_text() if path.is_file() else None
+        if text is not None and digest(text) != name:
+            raise Broken("a text that the owner signed was changed")
+        return text
+
+    def left_out(self, decisions: Sequence[Decision]) -> frozenset[str]:
+        """The steps that the plan as it was last signed names as no longer in it."""
+        last = next((one for one in reversed(decisions) if one.about == "plan"), None)
+        text = self.signed(last.digest) if last and last.says == "approve" else None
+        return frozenset(json.loads(text)["left out"]) if text else frozenset()
+
+    def results(self) -> dict[str, Result]:
+        return {
+            name: Result.model_validate_json(text) for name, text in self._all("results").items()
+        }
+
     def keep(self, one: Result | FullPass) -> str:
         kind = "results" if isinstance(one, Result) else "passes"
         return self._keep(kind, one.name(), one.model_dump_json(exclude_none=True))
@@ -219,6 +243,7 @@ class Store:
             {name: sources.passes[name] for name in kept.passes},
             tries,
             changed_tests(answered),
+            self.left_out(decisions),
         )
         return [f"the kept record: {problem}" for problem in check(kept.record, then)]
 
@@ -232,9 +257,7 @@ class Store:
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots
     ) -> tuple[Sources, str]:
         """The same, and the digest of the last entry of the history that went into it."""
-        results = {
-            name: Result.model_validate_json(text) for name, text in self._all("results").items()
-        }
+        results = self.results()
         passes = {
             name: FullPass.model_validate_json(text) for name, text in self._all("passes").items()
         }
@@ -242,8 +265,8 @@ class Store:
         seen = {read(commit.message).history for commit in commits} - {""}
         decisions, tries, point, answered = self.history.decisions(seen)
         text = charter_text(charter)
-        tests = changed_tests(answered)
-        return Sources(text, plan, decisions, commits, results, passes, tries, tests), point
+        tests, gone = changed_tests(answered), self.left_out(decisions)
+        return Sources(text, plan, decisions, commits, results, passes, tries, tests, gone), point
 
     def verified(
         self, charter: Charter | None, plan: Mapping[str, Step], snapshots: Snapshots
@@ -273,6 +296,27 @@ class Store:
             found.append(Verified(plan[step.id], texts[0], texts[1], ran, wanted))
         return found
 
+    async def look_again(
+        self, step: Step, result: Result, snapshots: Snapshots, run: RunChecks, again: Again | None
+    ) -> Recheck:
+        """The very same checks as when the step was committed, on the files of the last commit."""
+        codes = self._all("checks")
+        for one in result.ran:
+            if digest(codes.get(one.check, "")) != one.check:
+                raise Broken(f"the code of a check of {step.id} is gone or was changed")
+        checks = [RequirementCheck(one.requirement, codes[one.check]) for one in result.ran]
+        found = await run(snapshots.verified, checks) if checks else ()
+        ran = tuple(
+            one.model_copy(update={"after": ending(now)})
+            for one, now in zip(result.ran, found, strict=True)
+        )
+        new, evidence = Evidence(), self.evidence(step.id, result)
+        if again is not None:
+            with TemporaryDirectory(prefix="facilitator-then-") as temp:
+                snapshots.write_tree(result.tree, Path(temp))
+                new = await again(step, evidence, Path(temp), snapshots.verified)
+        return Recheck(step=step.id, text=result.text, ran=ran, second=new.second, older=new.older)
+
     async def check_everything(
         self,
         charter: Charter | None,
@@ -297,31 +341,11 @@ class Store:
             raise ValueError("the charter has probes, and nothing was given to run them")
         sources = self.sources(charter, plan, snapshots)
         record, _ = derive(sources)
-        codes = self._all("checks")
         steps = []
         for step in record.steps:
-            if step.status not in ("done", "unproven", "outdated", "failing"):
-                continue
-            result = sources.results[step.result]
-            before = result.ran
-            for one in before:
-                if digest(codes.get(one.check, "")) != one.check:
-                    raise Broken(f"the code of a check of {step.id} is gone or was changed")
-            checks = [RequirementCheck(one.requirement, codes[one.check]) for one in before]
-            found = await run(snapshots.verified, checks) if checks else ()
-            ran = tuple(
-                one.model_copy(update={"after": ending(result)})
-                for one, result in zip(before, found, strict=True)
-            )
-            new = Evidence()
-            evidence = self.evidence(step.id, result)
-            if again is not None:
-                with TemporaryDirectory(prefix="facilitator-then-") as temp:
-                    snapshots.write_tree(result.tree, Path(temp))
-                    new = await again(plan[step.id], evidence, Path(temp), snapshots.verified)
-            steps.append(
-                Recheck(step=step.id, text=step.text, ran=ran, second=new.second, older=new.older)
-            )
+            if step.status in ("done", "unproven", "outdated", "failing"):
+                made = sources.results[step.result]
+                steps.append(await self.look_again(plan[step.id], made, snapshots, run, again))
         kept = True
         if charter is not None:
             snapshots.write_tree(sources.commits[0].tree, start)

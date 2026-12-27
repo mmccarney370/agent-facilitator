@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from textwrap import dedent, indent
 
-from facilitator.core.build import Build, told
+from facilitator.core.build import Build, Verdict, told
 from facilitator.core.coordinator import Ended
 from facilitator.policy.proposal import Proposal
 from facilitator.verify.step import Step
@@ -23,6 +23,18 @@ def let_go_on(build: Build) -> bool:
         return False
     (build.folder / "go-on").touch()
     return True
+
+
+def changed_before(verdict: Verdict) -> str:
+    """Why a step that was judged once comes up again. Empty if it doesn't."""
+    if not verdict.again:
+        return ""
+    since = " and ".join(verdict.again)
+    said = f"You said before that: {verdict.before}. " if verdict.before else ""
+    return (
+        f"{since} comes before this step in the plan, and changed after this step was built. {said}"
+        "So its checks ran again, on the files as they are now. Please look once more."
+    )
 
 
 def _rules(step: Step) -> str:
@@ -52,7 +64,7 @@ def shown(build: Build, one: Proposal) -> str:
     return (
         f"\n--- {one.step} changes an older test: {one.name} ---\n"
         f"The old rule, one of these:\n{before}\nThe test as it was:\n{old}\n\n"
-        f"The new rule, one of these:\n{_rules(plan[one.step])}\n"
+        f"The new rule, one of these:\n{_rules(plan[one.step]) if one.step in plan else ''}\n"
         f"The test as it would be:\n{new or '    (it would be removed)'}\n\n"
         "A yes covers this test only. The old version stays in the project's history."
     )

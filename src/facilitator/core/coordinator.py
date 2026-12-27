@@ -12,6 +12,7 @@ any problem with the record, and it is never repaired in silence.
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
@@ -21,10 +22,10 @@ from typing import Literal
 
 from facilitator.agents.turn import Decide
 from facilitator.core.history import Choice, TryEnded
-from facilitator.core.message import read
 from facilitator.core.record import (
     CHECK_ALL,
     MAX_TRIES,
+    Recheck,
     Record,
     Sources,
     Tried,
@@ -32,6 +33,7 @@ from facilitator.core.record import (
     derive,
     next_action,
     retries,
+    state_of,
     tree_before,
 )
 from facilitator.core.session import (
@@ -43,10 +45,11 @@ from facilitator.core.session import (
     Verify,
     run_plan,
 )
+from facilitator.core.standing import Standing, look_of, rows_of, stands
 from facilitator.core.store import RunChecks, Store, Suite
 from facilitator.policy.charter import Charter
 from facilitator.policy.proposal import Proposal
-from facilitator.verify.step import Step
+from facilitator.verify.step import Step, digest
 from facilitator.verify.stop import Again, held_back
 from facilitator.verify.verdict import settle
 from facilitator.workspace.snapshots import Snapshots
@@ -115,6 +118,20 @@ def _again(sources: Sources, record: Record, id: str) -> tuple[Tried, str]:
     )
 
 
+def _changed(old: str | None) -> str:
+    """For the session: the files hold work on another version of its step. `old` is that text."""
+    was = ""
+    if old:
+        then = json.loads(old)
+        needs = "".join(f"\n- {one['text']}" for one in then["requirements"])
+        was = f" It asked for this then:\n{then['goal']}{needs}"
+    return (
+        "\n\nThis step was built before, and the owner has changed it since. The files hold the "
+        "work on its earlier version. Only what it says now counts, so change that work to fit "
+        f"it.{was}"
+    )
+
+
 class _Follow:
     """What the record says at each point, with a trace in the history."""
 
@@ -149,6 +166,31 @@ class _Follow:
         )
         return sources, record, action, problems
 
+    def standing(self) -> Standing:
+        looks = [
+            look
+            for entry in self._store.history.read()
+            if isinstance(entry.body, Choice) and (look := look_of(entry.body.state))
+        ]
+        return stands(self._plan, rows_of(self._snapshots.commits(), self._store.results()), looks)
+
+    def looked(self, id: str, recheck: Recheck, since: Sequence[str]) -> None:
+        """Write down what the verifier says about a step that was built before others changed.
+
+        It takes the place of the verdict that the step had, and the owner judges it once more.
+        """
+        step, last = self._plan[id], self._snapshots.commits()[-1][0]
+        older = recheck.older.model_dump(mode="json") if recheck.older else None
+        state = {
+            "id": id, "text": digest(step.text()), "brief": step.brief(), "commit": last,
+            "again": list(since), "recheck": recheck.model_dump(mode="json"),
+            "verdict": {"state": state_of(step, recheck), "evidence": {"older": older}},
+        }  # fmt: skip
+        chose = f"look at {id} again"
+        self._store.history.add(
+            Choice(state=state, options=(chose,), chose=chose, by="rules", acted=False)
+        )
+
     def keep(self) -> None:
         """Keep the record as it is now. Only once nothing was found wrong with it."""
         sources, record, _, problems = self.look()
@@ -182,7 +224,9 @@ async def run_project(
     `note` is for the first session: what the owner answered since the last run.
 
     In shadow mode the steps are done in the plan's order, whatever the record says. What it would
-    have chosen after each one goes into the history, marked as not acted on.
+    have chosen after each one goes into the history, marked as not acted on. A step whose present
+    version is not built is done, also if an older version is. Steps that were built before one in
+    front of them changed are looked at again at the end, with their own checks.
     """
     with store.only_run():
         snapshots.recover()
@@ -190,8 +234,9 @@ async def run_project(
         reports: list[Report] = []
 
         async def session(
-            steps: Sequence[Step], note: str = "", better: bool = False, start: Path | None = None
-        ) -> Report:
+            steps: Sequence[Step], note: str = "", better: bool = False, start: Path | None = None,
+            more: Mapping[str, str] | None = None,
+        ) -> Report:  # fmt: skip
             def goes_on(step: Step) -> bool:
                 """After each commit: whether the record agrees with the next step."""
                 if shadow:
@@ -203,7 +248,7 @@ async def run_project(
             report = await run_plan(
                 steps, work, snapshots, start_agent, verify, decide, store, limits,
                 shadow=shadow, charter=charter, review=review, prove=prove, note=note,
-                goes_on=goes_on, better_only=better, judged_from=start,
+                goes_on=goes_on, better_only=better, judged_from=start, more=more,
             )  # fmt: skip
             reports.append(report)
             return report
@@ -216,15 +261,24 @@ async def run_project(
 
         if shadow:
             follow.choose(acted=False)
-            # Verdicts change nothing here, so a step that was committed is not done again.
-            built = {read(message).step for _, _, message in snapshots.commits()}
-            left = [step for id, step in plan.items() if id not in built]
-            if not left:
-                return Ended("steps_done")
-            report = await session(left, note)
-            follow.choose(acted=False)
-            # Without what the verifier found: the owner may still judge this work unseen.
-            return Ended(report.outcome, _why(report, verdict=False), tuple(reports))
+            # Verdicts change nothing here, so a step that was committed is not done again, unless
+            # it says something else by now.
+            now = follow.standing()
+            if left := [step for id, step in plan.items() if id not in now.built]:
+                changed = {
+                    id: _changed(store.signed(row.result.text)) for id, row in now.older.items()
+                }
+                report = await session(left, note, more=changed)
+                follow.choose(acted=False)
+                if report.outcome != "steps_done":
+                    # Without what the verifier found: the owner may still judge this work unseen.
+                    return Ended(report.outcome, _why(report, verdict=False), tuple(reports))
+                now = follow.standing()
+            for id, since in now.again.items():
+                result = now.built[id].result
+                seen = await store.look_again(plan[id], result, snapshots, run, again)
+                follow.looked(id, seen, since)
+            return Ended("steps_done", "", tuple(reports))
 
         tries: Counter[str] = Counter()  # Of mending each step, in this run.
         checked = ""  # The commit that the last full pass here was about.

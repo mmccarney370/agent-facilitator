@@ -16,7 +16,7 @@ from facilitator.core import build as b
 from facilitator.core.coordinator import Ended
 from facilitator.core.history import Choice
 from facilitator.core.message import Lines, write
-from facilitator.core.record import derive
+from facilitator.core.record import Result, derive
 from facilitator.core.store import changed_tests
 from facilitator.core.waiting import shown
 from facilitator.policy.proposal import Answered, Proposal
@@ -24,7 +24,7 @@ from facilitator.testing.needs import image_exists
 from facilitator.verify.judge import Judge, Said
 from facilitator.verify.older import changes, put_in
 from facilitator.verify.reviewer import NoAnswer
-from facilitator.verify.step import Step
+from facilitator.verify.step import Step, digest
 from facilitator.verify.stop import Evidence, OlderTests
 from facilitator.verify.suite import Suite
 
@@ -199,14 +199,28 @@ def test_the_old_rule_comes_from_the_step_that_wrote_the_test_as_it_is(project: 
     build.snapshots.start(folder(build.folder / "s0", {"a.py": "", "t.py": "def test_a(): 1\n"}))
     for step, text in (("S1", "def test_a(): 2\n"), ("S2", "def test_a(): 2\n# more\n")):
         work = folder(build.folder / step, {"a.py": step, "t.py": text})
-        build.snapshots.accept(work, write("x", Lines(step, "a" * 16, "c" * 64)))
+        version = digest(build.plan().named()[step].text())
+
+        def signed(tree: str, step: str = step, version: str = version) -> str:
+            made = Result(step=step, text=version, charter="", rules_kept=True, tree=tree)
+            return write("x", Lines(step, build.store.keep(made), "c" * 64))
+
+        build.snapshots.accept(work, signed)
 
     def origin(old: str) -> str:
         found = build.origin(Proposal(about="older test", step="S2", name="t.py::test_a", old=old))
-        return found.id if found else ""
+        return f"{found.id} {found.requirements[0].text}" if found else ""
 
-    assert origin("def test_a(): 2\n") == "S1"
+    assert origin("def test_a(): 2\n") == "S1 free from 50"
     assert origin("def test_a(): 3\n") == ""  # Nobody wrote that.
+    # The rule is the one that the step had when it wrote the test, and not what it says now.
+    changed = json.loads(json.dumps(PLAN))
+    changed["steps"][0]["requirements"][0]["text"] = "free from 40"
+    build.take_plan(json.dumps(changed), {1: "S1"})
+    assert origin("def test_a(): 2\n") == "S1 free from 50"
+    for kept in (build.folder / "store/signed").iterdir():
+        kept.unlink()  # As in a build from before such texts were kept.
+    assert "words weren't kept" in origin("def test_a(): 2\n")
 
 
 PLAN: dict[str, Any] = {
@@ -273,7 +287,7 @@ async def test_the_whole_way_from_the_question_to_the_commit(
     ended, _ = await go(build, project)
     assert ended.outcome == "needs_owner" and "Prices.test_free" in ended.question
     assert "older tests fail" not in ended.question  # What the verifier found is not told.
-    assert "S1" in build._built() and "S2" not in build._built()
+    assert "S1" in build._said().committed and "S2" not in build._said().committed
     (asked,) = build.questions()
     text = shown(build, asked)
     assert text.index("S1 R1. free from 50") < text.index("price(FREE), 0")
@@ -309,7 +323,7 @@ async def test_a_no_holds_until_the_test_is_back(project: Path) -> None:
     ended, worker = await go(build, project)  # It does the same again.
     assert "Not allowed: changing" in worker.prompts[0][1]
     assert ended.outcome == "needs_owner" and len(build.questions()) == 1
-    assert "S2" not in build._built()
+    assert "S2" not in build._said().committed
     assert cli.answer(build, lambda _: "no")
     ended, _ = await go(build, project, obeys=True)
     assert ended.outcome == "steps_done"

@@ -3,6 +3,8 @@
 **Status: 22 December 2026. The owner approved the order below. Numbers 1, 2 and 5 are built and tested with scripted agents and replies.** Next is a new project with an engine in Python and a
 thin browser screen. In a shadow build a real agent builds it from the brief. The tool judges every stop and tells the agent nothing.
 
+**Since then:** number 6 was done on 23 December, with [a real agent on a small till](../experiments/2026-12-22-watched-build/README.md). Where this page says "only a scripted agent", it describes the day it was written.
+
 **The short answer: the parts exist, but nothing joins them.** `facilitator setup` is the only command. The session loop and the coordinator have
 only been run with a scripted agent. Until today, nothing turned the measured verifier into the judge that the loop calls.
 

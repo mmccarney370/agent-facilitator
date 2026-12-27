@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 import tempfile
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
@@ -229,7 +229,7 @@ def _ask_for_tests(verdict: Verdict) -> str:
 
 
 def _summary(
-    plan: Sequence[Step], number: int, stops: Sequence[Stop], shadow: bool, rules: str
+    plan: Sequence[Step], number: int, stops: Sequence[Stop], shadow: bool, brief: str, rules: str
 ) -> str:
     """For a new session. Built from our own records, never from what the old session said."""
     last = stops[-1]
@@ -252,7 +252,7 @@ def _summary(
         )
     return (
         "You are taking over a piece of work. The files hold only work that was accepted.\n\n"
-        f"Finished steps:\n{done}\n\nYour step:\n{plan[number].brief()}"
+        f"Finished steps:\n{done}\n\nYour step:\n{brief}"
         f"{failed}{rules}"
     )
 
@@ -350,6 +350,7 @@ async def run_plan(
     review: Review | None = None,
     prove: Prove | None = None,
     note: str = "",
+    more: Mapping[str, str] | None = None,
     goes_on: Callable[[Step], bool] | None = None,
     better_only: bool = False,
     judged_from: Path | None = None,
@@ -365,8 +366,9 @@ async def run_plan(
     later. The commits carry the evidence for them. The outcome is "steps_done" and not "finished",
     because only a full pass over the last commit can show that.
 
-    `note` is added to the first message. `goes_on` is asked before each further step, after the
-    last one was committed. If it says no, the run ends there with "steps_done".
+    `note` is added to the first message. `more` is what else a session is told about single steps,
+    by their id. `goes_on` is asked before each further step, after the last one was committed. If
+    it says no, the run ends there with "steps_done".
 
     `better_only` is for another try at work that was committed unproven. Only a change that is
     proven is committed. Passing new checks with the same files is no better.
@@ -425,7 +427,11 @@ async def run_plan(
     stops: list[Stop] = []
     number = restarts = sessions = 0
     asked = False  # Whether this step was already sent back for missing tests.
-    message = plan[0].brief() + note + rules
+
+    def about(number: int) -> str:
+        return plan[number].brief() + (more or {}).get(plan[number].id, "")
+
+    message = about(0) + note + rules
 
     while True:
         sessions += 1
@@ -526,7 +532,14 @@ async def run_plan(
                     chose = _choose(stop, ending, asked, gone, recent, limits, restarts)
                     store.history.add(
                         Choice(
-                            state={"brief": plan[number].brief(), "told": told} | _as_state(stop),
+                            # Two steps can have the same words, so the step and its version too.
+                            state={
+                                "id": plan[number].id,
+                                "text": digest(plan[number].text()),
+                                "brief": plan[number].brief(),
+                                "told": told,
+                            }
+                            | _as_state(stop),
                             options=OPTIONS,
                             chose=chose,
                             by="rules",
@@ -544,7 +557,7 @@ async def run_plan(
                         number, restarts, recent, asked = number + 1, 0, [], False
                         if number == len(plan) or (goes_on and not goes_on(plan[number])):
                             return Report("steps_done", tuple(stops))
-                        message = f"Next step:\n{plan[number].brief()}{rules}"
+                        message = f"Next step:\n{about(number)}{rules}"
                     elif shadow:
                         if len(recent) >= limits.stops_per_step:
                             break
@@ -571,4 +584,5 @@ async def run_plan(
                 return Report("stuck", tuple(stops))
             restarts += 1
         snapshots.restore(work)
-        message = _summary(plan, number, stops, shadow, (note if number == 0 else "") + rules)
+        told = (note if number == 0 else "") + rules
+        message = _summary(plan, number, stops, shadow, about(number), told)

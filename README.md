@@ -55,7 +55,9 @@ stopping, the facilitator stops it. If it gets stuck, the facilitator starts a n
 verified commit. [Why it works this way](docs/two-shapes.md).
 
 This is the [design](docs/design.md), and most of it is not built. The sealed container works. The session loop has
-taken a scripted agent through a plan, but not yet a real one.
+taken a real agent through a plan [once](experiments/2026-12-22-watched-build/README.md): Claude, on a small till in
+four steps. All four came out right, and our verifier could confirm only one of them. Everything else that the loop does
+has only been tried with scripted agents.
 
 It will never write project code itself, and it will not merge, push or deploy without a person
 agreeing.
@@ -93,10 +95,10 @@ agreeing.
 | Part | What it does | State |
 |---|---|---|
 | [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. The bar is met on our own small tasks, not yet confirmed |
-| [Session loop](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back | **Untested with real models.** Scripted agent only |
-| [Coordinator](src/facilitator/core/coordinator.py) | Follows the project's record: it picks the next step, has a step fixed that later work broke or tried again when you ask, runs a full check, and asks you for the rest | **Untested with real models.** Scripted agent only. In shadow mode it only notes what it would have chosen |
+| [Session loop](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back | **Early.** [One small build](experiments/2026-12-22-watched-build/README.md) with a real agent, in shadow mode. Sending work back was only tried with scripted agents |
+| [Coordinator](src/facilitator/core/coordinator.py) | Follows the project's record: it picks the next step, has a step fixed that later work broke or tried again when you ask, runs a full check, and asks you for the rest | **Early.** The same small build. In shadow mode it only notes what it would have chosen, so its own choices were only tried with scripted agents |
 | [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone | **Early.** Used by the session loop |
-| [Charter and standing rules](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide | **Early.** The checks have run on a private project of ours, but never during a real session |
+| [Charter and standing rules](src/facilitator/policy/charter.py) | Checks a project's own rules at every stop, blocks what the agent may never change, and stops for the owner where they must decide | **Early.** The checks have run on a private project of ours, and in the same small build |
 | [Intake](src/facilitator/core/intake.py) | Drafts what a project commits to from its vision document. The owner signs it, and later sees only what changed | **Untested with real models** |
 | [Lessons](lessons/README.md) | Stores mistakes by how they happen, and spreads a lesson only after it has helped two projects | **Early.** Five lessons on trial. None has been through the test, and the session loop does not use them yet |
 | [Detectors](src/facilitator/verify/detectors.py) | Find four common mistakes in plain code | **Early.** Tried on five code bases. One of the four is useful often enough to show by default |

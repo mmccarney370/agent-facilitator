@@ -18,6 +18,7 @@ from facilitator.core import build as b
 from facilitator.core import setup
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
+from facilitator.core.plan import WhichStep
 from facilitator.verify.stop import Evidence, Judged, OlderTests
 
 PLAN: dict[str, Any] = {
@@ -164,13 +165,16 @@ async def test_it_goes_on_with_the_step_that_was_cut_off(project: Path) -> None:
 
 async def test_nothing_starts_without_the_owner(project: Path) -> None:
     build = planned(project, sign=False)
-    with pytest.raises(ValueError, match="not approved yet: charter, S1, S2"):
+    with pytest.raises(ValueError, match="not approved yet: charter, S1, S2, the plan as a whole"):
         await go(build, project)
     assert not build.work.exists()
     planned(project)
     changed = json.loads(json.dumps(PLAN))
     changed["steps"][1]["requirements"][0]["text"] = "two() gives 22"
-    build.take_plan(json.dumps(changed))
+    with pytest.raises(WhichStep):  # Only the owner knows whether this is still the second step.
+        build.take_plan(json.dumps(changed))
+    assert not build.unsigned()  # The old plan is still the one.
+    build.take_plan(json.dumps(changed), {2: "S2"})
     assert [name for name, _ in build.unsigned()] == ["S2"]
     assert "waiting for you" in how(build)[1]
 
@@ -186,7 +190,7 @@ def test_the_owner_is_asked_about_each_text_and_no_means_no(
         return "yes" if len(asked) < 3 else ""
 
     assert not cli.approve(build, answer)
-    assert len(asked) == 3 and [name for name, _ in build.unsigned()] == ["S2"]
+    assert len(asked) == 3 and [name for name, _ in build.unsigned()] == ["S2", "plan"]
     assert "a.two() == 2" in capsys.readouterr().out
     assert cli.approve(build, lambda _: "yes") and not build.unsigned()
 

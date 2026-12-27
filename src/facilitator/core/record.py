@@ -57,7 +57,7 @@ class Decision(_Part):
       said about a full pass counts, and a retry never counts as accepting.
     """
 
-    about: str  # "charter", or the id of a step.
+    about: str  # "charter", the id of a step, or "plan" for all else that was signed.
     digest: str  # Of the exact text that the owner saw, or of the commit's name. Or the full pass.
     says: Says
     note: str = ""  # With "retry": what the owner wants the session to know.
@@ -146,6 +146,9 @@ class Sources:
     tries: Sequence[Tried] = ()
     # The changes to older tests that the owner allowed, by their digest.
     allowed_tests: Collection[str] = frozenset()
+    # Steps that were signed once, and that the signed plan names as no longer in it. Their commits
+    # stay in the record, and nothing is asked of them any more.
+    left_out: Collection[str] = frozenset()
 
 
 Status = Literal[
@@ -207,7 +210,7 @@ def read_commits(snapshots: Snapshots, results: Mapping[str, Result]) -> list[Co
 
 
 @dataclass(frozen=True)
-class _Row:
+class Row:
     """A commit whose result holds up."""
 
     at: int
@@ -228,7 +231,7 @@ def _wrong(
     if not name:
         return "does not say which step and result it is for"
     result = sources.results.get(name)
-    if step not in sources.plan:
+    if step not in sources.plan and step not in sources.left_out:
         return f"is for step {step!r}, which is not in the plan"
     if result is None:
         return "names a check result that is not there"
@@ -252,8 +255,8 @@ def _wrong(
         if not result.rules_kept:
             return "was made although it breaks the charter"
         # The checks of an older text cannot be read any more, and show nothing about this one.
-        now = sources.plan[step]
-        if result.text == digest(now.text()) and state_of(now, result) == "not_done":
+        now = sources.plan.get(step)
+        if now and result.text == digest(now.text()) and state_of(now, result) == "not_done":
             return "was made although the checks or the older tests failed"
     if result.kind == "undo":
         if result.undoes not in before:
@@ -298,7 +301,7 @@ class _Seen:
     tests_failed: bool = False
 
 
-def _in_place(rows: Sequence[_Row], ids: Collection[str]) -> dict[str, list[_Row]]:
+def in_place(rows: Sequence[Row], ids: Collection[str]) -> dict[str, list[Row]]:
     """The commits whose code is in the files after the last of `rows`, for each step.
 
     A step whose code was removed has that removal as its only row.
@@ -308,7 +311,7 @@ def _in_place(rows: Sequence[_Row], ids: Collection[str]) -> dict[str, list[_Row
     for row in reversed(rows):
         if row.commit.name not in undone and row.result.kind == "undo":
             undone.add(row.result.undoes)
-    code: dict[str, list[_Row]] = {id: [] for id in ids}
+    code: dict[str, list[Row]] = {id: [] for id in ids}
     for row in rows:
         if row.commit.name in undone or row.result.kind == "undo":
             continue
@@ -327,12 +330,13 @@ def tree_before(sources: Sources, id: str) -> str:
     this if the sources do not contradict each other.
     """
     rows = [
-        _Row(at, commit, sources.results[read(commit.message).result])
+        Row(at, commit, sources.results[read(commit.message).result])
         for at, commit in enumerate(sources.commits)
         if at
     ]
     text = digest(sources.plan[id].text())
-    first = next(row for row in _in_place(rows, sources.plan)[id] if row.result.text == text)
+    everything = {*sources.plan, *sources.left_out}
+    first = next(row for row in in_place(rows, everything)[id] if row.result.text == text)
     return sources.commits[first.at - 1].tree
 
 
@@ -369,7 +373,8 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
     """The record as the sources have it, and where the sources contradict each other."""
     problems: list[str] = []
     charter = digest(sources.charter)
-    known = {"charter", *sources.plan}
+    everything = {*sources.plan, *sources.left_out}
+    known = {"charter", "plan", *everything}
     # The last word on each text, and on the code of each withdrawn step since it was withdrawn.
     latest: dict[str, Decision] = {}
     code_answer: dict[str, Decision] = {}
@@ -391,14 +396,14 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
 
     texts = {id: digest(step.text()) for id, step in sources.plan.items()}
 
-    good: list[_Row] = []
+    good: list[Row] = []
     place: dict[str, int] = {}
     for at, commit in enumerate(sources.commits):
         if at:  # The first commit is the starting point.
             if wrong := _wrong(commit, sources.commits[at - 1], sources, place, allowed):
                 problems.append(f"commit {commit.name[:10]} {wrong}")
             else:
-                good.append(_Row(at, commit, sources.results[read(commit.message).result]))
+                good.append(Row(at, commit, sources.results[read(commit.message).result]))
         place[commit.name] = at
     last = sources.commits[-1].name if sources.commits else ""
     if not last:
@@ -409,12 +414,13 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
         said = latest.get(id)
         return bool(said and said.says == "withdraw" and said.digest == texts[id])
 
-    def current(at: int) -> dict[str, _Row]:
+    def current(at: int) -> dict[str, Row]:
         """The row of each step whose present text was built, as it stood after a commit."""
-        code = _in_place([row for row in good if row.at <= at], sources.plan)
+        code = in_place([row for row in good if row.at <= at], everything)
         return {
             id: rows[-1]
             for id, rows in code.items()
+            if id in texts
             if rows and rows[-1].result.kind == "work" and rows[-1].result.text == texts[id]
         }
 
@@ -470,9 +476,12 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
             step and step.text == texts[id] and state_of(sources.plan[id], step) == "not_done"
         )
 
-    code = _in_place(good, sources.plan)
+    code = in_place(good, everything)
     for id, rows in code.items():
-        for old, new in pairwise(row for row in rows if row.result.text == texts[id]):
+        for old, new in pairwise(rows):
+            # Between two commits of one version there may be one of another. That is no repeat.
+            if id not in texts or {old.result.text, new.result.text} != {texts[id]}:
+                continue
             between = [one for one in seen if old.at <= one.at < new.at]
             if any(not one.rules_kept or failed(id, one) for one in between):
                 continue
@@ -483,7 +492,7 @@ def derive(sources: Sources) -> tuple[Record, list[str]]:
             elif new.commit.tree == sources.commits[new.at - 1].tree:
                 problems.append(f"{id} was tried again and committed without a change")
 
-    def standing(id: str, row: _Row) -> Status:
+    def standing(id: str, row: Row) -> Status:
         """What the newest evidence says. On the same files, the worst answer counts."""
         step = sources.plan[id]
         found = [(row.at, row.result.charter, state_of(step, row.result))]

@@ -6,11 +6,10 @@ import argparse
 import asyncio
 import contextlib
 import getpass
-import json
 import sys
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Sequence
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -26,8 +25,9 @@ from facilitator.core import setup as s
 from facilitator.core.build import JUDGEMENTS, Build, told
 from facilitator.core.control import Halted
 from facilitator.core.coordinator import Ended
+from facilitator.core.plan import NEW, WhichStep, title
 from facilitator.core.session import SessionAdapter
-from facilitator.core.waiting import let_go_on, shown, waits_for_the_owner
+from facilitator.core.waiting import changed_before, let_go_on, shown, waits_for_the_owner
 from facilitator.page import command as page
 from facilitator.planner import command as planner
 from facilitator.policy.permissions import EditsWithinRoot
@@ -329,20 +329,45 @@ def _build(project: str) -> Build:
     return Build(s.config_path(Path(project)).parent)
 
 
-def _readable(name: str, text: str) -> str:
-    """What the owner approves, laid out to be read. Nothing in it is left out."""
-    return f"\n--- {name} ---\n{json.dumps(json.loads(text), indent=2, ensure_ascii=False)}"
-
-
 def approve(build: Build, ask: Ask) -> bool:
-    """Ask the owner about each text that they have not approved in this version."""
+    """Ask the owner about each part that they have not signed in this version. Of a part that they
+    signed before, they only see what is different."""
     for name, text in build.unsigned():
-        print(_readable(name, text) if text.startswith("{") else f"\n--- {name} ---\n{text}")
-        if ask(f"Do you approve {name}? Type yes: ").strip().lower() != "yes":
-            print(f"{name} is not approved, so nothing was started.")
+        heading, lines = build.to_sign(name, text)
+        print("\n".join([f"\n--- {heading} ---", *lines]))
+        if ask(f"Do you approve {title(name)}? Type yes: ").strip().lower() != "yes":
+            print(f"{title(name)} is not approved, so nothing was started.")
             return False
         build.sign(name, text)
     return True
+
+
+def which(build: Build, text: str, ask: Ask) -> bool:
+    """Take a plan, and ask the owner which of its steps are old ones wherever that isn't clear."""
+    said = dict[int, str]()
+    while True:
+        try:
+            build.take_plan(text, said)
+        except WhichStep as error:
+            one = error.unclear[0]
+        else:
+            return True
+        print(f"\n--- step {one.place} of the plan: {one.goal} ---")
+        print("It isn't the same as any step that you had. Is it one of these, changed?")
+        built = build.standing().committed
+        for id in one.may_be:
+            old = build.version(id)
+            goal = old.goal.splitlines()[0] if old else "its words weren't kept"
+            print(f"  {id}: {goal}{' (built)' if id in built else ''}")
+        print("If so, it keeps that name, and is built again. If it is a new step, type new.")
+        answer = ""
+        while answer not in (*one.may_be, NEW):
+            answer = ask(f"Type {', '.join(one.may_be)} or new, or nothing to decide later: ")
+            answer = answer.strip()
+            if not answer:
+                print("The plan was not taken, and nothing was started.")
+                return False
+        said[one.place] = answer
 
 
 def answer(build: Build, ask: Ask) -> bool:
@@ -796,7 +821,7 @@ async def _until_asked(build: Build, project: Path, every: float = 5) -> None:
 def judge(args: argparse.Namespace, ask: Ask | None = None) -> int:
     """The owner says whether each built step is right, and only then sees the verdict on it."""
     build, ask = _build(args.project), ask or typed
-    plan, waiting = build.plan().named(), build.to_judge()
+    plan, waiting, verdicts = build.plan().named(), build.to_judge(), build.verdicts()
     if not waiting:
         print("No step waits for your judgement.")
         return 0
@@ -806,6 +831,8 @@ def judge(args: argparse.Namespace, ask: Ask | None = None) -> int:
             f"\n--- {id}: {plan[id].goal} ---\nIt has to hold:\n{rules}\n"
             f"The files: {build.work}\nWhat the step changed: {build.change(id)}"
         )
+        if again := changed_before(verdicts[id]):
+            print(again)
         said = ""
         while said not in JUDGEMENTS:
             said = ask(
@@ -863,8 +890,13 @@ def key(args: argparse.Namespace) -> int:
 
 def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
     build, project = _build(args.project), Path(args.project).resolve()
-    if args.plan:
-        build.take_plan(Path(args.plan).read_text())
+    pending = Path(args.plan).read_text() if args.plan else build.kept_text()
+    if args.plan or build.unclear():
+        with suppress(WhichStep):  # The questions about it come after what could stop the start.
+            build.take_plan(pending)
+            pending = ""
+    else:
+        pending = ""
     ask = ask or typed
     if args.no_reminders_between is not None:
         notices.hours(args.no_reminders_between)  # Refused here if it cannot be read.
@@ -878,6 +910,8 @@ def start(args: argparse.Namespace, ask: Ask | None = None) -> int:
             f"What a build may use was changed outside `facilitator setup`, from {change.old} "
             f"to {change.new}. That is now in the project's history."
         )
+    if pending and not which(build, pending, ask):
+        return 1
     if not allow_paid(build, args, ask) or not approve(build, ask) or not answer(build, ask):
         return 1
     return asyncio.run(
@@ -913,6 +947,8 @@ def status(args: argparse.Namespace) -> int:
         print(f"Paused by quiet mode: {paused.read_text()}. Nothing is lost.")
     if now.running and now.pressed:
         print(f"You asked it to stop: {now.pressed}")
+    if [id for id, _, _ in now.steps] != [f"S{n}" for n in range(1, len(now.steps) + 1)]:
+        print("The steps, in their order. A step keeps its name for good, so it is no number.")
     for id, goal, how in now.steps:
         print(f"  {id}  {goal.splitlines()[0][:70]}\n      {how}")
     if now.last and not now.running:

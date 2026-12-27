@@ -4,8 +4,8 @@
     python compare.py shuffle FOLDER...   # gives the pages of both random names, for the counting
     python compare.py count FOLDER        # another fresh session counts them, without the names
 
-Uses the owner's plan, as they allowed for this. The session has no tools, sees no file, and works in
-an empty folder. It ends at once if anything would be paid for."""
+Uses the owner's plan, as they allowed for this. The session has no tools, sees no file, and works
+in an empty folder. It ends at once if anything would be paid for."""
 
 from __future__ import annotations
 

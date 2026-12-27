@@ -20,8 +20,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from facilitator.core import setup as s
 from facilitator.core.build import JUDGEMENTS, Build, Judgement, told
 from facilitator.core.coordinator import Ended, needs
-from facilitator.core.history import Choice as Chosen
-from facilitator.core.waiting import let_go_on, shown
+from facilitator.core.plan import title as called
+from facilitator.core.waiting import changed_before, let_go_on, shown
 from facilitator.planner import desk
 
 UNREADABLE = (ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError)
@@ -99,13 +99,13 @@ def _steps(build: Build, name: str) -> Iterator[Found]:
     waiting = build.to_judge()
     if not waiting:
         return
-    plan = build.plan().named()
-    since = {id: when for when, id in _times(build)}
+    plan, verdicts = build.plan().named(), build.verdicts()
     for id in waiting:
-        change = build.change(id)
+        change, again = build.change(id), changed_before(verdicts[id])
         item = Item(
             kind="judge", project=name, title=f"Is step {id} right? {plan[id].goal}",
             texts=(
+                *([Text(head="Look again", says=again)] if again else []),
                 *(Text(head="" if n else "It has to hold", says=one.text)
                   for n, one in enumerate(plan[id].requirements)),
                 Text(head="The files", says=str(build.work), how="command"),
@@ -117,16 +117,9 @@ def _steps(build: Build, name: str) -> Iterator[Found]:
             "own judgement. You can't change yours afterwards.",
             button="Save my judgement",
         )  # fmt: skip
-        yield since.get(id, 0.0), item.marked(), _judged(build, id)
-
-
-def _times(build: Build) -> Iterator[tuple[float, str]]:
-    """When the last verdict on each step came. Only to put them in order. It is never sent."""
-    briefs = {one.brief(): id for id, one in build.plan().named().items()}
-    for entry in build.store.history.read():
-        if isinstance(entry.body, Chosen) and "verdict" in entry.body.state:
-            if id := briefs.get(entry.body.state["brief"]):
-                yield datetime.fromisoformat(entry.time).timestamp(), id
+        # When the verdict came, only to put them in order. It is never sent.
+        when = datetime.fromisoformat(verdicts[id].time).timestamp()
+        yield when, item.marked(), _judged(build, id)
 
 
 def _allowed(build: Build, digest: str, again: Text) -> Act:
@@ -164,7 +157,14 @@ def _project(folder: Path) -> Iterator[Found]:
             before="The build has stopped until you decide.", button="Save my answer",
         )  # fmt: skip
         yield ended, item.marked(one.digest()), _allowed(build, one.digest(), start)
-    if unsigned := [id for id, _ in build.unsigned()]:
+    if unclear := build.unclear():
+        places = ", ".join(str(one.place) for one in unclear)
+        yield _seconds(folder / "plan.json"), Item(
+            kind="look", project=name, title="A plan has steps that only you can tell apart",
+            texts=(Text(says=f"Step {places} of the plan may be an old one that was changed, or a "
+                             "new one. You are asked in the terminal."), start),
+        ).marked(), None  # fmt: skip
+    elif unsigned := [called(id) for id, _ in build.unsigned()]:
         yield _seconds(folder / "plan.json"), Item(
             kind="sign", project=name, title="A plan isn't signed",
             texts=(Text(says=f"Not signed yet: {', '.join(unsigned)}. You read and sign it there."),
@@ -241,7 +241,7 @@ class Waiting:
         files = [path] if path.is_file() else [
             path / name for name in (
                 "config.toml", "plan.json", "ended.txt", "waits", "paused", "store/history.jsonl",
-                "record/record.git/packed-refs",
+                "record/record.git/packed-refs", "paid.json",
             )
         ] + sorted((path / "record/record.git/refs/heads").glob("**/*"))  # fmt: skip
         found: list[object] = []
