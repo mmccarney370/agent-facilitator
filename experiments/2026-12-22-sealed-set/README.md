@@ -554,6 +554,24 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 
 **The limits stay:** more than 2 wrong ones of the 20 stop everything, in either check.
 
+#### What came of the three checks
+
+**All readers were done on 27 December 2026 at 23:18, and the task was settled on 28 December at 00:25.** Counts only: nobody has opened a task.
+
+| Check | Read | Graded right / wrong | Disputed | Wrong grades | Said right, is wrong | Said wrong, is right | Stops if more than |
+|---|---|---|---|---|---|---|---|
+| The agents' work, any grade | 60 | 18 / 42 | 1 | 1 | 1 | 0 | 3 |
+| The agents' work, graded right | 20 | 20 / 0 | 1 | 1 | 1 | 0 | 2 |
+| The authors' own answers | 20 | 20 / 0 | 0 | 0 | 0 | 0 | 2 |
+
+- **The new readers passed:** readers 9, 10 and 7 each caught 5 of 5 wrong grades and rejected none of the 5 right ones. Reader 5 stays on record as failed. Of the authors' answers, 10 are by the first author and 10 by the second.
+- **The right grades of the agents' work:** 2 of the 38 that were read are wrong, which can mean 0.6% to 17.7% of all of them. Of the 42 wrong grades, none is. Of the authors' 20 answers, none is, which still allows up to 16.8%.
+- **The second wrong grade is of another kind than the first.** Two readers rejected the piece. The session that settled the task then found that the text itself leaves something open, and added words. With those, all 6 different pieces of the agents are wrong, also the 2 tries that we had graded right. It found neither author's answer at fault.
+- **So the task leaves the set,** by the rule for a wrong grade: "If the text does not settle it, the task leaves the set." The general rule would also allow the new words. We take the stricter one: the agents worked from the old words, and so did the examples. The code still has to be told, before the set is put together.
+- **What that costs the set:** at most 3 wrong pieces and 3 correct ones. In every made-up lot there were 450 and 419, and the plan needs 375 and 400.
+- **No grade on another task has changed.** We compared all 1,052 from before and after.
+- **The sessions' share of the plan** stands at 5.63 of 8 points.
+
 #### How the sessions' share of the plan is counted
 
 **Changed by the owner on 27 December 2026 at about 20:25: after the main check, and before a reader of the other two checks had started.** It affects only the budget. The draw, the readers' rules, the pass marks and the exam stay as published.
