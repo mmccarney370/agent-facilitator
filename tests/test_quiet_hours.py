@@ -153,6 +153,25 @@ def test_what_cannot_go_on_is_not_stopped_for_other_work(
     assert "stopped" not in capsys.readouterr().out
 
 
+def test_a_push_waits_for_calm_but_not_for_the_card(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T14:00:00")
+    machine.card = lambda now: True
+    machine.busy = lambda now: 0.9 if now < at("22T14:30") else 0.1
+    assert run(machine, noting(tmp_path, "pass"), whole=True) == 0
+    assert starts(tmp_path) == 1 and machine.time >= at("22T14:45")
+
+
+def test_work_on_the_card_still_waits_for_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    machine = Machine(tmp_path, monkeypatch, "2026-12-22T14:00:00")
+    machine.card = lambda now: now < at("22T16:00")
+    assert run(machine, noting(tmp_path, "pass")) == 0
+    assert starts(tmp_path) == 1 and machine.time >= at("22T16:00")
+
+
 def test_the_next_command_follows_at_once_unless_somebody_needs_the_card(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -192,12 +211,12 @@ def test_only_one_of_our_commands_runs_at_a_time(
     other, until = hours.my_turn(False), at("22T14:00")
     assert other and hours.my_turn(True) is None and hours.my_turn(False) is None
 
-    def card(now: datetime) -> bool:
+    def plugged(now: datetime) -> bool:  # Asked before each start, a push's as well.
         if now >= until:
             other.__exit__(None, None, None)
-        return False
+        return True
 
-    machine.card = card
+    machine.plugged = plugged
     assert run(machine, noting(tmp_path, "pass"), whole=whole) == 0
     assert until <= machine.time < until + timedelta(minutes=12) and starts(tmp_path) == 1
     mine = hours.my_turn(False)  # It is free again.

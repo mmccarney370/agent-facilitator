@@ -19,8 +19,9 @@ computer sleeps anyway, what was in progress is stopped and starts again.
 
 --whole    does not stop it for other work. For something short that cannot go on where it was. It
            also leaves the loaded model alone: that one belongs to other work. It always waits for
-           calm, and it may run beside the sealed run, which lasts for days and does again whatever
-           a busy machine disturbed.
+           calm, but not for the card, which it must not use: a program of the owner's that only
+           stands by there would hold it up for hours. And it may run beside the sealed run, which
+           lasts for days and does again whatever a busy machine disturbed.
 """
 
 from __future__ import annotations
@@ -220,7 +221,7 @@ def in_turns(
             load.look()
             awake.hold(night(clock()))
             calm = at_once or load.calm(STRETCH if night(clock()) else DAY_STRETCH)
-            free = not others_on_the_card() and (whole or not sealed_run_is_going())
+            free = whole or not (others_on_the_card() or sealed_run_is_going())
             if calm and plugged_in() and free and (turn := my_turn(whole)):
                 break
             at_once = False
