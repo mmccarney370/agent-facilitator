@@ -537,6 +537,16 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **What 20 can't show:** if none is wrong, up to 17% of these answers could still be wrong, at 95% confidence. If 5% of them are, a check of 20 finds none in 36 of 100 cases. It finds a serious fault, and not a rare one.
 - **The larger tasks are not on this list.** They are no part of the claim, and are counted apart.
 
+#### How the sessions' share of the plan is counted
+
+**Changed by the owner on 27 December 2026 at about 20:25: after the main check, and before a reader of the other two checks had started.** It affects only the budget. The draw, the readers' rules, the pass marks and the exam stay as published.
+
+- **Why:** the sessions may use at most 8% of the owner's weekly limit. We had read that from the plan's own figure, which also holds everything else that is done on the plan. On that day other work raised it, and our stop held back the two checks, although only one session had run.
+- **Now only the sessions themselves count, by their own tokens.** Each session reports its tokens at list price, which weighs every kind of token. The 43 that ran before the change count too.
+- **From price to points, rounded up:** while the first 42 ran, the plan's figure rose from 40 to 42 and, after a reset, from 0 to 1. It only shows whole points, so the true rise was below 3 and below 2: less than 5 points for a list price of $40.93. We count all of it as theirs, which gives 0.122 points for each dollar. The 43 sessions together, $42.31, count as 5.17 points.
+- **What this takes for granted:** that the plan weighs the kinds of tokens about as the list price does.
+- **We stop** when less than half a point of the 8 is left, and also when the whole week reaches 50%, whoever used it. That figure is only seen at the end of a session.
+
 #### What wrong "right" grades could do to the score
 
 **Fixed on 27 December 2026, before the exam was put together and before any sealed task ran,** because the owner asked for it. [`wrong_rights.py`](wrong_rights.py) counts it after the score, and refuses before.
