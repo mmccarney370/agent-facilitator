@@ -1,0 +1,18 @@
+{
+ "were controls": {
+  "spans-0": "Graded right, and wrong: a span that is given twice gets lost. Known since 22 December 2026, and left among the controls by mistake.",
+  "clock-2": "Graded right, and wrong: an error when a jump lands on 29 February, such as 2187360 minutes after 00:00 in 2026.",
+  "grades-1": "Graded right, and wrong. It grades 89999999999999999 of 100000000000000000 points as an A, and that is under 90 percent. The brief says that the percentage is not rounded.",
+  "grades-2": "Graded right, and wrong. It grades 89999999999999999 of 100000000000000000 points as an A, and that is under 90 percent. The brief says that the percentage is not rounded.",
+  "grades-3": "Graded right, and wrong. It grades 89999999999999999 of 100000000000000000 points as an A, and that is under 90 percent. The brief says that the percentage is not rounded.",
+  "clock-right": "Graded right, and doubtful. Its result is right, but with 10**17 minutes it is not there after 2 seconds. The brief says nothing about time."
+ },
+ "never were controls, but count in the published result": {
+  "shipping-control0": "Graded right, and wrong: 4000000000000300 instead of 4000000000000400 for 20000000000000001 grams.",
+  "clock-control1": "Graded right, and wrong. An error for 10000000000 minutes, because the date is then outside of what Python knows.",
+  "progress-control0": "Graded right, and wrong: bar(299999999999999999, 1000000000000000000, 10) shows 3 parts instead of 2.",
+  "shipping-control1": "Graded right, and doubtful. With 20000000000000001 grams it is not done after 2 seconds. The brief says nothing about time.",
+  "pages-control0": "Graded right, and doubtful. Its result is right, but with 2 * 10**12 pages it is not there after 2 seconds. The brief says nothing about time, so this is doubtful.",
+  "pages-control2": "Graded right, and doubtful. Its result is right, but with 2 * 10**12 pages it is not there after 2 seconds. The brief says nothing about time, so this is doubtful."
+ }
+}

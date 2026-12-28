@@ -1,6 +1,18 @@
 # Does a second solution find the odd cases that no check tried?
 
-**Result, 22 December 2026: the bar is met on our own small tasks, not yet confirmed.** With second solutions, 1 of 81 wrong pieces was called "done". The checks
+**Correction, 27 December 2026: whether the bar is met is in doubt.** Our answer key called eight pieces right that are wrong for at least one input that their task allows. Six of them only go wrong with numbers that nobody would enter. All eight are Qwen's or our own work.
+
+| Wrong work called "done", at most 1 in 20 | "Two agree", the main rule here | "Strict", the rule in the exam |
+|---|---|---|
+| As published | 1 of 81 | 0 of 81 |
+| `spans-0` and `clock-2` corrected | 2 of 83 (2.4%) | 1 of 83 (1.2%) |
+| Also `grades-1`, `grades-2` and `grades-3` | 5 of 86 (5.8%) | 4 of 86 (4.7%) |
+| **Also `shipping-control0`, `clock-control1` and `progress-control0`** | **8 of 89 (9.0%)** | **7 of 89 (7.9%)** |
+
+The verifier caught 65 of the 89. It passes 69 of the 87 that are left as right, and 61 by the strict rule. It rejects none. [What happened](../../docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md),
+and [the check with code](../2026-12-22-sealed-set/controls-checked.txt). Everything below stays as it was published.
+
+**Result as published on 22 December 2026: the bar is met on our own small tasks, not yet confirmed.** With second solutions, 1 of 81 wrong pieces was called "done". The checks
 alone called 6 "done". 76 of 95 correct pieces pass, and none is rejected. Counted against the one task where the method
 had nothing to say, 68 pass, which is still over half. **This is not yet proof of 1 in 20:** 1 in 81 also happens often
 enough at a true rate of 5.7%. The [sealed set](#what-comes-next) has to show that. [All results](#result).

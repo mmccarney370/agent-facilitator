@@ -22,7 +22,7 @@ import reading as r
 from facilitator.verify.step import Requirement, Step
 
 Row = dict[str, Any]
-PRACTICE = r.practice()
+PRACTICE, USABLE = r.practice(), r.usable()
 
 
 def test_the_controls_are_ten_from_ten_tasks_and_drawn_as_published() -> None:
@@ -211,14 +211,13 @@ def test_twenty_more_right_grades_are_read_apart(
     r.read(2, 5)
     r.read(3, 5, 6)
     r.read(5, 5, 6)
-    assert reader.last == 30 and len(r.disputed(5)) == 3
-    with pytest.raises(SystemExit, match="reader 6"):
+    r.read(9, 5, 6)
+    assert reader.last == 30 and len(r.disputed(9)) == 3
+    with pytest.raises(SystemExit, match="reader 10"):
         r.result()
     reader.other = set(texts[:2])
-    r.read(6, 5, 6)
+    r.read(10, 5, 6)
     assert reader.last == 13
-    used = [name for n in (1, 2, 3, 5, 6) for name in r.said(n)["controls"]]
-    assert len(used) == len(set(used)) == 50
     capsys.readouterr()
     r.result()
     out = capsys.readouterr().out
@@ -257,18 +256,20 @@ def test_the_authors_answers_are_drawn_from_other_tasks_and_from_a_list_of_their
     r.read(3, 5, 6)
     r.read(5, 5, 6)
     with pytest.raises(SystemExit, match="not complete"):
+        r.read(7, 5, 6)  # The 20 more have to be read once more first.
+    r.read(9, 5, 6)
+    with pytest.raises(SystemExit, match="not complete"):
         r.table()
     r.read(7, 5, 6)
     assert reader.last == 30
-    before = [name for n in (1, 2, 3, 5) for name in r.said(n)["controls"]]
-    assert r.said(7)["controls"] == r.controls(PRACTICE, "value 6", 7, before)
+    assert not set(r.said(7)["controls"]) & set(r.removed())
     for look in (r.result, r.table):
         with pytest.raises(SystemExit, match="reader 8"):
             look()
     reader.other = set(texts[:2])
     r.read(8, 5, 6)
     assert reader.last == 13
-    used = [name for n in (1, 2, 3, 5, 7, 8) for name in r.said(n)["controls"]]
+    used = [name for n in (1, 2, 3, 5, 7, 8, 9) for name in r.said(n)["controls"]]
     assert len(set(used)) >= 50 and not set(r.said(7)["controls"]) & set(r.said(8)["controls"])
     capsys.readouterr()
     r.result()
@@ -291,9 +292,11 @@ def test_the_authors_answers_are_drawn_from_other_tasks_and_from_a_list_of_their
 def test_more_than_two_wrong_answers_of_the_authors_stop_it(reader: Reader) -> None:
     own = r.pieces_for(7, "value 5", "value 6")
     reader.other = {r.answers()[one]["files"]["a.py"] for one in own[:3]}
+    r.read(5, 5, 6)
+    r.read(9, 5, 6)
     r.read(7, 5, 6)
     r.read(8, 5, 6)
-    assert r.by_grade() == {"right": (0, 0), "wrong": (0, 0)}  # That is about the agents' work.
+    assert r.by_grade() == {"right": (20, 0), "wrong": (0, 0)}  # That is about the agents' work.
     with pytest.raises(SystemExit, match="too many of the authors' answers"):
         r.result()
 
@@ -302,11 +305,13 @@ def test_a_reader_gets_used_controls_only_if_no_others_are_left(
     reader: Reader, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     r.read(1, 5)
-    few = dict(list(PRACTICE.items()))
+    r.read(5, 5, 6)
     kept = set(r.said(1)["controls"])
-    monkeypatch.setattr(r, "practice", lambda: {n: few[n] for n in few if n in kept})
-    r.read(7, 5, 6)
-    assert set(r.said(7)["controls"]) == kept
+    monkeypatch.setattr(r, "usable", lambda: {n: USABLE[n] for n in USABLE if n in kept})
+    r.read(9, 5, 6)
+    assert set(r.said(9)["controls"]) == kept
+    with pytest.raises(ValueError, match="too few"):  # Those of the reader before are never used.
+        r.read(7, 5, 6)
 
 
 def test_more_than_two_of_the_twenty_stop_it_and_the_first_value_decides_nothing(
@@ -317,8 +322,10 @@ def test_more_than_two_of_the_twenty_stop_it_and_the_first_value_decides_nothing
         r.read(5, 5)  # Without the second round.
     r.read(5, 5, 6)
     controls = r.said(5)["controls"]
-    assert controls == r.controls(PRACTICE, "value 6", 5)
-    r.read(6, 5, 6)
+    assert controls == r.controls(USABLE, "value 6", 5)
+    r.read(9, 5, 6)
+    assert r.said(9)["controls"] == r.controls(USABLE, "value 6", 9, controls)
+    r.read(10, 5, 6)
     with pytest.raises(SystemExit, match="too many of the right grades"):
         r.result()
 
@@ -334,6 +341,66 @@ def test_a_reader_who_fails_the_controls_stops_everything(reader: Reader) -> Non
         r.result()
     with pytest.raises(SystemExit, match="owner decides"):
         r.read(2, 5)
+
+
+def failing(reader: int, value: str, used: tuple[str, ...] = ()) -> set[str]:
+    """Two controls that the reader would have to miss to fail."""
+    given = r.controls(USABLE, value, reader, used)
+    wrong = [name for name, grade in given.items() if grade == "wrong"][:2]
+    return {"".join(t for _, t in sorted(PRACTICE[n]["files"].items())) for n in wrong}
+
+
+def test_after_a_failed_reader_one_new_one_reads_the_same_and_no_dispute_gets_lost(
+    reader: Reader, capsys: pytest.CaptureFixture[str]
+) -> None:
+    texts = twenty_right("value 5", "value 6")
+    with pytest.raises(SystemExit, match="has not read"):
+        r.read(9, 5, 6)
+    reader.other = {texts[0], texts[1]} | failing(5, "value 6")
+    r.read(5, 5, 6)
+    assert not r.said(5)["passed"]
+    for refused in (r.result, r.settle, lambda: r.read(7, 5, 6), lambda: r.read(10, 5, 6)):
+        with pytest.raises(SystemExit, match="owner decides"):
+            refused()
+    reader.other = {texts[1], texts[2]}
+    r.read(9, 5, 6)
+    assert set(r.said(9)["pieces"]) == set(r.said(5)["pieces"])
+    assert not set(r.said(9)["controls"]) & {*r.said(5)["controls"], *r.removed()}
+    assert len(r.disputed(9)) == 3  # One by both, and one by each of them alone.
+    with pytest.raises(SystemExit, match="not complete"):
+        r.read(7, 5, 6)
+    reader.other = {texts[0]}  # Only the failed reader had disputed this one.
+    r.read(10, 5, 6)
+    assert reader.last == 13 and len(r.wrong_grades((9,))[1]) == 1
+    reader.other = set()
+    r.read(1, 5)
+    r.read(3, 5, 6)
+    r.read(7, 5, 6)
+    capsys.readouterr()
+    r.table()
+    out = capsys.readouterr().out
+    assert "| The agents' work, graded right | 20 | 20 / 0 | 3 | 1 | 1 | 0 | 2 |" in out
+    assert "Reader 5 failed them" in out
+    r.result()
+
+
+def test_if_the_new_reader_fails_too_nothing_goes_on(reader: Reader) -> None:
+    reader.other = failing(5, "value 6")
+    r.read(5, 5, 6)
+    reader.other = failing(9, "value 6", tuple(r.said(5)["controls"]))
+    r.read(9, 5, 6)
+    assert not r.said(9)["passed"]
+    for refused in (r.result, r.settle, lambda: r.read(7, 5, 6), lambda: r.read(10, 5, 6)):
+        with pytest.raises(SystemExit, match="owner decides"):
+            refused()
+    with pytest.raises(SystemExit, match="has read already"):
+        r.read(9, 5, 6)
+
+
+def test_the_removed_controls_exist_and_enough_are_left() -> None:
+    assert {"spans-0", "clock-2", "grades-1", "grades-2", "grades-3"} <= set(r.removed())
+    assert set(r.removed()) <= set(PRACTICE) and not set(r.removed()) & set(USABLE)
+    assert len(USABLE) == 122 and all(r.removed().values())
 
 
 def test_only_clear_grades_of_tasks_that_no_session_settled_are_listed(
@@ -492,8 +559,9 @@ def test_a_wrong_grade_is_settled_from_the_text_for_all_pieces_of_its_task(
 def test_a_wrong_grade_of_the_twenty_is_settled_as_well(
     graded_wrong: dict[str, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    shutil.copytree(r.folder_of(1), r.folder_of(5))
     for reader in (1, 2):
-        r.folder_of(reader).rename(r.folder_of(reader + 4))
+        r.folder_of(reader).rename(r.folder_of(reader + 8))
     monkeypatch.setattr(authors, "session", Settler())
     r.settle()
     assert label(graded_wrong["gemma-01"]) == "wrong" and r.wrong_grades() == (0, [])

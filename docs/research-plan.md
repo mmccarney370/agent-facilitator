@@ -12,7 +12,7 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Understand the brief | No | None | Below |
 | Keep track of the project | **First question** | **Missed.** The fourth version found every error, but gave 5 false alarms in 177 clean stops, and 14 of 33,533 orders of answers were wrong. All have one cause, and none is a false "finished". Reopened only for a fault in real use | Below |
 | Plan and instruct | No | None | Below |
-| Verify the work | **Yes** | **Met on our own small tasks, not yet confirmed.** 1 of 81 wrong pieces called "done", 76 of 95 correct ones pass | [The four limits](../README.md#roadmap), then the sealed set |
+| Verify the work | **Yes** | **In doubt** since 27 December 2026, because our answer key [had mistakes](incidents/ANSWER-KEY-wrong-work-counted-as-right.md). Wrong pieces called "done" by the rule in the exam: 7 of 89 strictly counted, 1 of 83 without numbers that nobody would enter, and 0 of 81 as published. By "two agree": 8 of 89, 2 of 83 and 1 of 81 | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
 
 ## The main study: does supervision help?

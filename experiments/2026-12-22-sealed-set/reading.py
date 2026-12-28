@@ -10,6 +10,8 @@
     python reading.py answers           # writes the list of the authors' own answers
     python reading.py read 7 ROUND SECOND  # 20 of those, by a fresh reader. Counted apart as well
     python reading.py read 8 ROUND SECOND  # and the disputed ones of those
+    python reading.py read 9 ROUND SECOND  # the 20 of reader 5 once more, as that one failed
+    python reading.py read 10 ROUND SECOND # and what 5 or 9 disputes. Both come before reader 7
     python reading.py result            # how the controls went, and how many grades are wrong
     python reading.py table             # all three checks side by side
     python reading.py settle            # another one settles the next task with a wrong grade
@@ -52,7 +54,12 @@ CAUGHT, REJECTED, MOST_WRONG = 4, 1, 3
 EXTRA, MOST_OF_EXTRA = 20, 2
 # And the one of the same day: only the authors' own answers, which no reader had seen so far.
 OWN, MOST_OF_OWN = 20, 2
-READERS = range(1, 9)  # Each odd one reads what is drawn, and the next one what is disputed.
+READERS = range(1, 11)  # Each odd one reads what is drawn, and the next one what is disputed.
+# Reader 5 rejected two controls that we had called correct, and both were wrong. It stays failed.
+# The owner decided on 27 December 2026 that one new reader, 9, reads the same 20 pieces.
+FAILED, INSTEAD = 5, 9
+COUNTED = (1, 3, INSTEAD, 7)
+REMOVED = HERE / "controls-removed.json"
 Row = dict[str, Any]
 Files = dict[str, str]
 
@@ -162,6 +169,16 @@ def practice() -> dict[str, Row]:
     }  # fmt: skip
 
 
+def removed() -> dict[str, str]:
+    """The practice pieces that are no control any more, each with the reason."""
+    found: dict[str, str] = json.loads(REMOVED.read_text())["were controls"]
+    return found
+
+
+def usable() -> dict[str, Row]:
+    return {name: row for name, row in practice().items() if name not in removed()}
+
+
 def controls(
     pieces: dict[str, Row], value: str, reader: int, used: Collection[str] = ()
 ) -> dict[str, str]:
@@ -219,13 +236,36 @@ def pieces_for(reader: int, first: str, second: str | None) -> list[str]:
             tasks = {row.split()[0]: row.split()[1] for row in text.splitlines()[1:]}
             own = (KEPT / "answers.txt").read_text()
             return gradecheck.draw(own, f"{second}:answers", OWN, {tasks[one] for one in done})
-        case 2 | 4 | 6 | 8:
+        case 9:
+            return pieces_for(FAILED, first, second)
+        case 2 | 4 | 8 | 10:
             return disputed(reader - 1)
     raise SystemExit(__doc__)
 
 
 def disputed(reader: int) -> list[str]:
-    return [piece for piece, row in said(reader)["pieces"].items() if not row["agrees"]]
+    """What reader 5 disputed goes to the second reader too, so that nothing gets lost."""
+    readers = (FAILED, INSTEAD) if reader == INSTEAD else (reader,)
+    rows = [item for n in readers for item in said(n)["pieces"].items()]
+    return list(dict.fromkeys(piece for piece, row in rows if not row["agrees"]))
+
+
+def failed(readers: Iterable[int]) -> bool:
+    """Whether the controls stop everything. The owner has decided about reader 5, and no other."""
+    return not all(said(n)["passed"] for n in readers if n != FAILED or not said_already(INSTEAD))
+
+
+def said_already(reader: int) -> bool:
+    return (folder_of(reader) / "said.json").exists()
+
+
+def before_this(reader: int) -> int:
+    """The reader whose turn was directly before."""
+    if reader == INSTEAD:
+        return FAILED
+    if reader == 7:
+        return INSTEAD + 1 if folder_of(INSTEAD + 1).exists() else INSTEAD
+    return reader - 1
 
 
 def lay_out(folder: Path, shown: list[tuple[str, Row]]) -> dict[str, str]:
@@ -272,9 +312,15 @@ def outcome(calls: dict[str, bool], ours: dict[str, Row], given: dict[str, str])
 def read(reader: int, first_round: int, second_round: int | None = None) -> None:
     if folder_of(reader).exists():
         raise SystemExit("this reader has read already. We do not simply ask another one")
-    for earlier in range(1, reader):
-        if folder_of(earlier).exists() and not said(earlier)["passed"]:
-            raise SystemExit("a reader failed the controls, so the owner decides")
+    earlier = [n for n in READERS if folder_of(n).exists()]
+    if failed(n for n in earlier if (reader, n) != (INSTEAD, FAILED)):
+        raise SystemExit("a reader failed the controls, so the owner decides")
+    if reader == INSTEAD and FAILED not in earlier:
+        raise SystemExit("it reads once more what reader 5 read, and that one has not read")
+    if reader == 7 and (
+        INSTEAD not in earlier or (disputed(INSTEAD) and INSTEAD + 1 not in earlier)
+    ):
+        raise SystemExit("the check before this one is not complete")
     first = gradecheck.value(first_round)
     second = gradecheck.value(second_round) if second_round else None
     all_of_them = answers() if reader in (7, 8) else graded()
@@ -291,15 +337,14 @@ def read(reader: int, first_round: int, second_round: int | None = None) -> None
         if not second:
             raise SystemExit(__doc__)
         first = second
-    used = [name for n in range(1, reader) if folder_of(n).exists() for name in said(n)["controls"]]
+    used = [name for n in earlier for name in said(n)["controls"]]
     try:
-        given = controls(practice(), first, reader, used)
+        given = controls(usable(), first, reader, used)
     except ValueError:
         if reader < 7:
             raise
         # None are left that nobody had. This reader is as fresh, so only the last one's are out.
-        last = said(reader - 1)["controls"] if folder_of(reader - 1).exists() else ()
-        given = controls(practice(), first, reader, last)
+        given = controls(usable(), first, reader, said(before_this(reader))["controls"])
     shown = ours | {name: practice()[name] for name in given}
     order = sorted(
         shown, key=lambda name: hashlib.sha256(f"{first}:{reader}:order:{name}".encode()).digest()
@@ -342,13 +387,13 @@ def by_grade() -> dict[str, tuple[int, int]]:
         line.split()[0]: line.split()[2]
         for line in (KEPT / "list.txt").read_text().splitlines()[1:]
     }
-    read = [one for n in (1, 3, 5) if folder_of(n).exists() for one in said(n)["pieces"]]
-    failed = wrong_grades((1, 3, 5))[1]
+    read = [one for n in (1, 3, INSTEAD) if folder_of(n).exists() for one in said(n)["pieces"]]
+    wrong = wrong_grades((1, 3, INSTEAD))[1]
 
     def many(some: list[str], grade: str) -> int:
         return sum(grades[one] == grade for one in some)
 
-    return {grade: (many(read, grade), many(failed, grade)) for grade in ("right", "wrong")}
+    return {grade: (many(read, grade), many(wrong, grade)) for grade in ("right", "wrong")}
 
 
 # A task with a wrong grade
@@ -370,9 +415,9 @@ def settle() -> None:
     why. Then code checks what it handed in, and grades the pieces with its tests. The published
     list stays as it is.
     """
-    if not all(said(n)["passed"] for n in READERS if folder_of(n).exists()):
+    if failed(n for n in READERS if folder_of(n).exists()):
         raise SystemExit("a reader failed the controls, so the owner decides")
-    rows, (_, wrong) = graded(), wrong_grades((1, 3, 5, 7))
+    rows, (_, wrong) = graded(), wrong_grades(COUNTED)
     known = rows | (answers() if folder_of(7).exists() else {})
     left = sorted({(known[one]["batch"], known[one]["task"]) for one in wrong if one in known})
     if not left:
@@ -439,21 +484,21 @@ def result() -> None:
     readers = [n for n in READERS if folder_of(n).exists()]
     for reader in readers:
         show(reader)
-    if not all(said(reader)["passed"] for reader in readers):
+    if failed(readers):
         raise SystemExit("STOP: a reader failed the controls. The owner decides")
-    for reader in (1, 3, 5, 7):
+    for reader in COUNTED:
         if reader in readers and disputed(reader) and reader + 1 not in readers:
             raise SystemExit(f"next: reader {reader + 1} reads the disputed ones")
     for reader, what, most in (
-        (5, "right grades", MOST_OF_EXTRA), (7, "authors' answers", MOST_OF_OWN),
+        (INSTEAD, "right grades", MOST_OF_EXTRA), (7, "authors' answers", MOST_OF_OWN),
     ):  # fmt: skip
         many, wrong = wrong_grades((reader,))
         if many:
             print(json.dumps({f"apart, {what} that were read": many, "wrong": len(wrong)}))
         if len(wrong) > most:
             raise SystemExit(f"STOP: too many of the {what} are wrong. The owner decides")
-    for grade, (read, failed) in by_grade().items():
-        print(json.dumps({f"graded {grade}, read in all": read, "wrong grades": failed}))
+    for grade, (read, bad) in by_grade().items():
+        print(json.dumps({f"graded {grade}, read in all": read, "wrong grades": bad}))
     many, wrong = wrong_grades()
     print(json.dumps({"read": many, "wrong grades": len(wrong)}))
     if many == FIRST and wrong:
@@ -466,12 +511,12 @@ def result() -> None:
 def table() -> None:
     """The three checks side by side, for the owner. Refuses while one of them is not complete."""
     readers = [n for n in READERS if folder_of(n).exists()]
-    if not {1, 3, 5, 7} <= set(readers):
+    if not set(COUNTED) <= set(readers):
         raise SystemExit("the three checks are not complete")
-    for reader in (1, 3, 5, 7):
+    for reader in COUNTED:
         if disputed(reader) and reader + 1 not in readers:
             raise SystemExit(f"next: reader {reader + 1} reads the disputed ones")
-    if not all(said(reader)["passed"] for reader in readers):
+    if failed(readers):
         raise SystemExit("STOP: a reader failed the controls. The owner decides")
     lines = [
         line.split() for name in ("list.txt", "answers.txt")
@@ -483,7 +528,7 @@ def table() -> None:
     print("|---|---|---|---|---|---|---|---|")
     for title, some, most in (
         ("The agents' work, any grade", (1, 3), MOST_WRONG),
-        ("The agents' work, graded right", (5,), MOST_OF_EXTRA),
+        ("The agents' work, graded right", (INSTEAD,), MOST_OF_EXTRA),
         ("The authors' own answers", (7,), MOST_OF_OWN),
     ):
         read_ = [one for n in some for one in said(n)["pieces"]]
@@ -501,6 +546,9 @@ def table() -> None:
     refused = [said(n)["right grades rejected"] for n in readers]
     print(f"Controls of the {len(readers)} readers: {caught} of 5 wrong grades caught, "
           f"and {refused} of 5 right ones rejected.")  # fmt: skip
+    if FAILED in readers:
+        print(f"Reader {FAILED} failed them, so its own reading does not count. What it disputed "
+              f"went to reader {INSTEAD + 1} all the same.")  # fmt: skip
 
 
 if __name__ == "__main__":
@@ -514,7 +562,7 @@ if __name__ == "__main__":
             write_answers()
         case ["table"]:
             table()
-        case ["read", "3" | "5" | "6" | "7" | "8" as reader, first, second]:
+        case ["read", "3" | "7" | "8" | "9" | "10" as reader, first, second]:
             read(int(reader), int(first), int(second))
         case ["result"]:
             result()

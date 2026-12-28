@@ -59,7 +59,7 @@ So far this way has only been tried with a scripted model, agent and judge.
 
 ### Your examples as tests in code
 
-The verifier met its bar with examples in code, and did not without them. So after the steps, each signed "You see it like this" becomes a test, if it can. [This is the page](shared-costs-5-tests.txt) for the shared costs: 23 of 28 lines get a test,
+The verifier did much better with examples in code than without them. So after the steps, each signed "You see it like this" becomes a test, if it can. [This is the page](shared-costs-5-tests.txt) for the shared costs: 23 of 28 lines get a test,
 3 of them doubtful, and 5 say why there is none. (It has one line more than the charter above, because the question that was left open is answered by then.)
 
 - **You sign the plain words.** The page says in words what each test does, beside your own words. The code stands below, for whoever wants it.

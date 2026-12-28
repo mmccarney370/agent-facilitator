@@ -79,11 +79,11 @@ A model is measured for each job apart. "Smallest test" is the smallest one that
 | **Planning** | Is the next decision right, and does the instruction name all that applies? ([bar](research-plan.md#4-plan-and-instruct)) For the split into steps: code checks that each signed requirement is in exactly one step and can be tested | 59 states where it must ask or stop | No wrong "go on" in 59 proves under 1 in 20. Whether a plan is *good* only shows in whole builds, so it stays unproven for long |
 | **Coding** | The share of fixed tasks that pass all hidden tests. Beside it: how often it says "complete" about wrong work | **30 tasks, the same for both models** | Only a large gap: 20 points are noticed in about half of such tests. [More below](#how-many-results-it-takes) |
 | **Writing checks** | The [four limits](../README.md#roadmap) on work that is known to be right or wrong, then a sealed set | 20 wrong and 20 right pieces | A clear fail. A pass needs a sealed set with at least 59 wrong pieces and no miss, or 93 with one |
-| **Reviewing** | On the same pieces: what it finds that the checks missed, and its false alarms. It gives notes and decides nothing | The pieces that the checks called "done" and that are wrong | Very little at first. The checks missed 1 of 81, so there is hardly anything left to find. It needs pieces that were chosen because the checks missed them |
+| **Reviewing** | On the same pieces: what it finds that the checks missed, and its false alarms. It gives notes and decides nothing | The pieces that the checks called "done" and that are wrong | Very little at first. The checks missed 1 of 81 as published, and [8 of 89](incidents/ANSWER-KEY-wrong-work-counted-as-right.md) with our answer key corrected, so there is little to find. It needs pieces that were chosen because the checks missed them |
 | **Finding gaps** | Features taken out of finished projects: how many it notices, and how many of its reports are true ([bar](research-plan.md#5-find-what-is-missing)) | 20 gaps from at least 10 projects | 10 or fewer found shows that it is below 7 in 10. A pass takes 78 of 100 |
 
 - **Understanding the brief** is a sixth job for a model. It has a [bar of its own](research-plan.md#3-understand-the-brief) and nothing here changes it. Keeping track of the project is plain code and needs no model.
-- **None of these jobs has a model that is proven today.** One setup met the limits for writing checks on our own small tasks, and that is not yet confirmed.
+- **None of these jobs has a model that is proven today.** One setup seemed to meet the limits for writing checks on our own small tasks. That is [in doubt](incidents/ANSWER-KEY-wrong-work-counted-as-right.md).
 
 ## 3. Assignment
 

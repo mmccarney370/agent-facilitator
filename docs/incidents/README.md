@@ -35,6 +35,7 @@ message are enough for those.
 | [SHIFTED-STEPS](SHIFTED-STEPS-a-changed-plan-was-not-built.md) | A step that changed after it was built was skipped, and a new one in front counted as built | 2026-12-26 | Fixed |
 | [OTHERS-MODEL](OTHERS-MODEL-our-own-checks-disturbed-the-model-server.md) | A push threw out a model that other work was using, and a test asked model servers that are not ours | 2026-12-26 | Fixed |
 | [PUSH-BESIDE-TRIES](PUSH-BESIDE-TRIES-our-tests-ran-beside-a-timed-try.md) | A push ran the full tests beside an agent's try that had only 5 minutes | 2026-12-26 | Fixed |
+| [ANSWER-KEY](ANSWER-KEY-wrong-work-counted-as-right.md) | Our own answer key called wrong work right, so the claim that the verifier meets its bar is in doubt | 2026-12-27 | Corrected. The exam is still to come |
 
 ## Writing a report
 

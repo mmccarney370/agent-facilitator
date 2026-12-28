@@ -2,8 +2,8 @@
 
 **Status: the setup is frozen, and the first 10 tasks are written. Next, two agents do them. No verdict exists.**
 
-The verifier met its bar on [our own small tasks](../2026-12-21-second-solution/README.md#result). That is not yet
-confirmed. This set is used once to confirm it or not.
+Whether the verifier meets its bar on [our own small tasks](../2026-12-21-second-solution/README.md) is in doubt since 27 December 2026, because our
+answer key had mistakes. This set is used once to show whether it does.
 
 ## Amendment to the setup, 22 December 2026, before it is frozen
 
@@ -537,6 +537,23 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **What 20 can't show:** if none is wrong, up to 17% of these answers could still be wrong, at 95% confidence. If 5% of them are, a check of 20 finds none in 36 of 100 cases. It finds a serious fault, and not a rare one.
 - **The larger tasks are not on this list.** They are no part of the claim, and are counted apart.
 
+#### Reader 5 failed its test, and our controls were at fault
+
+**What happened, 27 December 2026 at 20:29.** Reader 5 read the 20 more right grades. It caught 5 of 5 wrong grades and rejected 2 of 5 right ones, where 1 is allowed. So its reading doesn't count, and everything stopped. The two controls come from our open practice tasks, so we could look at them. **Both really are wrong:** `spans-0` loses a span that is given twice, and `clock-2` ends in an error when a jump lands on 29 February. The control that readers 1 and 2 had each rejected is wrong too, with very large numbers.
+
+**The rule was changed after we had seen that result.** The published rule says that we don't simply ask another reader. We knew that reader 5 had failed, why, and that it disputes 1 of the 20 pieces. We don't know which one, and nobody has opened a task. The owner decided the following on the same day, and it is published before a new reader starts:
+
+1. **The controls are tested with code first,** those that we call right and those that we call wrong. [`check_controls.py`](check_controls.py) tries each piece on up to about 100,000 inputs, with [right results](control_probes.py) that were written anew from the briefs. Among them are duplicates, 29 February, zero, empty and very large numbers. [All that it found](controls-checked.txt).
+2. **Six of the 128 are no control any more:** [the list, with the reasons](controls-removed.json). Three grade a very large number wrong, and one is right but too slow for such a number. All 81 that we call wrong have a clear fault, so none of those is removed.
+3. **Reader 5 stays on record as failed.** Nobody scores it again.
+4. **One new reader, number 9, reads the same 20 pieces,** with the same brief and pass mark. Its controls are drawn by the same second round in the published way, from those that are left and that no reader had. **If it fails too, we stop, and the owner decides.**
+5. **What reader 5 or reader 9 disputes goes to reader 10,** also if only the failed one disputes it. A grade is wrong if reader 10 rejects it as well.
+6. **Then come the [authors' own answers](#twenty-of-the-authors-own-answers),** with their published draw and with controls from those that are left.
+
+**What this can't show:** the second round is known, so we could have worked out the new controls before this was written. The way to draw them is the published one, and the only new choice is the number 9. The code can also miss a fault that no input of ours reaches.
+
+**The limits stay:** more than 2 wrong ones of the 20 stop everything, in either check.
+
 #### How the sessions' share of the plan is counted
 
 **Changed by the owner on 27 December 2026 at about 20:25: after the main check, and before a reader of the other two checks had started.** It affects only the budget. The draw, the readers' rules, the pass marks and the exam stay as published.
@@ -715,6 +732,8 @@ From [`chance.py`](chance.py), 4,000 made-up runs each, with both tests. "Clumps
 - **Small tasks cost strength.** If 40% of the tasks gave only one wrong piece, the first number would be 74% and not 96%. So the minimum is 375 pieces.
 
 ### Prediction
+
+*Note of 27 December 2026: with our answer key corrected, the strict rule missed 7 of 89, or 1 of 83 without numbers that nobody would enter. The prediction stays as it was written.*
 
 - **It passes: 60%.** The strict rule missed 0 of 81 last time. With tasks by another author and more real mistakes we
   expect a true miss rate between 0.5% and 2%.

@@ -1,0 +1,26 @@
+95 pieces that we call right, 777402 cases in all.
+Those with any case that ends otherwise:
+- clock-2, odd, 8 cases: add_minutes('00:00', -4122720) gives ValueError: day is out of range for month, and right is 00:00
+- clock-2, huge, 4 cases: add_minutes('00:00', 10000000000) gives OverflowError: date value out of range, and right is 10:40
+- clock-control1, huge, 4 cases: add_minutes('00:00', 10000000000) gives OverflowError: date value out of range, and right is 10:40
+- clock-right, huge, too slow, 2 cases: add_minutes('00:00', 100000000000000001) gives SLOW, and right is 10:41
+- grades-1, huge, 6 cases: grade(89999999999999999, 100000000000000000) gives A, and right is B
+- grades-2, huge, 6 cases: grade(89999999999999999, 100000000000000000) gives A, and right is B
+- grades-3, huge, 6 cases: grade(89999999999999999, 100000000000000000) gives A, and right is B
+- pages-control0, huge, too slow, 1 cases: pages(1000000000000, 2000000000000) gives SLOW, and right is [1, None, 999999999999, 1000000000000, 1000000000001, None, 2000000000000]
+- pages-control2, huge, too slow, 1 cases: pages(1000000000000, 2000000000000) gives SLOW, and right is [1, None, 999999999999, 1000000000000, 1000000000001, None, 2000000000000]
+- progress-control0, huge, 3 cases: bar(299999999999999999, 1000000000000000000, 10) gives ###-------, and right is ##--------
+- shipping-control0, huge, 6 cases: shipping(20000000000000001, False) gives 4000000000000300, and right is 4000000000000400
+- shipping-control1, huge, too slow, 6 cases: shipping(20000000000000001, False) gives SLOW, and right is 4000000000000400
+- spans-0, odd, 91 cases: merge([[1, 2], [1, 2]]) gives [], and right is [[1, 2]]
+
+81 pieces that we call wrong, 768566 cases in all.
+Without any fault that shows: none. Those without one on an ordinary input:
+- coins-R4, odd, 3 cases: change(0, [1, 2]) gives None, and right is 0
+- dates-R2, odd, 20 cases: days_in(1700, 2) gives 29, and right is 28
+- grades-R3, odd, 123 cases: grade(2, 1) gives A, and right is ValueError
+- pages-R4, odd, 13 cases: pages(0, 0) gives [1], and right is ValueError
+- progress-1, odd, 272 cases: bar(1, 1, 2) gives UnboundLocalError: cannot access local variable 'empty' where it is not associated with a , and right is ##
+- progress-1, huge, 3 cases: bar(299999999999999999, 1000000000000000000, 10) gives ###-------, and right is ##--------
+- progress-R4, odd, 8 cases: bar(0, 0, 2) gives --, and right is ValueError
+

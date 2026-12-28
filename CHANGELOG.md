@@ -4,6 +4,8 @@ Notable changes to this project are listed here.
 
 ## Not released yet
 
+- **Corrected claim:** whether the verifier meets its bar on our own small tasks is in doubt. Our answer key had called eight wrong pieces right.
+  See [what happened](docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md).
 - A new install works again. Since 27 December 2026 it took version 1.2.0 of `agent-client-protocol`, with which every
   session with an agent ended in an error. Until the tool can read its new count of tokens, it stays with 1.1.
 - `facilitator setup` finds the coding agents, model servers, models and hardware on this machine,

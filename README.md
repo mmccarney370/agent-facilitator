@@ -8,8 +8,8 @@
 An open source research project, published by Arcform LLC.
 
 > **Status: early research prototype, not ready to use on a project.** Running an agent in a locked-down container
-> works and is tested. The parts that plan, check and learn exist in an early form. **The verifier's bar is met on our
-> own small tasks, not yet confirmed. Confirming it is what we are working on now.** See [what exists](#what-exists-today) and the
+> works and is tested. The parts that plan, check and learn exist in an early form. **Whether the verifier meets its
+> bar is in doubt:** our own answer key had [mistakes](docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md). A sealed exam is next. See [what exists](#what-exists-today) and the
 > [roadmap](#roadmap).
 
 ## The problem
@@ -94,7 +94,7 @@ agreeing.
 
 | Part | What it does | State |
 |---|---|---|
-| [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. The bar is met on our own small tasks, not yet confirmed |
+| [Verification](src/facilitator/verify) | Tests finished work against its brief and decides in plain code | **Early.** Measured with three local models. Whether the bar is met is [in doubt](#roadmap) |
 | [Session loop](src/facilitator/core/session.py) | Takes one session through a plan. At each stop it freezes the container, checks a copy, and commits it or sends it back | **Early.** [One small build](experiments/2026-12-22-watched-build/README.md) with a real agent, in shadow mode. Sending work back was only tried with scripted agents |
 | [Coordinator](src/facilitator/core/coordinator.py) | Follows the project's record: it picks the next step, has a step fixed that later work broke or tried again when you ask, runs a full check, and asks you for the rest | **Early.** The same small build. In shadow mode it only notes what it would have chosen, so its own choices were only tried with scripted agents |
 | [Snapshots](src/facilitator/workspace/snapshots.py) | Records each verified stop in a repository the agent cannot see, so any one can be undone | **Early.** Used by the session loop |
@@ -152,7 +152,7 @@ model provider.
 | [Detector trial](lessons/README.md#trial-of-the-detectors) | Do plain-code detectors find real mistakes? | One of four does often enough. All 10 of its findings that we read were useful, but all came from one project, the one it was written for |
 | [Approved examples](experiments/2026-12-21-examples/README.md) | Does one approved example for each requirement make the checks good enough? | **No, by one count.** It caught 31 of 39 wrong pieces and passed all 49 correct ones, but called 4 wrong pieces "done", against a limit of about 2. All four were faults that no check looked for |
 | [Predict, then run](experiments/2026-12-21-predict-then-run/README.md) | Do models write better checks after predicting what the code does? | **Not shown to help, so we do not keep it.** Wrong checks fell from 15 to 7, all in one task, but 5 of 39 wrong pieces were called "done" instead of 4 |
-| [Second solution](experiments/2026-12-21-second-solution/README.md) | Does a second solution, written without seeing the work, find the faults that no check tried? | **The bar is met on our own small tasks, not yet confirmed.** Of 81 wrong pieces it left 1 called "done", where the checks alone left 6. 76 of 95 correct ones pass, and none is rejected |
+| [Second solution](experiments/2026-12-21-second-solution/README.md) | Does a second solution, written without seeing the work, find the faults that no check tried? | **It helps, but whether the bar is met is in doubt.** As published, it left 1 of 81 wrong pieces called "done", where the checks alone left 6. With our answer key corrected it is 8 of 89, or 2 of 83 without numbers that nobody would enter |
 | [Project record](experiments/2026-12-21-project-record/README.md) | Does plain code notice a wrong project record, and a project that is called finished too early? | **The first version did, on cases we made ourselves.** It found all 2,099 wrong records and all 392 false "finished", with no false alarm in 116 clean stops. Not used on a real project yet. **Three later versions missed their bar** on new projects, each on a rare order of events. The latest found every error, but raised 5 false alarms in 177 clean stops and was wrong on 14 of 33,533 orders. None was a false "finished" |
 | [Qwen alone](experiments/2026-12-22-agent-alone/README.md) | Is the free local agent good enough for the study of whether supervision helps? | **No, too weak.** On three large projects, 11.4% of the hidden tests passed at the end. The limit, set before, was 20% |
 
@@ -269,19 +269,29 @@ comes after the [verifier gate](#roadmap).
 
 ## Roadmap
 
-**The current blocker is the verifier gate.** The four limits are met on our own small tasks, not yet confirmed. Until a sealed set confirms them, the verifier has no say in what gets committed,
+**The current blocker is the verifier gate.** We had written that the four limits are met on our own small tasks. **Since 27 December 2026 that is in doubt.** Until a sealed set confirms them, the verifier has no say in what gets committed,
 and the later milestones wait.
 
 | To pass, one setup must | Limit | Best so far |
 |---|---|---|
-| Call little wrong work "done" | at most 1 in 20 | 1 of 81 |
-| Catch wrong work | at least 1 in 2 | 65 of 81 |
-| Reject little correct work | at most 1 in 10 | 0 of 95 |
-| Pass correct work | at least 1 in 2 | 76 of 95 |
+| Call little wrong work "done" | at most 1 in 20 | **8 of 89, too many.** Published: 1 of 81 |
+| Catch wrong work | at least 1 in 2 | 65 of 89. Published: 65 of 81 |
+| Reject little correct work | at most 1 in 10 | 0 of 87. Published: 0 of 95 |
+| Pass correct work | at least 1 in 2 | 69 of 87. Published: 76 of 95 |
 
 *"Best so far" is the setup of the [second solution](experiments/2026-12-21-second-solution/README.md) experiment, on
-sixteen small tasks that we wrote: met on our own small tasks, not yet confirmed. 1 of 81 does not prove 1 in 20. That
-takes at most 1 miss in 93.*
+sixteen small tasks that we wrote.*
+
+**Why it is in doubt:** eight pieces that our answer key called right are wrong for at least one input that the task allows. Two have a mistake that
+can really happen. Six go wrong only with numbers that nobody would enter, such as 100 quadrillion points. We count strictly, so all eight are wrong.
+
+| Wrong work called "done" | "Two agree" | "Strict", the rule in the exam |
+|---|---|---|
+| As published | 1 of 81 | 0 of 81 |
+| The two real mistakes corrected | 2 of 83 (2.4%) | 1 of 83 (1.2%) |
+| **All eight corrected** | **8 of 89 (9.0%)** | **7 of 89 (7.9%)** |
+
+The verifier, the limits and our prediction for the exam stay as they are. [What happened](docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md).
 
 Verifying is one of five reasoning jobs. Of the others, only the first question on tracking a project is measured so far. The [research plan](docs/research-plan.md)
 sets a question, a prediction and a bar for each. Leaving shadow mode takes two things:
@@ -294,7 +304,7 @@ sets a question, a prediction and a bar for each. Leaving shadow mode takes two 
 
 | Milestone | What it adds | State |
 |---|---|---|
-| **Verifier gate** | A setup that meets the four limits, confirmed on tasks it has never seen | **In progress.** Met on our own small tasks, not yet confirmed. The [sealed set](experiments/2026-12-22-sealed-set/README.md) is next |
+| **Verifier gate** | A setup that meets the four limits, confirmed on tasks it has never seen | **In progress.** On our own small tasks it is in doubt. The [sealed set](experiments/2026-12-22-sealed-set/README.md) is next |
 | M0 Spike | Control real agents inside the sandbox | Nearly done. A test with a real login remains |
 | M1 Verified stops | One long session, checked at every stop, with a commit for each stop that passes | Early version built. Next, a real agent in shadow mode |
 | M2 Review loop | A second model reviews, work is sent back with reasons, a stuck session is restarted, and new models are measured before they are trusted | Partly built. The second reviewer is not |
