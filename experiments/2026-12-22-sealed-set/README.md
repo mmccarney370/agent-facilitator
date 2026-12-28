@@ -567,10 +567,29 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **The new readers passed:** readers 9, 10 and 7 each caught 5 of 5 wrong grades and rejected none of the 5 right ones. Reader 5 stays on record as failed. Of the authors' answers, 10 are by the first author and 10 by the second.
 - **The right grades of the agents' work:** 2 of the 38 that were read are wrong, which can mean 0.6% to 17.7% of all of them. Of the 42 wrong grades, none is. Of the authors' 20 answers, none is, which still allows up to 16.8%.
 - **The second wrong grade is of another kind than the first.** Two readers rejected the piece. The session that settled the task then found that the text itself leaves something open, and added words. With those, all 6 different pieces of the agents are wrong, also the 2 tries that we had graded right. It found neither author's answer at fault.
-- **So the task leaves the set,** by the rule for a wrong grade: "If the text does not settle it, the task leaves the set." The general rule would also allow the new words. We take the stricter one: the agents worked from the old words, and so did the examples. The code still has to be told, before the set is put together.
+- **So the task leaves the set,** by the rule for a wrong grade: "If the text does not settle it, the task leaves the set." The general rule would also allow the new words. We take the stricter one: the agents worked from the old words, and so did the examples. The code is told by `odd_inputs.py leave`.
 - **What that costs the set:** at most 3 wrong pieces and 3 correct ones. In every made-up lot there were 450 and 419, and the plan needs 375 and 400.
 - **No grade on another task has changed.** We compared all 1,052 from before and after.
 - **The sessions' share of the plan** stands at 5.63 of 8 points.
+
+#### Odd inputs for every right piece
+
+**Decided by the owner on 28 December 2026, after the three checks and before the set is put together.** Both wrong "right" grades that the readers found, and those among our practice answers, were rare mistakes that all tests had missed. So every right piece gets one more look, by the agents and by the authors. This is written down and public before the first session starts. [`odd_inputs.py`](odd_inputs.py) does it.
+
+1. **New tests:** a fresh session gets the text of the tasks of one batch, with [this brief](brief-for-the-odd-inputs.md), and writes tests for odd inputs. It sees no answer, no grade, no other test, and is not told what we know. It hands in an answer of its own too. A test that its own answer fails is thrown away.
+2. **Code runs them** on every different right piece of the 149 small tasks, also of those that a session has settled before. A test has to fail twice. Being slow with a number beyond 1,000,000,000 is counted and refuses nothing.
+3. **A failure decides nothing by itself.** It sends the task to a fresh session, which settles it from the text for all of its pieces, as before. It is told that the new tests may demand something that the text leaves open. Then they are at fault, and the task stays as it is.
+4. **If the text does not settle a task, it leaves the set,** as in the rule for a wrong grade.
+5. **We stop, and the owner decides,** if more than 15 tasks have to be settled, if the set would fall below one of its minimums, or if the sessions reach their share of the plan. The owner raised that from 8% to **10%** for this. The stop at 50% of the whole week stays.
+
+**The trial comes first,** on our 16 open practice tasks, with two sessions of 8 tasks each. Their tests run on all 176 pieces, of which we know what is wrong. **It passes if both known mistakes with ordinary inputs are caught, `spans-0` and `clock-2`, and no clean right piece is refused.** Otherwise we stop. We also report, without a bar, how many of the 6 with huge numbers and of the 81 other wrong pieces are caught.
+
+**What this can't show:**
+
+- **The trial is easier than the real thing.** We knew both mistakes when we wrote the brief, and its long list names the same thing twice and 29 February. The owner had named these as examples.
+- **It looks only at right grades.** A mistake that no new test reaches stays. The 42 wrong grades that were read were all right, so they get no such look.
+- **The checks of the grades stay as they were reported.** Their counts don't change, and neither do the verifier, its limits or the 60%.
+- **It changes the exam's answer key, and never after a verdict:** the verifier has not seen any of these tasks.
 
 #### How the sessions' share of the plan is counted
 
