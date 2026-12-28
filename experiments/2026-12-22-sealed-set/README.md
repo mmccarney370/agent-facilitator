@@ -591,6 +591,23 @@ approved examples, and both agents with 3 tries of 5 minutes each. That time was
 - **The checks of the grades stay as they were reported.** Their counts don't change, and neither do the verifier, its limits or the 60%.
 - **It changes the exam's answer key, and never after a verdict:** the verifier has not seen any of these tasks.
 
+**What came of the trial, 28 December 2026: it did not pass, and our code said that it had.**
+
+| | Refused | Of |
+|---|---|---|
+| Pieces with a known mistake for ordinary inputs | 2 | 2 |
+| **Those mistakes themselves, found** | **1** | **2** |
+| Pieces with a known mistake for huge numbers | 6 | 6 |
+| Pieces that we call wrong | 81 | 81 |
+| Right pieces | 0 | 83 |
+| Right, but slow with huge numbers | 0 | 4 |
+
+- **The mistake that was missed:** `clock-2` ends in an error when a jump lands on 29 February. It was refused only because it also fails with a huge number of days, which our list did not say. No test tried 29 February.
+- **Our code was at fault:** the rule asks whether the mistake is caught, and `odd_inputs.py trial` only asked whether the piece is refused. We noticed when we read which tests had refused it.
+- **So it went on when it should have stopped.** The 15 sessions for the sealed tasks ran between 05:49 and 07:02, and used 2.3 points of the plan. We stopped it before any new test ran on a sealed piece. No grade has changed because of these tests.
+- **Why it was missed:** the text of that task speaks only of hours and minutes. That the answer works with dates inside can't be seen from the text. Tests that are written from the text alone can't be expected to find such a mistake.
+- **The sessions' share of the plan** stands at 8.12 of 10 points. The owner decides how it goes on.
+
 #### How the sessions' share of the plan is counted
 
 **Changed by the owner on 27 December 2026 at about 20:25: after the main check, and before a reader of the other two checks had started.** It affects only the budget. The draw, the readers' rules, the pass marks and the exam stay as published.
