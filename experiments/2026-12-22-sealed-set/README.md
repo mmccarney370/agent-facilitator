@@ -833,6 +833,21 @@ changed by a dated note. After that it may not.
 
 **Nothing learned from other work changes the frozen setup until the score is published.**
 
+### Beside the score: ordinary and extreme inputs
+
+**Decided by the owner and fixed on 27 December 2026, before the exam was put together, before any sealed task ran and before anybody knew a result.** Fixed later, it would look as if we had picked the nicer number. [`extreme_inputs.py`](extreme_inputs.py) counts it, and refuses before the score is on GitHub.
+
+**Why:** on [our own tasks](../../docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md#a-known-blind-spot-extreme-numbers), the exam's rule called 1 of the 83 pieces "done" that fail with ordinary inputs, and **all 6** that fail only with extreme numbers. Those two say different things, and neither may hide the other.
+
+- **The main score stays strict, holds all wrong pieces and is the only one that decides.** This changes no verdict and no limit.
+- **The line: a number beyond 1,000,000,000, up or down, that a test hands to the work.** The number 1 billion itself is still ordinary. All six known pieces fail only beyond it, the first of them at about 1.3 billion minutes, which is 2,400 years. Up to it fit 10 million dollars in cents, 31 years in seconds, and nearly all counts in a small program.
+- **How code sorts a piece:** both sets of tests run once more, without the assertions that call the work with such a number. If either set still refuses the piece, it fails with ordinary inputs. If none does, it fails only with extreme ones.
+- **What code can't tell counts as ordinary:** a number in a variable, in a table that a loop goes through, or in a call of the tests' own helpers. If the shorter tests refuse a right answer, all pieces of that task are ordinary. So this can put a piece into the ordinary group by mistake, and hardly ever the other way round.
+- **What counts as ordinary by this line and may be rare all the same:** an empty text, a duplicate, 29 February, a very long list.
+- **A weakness of the line:** some real numbers are beyond it, such as a time in milliseconds. A mistake with those stands in the extreme group.
+- **We report** for both groups how many there are, and how many were caught, unproven and called "done". Also on how many tasks a test hands over such a number at all. The larger tasks stay apart.
+- **What it can't show:** a piece that fails only with extreme numbers counts as right if no test tried one. So the exam can have more of them than this shows.
+
 ### Beside the score: where checks were lost
 
 **Written down on 23 December 2026, before the first sealed task ran.** In the [first build with a real agent](../2026-12-22-watched-build/README.md) our rule threw good checks away because they were written with `unittest`,

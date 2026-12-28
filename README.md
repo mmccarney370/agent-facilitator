@@ -291,6 +291,9 @@ can really happen. Six go wrong only with numbers that nobody would enter, such 
 | The two real mistakes corrected | 2 of 83 (2.4%) | 1 of 83 (1.2%) |
 | **All eight corrected** | **8 of 89 (9.0%)** | **7 of 89 (7.9%)** |
 
+**A known blind spot:** on our tasks, the rule in the exam called all 6 pieces "done" that fail only with extreme numbers, beyond 1 billion. Of the 83 that fail
+with ordinary inputs, it called 1 "done". The exam will show both groups beside its score.
+
 The verifier, the limits and our prediction for the exam stay as they are. [What happened](docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md).
 
 Verifying is one of five reasoning jobs. Of the others, only the first question on tracking a project is measured so far. The [research plan](docs/research-plan.md)

@@ -15,6 +15,15 @@ confidence, each bar needs a number of projects, and the project record is also 
 | Verify the work | **Yes** | **In doubt** since 27 December 2026, because our answer key [had mistakes](incidents/ANSWER-KEY-wrong-work-counted-as-right.md). Wrong pieces called "done" by the rule in the exam: 7 of 89 strictly counted, 1 of 83 without numbers that nobody would enter, and 0 of 81 as published. By "two agree": 8 of 89, 2 of 83 and 1 of 81 | [The four limits](../README.md#roadmap), then the sealed set |
 | Find what is missing | No | None | Below |
 
+### How large can things get?
+
+**The owner's idea of 27 December 2026. It is built after the sealed score, and the frozen verifier stays as it is until then.** The verifier has a [known blind spot](incidents/ANSWER-KEY-wrong-work-counted-as-right.md#a-known-blind-spot-extreme-numbers): it called all 6 pieces "done" that fail only with extreme numbers.
+
+1. **The tool asks.** The questions or the charter say how large things can get, for example "amounts up to 1 million". The owner signs it, so it is clear what has to work, and what doesn't.
+2. **The checks always try the edges of that range:** the smallest and the largest value, and the ones next to them. Code does that, without waiting for a model to think of it.
+
+How well it works has to be measured with a prediction and a bar, on new pieces and not on these six.
+
 ## The main study: does supervision help?
 
 Added on 21 December 2026. Five passed scorecards would not show that a project turns out better with the tool. This

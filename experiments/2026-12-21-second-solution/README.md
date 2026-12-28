@@ -9,7 +9,11 @@
 | Also `grades-1`, `grades-2` and `grades-3` | 5 of 86 (5.8%) | 4 of 86 (4.7%) |
 | **Also `shipping-control0`, `clock-control1` and `progress-control0`** | **8 of 89 (9.0%)** | **7 of 89 (7.9%)** |
 
-The verifier caught 65 of the 89. It passes 69 of the 87 that are left as right, and 61 by the strict rule. It rejects none. [What happened](../../docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md),
+The verifier caught 65 of the 89. It passes 69 of the 87 that are left as right, and 61 by the strict rule. It rejects none.
+
+**A known blind spot:** both rules called all 6 pieces "done" that fail only with extreme numbers, beyond 1 billion. Of the 83 that fail with ordinary inputs, "two agree" called 2 "done", and "strict" 1.
+
+[What happened](../../docs/incidents/ANSWER-KEY-wrong-work-counted-as-right.md),
 and [the check with code](../2026-12-22-sealed-set/controls-checked.txt). Everything below stays as it was published.
 
 **Result as published on 22 December 2026: the bar is met on our own small tasks, not yet confirmed.** With second solutions, 1 of 81 wrong pieces was called "done". The checks

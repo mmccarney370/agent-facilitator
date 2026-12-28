@@ -27,6 +27,15 @@ We count strictly, because our brief for the readers says that a piece is wrong 
 
 **So strictly counted, the verifier misses the bar on our own tasks, and without the numbers that nobody would enter it meets it.** It called seven of the eight "done" by either rule, and held back `spans-0`. Four other right answers give no result within 2 seconds for such numbers. The briefs say nothing about time, so those stay right.
 
+### A known blind spot: extreme numbers
+
+| Wrong pieces, by what makes them fail | "Two agree" calls "done" | "Strict", the rule in the exam |
+|---|---|---|
+| Ordinary inputs, such as 29 February or a span given twice | 2 of 83 (2.4%) | 1 of 83 (1.2%) |
+| **Only extreme numbers, beyond 1 billion** | **6 of 6** | **6 of 6** |
+
+**The verifier is practically blind to mistakes that only extreme numbers show.** Its checks, its trials and the approved examples come from models that try the inputs one thinks of, and nobody had said how large a number can get. Six pieces are few, but none was held back. Neither row may stand without the other: the first alone hides the blind spot, and the total alone hides that nearly all misses are of this kind.
+
 ## Root cause
 
 - **The key was our hidden tests.** What passed them was right. They were written with the tasks, and nobody had tried odd or very large inputs.
@@ -38,7 +47,8 @@ We count strictly, because our brief for the readers says that a piece is wrong 
 - [`check_controls.py`](../../experiments/2026-12-22-sealed-set/check_controls.py) tries all 176 pieces on inputs with right results that were written anew from the briefs. The first five pieces were found by the readers and by looking at three tasks. This found the last three.
 - The faulty and the doubtful pieces are [no controls any more](../../experiments/2026-12-22-sealed-set/controls-removed.json).
 - The README, the research plan and the vision page say "in doubt", with both rules.
-- The verifier, the limits and the prediction for the exam are unchanged.
+- The verifier, the limits and the prediction for the exam are unchanged. So the blind spot is there in the exam too, and [both groups stand beside its score](../../experiments/2026-12-22-sealed-set/README.md#beside-the-score-ordinary-and-extreme-inputs).
+- **Planned for the tool, after the score:** the owner is asked how large things can get, and the checks always try the edges of that range. See the [research plan](../research-plan.md#how-large-can-things-get).
 
 ## Verification
 
